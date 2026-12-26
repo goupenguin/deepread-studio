@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-26T15:25:30Z",
+  "generated_at": "2026-12-26T16:23:30Z",
   "database": "data/deepread_vault.db",
   "tables": {
     "books": 2,
     "chapters": 19,
-    "external_dossiers": 13,
+    "external_dossiers": 15,
     "public_media_timeline": 14,
     "science_mappings": 14,
-    "episodes": 12
+    "episodes": 24
   }
 }

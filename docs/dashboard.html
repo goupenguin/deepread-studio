@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>全案作战室 · 人物图谱 × 15 年时间轴 · 熔ける</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function() {
+      try {
+        var saved = localStorage.getItem('mag-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body data-page="dashboard" data-total-eps="24" data-ep-keys="[&quot;ep01&quot;, &quot;ep02&quot;, &quot;ep03&quot;, &quot;ep04&quot;, &quot;ep05&quot;, &quot;ep06&quot;, &quot;ep07&quot;, &quot;ep08&quot;, &quot;ep09&quot;, &quot;ep10&quot;, &quot;ep11&quot;, &quot;ep12&quot;, &quot;ep13&quot;, &quot;ep14&quot;, &quot;ep15&quot;, &quot;ep16&quot;, &quot;ep17&quot;, &quot;ep18&quot;, &quot;ep19&quot;, &quot;ep20&quot;, &quot;ep21&quot;, &quot;ep22&quot;, &quot;ep23&quot;, &quot;ep24&quot;]">
+  <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+
+  <header class="mobile-bar">
+    <button type="button" class="icon-btn" id="menuToggle" aria-label="打开章节目录">☰ 目录</button>
+    <a class="mobile-brand" href="index.html">熔ける · 百亿崩塌实录</a>
+    <div class="mobile-actions">
+      <button type="button" class="icon-btn" data-open-search aria-label="全站搜索">🔍</button>
+      <button type="button" class="icon-btn" data-open-bookmarks aria-label="我的书签">🔖</button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="切换深浅主题">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="章节目录"><div class="sidebar-head"><a class="brand" href="index.html"><span class="brand-kicker">创刊 01 号 · 非虚构深度连载</span><span class="brand-title">熔ける · 大王制纸百亿崩塌实录</span></a><button type="button" class="sidebar-close" id="sidebarClose" aria-label="关闭目录">✕</button></div><div class="sidebar-tools"><button type="button" class="tool-pill" data-open-search aria-label="全站搜索"><span>🔍 全站搜索</span><kbd>Ctrl+K</kbd></button><button type="button" class="tool-pill compact" data-open-bookmarks aria-label="我的书签与笔记"><span>🔖 书签</span><span class="bm-badge" data-bm-count>0</span></button></div><div class="sidebar-progress"><div class="sp-row"><span>阅读进度</span><strong data-read-summary>已读 0 / 24 集</strong></div><div class="sp-track"><div class="sp-fill" data-read-bar style="width:0%"></div></div></div><nav class="sidebar-nav"><a class="nav-item" href="index.html"><span class="nav-num">目录</span><span class="nav-label">全书封面与书架</span></a><a class="nav-item active" href="dashboard.html"><span class="nav-num">作战室</span><span class="nav-label">人物图谱 × 15 年时间轴</span></a><div class="nav-vol-head">第一卷｜熔炉与前半生</div><a class="nav-item" href="ep01.html" data-ep-nav="ep01"><span class="nav-num">EP 01</span><span class="nav-label">新加坡 48 小时：筹码是怎么把 20 亿变成塑料片的</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep02.html" data-ep-nav="ep02"><span class="nav-num">EP 02</span><span class="nav-label">澳门叠码仔与“魔法时刻”：没有借条的借条，如何吞掉 3300 万港币</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep03.html" data-ep-nav="ep03"><span class="nav-num">EP 03</span><span class="nav-label">爱媛老宅与暴君父亲：高尔夫球杆抽出的东大少爷</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep04.html" data-ep-nav="ep04"><span class="nav-num">EP 04</span><span class="nav-label">27 岁救火与“黑加班”：他曾经真的能把死公司拉回来</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep05.html" data-ep-nav="ep05"><span class="nav-num">EP 05</span><span class="nav-label">42 岁登顶与全能幻觉：阻击王子制纸，以及埋下的政变伏笔</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep06.html" data-ep-nav="ep06"><span class="nav-num">EP 06</span><span class="nav-label">银座、满钻劳力士与多巴胺：从家族麻将到 10 块金表四五折典当</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><div class="nav-vol-head">第二卷｜雪崩、特搜部与铁窗</div><a class="nav-item" href="ep07.html" data-ep-nav="ep07"><span class="nav-num">EP 07</span><span class="nav-label">106.8 亿全账单：7 家法定子公司、3·11 当天的 2 亿，与演砸的 FX 谎言</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep08.html" data-ep-nav="ep08"><span class="nav-num">EP 08</span><span class="nav-label">谁在替百亿抽血放行？德勤审计、监事会与“一通电话”失守解剖</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep09.html" data-ep-nav="ep09"><span class="nav-num">EP 09</span><span class="nav-label">特搜部与“人质司法”：酒店地库密谈、拒录口供，与 3 亿现金保释</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep10.html" data-ep-nav="ep10"><span class="nav-num">EP 10</span><span class="nav-label">灰烬与最残酷的自白：4 年实刑、打假佐野真一，与“大王 20 年只有痛苦”</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep11.html" data-ep-nav="ep11"><span class="nav-num">EP 11</span><span class="nav-label">喜连川 2815 番：日本 PFI 民企监狱实验、图书工厂冻疮与暴瘦 14 公斤</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep12.html" data-ep-nav="ep12"><span class="nav-num">EP 12</span><span class="nav-label">2016.12.14 出狱夜：水晶香槟、国会赌场法案、日本博彩抽水与“绝不再犯”的毒誓</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><div class="nav-vol-head">第三卷｜复赌、十年商战与股权清洗</div><a class="nav-item" href="ep13.html" data-ep-nav="ep13"><span class="nav-num">EP 13</span><span class="nav-label">毒誓碎裂的 18 个月：3000 万冲进首尔华克山庄，四天狂翻 9 亿</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep14.html" data-ep-nav="ep14"><span class="nav-num">EP 14</span><span class="nav-label">连打一月归零与“饱和消退”：为什么普通人绝学不来“赌腻戒赌”</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep15.html" data-ep-nav="ep15"><span class="nav-num">EP 15</span><span class="nav-label">十年股权暗战（上）：北越纪州吃下 21% 股份，与叔父井川俊高的倒戈</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep16.html" data-ep-nav="ep16"><span class="nav-num">EP 16</span><span class="nav-label">十年股权暗战（下）：300 亿可转债突袭、88 亿诉讼与日本《公司法》判例</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep17.html" data-ep-nav="ep17"><span class="nav-num">EP 17</span><span class="nav-label">2019 老父绝笔与《熔ける日本の会社》：创业家族退场后的日本大企业病</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep18.html" data-ep-nav="ep18"><span class="nav-num">EP 18</span><span class="nav-label">大脑三区、双激素与数学死局：聪明人为什么会在牌桌上彻底断电</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><div class="nav-vol-head">第四卷｜全球对照、流量下半场与普通人护身符</div><a class="nav-item" href="ep19.html" data-ep-nav="ep19"><span class="nav-num">EP 19</span><span class="nav-label">跨案对照①：井川意高 × 水原一平——两代日语赌徒如何走进同一条死胡同</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep20.html" data-ep-nav="ep20"><span class="nav-num">EP 20</span><span class="nav-label">跨案对照②：澳门 VIP 厅 × 华尔街爆仓——巴林银行里森与 Archegos 比尔·黄</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep21.html" data-ep-nav="ep21"><span class="nav-num">EP 21</span><span class="nav-label">2022–2026 下半场：从造纸财阀三代到 30 万订阅网红与《井川塾》</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep22.html" data-ep-nav="ep22"><span class="nav-num">EP 22</span><span class="nav-label">口无遮拦的代价：2025 大椿裕子 55 万败诉案，与昔日狱友堀江贵文公开决裂</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep23.html" data-ep-nav="ep23"><span class="nav-num">EP 23</span><span class="nav-label">零本金的多巴胺老虎机：从澳门牌桌、手机炒股到 X 平台的炎上成瘾</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep24.html" data-ep-nav="ep24"><span class="nav-num">EP 24</span><span class="nav-label">收官工作坊：把赌场 6 套顺滑收割术倒过来用，留给普通人的 6 道“笨规矩”</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a></nav><div class="sidebar-foot"><button type="button" class="theme-btn" data-theme-toggle aria-label="切换深浅阅读主题"><span class="theme-icon">◐</span><span class="theme-text">切换暗房模式</span></button></div></aside><div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <main class="main">
+      
+      <div class="dashboard-wrap" id="dashboard-app">
+        <header class="dash-hero">
+          <div class="cover-eyebrow">全案总控台 · 人物关系 × 15 年时间轴 × 106.8 亿流向</div>
+          <h1 class="cover-title">🕸️ 全案作战室</h1>
+          <p class="cover-lead">
+            把跨越 15 年、横跨日本大王制纸总部、澳门贵宾厅、新加坡赌场、长野刑务所、首尔华克山庄与全球爆仓史的关键人物、节点与账本放进同一张作战台。
+            点击任意人物节点或时间轴卡片，可直接跳转到对应集数正文。
+          </p>
+          <div class="dash-anchor-bar">
+            <a class="vol-pill" href="#war-network">① 人物关系图谱（8 人/机构）</a>
+            <a class="vol-pill" href="#war-timeline">② 2010–2026 十五年时间轴</a>
+            <a class="vol-pill" href="#war-flow">③ 7 家子公司 106.8 亿流向</a>
+            <button type="button" class="vol-pill btn-pill" data-open-search>🔍 检索全部档案（Ctrl+K）</button>
+          </div>
+        </header>
+
+        <!-- Module 1: Interactive Character Network -->
+        <section class="war-section" id="war-network" aria-label="可点击人物关系图谱">
+          <div class="war-sec-head">
+            <div>
+              <span class="sandbox-badge">模块 01</span>
+              <h2>可点击人物与机构关系图谱</h2>
+              <p>点击图谱中任意节点或下方人物标签，右侧即时展开其身份、关键资金数据（三币种）、命运转折与出场集数直达链接。</p>
+            </div>
+          </div>
+          <div class="war-network-grid">
+            <div class="network-stage">
+              <div class="network-svg-wrap" id="warNetworkSvgWrap"></div>
+              <div class="network-pills" id="warNetworkPills"></div>
+            </div>
+            <div class="char-dossier" id="warCharDossier" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- Module 2: 2010-2026 15-Year Interactive Timeline -->
+        <section class="war-section" id="war-timeline" aria-label="2010至2026年十五年全案时间轴">
+          <div class="war-sec-head">
+            <div>
+              <span class="sandbox-badge">模块 02</span>
+              <h2>2010–2026 交互式 15 年全案时间轴</h2>
+              <p>按事件主线筛选，追踪资金、司法、商战与对照人物的完整演变轨迹（汇率统一基准：1 美元 = 80 日元 = 6.8 人民币）。</p>
+            </div>
+            <span class="war-count-pill" id="warTimelineCount">共 16 个关键节点</span>
+          </div>
+          <div class="sb-btn-row" id="warTimelineFilters">
+            <button type="button" class="sb-btn active" data-tl-cat="all">全部节点</button>
+            <button type="button" class="sb-btn" data-tl-cat="casino">🎰 牌桌赌局</button>
+            <button type="button" class="sb-btn" data-tl-cat="justice">⚖️ 司法铁窗</button>
+            <button type="button" class="sb-btn" data-tl-cat="corporate">🏛️ 股权商战</button>
+            <button type="button" class="sb-btn" data-tl-cat="media">📱 自媒体与对照</button>
+          </div>
+          <div class="war-timeline" id="warTimelineList"></div>
+        </section>
+
+        <!-- Module 3: 106.8B JPY 7 Statutory Subsidiaries Fund Flow -->
+        <section class="war-section" id="war-flow" aria-label="106.8亿日元7家法定子公司资金流向总览">
+          <div class="war-sec-head">
+            <div>
+              <span class="sandbox-badge">模块 03</span>
+              <h2>106.8 亿日元 · 7 家法定子公司资金流向总览</h2>
+              <p>2010 年 5 月至 2011 年 9 月，共 26 次违规拆借合计 106.8 亿日元（=1.335 亿美元=9.08 亿人民币）。点击子公司条形可核对详情。</p>
+            </div>
+            <a class="sb-btn" href="ep07.html">进入 EP 07 互动账本 →</a>
+          </div>
+          <div id="warFlowMount"></div>
+        </section>
+      </div>
+    
+      <footer class="site-footer">
+        <div class="footer-nav"><a class="footer-btn" href="index.html">← 返回书架与目录</a><a class="footer-btn primary" href="ep01.html">开始阅读：第 01 集 →</a></div>
+        <div class="footer-meta">
+          <span>非虚构长文精读 · 井川意高《熔ける》双册深度档案（1 美元 = 80 日元 = 6.8 人民币）</span>
+          <a class="gh-link" href="https://github.com/goupenguin/deepread-studio" target="_blank" rel="noopener noreferrer" aria-label="开源仓库" title="GitHub">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1-.02-1.96-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.07.79 2.16 0 1.56-.01 2.82-.01 3.2 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          </a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="关闭大图">✕</button>
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="">
+      <p id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- Global Full-Text Search Modal (Ctrl/Cmd+K) -->
+  <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="search-dialog">
+      <div class="search-head">
+        <span class="search-ico" aria-hidden="true">🔍</span>
+        <input type="search" id="searchInput" placeholder="搜索人物、金额、年份、子公司或心理学机制（如：赤平制纸、可转债、水原一平）" autocomplete="off">
+        <button type="button" class="modal-close" id="searchClose" aria-label="关闭搜索">Esc</button>
+      </div>
+      <div class="search-meta" id="searchMeta">输入关键词即时检索全部章节与作战室档案</div>
+      <div class="search-results" id="searchResults"></div>
+      <div class="search-foot">
+        <span>支持多词空格组合检索</span>
+        <span>↑ ↓ 切换 · Enter 跳转 · Esc 关闭</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Personal Bookmarks & Notes Drawer -->
+  <div class="drawer-backdrop" id="bookmarksBackdrop" aria-hidden="true"></div>
+  <aside class="bookmarks-drawer" id="bookmarksDrawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="我的书签与摘录笔记">
+    <div class="drawer-head">
+      <div>
+        <h3>🔖 我的书签与摘录笔记</h3>
+        <p id="bookmarksSub">选中正文任意段落即可一键摘录，本地持久保存</p>
+      </div>
+      <button type="button" class="modal-close" id="bookmarksClose" aria-label="关闭书签栏">✕</button>
+    </div>
+    <div class="drawer-actions">
+      <button type="button" class="sb-btn primary" id="bmCopyMd">一键复制 Markdown</button>
+      <button type="button" class="sb-btn" id="bmDownloadMd">下载 .md 笔记</button>
+      <button type="button" class="sb-btn" id="bmClearAll">清空</button>
+    </div>
+    <div class="drawer-body" id="bookmarksList"></div>
+  </aside>
+
+  <!-- Floating Text Selection Clipper -->
+  <button type="button" class="selection-pop" id="selectionPop" aria-hidden="true">＋ 摘录到笔记本</button>
+
+  <!-- Quick Note Modal -->
+  <div class="modal-backdrop" id="noteModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="note-dialog">
+      <div class="note-head">
+        <h3>🔖 保存摘录与笔记</h3>
+        <button type="button" class="modal-close" id="noteClose" aria-label="关闭">✕</button>
+      </div>
+      <div class="note-body">
+        <label class="note-label" for="noteQuoteInput">摘录原文</label>
+        <textarea id="noteQuoteInput" rows="3" placeholder="粘贴或输入想收藏的段落金句..."></textarea>
+        <label class="note-label" for="noteCommentInput">个人批注（选填）</label>
+        <textarea id="noteCommentInput" rows="2" placeholder="写下你的想法、联想到的问题或提醒..."></textarea>
+      </div>
+      <div class="note-foot">
+        <button type="button" class="sb-btn" id="noteCancel">取消</button>
+        <button type="button" class="sb-btn primary" id="noteSave">保存到我的书签</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sandboxes.js" defer></script>
+</body>
+</html>

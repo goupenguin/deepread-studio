@@ -1,0 +1,59 @@
+{
+  "publisher": "深度阅读书架",
+  "active_slug": "tokeru-daio-paper",
+  "books": [
+    {
+      "slug": "tokeru-daio-paper",
+      "issue": "创刊 01 号",
+      "title": "熔ける：百亿日元是如何融化在牌桌上的",
+      "subtitle": "大王制纸前会长井川意高双册纪实 × 外部调查卷宗 × 行为金融深度连载",
+      "status": "published",
+      "status_label": "全 4 卷 · 24 集重磅特辑",
+      "volumes_count": 4,
+      "planned_episodes": 24,
+      "fx_base": "1 美元 = 80 日元 = 6.8 人民币",
+      "entry_url": "index.html",
+      "dashboard_url": "dashboard.html",
+      "rendered_episodes": 24,
+      "sandboxes_count": 12,
+      "volumes": [
+        {
+          "vol_id": "vol1",
+          "title": "第 01–06 集：第一卷｜熔炉与前半生",
+          "cover_image": "./assets/vol1_cover_singapore.jpg"
+        },
+        {
+          "vol_id": "vol2",
+          "title": "第 07–12 集：第二卷｜雪崩、特搜部与铁窗",
+          "cover_image": "./assets/vol2_cover_courthouse.jpg"
+        },
+        {
+          "vol_id": "vol3",
+          "title": "第 13–18 集：第三卷｜复赌、十年商战与股权清洗",
+          "cover_image": "./assets/vol3_cover_boardroom.jpg"
+        },
+        {
+          "vol_id": "vol4",
+          "title": "第 19–24 集：第四卷｜全球对照、流量下半场与普通人护身符",
+          "cover_image": "./assets/vol4_cover_neon_phone.jpg"
+        }
+      ]
+    },
+    {
+      "slug": "upcoming-02",
+      "issue": "第 02 号新刊",
+      "title": "金融大案与决策心理档案（筹备中）",
+      "subtitle": "下一本非虚构长文深度连载正在核验一手卷宗与时间线",
+      "status": "upcoming",
+      "status_label": "选题筹备中",
+      "volumes_count": 4,
+      "planned_episodes": 24,
+      "fx_base": "随刊公布",
+      "entry_url": "",
+      "dashboard_url": "",
+      "rendered_episodes": 0,
+      "sandboxes_count": 0,
+      "volumes": []
+    }
+  ]
+}

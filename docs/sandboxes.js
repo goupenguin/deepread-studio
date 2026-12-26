@@ -1,13 +1,24 @@
-/* Interactive Reading Experiments (Zero external dependencies) */
+/* Editorial Reading Platform Runtime: Search, Progress, Bookmarks, War Room & 12 Experiments */
 (function () {
   "use strict";
 
   var FX_USD_PER_JPY = 1 / 80;
   var FX_CNY_PER_JPY = 6.8 / 80;
+  var STORAGE_READ = "mag-read-eps-v1";
+  var STORAGE_BM = "mag-bookmarks-v1";
 
   function fmt(n, digits) {
     var d = digits === undefined ? 2 : digits;
     return Number(n.toFixed(d)).toString();
+  }
+
+  function escHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function triFromOku(oku) {
@@ -25,6 +36,27 @@
     var cnyWan = wan * FX_CNY_PER_JPY;
     var usdStr = usd >= 10000 ? fmt(usd / 10000, 2) + "万美元" : fmt(usd, 0) + "美元";
     return fmt(wan, 0) + "万日元（=" + usdStr + "=" + fmt(cnyWan, 1) + "万人民币）";
+  }
+
+  function copyText(text, onDone) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      if (onDone) onDone();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        if (onDone) onDone();
+      }).catch(fallback);
+    } else {
+      fallback();
+    }
   }
 
   function themeColors() {
@@ -61,33 +93,979 @@
     redrawCallbacks.forEach(function (fn) { fn(); });
   });
 
-  /* 1. EP01: 筹码脱敏与参照点模拟器 */
+  /* =========================================================
+   * GLOBAL SHELL: Theme, Sidebar, Scroll Progress, Lightbox
+   * ========================================================= */
+  function initShell() {
+    var root = document.documentElement;
+    var bar = document.getElementById("progressBar");
+    var sidebar = document.getElementById("sidebar");
+    var backdrop = document.getElementById("sidebarBackdrop");
+
+    function syncThemeLabels() {
+      var isDark = root.getAttribute("data-theme") === "dark";
+      document.querySelectorAll(".theme-text").forEach(function (el) {
+        el.textContent = isDark ? "切换纸墨浅色" : "切换暗房模式";
+      });
+    }
+
+    function toggleTheme() {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("mag-theme", next); } catch (e) {}
+      syncThemeLabels();
+      window.dispatchEvent(new CustomEvent("mag-theme-change", { detail: { theme: next } }));
+    }
+
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+      btn.addEventListener("click", toggleTheme);
+    });
+    syncThemeLabels();
+
+    function closeSidebar() {
+      if (sidebar) sidebar.classList.remove("open");
+      if (backdrop) backdrop.classList.remove("open");
+    }
+    var menuBtn = document.getElementById("menuToggle");
+    var closeBtn = document.getElementById("sidebarClose");
+    if (menuBtn) menuBtn.addEventListener("click", function () {
+      if (sidebar) sidebar.classList.add("open");
+      if (backdrop) backdrop.classList.add("open");
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closeSidebar);
+    if (backdrop) backdrop.addEventListener("click", closeSidebar);
+    if (sidebar) {
+      sidebar.querySelectorAll("a").forEach(function (a) {
+        a.addEventListener("click", closeSidebar);
+      });
+    }
+
+    // Lightbox
+    var lb = document.getElementById("lightbox");
+    var lbImg = document.getElementById("lightboxImg");
+    var lbCap = document.getElementById("lightboxCaption");
+    var lbClose = document.getElementById("lightboxClose");
+
+    function openLightbox(src, caption) {
+      if (!lb) return;
+      lbImg.src = src;
+      lbImg.alt = caption || "";
+      lbCap.textContent = caption || "";
+      lb.classList.add("open");
+      lb.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+    function closeLightbox() {
+      if (!lb) return;
+      lb.classList.remove("open");
+      lb.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+    document.querySelectorAll(".figure-trigger").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openLightbox(btn.getAttribute("data-lightbox-src"), btn.getAttribute("data-lightbox-caption"));
+      });
+    });
+    if (lbClose) lbClose.addEventListener("click", closeLightbox);
+    if (lb) lb.addEventListener("click", function (e) {
+      if (e.target === lb) closeLightbox();
+    });
+
+    function updateProgress() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var maxScroll = doc.scrollHeight - doc.clientHeight;
+      var pct = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100)) : 0;
+      if (bar) bar.style.width = pct.toFixed(2) + "%";
+      return pct;
+    }
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    updateProgress();
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        closeLightbox();
+        closeSidebar();
+      }
+    });
+  }
+
+  /* =========================================================
+   * READING PROGRESS TRACKER (localStorage)
+   * ========================================================= */
+  function initReadingProgress() {
+    var body = document.body;
+    var totalEps = Number(body.getAttribute("data-total-eps") || "24") || 24;
+    var currentEp = body.getAttribute("data-ep-key") || "";
+    var validKeys = [];
+    try {
+      validKeys = JSON.parse(body.getAttribute("data-ep-keys") || "[]");
+    } catch (e) { validKeys = []; }
+
+    function loadReadSet() {
+      try {
+        var raw = localStorage.getItem(STORAGE_READ);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveReadSet(arr) {
+      try { localStorage.setItem(STORAGE_READ, JSON.stringify(arr)); } catch (e) {}
+    }
+
+    function isRead(key) {
+      return loadReadSet().indexOf(key) !== -1;
+    }
+
+    function setRead(key, flag) {
+      var arr = loadReadSet().filter(function (x) { return x !== key; });
+      if (flag) arr.push(key);
+      saveReadSet(arr);
+      syncUI();
+    }
+
+    function syncUI() {
+      var arr = loadReadSet();
+      var validRead = validKeys.length > 0
+        ? arr.filter(function (k) { return validKeys.indexOf(k) !== -1; })
+        : arr;
+      var count = validRead.length;
+      var pct = totalEps > 0 ? Math.min(100, Math.round((count / totalEps) * 100)) : 0;
+
+      document.querySelectorAll("[data-read-summary]").forEach(function (el) {
+        el.textContent = "已读 " + count + " / " + totalEps + " 集";
+      });
+      document.querySelectorAll("[data-read-bar]").forEach(function (el) {
+        el.style.width = pct + "%";
+      });
+      document.querySelectorAll("[data-ep-nav]").forEach(function (el) {
+        el.classList.toggle("is-read", arr.indexOf(el.getAttribute("data-ep-nav")) !== -1);
+      });
+      document.querySelectorAll("[data-ep-card]").forEach(function (el) {
+        el.classList.toggle("is-read", arr.indexOf(el.getAttribute("data-ep-card")) !== -1);
+      });
+
+      if (currentEp) {
+        var done = arr.indexOf(currentEp) !== -1;
+        document.querySelectorAll("[data-toggle-read]").forEach(function (btn) {
+          btn.classList.toggle("is-read", done);
+          var ic = btn.querySelector(".read-chip-icon");
+          var tx = btn.querySelector(".read-chip-text");
+          if (ic) ic.textContent = done ? "✓" : "○";
+          if (tx) tx.textContent = done ? "本集已读" : "标记本集已读";
+        });
+        var ft = document.getElementById("epFinishTitle");
+        var fs = document.getElementById("epFinishSub");
+        if (ft && fs) {
+          ft.textContent = done ? "✓ 本集已收入你的阅读进度" : "读完本集了吗？";
+          fs.textContent = done
+            ? "左侧目录与首页卡片已同步打勾，当前总进度：" + count + " / " + totalEps + " 集。"
+            : "滚动至文末会自动打勾，也可以随时点击右侧按钮手动切换状态。";
+        }
+      }
+    }
+
+    document.querySelectorAll("[data-toggle-read]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-toggle-read");
+        if (!key) return;
+        setRead(key, !isRead(key));
+      });
+    });
+
+    // Auto-mark episode as read after scrolling near the end
+    if (currentEp) {
+      var autoMarked = false;
+      var dwellTimer = null;
+      window.addEventListener("scroll", function () {
+        if (autoMarked || isRead(currentEp)) return;
+        var doc = document.documentElement;
+        var maxScroll = doc.scrollHeight - doc.clientHeight;
+        if (maxScroll <= 120) return;
+        var ratio = (doc.scrollTop || document.body.scrollTop) / maxScroll;
+        if (ratio >= 0.88) {
+          if (!dwellTimer) {
+            dwellTimer = setTimeout(function () {
+              autoMarked = true;
+              setRead(currentEp, true);
+            }, 900);
+          }
+        }
+      }, { passive: true });
+    }
+
+    syncUI();
+  }
+
+  /* =========================================================
+   * PERSONAL BOOKMARKS & QUOTE CLIPPER (localStorage + MD Export)
+   * ========================================================= */
+  function initBookmarks() {
+    var drawer = document.getElementById("bookmarksDrawer");
+    var backdrop = document.getElementById("bookmarksBackdrop");
+    var listEl = document.getElementById("bookmarksList");
+    var closeBtn = document.getElementById("bookmarksClose");
+    var copyBtn = document.getElementById("bmCopyMd");
+    var dlBtn = document.getElementById("bmDownloadMd");
+    var clearBtn = document.getElementById("bmClearAll");
+
+    var selPop = document.getElementById("selectionPop");
+    var noteModal = document.getElementById("noteModal");
+    var noteQuoteIn = document.getElementById("noteQuoteInput");
+    var noteCommentIn = document.getElementById("noteCommentInput");
+    var noteClose = document.getElementById("noteClose");
+    var noteCancel = document.getElementById("noteCancel");
+    var noteSave = document.getElementById("noteSave");
+
+    var pendingQuote = "";
+    var currentEpLabel = document.body.getAttribute("data-ep-label") || "全案阅读笔记";
+    var currentEpUrl = document.body.getAttribute("data-ep-url") || "index.html";
+
+    function loadBookmarks() {
+      try {
+        var raw = localStorage.getItem(STORAGE_BM);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveBookmarks(arr) {
+      try { localStorage.setItem(STORAGE_BM, JSON.stringify(arr)); } catch (e) {}
+      renderDrawer();
+    }
+
+    function buildMarkdown(arr) {
+      var lines = ["# 《熔ける》个人阅读摘录与笔记", ""];
+      if (!arr.length) {
+        lines.push("（暂无摘录）");
+        return lines.join("\n");
+      }
+      arr.forEach(function (item, idx) {
+        lines.push("## " + (idx + 1) + ". " + item.epLabel);
+        lines.push("> " + item.quote.replace(/\n+/g, "\n> "));
+        if (item.note) {
+          lines.push("");
+          lines.push("**批注**：" + item.note);
+        }
+        lines.push("");
+        lines.push("记录时间：" + item.createdAt);
+        lines.push("");
+      });
+      return lines.join("\n");
+    }
+
+    function renderDrawer() {
+      var arr = loadBookmarks();
+      document.querySelectorAll("[data-bm-count]").forEach(function (el) {
+        el.textContent = String(arr.length);
+      });
+      if (!listEl) return;
+      if (!arr.length) {
+        listEl.innerHTML =
+          '<div class="empty-state" style="padding:26px 16px;">' +
+          '  <p style="margin:0 0 8px;font-weight:700;color:var(--ink);">还没有收藏任何摘录</p>' +
+          '  <p style="margin:0;font-size:13px;">在任意正文页面，用鼠标划选一段打动你的句子，或点击引用块下方的“＋ 摘录金句”，即可收藏到这里并一键导出 Markdown 笔记。</p>' +
+          "</div>";
+        return;
+      }
+      var html = "";
+      arr.forEach(function (item) {
+        html +=
+          '<div class="bm-card">' +
+          '  <div class="bm-card-top">' +
+          '    <a class="bm-src" href="' + escHtml(item.epUrl) + '">' + escHtml(item.epLabel) + "</a>" +
+          '    <button type="button" class="bm-del" data-bm-del="' + escHtml(item.id) + '">删除</button>' +
+          "  </div>" +
+          '  <p class="bm-quote">“' + escHtml(item.quote) + '”</p>' +
+          (item.note ? '<div class="bm-note">批注：' + escHtml(item.note) + "</div>" : "") +
+          '  <div class="bm-time">' + escHtml(item.createdAt) + "</div>" +
+          "</div>";
+      });
+      listEl.innerHTML = html;
+      listEl.querySelectorAll("[data-bm-del]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-bm-del");
+          saveBookmarks(loadBookmarks().filter(function (x) { return x.id !== id; }));
+        });
+      });
+    }
+
+    function openDrawer() {
+      renderDrawer();
+      if (drawer) {
+        drawer.classList.add("open");
+        drawer.setAttribute("aria-hidden", "false");
+      }
+      if (backdrop) {
+        backdrop.classList.add("open");
+        backdrop.setAttribute("aria-hidden", "false");
+      }
+    }
+
+    function closeDrawer() {
+      if (drawer) {
+        drawer.classList.remove("open");
+        drawer.setAttribute("aria-hidden", "true");
+      }
+      if (backdrop) {
+        backdrop.classList.remove("open");
+        backdrop.setAttribute("aria-hidden", "true");
+      }
+    }
+
+    function openNoteModal(quoteText) {
+      if (!noteModal) return;
+      noteQuoteIn.value = quoteText || "";
+      noteCommentIn.value = "";
+      noteModal.classList.add("open");
+      noteModal.setAttribute("aria-hidden", "false");
+      setTimeout(function () {
+        if (quoteText) noteCommentIn.focus(); else noteQuoteIn.focus();
+      }, 30);
+    }
+
+    function closeNoteModal() {
+      if (!noteModal) return;
+      noteModal.classList.remove("open");
+      noteModal.setAttribute("aria-hidden", "true");
+    }
+
+    document.querySelectorAll("[data-open-bookmarks]").forEach(function (btn) {
+      btn.addEventListener("click", openDrawer);
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+    if (backdrop) backdrop.addEventListener("click", closeDrawer);
+
+    document.querySelectorAll("[data-quick-note]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openNoteModal("");
+      });
+    });
+
+    if (noteClose) noteClose.addEventListener("click", closeNoteModal);
+    if (noteCancel) noteCancel.addEventListener("click", closeNoteModal);
+    if (noteModal) noteModal.addEventListener("click", function (e) {
+      if (e.target === noteModal) closeNoteModal();
+    });
+
+    if (noteSave) {
+      noteSave.addEventListener("click", function () {
+        var q = (noteQuoteIn.value || "").trim();
+        var n = (noteCommentIn.value || "").trim();
+        if (!q) {
+          noteQuoteIn.focus();
+          return;
+        }
+        var now = new Date();
+        var ts = now.getFullYear() + "-" +
+          String(now.getMonth() + 1).padStart(2, "0") + "-" +
+          String(now.getDate()).padStart(2, "0") + " " +
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0");
+        var arr = loadBookmarks();
+        arr.unshift({
+          id: "bm_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          epLabel: currentEpLabel,
+          epUrl: currentEpUrl,
+          quote: q.slice(0, 600),
+          note: n.slice(0, 400),
+          createdAt: ts
+        });
+        saveBookmarks(arr);
+        closeNoteModal();
+        openDrawer();
+      });
+    }
+
+    // Add quick-clip button to every blockquote in article
+    var articleBody = document.getElementById("articleBody");
+    if (articleBody) {
+      articleBody.querySelectorAll("blockquote").forEach(function (bq) {
+        var txt = (bq.textContent || "").trim();
+        if (txt.length < 10) return;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bq-clip-btn";
+        btn.textContent = "＋ 摘录金句";
+        btn.addEventListener("click", function () {
+          openNoteModal(txt);
+        });
+        bq.appendChild(btn);
+      });
+
+      // Floating text-selection clipper
+      function hideSelectionPop() {
+        if (selPop) {
+          selPop.classList.remove("visible");
+          selPop.setAttribute("aria-hidden", "true");
+        }
+      }
+
+      document.addEventListener("mouseup", function () {
+        if (!selPop) return;
+        var sel = window.getSelection ? window.getSelection() : null;
+        if (!sel || sel.isCollapsed) {
+          hideSelectionPop();
+          return;
+        }
+        var txt = sel.toString().trim();
+        if (txt.length < 8 || !articleBody.contains(sel.anchorNode)) {
+          hideSelectionPop();
+          return;
+        }
+        pendingQuote = txt.slice(0, 600);
+        var rect = sel.getRangeAt(0).getBoundingClientRect();
+        var top = Math.max(12, rect.top - 42);
+        var left = Math.min(window.innerWidth - 150, Math.max(12, rect.left + rect.width / 2 - 64));
+        selPop.style.top = top + "px";
+        selPop.style.left = left + "px";
+        selPop.classList.add("visible");
+        selPop.setAttribute("aria-hidden", "false");
+      });
+
+      if (selPop) {
+        selPop.addEventListener("mousedown", function (e) { e.preventDefault(); });
+        selPop.addEventListener("click", function () {
+          hideSelectionPop();
+          if (pendingQuote) openNoteModal(pendingQuote);
+        });
+      }
+      window.addEventListener("scroll", hideSelectionPop, { passive: true });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        var md = buildMarkdown(loadBookmarks());
+        copyText(md, function () {
+          var old = copyBtn.textContent;
+          copyBtn.textContent = "✓ 已复制 Markdown";
+          setTimeout(function () { copyBtn.textContent = old; }, 2000);
+        });
+      });
+    }
+
+    if (dlBtn) {
+      dlBtn.addEventListener("click", function () {
+        var md = buildMarkdown(loadBookmarks());
+        var blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "tokeru-reading-notes.md";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        if (!loadBookmarks().length) return;
+        if (window.confirm("确定清空所有本地保存的书签与笔记吗？")) {
+          saveBookmarks([]);
+        }
+      });
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        closeDrawer();
+        closeNoteModal();
+      }
+    });
+
+    renderDrawer();
+  }
+
+  /* =========================================================
+   * STATIC FULL-TEXT SEARCH MODAL (search_index.json + Ctrl/Cmd+K)
+   * ========================================================= */
+  function initSearch() {
+    var modal = document.getElementById("searchModal");
+    var input = document.getElementById("searchInput");
+    var meta = document.getElementById("searchMeta");
+    var resultsEl = document.getElementById("searchResults");
+    var closeBtn = document.getElementById("searchClose");
+    if (!modal || !input) return;
+
+    var indexCache = null;
+    var activeIdx = 0;
+    var lastHits = [];
+
+    function highlight(text, terms) {
+      var safe = escHtml(text);
+      terms.forEach(function (t) {
+        if (!t) return;
+        var pat = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        safe = safe.replace(new RegExp("(" + pat + ")", "gi"), "<mark>$1</mark>");
+      });
+      return safe;
+    }
+
+    function makeSnippet(text, terms) {
+      if (!text) return "";
+      var low = text.toLowerCase();
+      var pos = -1;
+      for (var i = 0; i < terms.length; i++) {
+        var idx = low.indexOf(terms[i].toLowerCase());
+        if (idx !== -1 && (pos === -1 || idx < pos)) pos = idx;
+      }
+      var start = pos > 40 ? pos - 38 : 0;
+      var slice = text.slice(start, start + 150);
+      return (start > 0 ? "…" : "") + highlight(slice, terms) + (start + 150 < text.length ? "…" : "");
+    }
+
+    function ensureIndex(cb) {
+      if (indexCache) return cb(indexCache);
+      meta.textContent = "正在加载全站索引...";
+      fetch("./search_index.json")
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          indexCache = data && Array.isArray(data.entries) ? data.entries : [];
+          cb(indexCache);
+        })
+        .catch(function () {
+          meta.textContent = "本地直接双击文件可能限制索引加载，请在站点地址或本地 HTTP 服务中打开以使用全文搜索。";
+        });
+    }
+
+    function runQuery() {
+      var q = (input.value || "").trim();
+      ensureIndex(function (entries) {
+        if (!q) {
+          lastHits = entries.slice(0, 8);
+          meta.textContent = "已索引 " + entries.length + " 个章节与作战室切片 · 试试搜索“赤平制纸”“可转债”“水原一平”“华克山庄”";
+          renderHits(lastHits, []);
+          return;
+        }
+        var terms = q.split(/\s+/).filter(Boolean);
+        var scored = [];
+        entries.forEach(function (item) {
+          var hayTitle = (item.title + " " + item.heading + " " + item.badge).toLowerCase();
+          var hayText = (item.text || "").toLowerCase();
+          var score = 0;
+          var matchedAll = true;
+          for (var i = 0; i < terms.length; i++) {
+            var t = terms[i].toLowerCase();
+            var inTitle = hayTitle.indexOf(t) !== -1;
+            var inText = hayText.indexOf(t) !== -1;
+            if (!inTitle && !inText) {
+              matchedAll = false;
+              break;
+            }
+            if (inTitle) score += 8;
+            if (inText) score += 3;
+          }
+          if (matchedAll && score > 0) scored.push({ item: item, score: score });
+        });
+        scored.sort(function (a, b) { return b.score - a.score; });
+        lastHits = scored.slice(0, 24).map(function (x) { return x.item; });
+        activeIdx = 0;
+        meta.textContent = "找到 " + scored.length + " 处相关匹配" + (scored.length > 24 ? "（展示前 24 条）" : "");
+        renderHits(lastHits, terms);
+      });
+    }
+
+    function renderHits(list, terms) {
+      if (!list.length) {
+        resultsEl.innerHTML = '<div style="padding:28px;text-align:center;color:var(--muted);font-size:14px;">没有找到匹配内容，换个关键词试试。</div>';
+        return;
+      }
+      var html = "";
+      list.forEach(function (it, idx) {
+        html +=
+          '<a class="search-item' + (idx === activeIdx ? " active" : "") + '" href="' + escHtml(it.url) + '" data-sidx="' + idx + '">' +
+          '  <div class="search-item-top">' +
+          '    <span class="search-badge">' + escHtml(it.badge) + "</span>" +
+          '    <span class="search-item-title">' + highlight(it.title, terms) + "</span>" +
+          "  </div>" +
+          '  <div class="search-item-sub">' + escHtml(it.volume) + " · " + highlight(it.heading, terms) + "</div>" +
+          '  <div class="search-item-snip">' + makeSnippet(it.text, terms) + "</div>" +
+          "</a>";
+      });
+      resultsEl.innerHTML = html;
+      resultsEl.querySelectorAll(".search-item").forEach(function (a) {
+        a.addEventListener("click", closeModal);
+      });
+    }
+
+    function openModal() {
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      setTimeout(function () { input.focus(); input.select(); }, 20);
+      runQuery();
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    document.querySelectorAll("[data-open-search]").forEach(function (btn) {
+      btn.addEventListener("click", openModal);
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal) closeModal();
+    });
+    input.addEventListener("input", runQuery);
+
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (modal.classList.contains("open")) closeModal(); else openModal();
+        return;
+      }
+      if (!modal.classList.contains("open")) return;
+      if (e.key === "Escape") {
+        closeModal();
+      } else if (e.key === "ArrowDown" && lastHits.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % lastHits.length;
+        syncActive();
+      } else if (e.key === "ArrowUp" && lastHits.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + lastHits.length) % lastHits.length;
+        syncActive();
+      } else if (e.key === "Enter" && lastHits[activeIdx]) {
+        e.preventDefault();
+        window.location.href = lastHits[activeIdx].url;
+      }
+    });
+
+    function syncActive() {
+      resultsEl.querySelectorAll(".search-item").forEach(function (el, idx) {
+        el.classList.toggle("active", idx === activeIdx);
+        if (idx === activeIdx) el.scrollIntoView({ block: "nearest" });
+      });
+    }
+  }
+
+  /* =========================================================
+   * WAR ROOM DASHBOARD (docs/dashboard.html)
+   * ========================================================= */
+  function initDashboard() {
+    var root = document.getElementById("dashboard-app");
+    if (!root) return;
+
+    var chars = [
+      {
+        id: "mototaka", name: "井川意高", short: "井川意高", role: "核心当事人 · 大王制纸前会长",
+        x: 340, y: 215, r: 34, color: "#b33a2b",
+        money: "累计拆借 106.8 亿日元（=1.335 亿美元=9.08 亿人民币）；起诉 55.3 亿日元（=6912.5 万美元=4.70 亿人民币）",
+        turn: "东大法学部毕业，亲手带队打赢 900 亿赤字翻身仗；却在 16 个月内把 7 家子公司拖进澳门与新加坡牌桌，获实刑 4 年，出狱后华克山庄 30 天燃尽执念，最终转战自媒体。",
+        relations: "井川髙雄（父子高压）、佐光正义（权力反噬）、澳门叠码仔 K 氏（信贷通道）、堀江贵文（长野狱友）",
+        eps: [
+          { label: "EP 01 · 新加坡 48 小时", url: "ep01.html" },
+          { label: "EP 07 · 106.8 亿账本", url: "ep07.html" },
+          { label: "EP 14 · 华克山庄 30 天", url: "ep14.html" },
+          { label: "EP 22 · 自媒体下半场", url: "ep22.html" }
+        ]
+      },
+      {
+        id: "takao", name: "井川髙雄", short: "井川髙雄", role: "父亲 · 创业二代掌门",
+        x: 170, y: 92, r: 26, color: "#b45309",
+        money: "家族抵股还债约 29 亿日元（=3625 万美元=2.47 亿人民币），另筹措现金合计偿还 47.5 亿日元",
+        turn: "大王制纸长期最高实权者。铁腕家风塑造了儿子的高压紧绷，也留下“家族一声令下、内控形同虚设”的公司文化；事发后被迫让出三代经营权。",
+        relations: "井川意高（父子）、井川俊高（兄弟派系）、北越纪州制纸（股权出售对手方）",
+        eps: [
+          { label: "EP 03 · 爱媛铁腕家风", url: "ep03.html" },
+          { label: "EP 04 · 翻身仗与接班", url: "ep04.html" },
+          { label: "EP 15 · 股权裂变", url: "ep15.html" }
+        ]
+      },
+      {
+        id: "toshitaka", name: "井川俊高", short: "井川俊高", role: "叔父 · 大王制纸前社长",
+        x: 110, y: 230, r: 24, color: "#9a3412",
+        money: "家族派系持股分散，为北越收购超 20% 股份打开缺口",
+        turn: "与兄长髙雄围绕经营权和接班人长期存在分歧。家族内部裂痕让外部资本和职业经理人各自找到借力点，彻底改写公司归属。",
+        relations: "井川髙雄（兄弟博弈）、井川意高（叔侄）、佐光正义（管理层改组）",
+        eps: [
+          { label: "EP 03 · 家族权力格局", url: "ep03.html" },
+          { label: "EP 15 · 十年商战序幕", url: "ep15.html" },
+          { label: "EP 16 · 可转债攻防", url: "ep16.html" }
+        ]
+      },
+      {
+        id: "sako", name: "佐光正义", short: "佐光正义", role: "继任社长 · 职业经理人派",
+        x: 525, y: 100, r: 26, color: "#15803d",
+        money: "主导发行 300 亿日元（=3.75 亿美元=25.5 亿人民币）可转债，精准击穿北越 20% 红线",
+        turn: "井川辞职后接手残局，一方面配合调查切割创始家族，另一方面在资本市场上与北越打响十年攻防战，把大王制纸彻底改造成无实控家族的现代上市公司。",
+        relations: "井川意高（继任与切割）、北越纪州制纸（商战死敌）",
+        eps: [
+          { label: "EP 08 · 内控重建", url: "ep08.html" },
+          { label: "EP 15 · 去家族化路线", url: "ep15.html" },
+          { label: "EP 16 · 300 亿可转债", url: "ep16.html" },
+          { label: "EP 17 · 股权清洗终局", url: "ep17.html" }
+        ]
+      },
+      {
+        id: "hokuetsu", name: "北越纪州制纸", short: "北越纪州", role: "战略股东 · 十年商战对手",
+        x: 585, y: 240, r: 26, color: "#1d4ed8",
+        money: "斥资承接井川家族股份一度持股超 21%，受 300 亿可转债稀释后跌穿 20% 权益法红线",
+        turn: "本想借井川丑闻抄底大王制纸、推动日本制纸业大合并，却遭遇管理层强硬反击，在股东大会与金融工程博弈中陷入长达十年的股权僵局。",
+        relations: "井川髙雄（受让家族股）、佐光正义（可转债稀释博弈）",
+        eps: [
+          { label: "EP 15 · 门口的野蛮人", url: "ep15.html" },
+          { label: "EP 16 · 20% 权益法红线", url: "ep16.html" },
+          { label: "EP 17 · 十年僵局收尾", url: "ep17.html" }
+        ]
+      },
+      {
+        id: "junket_k", name: "澳门叠码仔 K 氏", short: "叠码仔 K 氏", role: "贵宾厅中介 · 信用放水推手",
+        x: 180, y: 365, r: 24, color: "#7e22ce",
+        money: "单次电话即可调度数亿日元级泥码授信，让筹码彻底脱离银行卡痛感",
+        turn: "以顶级私人服务和无上限信用授信将井川引入澳门贵宾厅核心圈，把赌局从“带多少玩多少”改写为“先赊筹码、回东京再填窟窿”的无底洞。",
+        relations: "井川意高（贵宾厅信用绑架）",
+        eps: [
+          { label: "EP 02 · 澳门叠码与魔法时刻", url: "ep02.html" },
+          { label: "EP 06 · 阈值爬升", url: "ep06.html" },
+          { label: "EP 07 · 跨境填洞", url: "ep07.html" }
+        ]
+      },
+      {
+        id: "horie", name: "堀江贵文", short: "堀江贵文", role: "长野狱友 · 互联网风云人物",
+        x: 345, y: 390, r: 23, color: "#0f766e",
+        money: "因活力门事件入狱，与井川同处长野刑务所，出狱后共同成为日本自媒体顶流话题人物",
+        turn: "在铁窗里与井川意高近距离交流，成为观察日本检方特搜制度、监狱改造日常与前商业精英重返舆论场的关键见证者。",
+        relations: "井川意高（长野刑务所狱友与出狱对谈）",
+        eps: [
+          { label: "EP 10 · 庭审与入狱", url: "ep10.html" },
+          { label: "EP 11 · 长野刑务所日常", url: "ep11.html" },
+          { label: "EP 21 · 出狱后的舆论场", url: "ep21.html" }
+        ]
+      },
+      {
+        id: "mizuhara", name: "水原一平", short: "水原一平", role: "跨时代对照 · 大谷翔平前翻译",
+        x: 520, y: 372, r: 24, color: "#be123c",
+        money: "挪用约 1,700 万美元（按全书基准折算约 13.6 亿日元 / 1.156 亿人民币），判处联邦监禁 57 个月",
+        turn: "2024 年爆发的跨国镜像案：同样依托单一信任黑箱与庄家赊账信用，在体育博彩中越陷越深，印证失控机制跨越国界与阶层。",
+        relations: "井川意高（跨时代心理学与风控镜像对照）",
+        eps: [
+          { label: "EP 19 · 全球精英失控图谱", url: "ep19.html" },
+          { label: "EP 20 · 四大爆仓案对照", url: "ep20.html" }
+        ]
+      }
+    ];
+
+    var edges = [
+      { from: "mototaka", to: "takao", label: "父子/接班" },
+      { from: "mototaka", to: "toshitaka", label: "叔侄/派系" },
+      { from: "takao", to: "toshitaka", label: "家族裂痕" },
+      { from: "mototaka", to: "sako", label: "辞职/去家族化" },
+      { from: "sako", to: "hokuetsu", label: "300亿可转债攻防" },
+      { from: "takao", to: "hokuetsu", label: "家族股权转让" },
+      { from: "mototaka", to: "junket_k", label: "贵宾厅赊账信贷" },
+      { from: "mototaka", to: "horie", label: "长野狱友" },
+      { from: "mototaka", to: "mizuhara", label: "跨时代对照" }
+    ];
+
+    var selectedChar = "mototaka";
+    var svgWrap = document.getElementById("warNetworkSvgWrap");
+    var pillsWrap = document.getElementById("warNetworkPills");
+    var dossierEl = document.getElementById("warCharDossier");
+
+    function renderNetwork() {
+      var byId = {};
+      chars.forEach(function (c) { byId[c.id] = c; });
+
+      var svgParts = ['<svg viewBox="0 0 680 450" role="img" aria-label="大王制纸案 8 位核心人物与机构关系图谱">'];
+      edges.forEach(function (e) {
+        var a = byId[e.from], b = byId[e.to];
+        var active = e.from === selectedChar || e.to === selectedChar;
+        var cls = "net-edge" + (active ? " active" : " dim");
+        var mx = (a.x + b.x) / 2;
+        var my = (a.y + b.y) / 2 - 6;
+        svgParts.push('<line class="' + cls + '" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"></line>');
+        if (active) {
+          svgParts.push('<text class="net-edge-lbl" x="' + mx + '" y="' + my + '">' + escHtml(e.label) + "</text>");
+        }
+      });
+
+      chars.forEach(function (c) {
+        var sel = c.id === selectedChar;
+        svgParts.push(
+          '<g class="net-node' + (sel ? " selected" : "") + '" data-char="' + c.id + '" tabindex="0" role="button" aria-label="查看' + escHtml(c.name) + '">' +
+          '  <circle cx="' + c.x + '" cy="' + c.y + '" r="' + c.r + '" fill="' + c.color + '" stroke="' + (sel ? "#fbbf24" : "#ffffff") + '" stroke-width="' + (sel ? 3.5 : 2) + '"></circle>' +
+          '  <text x="' + c.x + '" y="' + (c.y + 4) + '" fill="#ffffff">' + escHtml(c.short) + "</text>" +
+          "</g>"
+        );
+      });
+      svgParts.push("</svg>");
+      svgWrap.innerHTML = svgParts.join("");
+
+      pillsWrap.innerHTML = chars.map(function (c) {
+        return '<button type="button" class="sb-btn' + (c.id === selectedChar ? " active" : "") + '" data-char="' + c.id + '">' + escHtml(c.name) + "</button>";
+      }).join("");
+
+      root.querySelectorAll("[data-char]").forEach(function (el) {
+        el.addEventListener("click", function () {
+          selectedChar = el.getAttribute("data-char");
+          renderNetwork();
+        });
+      });
+
+      var cur = byId[selectedChar];
+      dossierEl.innerHTML =
+        '<div class="dossier-head">' +
+        '  <h3 class="dossier-name">' + escHtml(cur.name) + "</h3>" +
+        '  <span class="dossier-role">' + escHtml(cur.role) + "</span>" +
+        "</div>" +
+        '<div class="dossier-block"><div class="dossier-block-k">关键资金与数据档案</div>' + escHtml(cur.money) + "</div>" +
+        '<div class="dossier-block"><div class="dossier-block-k">命运转折与关键作用</div>' + escHtml(cur.turn) + "</div>" +
+        '<div class="dossier-block"><div class="dossier-block-k">核心关系网</div>' + escHtml(cur.relations) + "</div>" +
+        '<div class="dossier-block-k" style="margin-top:14px;">直达主要出场集数</div>' +
+        '<div class="dossier-eps">' +
+        cur.eps.map(function (ep) {
+          return '<a class="ep-jump-chip" href="' + escHtml(ep.url) + '">' + escHtml(ep.label) + " →</a>";
+        }).join("") +
+        "</div>";
+    }
+
+    /* Module 2: 2010-2026 Timeline */
+    var timelineData = [
+      { date: "2010.05", cat: "casino", catLabel: "🎰 牌桌赌局", title: "澳门与新加坡贵宾厅首笔子公司资金入场", desc: "2010 年 5 月 12 日，首笔违规拆借落地。叠码授信叠加连赢“魔法时刻”，让筹码迅速脱离现金痛感。", money: "首阶段单笔突破数亿日元", ep: "ep01.html", epLbl: "EP 01" },
+      { date: "2010.10", cat: "casino", catLabel: "🎰 牌桌赌局", title: "新加坡金沙 48 小时百亿豪赌", desc: "一度把筹码堆上 20 亿日元（=2500 万美元=1.70 亿人民币）峰值，随即大幅回撤，大脑参照点彻底锁死在最高点。", money: "峰值 20 亿日元（=2500 万美元=1.70 亿人民币）", ep: "ep01.html", epLbl: "EP 01" },
+      { date: "2011.03", cat: "casino", catLabel: "🎰 牌桌赌局", title: "震后抽血提速：向 7 家子公司密集打电话调款", desc: "仅凭会长口头指令，26 次无担保汇款穿过公司财务，部分经由家族关联公司“爱璐儿商工”迂回划转。", money: "累计滑向 106.8 亿日元（=1.335 亿美元=9.08 亿人民币）", ep: "ep07.html", epLbl: "EP 07" },
+      { date: "2011.09.07", cat: "justice", catLabel: "⚖️ 司法铁窗", title: "北海道赤平制纸出纳异常，全案引爆", desc: "9 月 6 日最后一笔汇款落地次日，赤平制纸财务汇报异常，大王制纸高层紧急成立特别调查委员会。", money: "未还残高 59.3 亿日元（=7412.5 万美元=5.04 亿人民币）", ep: "ep08.html", epLbl: "EP 08" },
+      { date: "2011.09.16", cat: "corporate", catLabel: "🏛️ 股权商战", title: "井川意高辞去会长职务，佐光正义接掌局势", desc: "辞任后公司启动全面自查，并由职业经理人团队主导“去家族化”治理改革。", money: "公司刑事告发额 85.8 亿日元（=1.073 亿美元=7.29 亿人民币）", ep: "ep09.html", epLbl: "EP 09" },
+      { date: "2011.11.22", cat: "justice", catLabel: "⚖️ 司法铁窗", title: "东京地检特搜部正式逮捕并提起公诉", desc: "以违反《公司法》（特别背任罪）正式起诉，成为当年震动东京资本市场的最大企业丑闻。", money: "起诉额 55.3 亿日元（=6912.5 万美元=4.70 亿人民币）", ep: "ep09.html", epLbl: "EP 09" },
+      { date: "2012.06", cat: "corporate", catLabel: "🏛️ 股权商战", title: "北越纪州制纸大举接盘井川家族持股", desc: "井川家族为清偿债务与套现出让股份，北越持股突破 20% 成为大王制纸第一大股东，引发十年控制权大战。", money: "持股跃升至约 21%（跨过权益法门槛）", ep: "ep15.html", epLbl: "EP 15" },
+      { date: "2012.10", cat: "justice", catLabel: "⚖️ 司法铁窗", title: "东京地方法院一审判处实刑 4 年", desc: "次年二审及最高裁维持原判，井川意高于 2013 年进入长野刑务所服刑，与堀江贵文成为狱友。", money: "最终实刑 4 年（未获缓刑）", ep: "ep10.html", epLbl: "EP 10" },
+      { date: "2013.11", cat: "media", catLabel: "📱 自媒体与对照", title: "自传《熔ける》出版大卖，引发社会热议", desc: "入狱前夕出版的赤裸自白迅速成为畅销书，把贵宾厅赌局细节与精英失控心理第一次摊在公众眼前。", money: "累计发行数十万册", ep: "ep11.html", epLbl: "EP 11" },
+      { date: "2015.09", cat: "corporate", catLabel: "🏛️ 股权商战", title: "大王制纸祭出 300 亿日元可转债稀释防线", desc: "佐光正义管理层发行大规模可转换公司债，精准将北越持股比例稀释至 20% 权益法红线以下。", money: "发债规模 300 亿日元（=3.75 亿美元=25.5 亿人民币）", ep: "ep16.html", epLbl: "EP 16" },
+      { date: "2016.12", cat: "justice", catLabel: "⚖️ 司法铁窗", title: "假释出狱，结束三年多铁窗生活", desc: "离开长野刑务所时立下远离牌桌的誓言，却很快直面“冷热共情鸿沟”的残酷考验。", money: "服刑约 3 年 2 个月", ep: "ep13.html", epLbl: "EP 13" },
+      { date: "2017–2018", cat: "casino", catLabel: "🎰 牌桌赌局", title: "首尔华克山庄 30 天复赌：3000 万 → 9 亿 → 归零", desc: "出狱后重返牌桌，4 天翻 30 倍站上 9 亿日元巅峰，随后 26 天回吐归零，终于在情绪彻底燃尽后告别赌场。", money: "3000 万日元 → 9 亿日元（=1125 万美元=7650 万人民币）→ 0", ep: "ep14.html", epLbl: "EP 14" },
+      { date: "2022.06", cat: "media", catLabel: "📱 自媒体与对照", title: "续篇《熔ける 再び》问世，复盘出狱与复赌", desc: "十年回望，坦白出狱后的二次坠落与家族彻底切割的余波，补齐前后十年的完整脉络。", money: "双册纪实完整拼图", ep: "ep17.html", epLbl: "EP 17" },
+      { date: "2023–2024", cat: "media", catLabel: "📱 自媒体与对照", title: "转战 YouTube 与 X，化身百万人气毒舌博主", desc: "以“百亿败家会长”的稀缺经历切入流量经济，高频输出犀利时评，完成从豪门继承人到流量网红的剧烈转身。", money: "多平台订阅与播放破亿级", ep: "ep22.html", epLbl: "EP 22" },
+      { date: "2024.03–2025", cat: "media", catLabel: "📱 自媒体与对照", title: "全球镜像：水原一平赌球案与比尔·黄宣判", desc: "大谷翔平前翻译挪用近 1700 万美元获刑 57 个月，Archegos 创始人比尔·黄获刑 18 年，为井川案写下跨国注脚。", money: "水原 1700 万美元 / Archegos 200 亿美元爆仓", ep: "ep20.html", epLbl: "EP 20" },
+      { date: "2025–2026", cat: "corporate", catLabel: "🏛️ 股权商战", title: "大王制纸彻底去家族化，普通人护身符沉淀", desc: "大王制纸走出十年股权纠葛；十五年全案留给普通读者的，不是猎奇谈资，而是 6 道可执行的防失控硬规矩。", money: "三代祖业终章与 6 道防线", ep: "ep24.html", epLbl: "EP 24" }
+    ];
+
+    var activeCat = "all";
+    var tlList = document.getElementById("warTimelineList");
+    var tlCount = document.getElementById("warTimelineCount");
+
+    function renderTimeline() {
+      var filtered = activeCat === "all"
+        ? timelineData
+        : timelineData.filter(function (x) { return x.cat === activeCat; });
+      tlCount.textContent = "显示 " + filtered.length + " / " + timelineData.length + " 个节点";
+      tlList.innerHTML = filtered.map(function (it) {
+        return (
+          '<div class="tl-item">' +
+          '  <div class="tl-top">' +
+          '    <span class="tl-date">' + escHtml(it.date) + "</span>" +
+          '    <span class="tl-cat">' + escHtml(it.catLabel) + "</span>" +
+          "  </div>" +
+          '  <h3 class="tl-title">' + escHtml(it.title) + "</h3>" +
+          '  <p class="tl-desc">' + escHtml(it.desc) + "</p>" +
+          '  <div class="tl-foot">' +
+          '    <span class="tl-money">' + escHtml(it.money) + "</span>" +
+          '    <a class="read-more" href="' + escHtml(it.ep) + '">前往 ' + escHtml(it.epLbl) + " →</a>" +
+          "  </div>" +
+          "</div>"
+        );
+      }).join("");
+    }
+
+    root.querySelectorAll("[data-tl-cat]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeCat = btn.getAttribute("data-tl-cat");
+        root.querySelectorAll("[data-tl-cat]").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        renderTimeline();
+      });
+    });
+
+    /* Module 3: 7 Statutory Subsidiaries Fund Flow */
+    var flowMount = document.getElementById("warFlowMount");
+    var subsFlow = [
+      { name: "爱璐儿纸业科技（エリエールペーパーテック）", amt: 27.5, note: "7 家中拆借额最高，单家占比超四分之一。" },
+      { name: "大王纸品加工（ダイオーペーパーコンバーティング）", amt: 24.5, note: "井川年轻时亲手打赢的纸尿裤拳头业务，最终沦为最大提款机之一。" },
+      { name: "大宫制纸（大宮製紙）", amt: 22.8, note: "前 3 家子公司合计被抽走 74.8 亿日元，占 106.8 亿总额的 70.0%。" },
+      { name: "磐城大王制纸（いわき大王製紙）", amt: 22.5, note: "部分款项经由关联公司“爱璐儿商工”迂回划转以规避核查。" },
+      { name: "爱璐儿特克赛尔（エリエールテクセル）", amt: 5.5, note: "特种纸子公司同样一通电话即放款，内控完全失灵。" },
+      { name: "赤平制纸（赤平製紙）", amt: 3.0, note: "2011 年 9 月 7 日最先上报出纳异常，成为全案引爆点。" },
+      { name: "富士纸业供应（富士ペーパーサプライ）", amt: 1.0, note: "拆借额最小，但 7 家精确加总恰好为 106.8 亿日元。" }
+    ];
+    var selFlowIdx = 0;
+
+    function renderFlow() {
+      var barsHtml = subsFlow.map(function (s, idx) {
+        var pct = (s.amt / 106.8) * 100;
+        var w = (s.amt / 27.5) * 100;
+        return (
+          '<button type="button" class="sb-ledger-item' + (idx === selFlowIdx ? " selected" : "") + '" data-flow-idx="' + idx + '">' +
+          '  <div class="sb-ledger-top"><span>' + (idx + 1) + ". " + escHtml(s.name) + '</span><span style="color:var(--accent);">' + fmt(s.amt, 1) + " 亿日元（" + fmt(pct, 1) + "%）</span></div>" +
+          '  <div class="sb-track" style="height:8px;margin-bottom:5px;"><div class="sb-fill" style="width:' + w.toFixed(1) + '%;background:' + (idx === 5 ? "var(--amber)" : "var(--accent)") + ';"></div></div>' +
+          '  <div style="font-size:12px;color:var(--muted);">' + triFromOku(s.amt) + "</div>" +
+          "</button>"
+        );
+      }).join("");
+
+      var cur = subsFlow[selFlowIdx];
+      flowMount.innerHTML =
+        '<div class="sb-kpi-grid">' +
+        '  <div class="sb-kpi"><div class="sb-kpi-k">① 26 次累计违规拆借</div><div class="sb-kpi-v">106.8 亿日元</div><div class="sb-kpi-sub">=1.335 亿美元=9.08 亿人民币</div></div>' +
+        '  <div class="sb-kpi"><div class="sb-kpi-k">② 大王制纸刑事告发额</div><div class="sb-kpi-v">85.8 亿日元</div><div class="sb-kpi-sub">=1.073 亿美元=7.29 亿人民币</div></div>' +
+        '  <div class="sb-kpi"><div class="sb-kpi-k">③ 事发确认未还残高</div><div class="sb-kpi-v">59.3 亿日元</div><div class="sb-kpi-sub">已还 47.5 亿（含 29 亿抵股）</div></div>' +
+        '  <div class="sb-kpi"><div class="sb-kpi-k">④ 特搜部正式起诉额</div><div class="sb-kpi-v">55.3 亿日元</div><div class="sb-kpi-sub">=6912.5 万美元=4.70 亿人民币</div></div>' +
+        "</div>" +
+        '<div class="sb-ledger-list">' + barsHtml + "</div>" +
+        '<div class="sb-note"><strong>' + escHtml(cur.name) + "：</strong>" + triFromOku(cur.amt) + "（占比 " + fmt((cur.amt / 106.8) * 100, 1) + "%）。" + escHtml(cur.note) + "</div>";
+
+      flowMount.querySelectorAll("[data-flow-idx]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selFlowIdx = Number(btn.getAttribute("data-flow-idx"));
+          renderFlow();
+        });
+      });
+    }
+
+    renderNetwork();
+    renderTimeline();
+    renderFlow();
+  }
+
+  /* =========================================================
+   * 12 INTERACTIVE READING EXPERIMENTS
+   * ========================================================= */
+
+  /* 1. EP01: 筹码脱敏与参照点锁定模拟器 */
   function initEp01(el) {
     el.innerHTML =
       '<div class="sb-btn-row">' +
       '  <button type="button" class="sb-btn active" data-p="20,0">刚赢到 20 亿</button>' +
       '  <button type="button" class="sb-btn" data-p="20,40">回吐四成（剩 12 亿）</button>' +
       '  <button type="button" class="sb-btn" data-p="20,85">跌回本金边缘（剩 3 亿）</button>' +
-      '</div>' +
+      "</div>" +
       '<div class="sb-grid">' +
       '  <div class="sb-box">' +
       '    <div class="sb-label"><span>曾摸到的赢钱峰值</span><span class="sb-val" id="ep01PeakLbl">20 亿日元</span></div>' +
       '    <input class="sb-range" id="ep01Peak" type="range" min="2" max="40" step="1" value="20">' +
-      '  </div>' +
+      "  </div>" +
       '  <div class="sb-box">' +
       '    <div class="sb-label"><span>从峰值回撤幅度</span><span class="sb-val" id="ep01DropLbl">0%</span></div>' +
       '    <input class="sb-range" id="ep01Drop" type="range" min="0" max="95" step="5" value="0">' +
-      '  </div>' +
-      '</div>' +
+      "  </div>" +
+      "</div>" +
       '<div class="sb-kpi-grid">' +
       '  <div class="sb-kpi"><div class="sb-kpi-k">手里实剩筹码</div><div class="sb-kpi-v" id="ep01Now">-</div><div class="sb-kpi-sub" id="ep01NowFx"></div></div>' +
       '  <div class="sb-kpi"><div class="sb-kpi-k">大脑记账的“亏损”</div><div class="sb-kpi-v" id="ep01Loss">-</div><div class="sb-kpi-sub" id="ep01LossFx"></div></div>' +
       '  <div class="sb-kpi"><div class="sb-kpi-k">追损加倍冲动</div><div class="sb-kpi-v" id="ep01Urge">-</div><div class="sb-kpi-sub" id="ep01Mult"></div></div>' +
-      '</div>' +
+      "</div>" +
       '<div class="sb-meter-row">' +
       '  <div class="sb-meter-head"><span>筹码脱敏与“赢回最高点”执念</span><span id="ep01Pct">12%</span></div>' +
       '  <div class="sb-track"><div class="sb-fill" id="ep01Bar" style="width:12%"></div></div>' +
-      '</div>' +
+      "</div>" +
       '<div class="sb-note" id="ep01Note"></div>';
 
     var peakIn = el.querySelector("#ep01Peak");
@@ -140,7 +1118,7 @@
     render();
   }
 
-  /* 2. EP02: “魔法时刻”与大数吞噬实验台 */
+  /* 2. EP02: “魔法时刻”与大数吞噬 500 把实验台 */
   function initEp02(el) {
     el.innerHTML =
       '<div class="sb-btn-row">' +
@@ -148,18 +1126,18 @@
       '  <button type="button" class="sb-btn" data-run="100">连打 100 把</button>' +
       '  <button type="button" class="sb-btn" data-run="500">连打 500 把</button>' +
       '  <button type="button" class="sb-btn" id="ep02Reset">重置清零</button>' +
-      '</div>' +
+      "</div>" +
       '<div class="sb-canvas-wrap"><canvas class="sb-canvas" id="ep02Canvas"></canvas></div>' +
       '<div class="sb-kpi-grid">' +
       '  <div class="sb-kpi"><div class="sb-kpi-k">累计局数</div><div class="sb-kpi-v" id="ep02Hands">0 把</div></div>' +
-      '  <div class="sb-kpi"><div class="sb-kpi-k">途中最高盈利（魔法时刻）</div><div class="sb-kpi-v" id="ep02Peak">+0 万日元</div></div>' +
-      '  <div class="sb-kpi"><div class="sb-kpi-k">当前净盈亏（每把 1000 万）</div><div class="sb-kpi-v" id="ep02Now">0 万日元</div></div>' +
-      '</div>' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">途中最高盈利（魔法时刻）</div><div class="sb-kpi-v" id="ep02Peak">+0 亿日元</div></div>' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">当前净盈亏（每把 1000 万）</div><div class="sb-kpi-v" id="ep02Now">0 亿日元</div></div>' +
+      "</div>" +
       '<div class="sb-note" id="ep02Note">点击上方按钮，按百家乐真实庄家概率（胜 45.86% 扣 5% 水、负 44.62%、和 9.52%，长期庄家优势 1.06%）模拟实战曲线。</div>';
 
     var canvas = el.querySelector("#ep02Canvas");
     var history = [0];
-    var stakeWan = 1000; // 每把 1000 万日元
+    var stakeWan = 1000;
 
     function stepOnce() {
       var r = Math.random();
@@ -188,14 +1166,9 @@
       maxV += span * 0.12;
       minV -= span * 0.12;
 
-      function sx(idx) {
-        return pad.l + (n <= 1 ? 0 : (idx / (n - 1)) * (w - pad.l - pad.r));
-      }
-      function sy(val) {
-        return pad.t + ((maxV - val) / (maxV - minV)) * (h - pad.t - pad.b);
-      }
+      function sx(idx) { return pad.l + (n <= 1 ? 0 : (idx / (n - 1)) * (w - pad.l - pad.r)); }
+      function sy(val) { return pad.t + ((maxV - val) / (maxV - minV)) * (h - pad.t - pad.b); }
 
-      // Grid & zero line
       ctx.strokeStyle = col.grid;
       ctx.lineWidth = 1;
       for (var g = 0; g <= 4; g++) {
@@ -207,7 +1180,6 @@
       ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(w - pad.r, y0); ctx.stroke();
 
-      // Expected drift line (-1.06% per hand)
       ctx.save();
       ctx.setLineDash([5, 5]);
       ctx.strokeStyle = col.amber;
@@ -218,7 +1190,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Actual path
       ctx.strokeStyle = col.accent;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
@@ -228,7 +1199,6 @@
       }
       ctx.stroke();
 
-      // Peak dot
       if (peakV > 0) {
         ctx.fillStyle = col.emerald;
         ctx.beginPath();
@@ -236,7 +1206,6 @@
         ctx.fill();
       }
 
-      // Labels
       ctx.fillStyle = col.text;
       ctx.font = "11px sans-serif";
       ctx.fillText("0 基准", 6, Math.min(h - 30, Math.max(16, y0 + 4)));
@@ -278,7 +1247,7 @@
     draw();
   }
 
-  /* 3. EP05: 控制错觉小测试 */
+  /* 3. EP05: 控制错觉小测试（技能盘 vs 随机盘） */
   function initEp05(el) {
     var questions = [
       {
@@ -306,7 +1275,6 @@
         ]
       }
     ];
-
     var answers = [null, null, null];
 
     function render() {
@@ -350,35 +1318,34 @@
       var retry = el.querySelector("#ep05Retry");
       if (retry) retry.addEventListener("click", function () { answers = [null, null, null]; render(); });
     }
-
     render();
   }
 
-  /* 4. EP06: 多巴胺阈值爬升演示器 */
+  /* 4. EP06: 多巴胺阈值爬升与“想要/喜欢”剪刀差演示器 */
   function initEp06(el) {
     el.innerHTML =
       '<div class="sb-grid">' +
       '  <div class="sb-box">' +
       '    <div class="sb-label"><span>累计下注总流水</span><span class="sb-val" id="ep06VolLbl">1 亿日元</span></div>' +
       '    <input class="sb-range" id="ep06Vol" type="range" min="1" max="100" step="1" value="1">' +
-      '  </div>' +
+      "  </div>" +
       '  <div class="sb-box">' +
       '    <div class="sb-label"><span>大额刺激/连赢轮次</span><span class="sb-val" id="ep06StreakLbl">2 次</span></div>' +
       '    <input class="sb-range" id="ep06Streak" type="range" min="1" max="30" step="1" value="2">' +
-      '  </div>' +
-      '</div>' +
+      "  </div>" +
+      "</div>" +
       '<div class="sb-kpi-grid">' +
       '  <div class="sb-kpi"><div class="sb-kpi-k">重现首次心跳所需单把筹码</div><div class="sb-kpi-v" id="ep06Need">-</div><div class="sb-kpi-sub" id="ep06NeedFx"></div></div>' +
-      '  <div class="sb-kpi"><div class="sb-kpi-k">“想要”冲动 vs “快乐”实感剪刀差</div><div class="sb-kpi-v" id="ep06Gap">-</div><div class="sb-kpi-sub">差值越大，越停不下来</div></div>' +
-      '</div>' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">“想要”冲动 vs “喜欢”实感剪刀差</div><div class="sb-kpi-v" id="ep06Gap">-</div><div class="sb-kpi-sub">差值越大，越停不下来</div></div>' +
+      "</div>" +
       '<div class="sb-meter-row">' +
       '  <div class="sb-meter-head"><span>🔥 “想要”（追逐下注的渴求强度）</span><span id="ep06WantLbl">-</span></div>' +
       '  <div class="sb-track"><div class="sb-fill" id="ep06WantBar"></div></div>' +
-      '</div>' +
+      "</div>" +
       '<div class="sb-meter-row">' +
-      '  <div class="sb-meter-head"><span>🙂 “快乐”（赢钱瞬间的真实愉悦）</span><span id="ep06LikeLbl">-</span></div>' +
+      '  <div class="sb-meter-head"><span>🙂 “喜欢”（赢钱瞬间的真实愉悦）</span><span id="ep06LikeLbl">-</span></div>' +
       '  <div class="sb-track"><div class="sb-fill" id="ep06LikeBar"></div></div>' +
-      '</div>' +
+      "</div>" +
       '<div class="sb-note" id="ep06Note"></div>';
 
     var volIn = el.querySelector("#ep06Vol");
@@ -387,8 +1354,7 @@
     function render() {
       var vol = Number(volIn.value);
       var st = Number(stIn.value);
-      var baseWan = 10; // 初次 10 万日元心跳
-      var needWan = Math.round(baseWan * Math.pow(1.22, st) * (1 + vol * 0.28));
+      var needWan = Math.round(10 * Math.pow(1.22, st) * (1 + vol * 0.28));
       var cappedWan = Math.min(20000, needWan);
       var want = Math.min(98, Math.round(35 + st * 1.9 + vol * 0.25));
       var like = Math.max(12, Math.round(86 - st * 2.1 - vol * 0.35));
@@ -404,34 +1370,31 @@
       el.querySelector("#ep06LikeLbl").textContent = like + "%";
       var wb = el.querySelector("#ep06WantBar");
       var lb = el.querySelector("#ep06LikeBar");
-      wb.style.width = want + "%";
-      wb.style.background = "var(--accent)";
-      lb.style.width = like + "%";
-      lb.style.background = "var(--emerald)";
+      wb.style.width = want + "%"; wb.style.background = "var(--accent)";
+      lb.style.width = like + "%"; lb.style.background = "var(--emerald)";
 
       el.querySelector("#ep06Note").innerHTML =
         gap < 20
-          ? "<strong>早期蜜月期：</strong>小额筹码还能换来真切的兴奋，大脑里的“想要”和“快乐”基本同步。"
+          ? "<strong>早期蜜月期：</strong>小额筹码还能换来真切的兴奋，大脑里的“想要”和“喜欢”基本同步。"
           : "<strong>神经耐受与脱钩：</strong>同样是一把 100 万，已经激不起任何波澜。单把胃口被迫推到 <strong>" +
             (cappedWan >= 10000 ? fmt(cappedWan / 10000, 2) + " 亿日元" : cappedWan + " 万日元") +
             "</strong>——嘴上说不觉得快乐了，身体却比任何时候都更“想要”再押一把。";
     }
-
     volIn.addEventListener("input", render);
     stIn.addEventListener("input", render);
     render();
   }
 
-  /* 5. EP07: 7 家子公司 106.8 亿抽血交互账本 */
+  /* 5. EP07: 7 家法定子公司 106.8 亿抽血交互账本 */
   function initEp07(el) {
     var subs = [
-      { id: "s1", name: "エリエールペーパーテック（爱璐儿 PaperTech）", amt: 27.5, month: 4, note: "7 家子公司中被违规拆借额最高的一家，单独承担 27.5 亿日元。" },
-      { id: "s2", name: "ダイオーペーパーコンバーティング（纸尿裤加工）", amt: 24.5, month: 7, note: "井川年轻时亲手打赢对手的拳头业务，最终反被用来填赌洞。" },
-      { id: "s3", name: "大宮製紙（家庭用纸子公司）", amt: 22.8, month: 10, note: "前三家子公司合计抽走 74.8 亿日元，占 106.8 亿总额的 70.0%。" },
-      { id: "s4", name: "いわき大王製紙（福岛磐城·经爱璐儿商工迂回）", amt: 22.5, month: 12, note: "部分资金经家族关联公司“爱璐儿商工”迂回划转，规避常规审计。" },
-      { id: "s5", name: "エリエールテクセル（不干胶特种纸）", amt: 5.5, month: 14, note: "连体量较小的特种纸子公司也被直接打电话抽血，内控形同虚设。" },
-      { id: "s6", name: "赤平製紙（北海道·9月7日事发引爆点）", amt: 3.0, month: 16, note: "2011 年 9 月 6 日最后一笔落地后，次日赤平制纸出纳异常引爆全案。" },
-      { id: "s7", name: "富士ペーパーサプライ（家庭纸加工）", amt: 1.0, month: 15, note: "7 家中拆借额最小的一家；七项相加恰好等于 106.8 亿日元，分毫不差。" }
+      { id: "s1", name: "爱璐儿纸业科技（エリエールペーパーテック）", amt: 27.5, month: 4, note: "7 家法定子公司中被违规拆借额最高的一家，单独承担 27.5 亿日元。" },
+      { id: "s2", name: "大王纸品加工（ダイオーペーパーコンバーティング）", amt: 24.5, month: 7, note: "井川年轻时亲手打赢对手的拳头业务，最终反被用来填赌洞。" },
+      { id: "s3", name: "大宫制纸（大宮製紙）", amt: 22.8, month: 10, note: "前三家子公司合计抽走 74.8 亿日元，占 106.8 亿总额的 70.0%。" },
+      { id: "s4", name: "磐城大王制纸（いわき大王製紙·经爱璐儿商工迂回）", amt: 22.5, month: 12, note: "部分资金经家族关联公司“爱璐儿商工”迂回划转，规避常规审计。" },
+      { id: "s5", name: "爱璐儿特克赛尔（エリエールテクセル）", amt: 5.5, month: 14, note: "连体量较小的特种纸子公司也被直接打电话抽血，内控形同虚设。" },
+      { id: "s6", name: "赤平制纸（赤平製紙·9月7日事发引爆点）", amt: 3.0, month: 16, note: "2011 年 9 月 6 日最后一笔落地后，次日赤平制纸出纳异常引爆全案。" },
+      { id: "s7", name: "富士纸业供应（富士ペーパーサプライ）", amt: 1.0, month: 15, note: "7 家中拆借额最小的一家；七项相加恰好等于 106.8 亿日元，分毫不差。" }
     ];
     var months = [
       "2010.05", "2010.06", "2010.07", "2010.08", "2010.09", "2010.10",
@@ -444,7 +1407,7 @@
       '<div class="sb-box" style="margin-bottom:12px;">' +
       '  <div class="sb-label"><span>时间轴回放（2010.05.12 → 2011.09.06，共 26 次）</span><span class="sb-val" id="ep07DateLbl">截至 2011.09（全案引爆）</span></div>' +
       '  <input class="sb-range" id="ep07Time" type="range" min="1" max="16" step="1" value="16">' +
-      '</div>' +
+      "</div>" +
       '<div class="sb-btn-row" id="ep07Filters"></div>' +
       '<div class="sb-ledger-list" id="ep07List"></div>' +
       '<div class="sb-kpi-grid">' +
@@ -452,7 +1415,7 @@
       '  <div class="sb-kpi"><div class="sb-kpi-k">② 公司刑事告发额</div><div class="sb-kpi-v">85.8 亿日元</div><div class="sb-kpi-sub">=1.073 亿美元=7.29 亿人民币</div></div>' +
       '  <div class="sb-kpi"><div class="sb-kpi-k">③ 事发确认未还残高</div><div class="sb-kpi-v">59.3 亿日元</div><div class="sb-kpi-sub">已还 47.5 亿（含 29 亿抵股）</div></div>' +
       '  <div class="sb-kpi"><div class="sb-kpi-k">④ 特搜部正式起诉额</div><div class="sb-kpi-v">55.3 亿日元</div><div class="sb-kpi-sub">=6912.5 万美元=4.70 亿人民币</div></div>' +
-      '</div>' +
+      "</div>" +
       '<div class="sb-note" id="ep07Note"></div>';
 
     var timeIn = el.querySelector("#ep07Time");
@@ -482,7 +1445,6 @@
       var html = "";
       subs.forEach(function (s) {
         var unlocked = s.month <= mIdx;
-        var ratio = unlocked ? 1 : Math.max(0.15, mIdx / s.month);
         var shownAmt = mIdx === 16 ? s.amt : Math.round(s.amt * (unlocked ? 1 : Math.max(0, (mIdx - 1) / s.month)) * 10) / 10;
         activeSum += shownAmt;
         var isSel = selectedId === s.id;
@@ -511,31 +1473,134 @@
         noteEl.innerHTML = "当前时间节点累计推演拆借约 <strong>" + triFromOku(activeSum) + "</strong>。点击上方任意一家子公司，可单独查看其占比与调查报告档案说明。";
       }
     }
-
     timeIn.addEventListener("input", render);
     render();
   }
 
-  /* 6. EP09: 四大博彩隐形抽水对比器 */
-  function initEp09(el) {
+  /* 6. EP08 (NEW): 企业内控与审计失守模拟器 */
+  function initEp08(el) {
+    var defenses = [
+      { id: "d1", name: "① 独立印章与网银双人复核", cut: 5.5, desc: "子公司公章、付款 U 盾与审批权限彻底分离，大额非经营转账必须经集团财务部双人复核。" },
+      { id: "d2", name: "② 关联方穿透审计", cut: 4.0, desc: "季度审计强制穿透核查“爱璐儿商工”等家族关联实体往来款，堵死迂回过桥通道。" },
+      { id: "d3", name: "③ 独立董事与监事会实权否决", cut: 2.8, desc: "向实控人或关联方提供任何资金拆借，必须事先召开董事会并获独立董事书面同意。" },
+      { id: "d4", name: "④ 子公司财务负责人强制轮岗", cut: 1.9, desc: "子公司出纳与财务主管由总部垂直派遣并定期轮换，打破“只听会长一个人电话”的人情绑架。" },
+      { id: "d5", name: "⑤ 独立外部匿名举报通道", cut: 1.3, desc: "一线会计发现异常凭条时，可直接向独立审计委员会与外部律师事务所匿名触发红灯。" }
+    ];
+
+    var html =
+      '<div class="sb-btn-row">' +
+      '  <button type="button" class="sb-btn active" data-preset="0">大王制纸 2010 真实状态（0/5）</button>' +
+      '  <button type="button" class="sb-btn" data-preset="3">常规上市公司及格线（3/5）</button>' +
+      '  <button type="button" class="sb-btn" data-preset="5">满配硬隔离防线（5/5）</button>' +
+      "</div>" +
+      '<div class="sb-check-list">';
+    defenses.forEach(function (d) {
+      html +=
+        '<label class="sb-check-item" data-dwrap="' + d.id + '">' +
+        '  <input type="checkbox" value="' + d.id + '" data-cut="' + d.cut + '">' +
+        '  <div><strong>' + d.name + '</strong><div style="font-size:12.6px;color:var(--muted);margin-top:2px;">' + d.desc + "</div></div>" +
+        "</label>";
+    });
+    html +=
+      "</div>" +
+      '<div class="sb-kpi-grid">' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">违规拆借最长可藏匿时长</div><div class="sb-kpi-v" id="ep08Months">16.0 个月</div><div class="sb-kpi-sub" id="ep08Detect">直到资金链耗尽才意外暴露</div></div>' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">暴露前预计最高资金敞口</div><div class="sb-kpi-v" id="ep08Risk">106.8 亿日元</div><div class="sb-kpi-sub" id="ep08RiskFx"></div></div>' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">内控有效拦截率</div><div class="sb-kpi-v" id="ep08Rate">0%</div><div class="sb-kpi-sub" id="ep08Tier">防线全面失守</div></div>' +
+      "</div>" +
+      '<div class="sb-meter-row">' +
+      '  <div class="sb-meter-head"><span>🛡️ 公司治理防御完整度</span><span id="ep08BarLbl">0%</span></div>' +
+      '  <div class="sb-track"><div class="sb-fill" id="ep08Bar" style="width:0%"></div></div>' +
+      "</div>" +
+      '<div class="sb-note" id="ep08Note"></div>';
+
+    el.innerHTML = html;
+    var checks = el.querySelectorAll('input[type="checkbox"]');
+    var presets = el.querySelectorAll("[data-preset]");
+
+    function render() {
+      var cutSum = 0;
+      var activeCount = 0;
+      var activeNames = [];
+      checks.forEach(function (cb, idx) {
+        var wrap = el.querySelector('[data-dwrap="' + cb.value + '"]');
+        if (wrap) wrap.classList.toggle("checked", cb.checked);
+        if (cb.checked) {
+          activeCount++;
+          cutSum += Number(cb.getAttribute("data-cut"));
+          activeNames.push(defenses[idx].name);
+        }
+      });
+
+      var hideMonths = Math.max(0.5, 16.0 - cutSum);
+      var leakOku = activeCount === 0 ? 106.8 : Math.max(1.5, Number((106.8 * Math.pow(hideMonths / 16.0, 1.35)).toFixed(1)));
+      var rate = Math.round(((16.0 - hideMonths) / 15.5) * 100);
+
+      el.querySelector("#ep08Months").textContent = fmt(hideMonths, 1) + " 个月";
+      el.querySelector("#ep08Risk").textContent = fmt(leakOku, 1) + " 亿日元";
+      el.querySelector("#ep08RiskFx").textContent = triFromOku(leakOku).replace(/^[^（]+/, "");
+      el.querySelector("#ep08Rate").textContent = rate + "%";
+      el.querySelector("#ep08BarLbl").textContent = rate + "%";
+
+      var bar = el.querySelector("#ep08Bar");
+      bar.style.width = rate + "%";
+      bar.style.background = rate < 35 ? "var(--accent)" : rate < 75 ? "var(--amber)" : "var(--emerald)";
+
+      var detectEl = el.querySelector("#ep08Detect");
+      var tierEl = el.querySelector("#ep08Tier");
+      var noteEl = el.querySelector("#ep08Note");
+
+      if (activeCount === 0) {
+        detectEl.textContent = "复现 2010.05 → 2011.09 真实失控周期";
+        tierEl.textContent = "🔴 5 道防线全部形同虚设";
+        noteEl.innerHTML = "<strong>大王制纸真实病灶：</strong>当 5 道制度开关全关时，子公司财务不敢质疑创始家族会长的口头电话，资金还能绕道家族关联公司，106.8 亿日元就这样在眼皮底下流走了整整 16 个月，直到赤平制纸出纳纸包不住火。";
+      } else if (activeCount <= 2) {
+        detectEl.textContent = "约 " + fmt(hideMonths, 1) + " 个月内触发首轮财务警报";
+        tierEl.textContent = "🟡 局部设防，仍存绕行漏洞";
+        noteEl.innerHTML = "已开启 <strong>" + activeCount + " / 5</strong> 道防线，藏匿周期被压缩至 <strong>" + fmt(hideMonths, 1) + " 个月</strong>，潜在资金敞口降至约 " + triFromOku(leakOku) + "。但单靠一两条规定，仍可能被实控人通过关联公司或亲信绕过。";
+      } else if (activeCount < 5) {
+        detectEl.textContent = "大概率在首笔或首个季报前被截停";
+        tierEl.textContent = "🟢 有效纵深防御";
+        noteEl.innerHTML = "已开启 <strong>" + activeCount + " / 5</strong> 道防线，违规拆借很难熬过第一个季度复核（预计 <strong>" + fmt(hideMonths, 1) + " 个月</strong>内曝光），风险被锁在 " + triFromOku(leakOku) + " 以内。";
+      } else {
+        detectEl.textContent = "首笔转账即在银行审批端当场拦截";
+        tierEl.textContent = "🛡️ 5 道硬隔离全部就位";
+        noteEl.innerHTML = "<strong>铁律结论：</strong>哪怕当事人手握最高头衔，只要独立印章复核、穿透审计、独董否决、轮岗与匿名举报同时在线，挪用款项连 2 周都藏不住——靠制度拦住人性，比事后指望个人自律可靠一万倍。";
+      }
+    }
+
+    checks.forEach(function (cb) { cb.addEventListener("change", render); });
+    presets.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cnt = Number(btn.getAttribute("data-preset"));
+        presets.forEach(function (b) { b.classList.toggle("active", b === btn); });
+        checks.forEach(function (cb, idx) { cb.checked = idx < cnt; });
+        render();
+      });
+    });
+    render();
+  }
+
+  /* 7. EP12: 四大博彩隐形抽水对比器 */
+  function initEp12(el) {
     el.innerHTML =
       '<div class="sb-grid">' +
       '  <div class="sb-box">' +
-      '    <div class="sb-label"><span>初始投入本金</span><span class="sb-val" id="ep09CapLbl">100 万日元</span></div>' +
-      '    <input class="sb-range" id="ep09Cap" type="range" min="10" max="1000" step="10" value="100">' +
-      '  </div>' +
+      '    <div class="sb-label"><span>初始投入本金</span><span class="sb-val" id="ep12CapLbl">100 万日元</span></div>' +
+      '    <input class="sb-range" id="ep12Cap" type="range" min="10" max="1000" step="10" value="100">' +
+      "  </div>" +
       '  <div class="sb-box">' +
-      '    <div class="sb-label"><span>反复投入轮次</span><span class="sb-val" id="ep09RndLbl">10 轮</span></div>' +
-      '    <input class="sb-range" id="ep09Rnd" type="range" min="1" max="50" step="1" value="10">' +
-      '  </div>' +
-      '</div>' +
-      '<div class="sb-canvas-wrap"><canvas class="sb-canvas" id="ep09Canvas"></canvas></div>' +
-      '<div class="sb-kpi-grid" id="ep09Kpis"></div>' +
-      '<div class="sb-note" id="ep09Note"></div>';
+      '    <div class="sb-label"><span>反复投入轮次</span><span class="sb-val" id="ep12RndLbl">10 轮</span></div>' +
+      '    <input class="sb-range" id="ep12Rnd" type="range" min="1" max="50" step="1" value="10">' +
+      "  </div>" +
+      "</div>" +
+      '<div class="sb-canvas-wrap"><canvas class="sb-canvas" id="ep12Canvas"></canvas></div>' +
+      '<div class="sb-kpi-grid" id="ep12Kpis"></div>' +
+      '<div class="sb-note" id="ep12Note"></div>';
 
-    var capIn = el.querySelector("#ep09Cap");
-    var rndIn = el.querySelector("#ep09Rnd");
-    var canvas = el.querySelector("#ep09Canvas");
+    var capIn = el.querySelector("#ep12Cap");
+    var rndIn = el.querySelector("#ep12Rnd");
+    var canvas = el.querySelector("#ep12Canvas");
     var games = [
       { name: "日本彩票（抽水 55%）", retain: 0.45, colorKey: "accent" },
       { name: "日本赛马（抽水 25%）", retain: 0.75, colorKey: "amber" },
@@ -546,8 +1611,8 @@
     function render() {
       var cap = Number(capIn.value);
       var rounds = Number(rndIn.value);
-      el.querySelector("#ep09CapLbl").textContent = cap + " 万日元";
-      el.querySelector("#ep09RndLbl").textContent = rounds + " 轮";
+      el.querySelector("#ep12CapLbl").textContent = cap + " 万日元";
+      el.querySelector("#ep12RndLbl").textContent = rounds + " 轮";
 
       var c = prepCanvas(canvas);
       var ctx = c.ctx, w = c.w, h = c.h;
@@ -591,22 +1656,20 @@
       ctx.fillText("0%", 18, h - pad.b);
       ctx.fillText("横轴：资金循环投入 0 → " + rounds + " 轮（按期望返还率复利衰减）", pad.l, h - 7);
 
-      el.querySelector("#ep09Kpis").innerHTML = kpiHtml;
+      el.querySelector("#ep12Kpis").innerHTML = kpiHtml;
       var bacAfter = cap * Math.pow(0.9894, rounds);
-      el.querySelector("#ep09Note").innerHTML =
+      el.querySelector("#ep12Note").innerHTML =
         "本金 <strong>" + triFromWan(cap) + "</strong> 循环押注 <strong>" + rounds + " 轮</strong> 后：彩票和赛马几轮就会见底，" +
         "而百家乐表面还剩 <strong>" + fmt(bacAfter, 1) + " 万日元</strong>。正因为 1.06% 看起来最“温和”，赌场才敢让你一小时打 60 把，用超高周转速度把温水煮成沸水。";
     }
-
     capIn.addEventListener("input", render);
     rndIn.addEventListener("input", render);
     redrawCallbacks.push(render);
     render();
   }
 
-  /* 7. EP10: 华克山庄 30 天过山车与冷热共情仪表盘 */
-  function initEp10(el) {
-    // 30-day stylized trajectory anchored on real milestones: Day 1 (0.3亿) -> Day 4 (9.0亿) -> Day 30 (0亿)
+  /* 8. EP14: 华克山庄 30 天过山车与冷热共情仪表盘 */
+  function initEp14(el) {
     var curve = [
       0.3, 1.4, 4.6, 9.0, 8.2, 6.8, 7.5, 5.9, 6.4, 4.8,
       5.1, 3.9, 4.3, 3.1, 2.7, 3.4, 2.2, 1.9, 2.4, 1.5,
@@ -619,38 +1682,38 @@
       '  <button type="button" class="sb-btn" data-day="4">Day 4 · 飙至 9 亿巅峰</button>' +
       '  <button type="button" class="sb-btn" data-day="15">Day 15 · 剧烈回吐</button>' +
       '  <button type="button" class="sb-btn" data-day="30">Day 30 · 归零燃尽</button>' +
-      '</div>' +
+      "</div>" +
       '<div class="sb-box" style="margin-bottom:12px;">' +
-      '  <div class="sb-label"><span>华克山庄驻场天数</span><span class="sb-val" id="ep10DayLbl">Day 1</span></div>' +
-      '  <input class="sb-range" id="ep10Day" type="range" min="1" max="30" step="1" value="1">' +
-      '</div>' +
-      '<div class="sb-canvas-wrap"><canvas class="sb-canvas" id="ep10Canvas"></canvas></div>' +
+      '  <div class="sb-label"><span>华克山庄驻场天数</span><span class="sb-val" id="ep14DayLbl">Day 1</span></div>' +
+      '  <input class="sb-range" id="ep14Day" type="range" min="1" max="30" step="1" value="1">' +
+      "</div>" +
+      '<div class="sb-canvas-wrap"><canvas class="sb-canvas" id="ep14Canvas"></canvas></div>' +
       '<div class="sb-meter-row">' +
-      '  <div class="sb-meter-head"><span>❄️ 出狱前的“冷静誓言”约束力</span><span id="ep10ColdLbl">-</span></div>' +
-      '  <div class="sb-track"><div class="sb-fill" id="ep10ColdBar"></div></div>' +
-      '</div>' +
+      '  <div class="sb-meter-head"><span>❄️ 出狱前的“冷静誓言”约束力</span><span id="ep14ColdLbl">-</span></div>' +
+      '  <div class="sb-track"><div class="sb-fill" id="ep14ColdBar"></div></div>' +
+      "</div>" +
       '<div class="sb-meter-row">' +
-      '  <div class="sb-meter-head"><span>🔥 牌桌现场的“热态脉冲”</span><span id="ep10HotLbl">-</span></div>' +
-      '  <div class="sb-track"><div class="sb-fill" id="ep10HotBar"></div></div>' +
-      '</div>' +
-      '<div class="sb-note" id="ep10Note"></div>';
+      '  <div class="sb-meter-head"><span>🔥 牌桌现场的“热态脉冲”</span><span id="ep14HotLbl">-</span></div>' +
+      '  <div class="sb-track"><div class="sb-fill" id="ep14HotBar"></div></div>' +
+      "</div>" +
+      '<div class="sb-note" id="ep14Note"></div>';
 
-    var dayIn = el.querySelector("#ep10Day");
-    var canvas = el.querySelector("#ep10Canvas");
+    var dayIn = el.querySelector("#ep14Day");
+    var canvas = el.querySelector("#ep14Canvas");
     var btns = el.querySelectorAll("[data-day]");
 
     function render() {
       var day = Number(dayIn.value);
       var bal = curve[day - 1];
-      el.querySelector("#ep10DayLbl").textContent = "Day " + day + " · 账面 " + fmt(bal, 1) + " 亿日元";
+      el.querySelector("#ep14DayLbl").textContent = "Day " + day + " · 账面 " + fmt(bal, 1) + " 亿日元";
 
       var cold = day === 1 ? 82 : day <= 4 ? Math.max(12, 82 - (day - 1) * 23) : day < 28 ? 8 : 65;
       var hot = day === 1 ? 38 : day <= 4 ? Math.min(97, 45 + day * 13) : day < 28 ? Math.max(70, 96 - (day - 4) * 1.1) : 15;
 
-      el.querySelector("#ep10ColdLbl").textContent = Math.round(cold) + "%";
-      el.querySelector("#ep10HotLbl").textContent = Math.round(hot) + "%";
-      var cb = el.querySelector("#ep10ColdBar");
-      var hb = el.querySelector("#ep10HotBar");
+      el.querySelector("#ep14ColdLbl").textContent = Math.round(cold) + "%";
+      el.querySelector("#ep14HotLbl").textContent = Math.round(hot) + "%";
+      var cb = el.querySelector("#ep14ColdBar");
+      var hb = el.querySelector("#ep14HotBar");
       cb.style.width = cold + "%"; cb.style.background = "var(--blue)";
       hb.style.width = hot + "%"; hb.style.background = "var(--accent)";
 
@@ -664,11 +1727,9 @@
         var gy = pad.t + (g / 3) * (h - pad.t - pad.b);
         ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
       }
-
       function sx(i) { return pad.l + (i / 29) * (w - pad.l - pad.r); }
       function sy(v) { return pad.t + (1 - v / 9.5) * (h - pad.t - pad.b); }
 
-      // Full ghost curve
       ctx.strokeStyle = col.grid;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -677,7 +1738,6 @@
       }
       ctx.stroke();
 
-      // Active curve up to current day
       ctx.strokeStyle = col.accent;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
@@ -686,7 +1746,6 @@
       }
       ctx.stroke();
 
-      // Current marker
       ctx.fillStyle = day === 4 ? col.emerald : col.accent;
       ctx.beginPath();
       ctx.arc(sx(day - 1), sy(bal), 5.5, 0, Math.PI * 2);
@@ -700,7 +1759,7 @@
       ctx.fillText("Day 4 (9亿)", sx(3) - 22, h - 7);
       ctx.fillText("Day 30", w - pad.r - 36, h - 7);
 
-      var note = el.querySelector("#ep10Note");
+      var note = el.querySelector("#ep14Note");
       if (day === 1) {
         note.innerHTML = "<strong>Day 1：</strong>仅带 " + triFromOku(0.3) + " 入场。刚坐完三年多牢，理智上还记得“只玩小一点”，但脚已经踏进了熟悉的灯光与筹码声里。";
       } else if (day <= 4) {
@@ -724,40 +1783,177 @@
     render();
   }
 
-  /* 8. EP11: 熬夜＋连胜大脑驾驶舱 */
-  function initEp11(el) {
+  /* 9. EP16 (NEW): 300 亿可转债股权稀释模拟器 */
+  function initEp16(el) {
+    // Baseline: ~1.45亿股 existing shares, Hokuetsu holds ~21.2% (~3074万股)
+    var baseSharesWan = 14500;
+    var hokuetsuSharesWan = 3074;
+
+    el.innerHTML =
+      '<div class="sb-btn-row">' +
+      '  <button type="button" class="sb-btn" data-cb="300,1150,0">发债前（北越 21.2%）</button>' +
+      '  <button type="button" class="sb-btn active" data-cb="300,1150,100">300 亿全转股（击穿 20%）</button>' +
+      '  <button type="button" class="sb-btn" data-cb="300,1600,50">高转股价＋半数转股</button>' +
+      "</div>" +
+      '<div class="sb-grid">' +
+      '  <div class="sb-box">' +
+      '    <div class="sb-label"><span>可转债发行规模</span><span class="sb-val" id="ep16SizeLbl">300 亿日元</span></div>' +
+      '    <input class="sb-range" id="ep16Size" type="range" min="100" max="500" step="20" value="300">' +
+      "  </div>" +
+      '  <div class="sb-box">' +
+      '    <div class="sb-label"><span>转股价格（日元/股）</span><span class="sb-val" id="ep16PriceLbl">1,150 日元</span></div>' +
+      '    <input class="sb-range" id="ep16Price" type="range" min="750" max="1800" step="50" value="1150">' +
+      "  </div>" +
+      '  <div class="sb-box">' +
+      '    <div class="sb-label"><span>实际转股比例</span><span class="sb-val" id="ep16ConvLbl">100%</span></div>' +
+      '    <input class="sb-range" id="ep16Conv" type="range" min="0" max="100" step="5" value="100">' +
+      "  </div>" +
+      "</div>" +
+      '<div class="sb-canvas-wrap"><canvas class="sb-canvas" id="ep16Canvas" style="height:175px;"></canvas></div>' +
+      '<div class="sb-kpi-grid">' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">新增发行股数</div><div class="sb-kpi-v" id="ep16New">-</div><div class="sb-kpi-sub" id="ep16Total"></div></div>' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">北越稀释后持股比例</div><div class="sb-kpi-v" id="ep16Stake">-</div><div class="sb-kpi-sub">初始持股约 21.20%</div></div>' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">20% 权益法红线判定</div><div class="sb-kpi-v" id="ep16Verdict">-</div><div class="sb-kpi-sub" id="ep16VerdictSub"></div></div>' +
+      "</div>" +
+      '<div class="sb-note" id="ep16Note"></div>';
+
+    var sizeIn = el.querySelector("#ep16Size");
+    var priceIn = el.querySelector("#ep16Price");
+    var convIn = el.querySelector("#ep16Conv");
+    var canvas = el.querySelector("#ep16Canvas");
+    var btns = el.querySelectorAll("[data-cb]");
+
+    function render() {
+      var sizeOku = Number(sizeIn.value);
+      var price = Number(priceIn.value);
+      var convPct = Number(convIn.value);
+
+      // 1 亿日元 = 10000 万日元; shares (万股) = (sizeOku * 10000) / price
+      var newSharesWan = (sizeOku * 10000 / price) * (convPct / 100);
+      var totalSharesWan = baseSharesWan + newSharesWan;
+      var beforePct = (hokuetsuSharesWan / baseSharesWan) * 100;
+      var afterPct = (hokuetsuSharesWan / totalSharesWan) * 100;
+      var breached = afterPct < 20.0;
+
+      el.querySelector("#ep16SizeLbl").textContent = sizeOku + " 亿日元";
+      el.querySelector("#ep16PriceLbl").textContent = price.toLocaleString() + " 日元";
+      el.querySelector("#ep16ConvLbl").textContent = convPct + "%";
+      el.querySelector("#ep16New").textContent = "+" + fmt(newSharesWan, 0) + " 万股";
+      el.querySelector("#ep16Total").textContent = "总股本扩至 " + fmt(totalSharesWan / 10000, 2) + " 亿股";
+      el.querySelector("#ep16Stake").textContent = fmt(afterPct, 2) + "%";
+      el.querySelector("#ep16Verdict").textContent = breached ? "⚡ 跌穿 20% 红线" : "🟢 守住 20% 权益法";
+      el.querySelector("#ep16Verdict").style.color = breached ? "var(--accent)" : "var(--emerald)";
+      el.querySelector("#ep16VerdictSub").textContent = breached
+        ? "低于红线 " + fmt(20.0 - afterPct, 2) + " 个百分点"
+        : "高出红线 " + fmt(afterPct - 20.0, 2) + " 个百分点";
+
+      // Draw visual horizontal bar chart with 20% red threshold
+      var c = prepCanvas(canvas);
+      var ctx = c.ctx, w = c.w, h = c.h;
+      var col = themeColors();
+      var pad = { l: 96, r: 24, t: 26, b: 30 };
+      var maxPct = 26;
+      function sx(p) { return pad.l + (p / maxPct) * (w - pad.l - pad.r); }
+
+      // Grid
+      ctx.strokeStyle = col.grid;
+      ctx.lineWidth = 1;
+      [0, 5, 10, 15, 20, 25].forEach(function (tick) {
+        var x = sx(tick);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+        ctx.fillStyle = col.text;
+        ctx.font = "11px sans-serif";
+        ctx.fillText(tick + "%", x - 9, h - 10);
+      });
+
+      // Bars
+      var y1 = pad.t + 16;
+      var y2 = pad.t + 68;
+      var bh = 28;
+
+      ctx.fillStyle = col.blue;
+      ctx.fillRect(pad.l, y1, sx(beforePct) - pad.l, bh);
+      ctx.fillStyle = breached ? col.accent : col.emerald;
+      ctx.fillRect(pad.l, y2, sx(afterPct) - pad.l, bh);
+
+      // 20% Threshold vertical dashed line
+      var x20 = sx(20);
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = col.amber;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x20, pad.t - 8); ctx.lineTo(x20, h - pad.b); ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = col.amber;
+      ctx.font = "bold 11.5px sans-serif";
+      ctx.fillText("20% 权益法红线", x20 - 44, pad.t - 10);
+
+      ctx.fillStyle = col.text;
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText("稀释前持股", 10, y1 + 18);
+      ctx.fillText("稀释后持股", 10, y2 + 18);
+
+      ctx.fillStyle = col.text;
+      ctx.font = "bold 12px monospace";
+      ctx.fillText(fmt(beforePct, 2) + "%", sx(beforePct) + 6, y1 + 18);
+      ctx.fillText(fmt(afterPct, 2) + "%", sx(afterPct) + 6, y2 + 18);
+
+      el.querySelector("#ep16Note").innerHTML = breached
+        ? "<strong>商战金融工程生效：</strong>规模 " + triFromOku(sizeOku) + " 的可转债转股后，新增约 " + fmt(newSharesWan, 0) +
+          " 万股，北越持股从 " + fmt(beforePct, 2) + "% 被精准压到 <strong>" + fmt(afterPct, 2) + "%</strong>，跌穿 20% 权益法红线。大王制纸既拿到扩张现金，又拆掉了外部大股东按权益法并表的筹码。"
+        : "<strong>尚未击穿红线：</strong>当前转股参数下，北越仍持有 <strong>" + fmt(afterPct, 2) + "%</strong>（高于 20% 权益法门槛），仍可把大王制纸按比例计入自身合并报表利润。试着调高转股比例或调低转股价观察临界点。";
+    }
+
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var p = b.getAttribute("data-cb").split(",");
+        sizeIn.value = p[0]; priceIn.value = p[1]; convIn.value = p[2];
+        btns.forEach(function (x) { x.classList.toggle("active", x === b); });
+        render();
+      });
+    });
+    sizeIn.addEventListener("input", render);
+    priceIn.addEventListener("input", render);
+    convIn.addEventListener("input", render);
+    redrawCallbacks.push(render);
+    render();
+  }
+
+  /* 10. EP18: 熬夜＋连胜大脑三区与双激素驾驶舱 */
+  function initEp18(el) {
     el.innerHTML =
       '<div class="sb-grid">' +
       '  <div class="sb-box">' +
-      '    <div class="sb-label"><span>连续清醒小时数</span><span class="sb-val" id="ep11HrLbl">12 小时</span></div>' +
-      '    <input class="sb-range" id="ep11Hr" type="range" min="0" max="48" step="2" value="12">' +
-      '  </div>' +
+      '    <div class="sb-label"><span>连续清醒小时数</span><span class="sb-val" id="ep18HrLbl">12 小时</span></div>' +
+      '    <input class="sb-range" id="ep18Hr" type="range" min="0" max="48" step="2" value="12">' +
+      "  </div>" +
       '  <div class="sb-box">' +
-      '    <div class="sb-label"><span>连赢把数</span><span class="sb-val" id="ep11WinLbl">2 把</span></div>' +
-      '    <input class="sb-range" id="ep11Win" type="range" min="0" max="12" step="1" value="2">' +
-      '  </div>' +
+      '    <div class="sb-label"><span>连赢把数（睾酮＋多巴胺叠加）</span><span class="sb-val" id="ep18WinLbl">2 把</span></div>' +
+      '    <input class="sb-range" id="ep18Win" type="range" min="0" max="12" step="1" value="2">' +
+      "  </div>" +
       '  <div class="sb-box">' +
-      '    <div class="sb-label"><span>累计已亏金额</span><span class="sb-val" id="ep11LossLbl">0 亿日元</span></div>' +
-      '    <input class="sb-range" id="ep11Loss" type="range" min="0" max="50" step="2" value="0">' +
-      '  </div>' +
-      '</div>' +
+      '    <div class="sb-label"><span>累计已亏金额</span><span class="sb-val" id="ep18LossLbl">0 亿日元</span></div>' +
+      '    <input class="sb-range" id="ep18Loss" type="range" min="0" max="50" step="2" value="0">' +
+      "  </div>" +
+      "</div>" +
       '<div class="sb-meter-row">' +
-      '  <div class="sb-meter-head"><span>🛑 理性刹车（前额叶自控力）</span><span id="ep11BrakeLbl">-</span></div>' +
-      '  <div class="sb-track"><div class="sb-fill" id="ep11BrakeBar"></div></div>' +
-      '</div>' +
+      '  <div class="sb-meter-head"><span>🛑 前额叶理性刹车（自我控制与冷静核算）</span><span id="ep18BrakeLbl">-</span></div>' +
+      '  <div class="sb-track"><div class="sb-fill" id="ep18BrakeBar"></div></div>' +
+      "</div>" +
       '<div class="sb-meter-row">' +
-      '  <div class="sb-meter-head"><span>⚡ 损失痛感（对风险的警觉）</span><span id="ep11PainLbl">-</span></div>' +
-      '  <div class="sb-track"><div class="sb-fill" id="ep11PainBar"></div></div>' +
-      '</div>' +
+      '  <div class="sb-meter-head"><span>⚡ 脑岛损失警报（对亏损与风险的痛感）</span><span id="ep18PainLbl">-</span></div>' +
+      '  <div class="sb-track"><div class="sb-fill" id="ep18PainBar"></div></div>' +
+      "</div>" +
       '<div class="sb-meter-row">' +
-      '  <div class="sb-meter-head"><span>🚀 冲动油门（加注与翻盘冲动）</span><span id="ep11GasLbl">-</span></div>' +
-      '  <div class="sb-track"><div class="sb-fill" id="ep11GasBar"></div></div>' +
-      '</div>' +
-      '<div class="sb-note" id="ep11Note"></div>';
+      '  <div class="sb-meter-head"><span>🚀 纹状体冲动油门（多巴胺＋睾酮驱动加注）</span><span id="ep18GasLbl">-</span></div>' +
+      '  <div class="sb-track"><div class="sb-fill" id="ep18GasBar"></div></div>' +
+      "</div>" +
+      '<div class="sb-note" id="ep18Note"></div>';
 
-    var hrIn = el.querySelector("#ep11Hr");
-    var winIn = el.querySelector("#ep11Win");
-    var lossIn = el.querySelector("#ep11Loss");
+    var hrIn = el.querySelector("#ep18Hr");
+    var winIn = el.querySelector("#ep18Win");
+    var lossIn = el.querySelector("#ep18Loss");
 
     function render() {
       var hr = Number(hrIn.value);
@@ -768,40 +1964,144 @@
       var pain = Math.max(6, Math.round(92 - hr * 1.15 - win * 3.0 - loss * 0.85));
       var gas = Math.min(99, Math.round(18 + hr * 0.95 + win * 4.2 + loss * 1.05));
 
-      el.querySelector("#ep11HrLbl").textContent = hr + " 小时";
-      el.querySelector("#ep11WinLbl").textContent = win + " 把";
-      el.querySelector("#ep11LossLbl").textContent = loss + " 亿日元";
+      el.querySelector("#ep18HrLbl").textContent = hr + " 小时";
+      el.querySelector("#ep18WinLbl").textContent = win + " 把";
+      el.querySelector("#ep18LossLbl").textContent = loss + " 亿日元";
 
-      el.querySelector("#ep11BrakeLbl").textContent = brake + "%";
-      el.querySelector("#ep11PainLbl").textContent = pain + "%";
-      el.querySelector("#ep11GasLbl").textContent = gas + "%";
+      el.querySelector("#ep18BrakeLbl").textContent = brake + "%";
+      el.querySelector("#ep18PainLbl").textContent = pain + "%";
+      el.querySelector("#ep18GasLbl").textContent = gas + "%";
 
-      var bBar = el.querySelector("#ep11BrakeBar");
-      var pBar = el.querySelector("#ep11PainBar");
-      var gBar = el.querySelector("#ep11GasBar");
+      var bBar = el.querySelector("#ep18BrakeBar");
+      var pBar = el.querySelector("#ep18PainBar");
+      var gBar = el.querySelector("#ep18GasBar");
       bBar.style.width = brake + "%"; bBar.style.background = brake > 55 ? "var(--emerald)" : brake > 30 ? "var(--amber)" : "var(--accent)";
       pBar.style.width = pain + "%"; pBar.style.background = pain > 50 ? "var(--blue)" : "var(--amber)";
       gBar.style.width = gas + "%"; gBar.style.background = gas < 45 ? "var(--emerald)" : gas < 72 ? "var(--amber)" : "var(--accent)";
 
-      var note = el.querySelector("#ep11Note");
+      var note = el.querySelector("#ep18Note");
       if (brake >= 60 && gas < 50) {
-        note.innerHTML = "🟢 <strong>驾驶舱状态：安全巡航。</strong>睡眠充足且情绪平稳，前额叶还能按住冲动，可以做出正常风控判断。";
+        note.innerHTML = "🟢 <strong>大脑驾驶舱：安全巡航。</strong>睡眠充足且情绪平稳，前额叶还能按住纹状体冲动，脑岛风险警报灵敏在线。";
       } else if (brake >= 30) {
-        note.innerHTML = "🟡 <strong>驾驶舱状态：黄灯失真。</strong>疲劳与连胜激素正在联手调低风险警觉度——此时最容易把“加一把试试”当成理性决策。";
+        note.innerHTML = "🟡 <strong>大脑驾驶舱：黄灯失真。</strong>疲劳与连胜带来的双激素上升正在调低脑岛痛感——此时极易把“加一把翻盘”误判为理性决策。";
       } else {
-        note.innerHTML = "🔴 <strong>驾驶舱状态：刹车失灵。</strong>连续清醒 " + hr + " 小时叠加 " + (loss > 0 ? triFromOku(loss) + " 亏损压力" : "高亢连胜激素") +
-          "，刹车只剩 " + brake + "%，油门却飙到 " + gas + "%。此刻绝不能靠“再咬牙冷静一下”，唯一有效动作是物理离场去睡觉。";
+        note.innerHTML = "🔴 <strong>大脑驾驶舱：刹车失灵。</strong>连续清醒 " + hr + " 小时叠加 " + (loss > 0 ? triFromOku(loss) + " 亏损压力" : "高亢双激素") +
+          "，前额叶刹车仅剩 " + brake + "%，纹状体油门却飙到 " + gas + "%。此刻绝不能靠“再咬牙冷静一下”，唯一有效动作是立刻物理离场去睡觉。";
       }
     }
-
     hrIn.addEventListener("input", render);
     winIn.addEventListener("input", render);
     lossIn.addEventListener("input", render);
     render();
   }
 
-  /* 9. EP12: 普通人防失控 6 道“笨规矩”自检清单 */
-  function initEp12(el) {
+  /* 11. EP20 (NEW): 四大爆仓案交互对照台 */
+  function initEp20(el) {
+    var cases = [
+      {
+        id: "ikawa",
+        name: "井川意高",
+        org: "日本 · 大王制纸前会长（2010–2011）",
+        amount: "106.8 亿日元（=1.335 亿美元=9.08 亿人民币）",
+        source: "7 家法定子公司无担保电话拆借＋关联公司迂回＋贵宾厅泥码赊账",
+        flaw: "家族创始实控人权威凌驾公司财务审核，缺乏独立印章与关联穿透审计",
+        sentence: "日本东京地院实刑 4 年（服刑约 3 年 2 个月后假释）",
+        psych: "高位参照点锁定＋商战“技能盘”自信误迁入随机盘＋多巴胺阈值失控",
+        scores: { leverage: 78, blindspot: 92, concealMonths: 16 }
+      },
+      {
+        id: "mizuhara",
+        name: "水原一平",
+        org: "美国 · 大谷翔平前随行翻译（2021–2024）",
+        amount: "约 1,700 万美元（按全书基准折算 ≈13.6 亿日元≈1.156 亿人民币）",
+        source: "非法体育庄家高额赊账信用＋冒充雇主致电银行更改安全联络方式",
+        flaw: "跨语言与高度私交形成的单人信息黑箱，银行与财务团队无交叉核验",
+        sentence: "美国联邦法院判处监禁 57 个月（近 5 年）并责令全额赔偿",
+        psych: "赊账数字脱敏＋双轨隐瞒焦虑＋“赢一把就填回账户”的追损循环",
+        scores: { leverage: 72, blindspot: 96, concealMonths: 28 }
+      },
+      {
+        id: "leeson",
+        name: "尼克·里森",
+        org: "新加坡 · 巴林银行交易部主管（1992–1995）",
+        amount: "约 8.27 亿英镑（≈13 亿美元≈1040 亿日元≈88.4 亿人民币）",
+        source: "新加坡与大阪交易所日经 225 期货及跨式期权高杠杆保证金",
+        flaw: "交易前台下单与清算后台记账（88888 误差账户）竟由同一人兼任",
+        sentence: "新加坡法院判处有期徒刑 6 年半（服刑约 3 年半获释），百年巴林银行倒闭",
+        psych: "掩盖初期小错→加倍对赌企图翻盘→被沉没成本彻底绑架",
+        scores: { leverage: 94, blindspot: 98, concealMonths: 31 }
+      },
+      {
+        id: "hwang",
+        name: "比尔·黄（Bill Hwang）",
+        org: "美国 · Archegos 家族办公室（2020–2021）",
+        amount: "数日蒸发约 200 亿美元（≈1.6 万亿日元≈1360 亿人民币），多家投行巨亏超 100 亿美元",
+        source: "同时向瑞信、野村、摩根士丹利等投行签订总收益互换（TRS）叠加 5 倍以上隐形杠杆",
+        flaw: "家族办公室免于常规持仓公开披露，各投行彼此看不见同一客户的叠加杠杆",
+        sentence: "美国联邦法院以欺诈与操纵市场罪判处 18 年监禁",
+        psych: "暴涨峰值锚定＋极度集中押注＋把市场流动性幻觉当成个人洞见",
+        scores: { leverage: 99, blindspot: 90, concealMonths: 12 }
+      }
+    ];
+    var activeId = "ikawa";
+    var showMatrix = false;
+
+    function render() {
+      var navHtml = '<div class="sb-btn-row">';
+      cases.forEach(function (c) {
+        navHtml += '<button type="button" class="sb-btn' + (!showMatrix && activeId === c.id ? " active" : "") + '" data-case="' + c.id + '">' + c.name + "</button>";
+      });
+      navHtml += '<button type="button" class="sb-btn' + (showMatrix ? " active" : "") + '" id="ep20MatrixBtn">📊 四案横向总览表</button>';
+      navHtml += "</div>";
+
+      var bodyHtml = "";
+      if (showMatrix) {
+        bodyHtml =
+          '<div class="table-wrap" style="margin:8px 0;"><table>' +
+          "<thead><tr><th>当事人</th><th>涉案规模</th><th>单点风控漏洞</th><th>获刑结果</th></tr></thead><tbody>" +
+          cases.map(function (c) {
+            return "<tr><td><strong>" + c.name + '</strong><div style="font-size:11.5px;color:var(--muted);">' + c.org + "</div></td>" +
+              "<td>" + c.amount + "</td><td>" + c.flaw + "</td><td>" + c.sentence + "</td></tr>";
+          }).join("") +
+          "</tbody></table></div>";
+      } else {
+        var cur = cases.find(function (x) { return x.id === activeId; }) || cases[0];
+        var monthsBar = Math.min(100, Math.round((cur.scores.concealMonths / 36) * 100));
+        bodyHtml =
+          '<div class="sb-case-card">' +
+          '  <div class="dossier-head"><h4 class="dossier-name" style="font-size:19px;">' + cur.name + '</h4><span class="dossier-role">' + cur.org + "</span></div>" +
+          '  <div class="sb-case-meta">' +
+          '    <div class="sb-kpi"><div class="sb-kpi-k">涉案与爆仓规模</div><div class="sb-kpi-v" style="font-size:14.2px;">' + cur.amount + "</div></div>" +
+          '    <div class="sb-kpi"><div class="sb-kpi-k">司法终局</div><div class="sb-kpi-v" style="font-size:14.2px;">' + cur.sentence + "</div></div>" +
+          "  </div>" +
+          '  <div class="dossier-block"><div class="dossier-block-k">杠杆 / 赊账资金来源</div>' + cur.source + "</div>" +
+          '  <div class="dossier-block"><div class="dossier-block-k">单点风控失守漏洞</div>' + cur.flaw + "</div>" +
+          '  <div class="dossier-block"><div class="dossier-block-k">核心心理失控机制</div>' + cur.psych + "</div>" +
+          '  <div class="sb-meter-row"><div class="sb-meter-head"><span>杠杆 / 赊账放大倍数</span><span>' + cur.scores.leverage + ' / 100</span></div><div class="sb-track"><div class="sb-fill" style="width:' + cur.scores.leverage + '%;background:var(--accent);"></div></div></div>' +
+          '  <div class="sb-meter-row"><div class="sb-meter-head"><span>风控单点盲区严重度</span><span>' + cur.scores.blindspot + ' / 100</span></div><div class="sb-track"><div class="sb-fill" style="width:' + cur.scores.blindspot + '%;background:var(--amber);"></div></div></div>' +
+          '  <div class="sb-meter-row"><div class="sb-meter-head"><span>暗箱隐藏持续周期</span><span>约 ' + cur.scores.concealMonths + ' 个月</span></div><div class="sb-track"><div class="sb-fill" style="width:' + monthsBar + '%;background:var(--blue);"></div></div></div>' +
+          "</div>";
+      }
+
+      bodyHtml +=
+        '<div class="sb-note"><strong>四案共同公式：</strong>无论是东京上市公司会长、洛杉矶明星翻译、新加坡银行主管还是华尔街基金大鳄，崩塌前都凑齐了同一组零件——<strong>无痛赊账/隐形杠杆 + 无人核查的信任暗箱 + 亏损后的翻盘执念</strong>。</div>';
+
+      el.innerHTML = navHtml + bodyHtml;
+      el.querySelectorAll("[data-case]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          showMatrix = false;
+          activeId = btn.getAttribute("data-case");
+          render();
+        });
+      });
+      var mBtn = el.querySelector("#ep20MatrixBtn");
+      if (mBtn) mBtn.addEventListener("click", function () { showMatrix = !showMatrix; render(); });
+    }
+    render();
+  }
+
+  /* 12. EP24: 普通人防失控 6 道“笨规矩”自检清单 */
+  function initEp24(el) {
     var rules = [
       { id: "r1", title: "1. 物理隔离资金账户", desc: "家庭生活费、长期储蓄与可波动资金分属不同银行卡，关闭一键信用透支与高额临时提额。" },
       { id: "r2", title: "2. 进场前写死单日硬上限", desc: "任何带概率波动的投入，事前写明“亏到多少自动停手、赢到多少立刻落袋”，绝不临时改线。" },
@@ -822,19 +2122,19 @@
     html +=
       "</div>" +
       '<div class="sb-kpi-grid">' +
-      '  <div class="sb-kpi"><div class="sb-kpi-k">当前防失控防线得分</div><div class="sb-kpi-v" id="ep12Score">0 / 100 分</div></div>' +
-      '  <div class="sb-kpi"><div class="sb-kpi-k">风险等级判断</div><div class="sb-kpi-v" id="ep12Tier">裸奔状态</div></div>' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">当前防熔断防线得分</div><div class="sb-kpi-v" id="ep24Score">0 / 100 分</div></div>' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">风险等级判断</div><div class="sb-kpi-v" id="ep24Tier">裸奔状态</div></div>' +
       "</div>" +
       '<div class="sb-btn-row">' +
-      '  <button type="button" class="sb-btn primary" id="ep12Copy">一键复制我的防失控契约</button>' +
-      '  <button type="button" class="sb-btn" id="ep12All">全部勾选</button>' +
+      '  <button type="button" class="sb-btn primary" id="ep24Copy">一键复制我的防熔断契约</button>' +
+      '  <button type="button" class="sb-btn" id="ep24All">全部勾选</button>' +
       "</div>" +
-      '<div class="sb-note" id="ep12Note"></div>';
+      '<div class="sb-note" id="ep24Note"></div>';
 
     el.innerHTML = html;
     var checks = el.querySelectorAll('input[type="checkbox"]');
-    var copyBtn = el.querySelector("#ep12Copy");
-    var allBtn = el.querySelector("#ep12All");
+    var copyBtn = el.querySelector("#ep24Copy");
+    var allBtn = el.querySelector("#ep24All");
 
     function update() {
       var done = 0;
@@ -844,15 +2144,15 @@
         if (cb.checked) done++;
       });
       var score = Math.round((done / rules.length) * 100);
-      el.querySelector("#ep12Score").textContent = score + " / 100 分";
-      var tier = done <= 1 ? "🔴 高度裸奔" : done <= 3 ? "🟡 防线有缺口" : done <= 5 ? "🟢 稳健护栏" : "🛡️ 六道锁全开";
-      el.querySelector("#ep12Tier").textContent = tier;
-      el.querySelector("#ep12Note").innerHTML =
+      el.querySelector("#ep24Score").textContent = score + " / 100 分";
+      var tier = done <= 1 ? "🔴 高度裸奔" : done <= 3 ? "🟡 防线有缺口" : done <= 5 ? "🟢 稳健防线" : "🛡️ 六道锁全开";
+      el.querySelector("#ep24Tier").textContent = tier;
+      el.querySelector("#ep24Note").innerHTML =
         done === 0
           ? "还没勾上任何一道规矩。真正管用的防线从来不是“到时候我一定克制”，而是趁现在清醒先把退路焊死。"
           : done < 6
             ? "已启用 <strong>" + done + " / 6</strong> 道防线。建议优先补上“物理隔离资金”和“外部见证人”这两道不靠意志力的硬锁。"
-            : "6 道“笨规矩”全部就位！点击上方按钮可把契约复制到备忘录或发给信任的人共同见证。";
+            : "6 道“笨规矩”全部就位！点击上方按钮可把个人防熔断契约复制到备忘录，或发给信任的人共同见证。";
     }
 
     checks.forEach(function (cb) { cb.addEventListener("change", update); });
@@ -864,58 +2164,46 @@
     });
 
     copyBtn.addEventListener("click", function () {
-      var lines = ["【个人防失控契约 · 6 道笨规矩】"];
+      var lines = ["【个人防熔断契约 · 6 道笨规矩】"];
       rules.forEach(function (r, idx) {
         var checked = checks[idx].checked;
         lines.push((checked ? "[✓] " : "[ ] ") + r.title + " — " + r.desc);
       });
-      var text = lines.join("\n");
-      function doneToast() {
+      copyText(lines.join("\n"), function () {
         var old = copyBtn.textContent;
         copyBtn.textContent = "✓ 已复制到剪贴板";
         setTimeout(function () { copyBtn.textContent = old; }, 2200);
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(doneToast).catch(function () {
-          fallbackCopy(text);
-          doneToast();
-        });
-      } else {
-        fallbackCopy(text);
-        doneToast();
-      }
+      });
     });
-
-    function fallbackCopy(txt) {
-      var ta = document.createElement("textarea");
-      ta.value = txt;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); } catch (e) {}
-      document.body.removeChild(ta);
-    }
 
     update();
   }
 
-  var REGISTRY = {
+  var SANDBOX_REGISTRY = {
     ep01: initEp01,
     ep02: initEp02,
     ep05: initEp05,
     ep06: initEp06,
     ep07: initEp07,
-    ep09: initEp09,
-    ep10: initEp10,
-    ep11: initEp11,
-    ep12: initEp12
+    ep08: initEp08,
+    ep12: initEp12,
+    ep14: initEp14,
+    ep16: initEp16,
+    ep18: initEp18,
+    ep20: initEp20,
+    ep24: initEp24
   };
 
   function boot() {
-    Object.keys(REGISTRY).forEach(function (key) {
+    initShell();
+    initReadingProgress();
+    initBookmarks();
+    initSearch();
+    initDashboard();
+
+    Object.keys(SANDBOX_REGISTRY).forEach(function (key) {
       var mount = document.getElementById("sandbox-" + key);
-      if (mount) REGISTRY[key](mount);
+      if (mount) SANDBOX_REGISTRY[key](mount);
     });
   }
 
