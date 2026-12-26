@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!--
+  =============================================================================
+  深度阅读（DeepRead Studio）— 方案 C · 2x Retina 静态信息卡母版
+  =============================================================================
+  【渲染标准（html_preview 导出 PNG）】
+  1. html_preview 参数设 width: 1456（物理像素宽 1456px）
+  2. html { zoom: 2; } 配合 body { width: 712px; padding: 8px; } → 视觉逻辑宽 712px，2x 超清锐利输出
+  3. 严禁把多张无关卡片堆进同一 HTML；每张 PNG 只表达 1 个核心结构，再原位插入正文段落正下方
+
+  【Visual Self-QA 零重叠自检清单（保存 PNG 前逐项肉眼核查）】
+  [ ] 0 文字压线 / 0 框线重叠 / 0 数值溢出卡片右边界
+  [ ] 0 底部文字或角标贴边截断
+  [ ] 0 尴尬孤字换行（如“元”“亿”单独掉到下一行）
+  [ ] 所有非美元金额均符合「原币（=XX美元=XX人民币）」并在副标题标明汇率基准
+  [ ] 箭头与符号全部使用标准 Unicode（→、←、↔、≥、×、Δ），无 ASCII 假箭头
+  =============================================================================
+-->
+<style>
+  :root {
+    --bg-canvas: #0b0d12;
+    --bg-panel: #11151d;
+    --bg-card: #161b26;
+    --bg-card-danger: #241319;
+    --border-subtle: #252c3b;
+    --border-danger: #5c2231;
+    --text-main: #f3f5f8;
+    --text-body: #aeb7c6;
+    --text-muted: #7f8a9c;
+    --accent-blue: #3b82f6;
+    --accent-amber: #f59e0b;
+    --accent-rose: #f43f5e;
+    --accent-emerald: #10b981;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    zoom: 2;
+    background: var(--bg-canvas);
+  }
+
+  body {
+    width: 712px;
+    margin: 0 auto;
+    padding: 8px;
+    background: var(--bg-canvas);
+    color: var(--text-main);
+    font-family: "Microsoft YaHei UI", "PingFang SC", "Hiragino Sans GB", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .header-title {
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    line-height: 1.35;
+    color: var(--text-main);
+  }
+
+  .header-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* 版式 A：四阶段 / 五阶段演化卡片（如需 5 列改为 repeat(5, 1fr)） */
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .stage-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-top: 3px solid var(--accent-blue);
+    border-radius: 10px;
+    padding: 12px 11px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .stage-card.amber { border-top-color: var(--accent-amber); }
+  .stage-card.rose {
+    border-top-color: var(--accent-rose);
+    background: var(--bg-card-danger);
+    border-color: var(--border-danger);
+  }
+  .stage-card.emerald { border-top-color: var(--accent-emerald); }
+
+  .stage-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--accent-blue);
+    margin-bottom: 5px;
+  }
+
+  .stage-card.amber .stage-kicker { color: var(--accent-amber); }
+  .stage-card.rose .stage-kicker { color: var(--accent-rose); }
+  .stage-card.emerald .stage-kicker { color: var(--accent-emerald); }
+
+  .stage-name {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--text-main);
+    margin-bottom: 6px;
+  }
+
+  .stage-desc {
+    font-size: 10.8px;
+    line-height: 1.55;
+    color: var(--text-body);
+  }
+
+  .stage-foot {
+    padding-top: 8px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.22);
+    font-size: 10.2px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--text-main);
+  }
+
+  /* 版式 B（按需替换 .stage-grid）：双栏对照 / 横向账单进度条 */
+  .dual-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .ledger-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ledger-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.14);
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent-rose);
+  }
+
+  /* 底部高亮结论 / 伏笔条 */
+  .callout {
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.26);
+    border-left: 4px solid var(--accent-amber);
+    border-radius: 9px;
+    padding: 11px 13px;
+    font-size: 11.2px;
+    line-height: 1.6;
+    color: #e2e8f0;
+  }
+
+  .callout strong {
+    color: #fbbf24;
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="header">
+      <div class="header-title">🏛️ 2x超清卡①｜【在这里写本卡的一句话标题：A → B 怎么变味的】</div>
+      <div class="header-sub">DeepRead Studio ｜ 基准：1 美元 = 80 日元 = 6.8 人民币 ｜ 依据：【原书第 X 章 × 外部调查报告/判决档案】</div>
+    </div>
+
+    <div class="stage-grid">
+      <div class="stage-card">
+        <div>
+          <div class="stage-kicker">STAGE 01 · 年份</div>
+          <div class="stage-name">🟦 起点与老本</div>
+          <div class="stage-desc">写清人物或机构原本的底子、手艺和习惯，控制在 3～4 行。</div>
+        </div>
+        <div class="stage-foot">📌 关键数字：1000万日元（=12.5万美元=85万人民币）</div>
+      </div>
+
+      <div class="stage-card amber">
+        <div>
+          <div class="stage-kicker">STAGE 02 · 年份</div>
+          <div class="stage-name">🟨 第一次蒙赢的甜头</div>
+          <div class="stage-desc">记录第一次越界却意外大赚的节点，大脑从此把小概率当成真本事。</div>
+        </div>
+        <div class="stage-foot">⚡ 转折点：烂决策蒙出好结果</div>
+      </div>
+
+      <div class="stage-card rose">
+        <div>
+          <div class="stage-kicker">STAGE 03 · 年份</div>
+          <div class="stage-name">🟥 亏红眼后的加注</div>
+          <div class="stage-desc">参照点钉死在亏损区，风险态度彻底反过来，开始动用不该动的钱。</div>
+        </div>
+        <div class="stage-foot">🔥 峰值数字：106.8亿日元（=1.335亿美元=9.08亿人民币）</div>
+      </div>
+
+      <div class="stage-card emerald">
+        <div>
+          <div class="stage-kicker">STAGE 04 · 年份</div>
+          <div class="stage-name">🟩 清算与后账</div>
+          <div class="stage-desc">外部防线或司法介入，真实账单摊开，留下更长的公司与家族后遗症。</div>
+        </div>
+        <div class="stage-foot">⚖️ 终局锚点：制度复盘</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>💡 一句实在话：</strong>在这里用 1～2 句大白话写清这张图最值得记住的因果关系，顺手把读者带进下一段正文。
+    </div>
+  </div>
+</body>
+</html>

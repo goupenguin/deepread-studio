@@ -1,0 +1,23 @@
+# Copyrighted raw book files (strictly excluded from Git)
+*.epub
+*.pdf
+*.mobi
+*.azw3
+raw_books/
+*epub*.txt
+epub_chapters/
+
+# Python & local cache
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS & temporary artifacts
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.swp
+*.log

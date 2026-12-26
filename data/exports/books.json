@@ -1,0 +1,36 @@
+[
+  {
+    "book_id": "tokeru-2013",
+    "title_original": "熔ける 大王製紙前会長 井川意高の懺悔録 増補完全版",
+    "title_zh": "《熔ける（增补完全版）》",
+    "author": "井川意高（Mototaka Ikawa）",
+    "publisher": "双叶社（2013.11 初版）/ 幻冬舍文库（2017 增补完全版）",
+    "publish_year": 2013,
+    "edition_note": "双叶社初版 10 章 + 幻冬舍文库特别增补《出所》，共 11 章、115 个小标题",
+    "language": "ja",
+    "input_mode": "Mode A（本地电子原书按章核验 + 严禁版权正文入库）",
+    "chapter_count": 11,
+    "subheading_count": 115,
+    "approx_chars": 141016,
+    "fx_baseline": "1 美元 = 80 日元 = 6.8 人民币",
+    "copyright_boundary": "严格版权隔离：仅收录结构化目录小标题、字数统计、提炼事实笔记与外部公开档案，绝不收录原书文件或大段版权正文。",
+    "updated_at": "2026-12-26T14:39:19Z"
+  },
+  {
+    "book_id": "tokeru-futatabi-2022",
+    "title_original": "熔ける 再び そして会社も失った",
+    "title_zh": "《熔ける 再び（然后连公司也失去了）》",
+    "author": "井川意高（Mototaka Ikawa）",
+    "publisher": "幻冬舍",
+    "publish_year": 2022,
+    "edition_note": "全书 8 章（序章《賭場》+ 第 1～7 章），记录出狱复赌与大王制纸去创业家内斗",
+    "language": "ja",
+    "input_mode": "Mode B（一手日文目录、法院判决、财经档案与公开采访交叉核验）",
+    "chapter_count": 8,
+    "subheading_count": 0,
+    "approx_chars": null,
+    "fx_baseline": "1 美元 = 80 日元 = 6.8 人民币",
+    "copyright_boundary": "严格版权隔离与事实分层：仅收录公开章目、经外部报道/司法卷宗核验的事实摘要，绝不编造引号对话。",
+    "updated_at": "2026-12-26T14:39:19Z"
+  }
+]

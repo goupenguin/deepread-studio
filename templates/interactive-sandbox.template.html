@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!--
+  =============================================================================
+  深度阅读（DeepRead Studio）— 方案 C · 顶部单互动沙盒母版（html_render）
+  =============================================================================
+  【使用原则】
+  1. 每集回复顶部最多放 1 个能亲手调参或切换状态的互动沙盒，帮读者直观体会机制临界点。
+  2. 内容绝不与正文 2x 静卡重复：静卡定格具体史实与结构，沙盒演示动态因果。
+  3. 用 :root CSS 变量适配浅/深色宿主界面，不画多余外框；先经 html_preview 检查无溢出再 html_render。
+  =============================================================================
+-->
+<style>
+  :root {
+    --fg-fb: #f1f5f9;
+    --muted-fb: #94a3b8;
+    --card-fb: rgba(24, 30, 44, 0.84);
+    --sec-fb: rgba(41, 50, 68, 0.58);
+    --border-fb: rgba(148, 163, 184, 0.25);
+    --pri-fb: #3b82f6;
+    --ok-fb: #10b981;
+    --warn-fb: #f59e0b;
+    --err-fb: #f43f5e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .sandbox {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-family: var(--font-sans, "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif);
+    color: var(--foreground, var(--fg-fb));
+  }
+
+  .panel {
+    background: var(--card, var(--card-fb));
+    border: 1px solid var(--border, var(--border-fb));
+    border-radius: var(--radius, 12px);
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .title {
+    font-size: 14.5px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .sub {
+    font-size: 12px;
+    color: var(--muted-foreground, var(--muted-fb));
+    margin-top: 3px;
+    line-height: 1.45;
+  }
+
+  .preset-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 5px 10px;
+    border-radius: var(--radius, 8px);
+    border: 1px solid var(--border, var(--border-fb));
+    background: var(--secondary, var(--sec-fb));
+    color: var(--foreground, var(--fg-fb));
+    font-size: 11.8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn.active {
+    background: var(--primary, var(--pri-fb));
+    border-color: var(--primary, var(--pri-fb));
+    color: var(--primary-foreground, #ffffff);
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .ctrl {
+    background: var(--secondary, var(--sec-fb));
+    border: 1px solid var(--border, var(--border-fb));
+    border-radius: var(--radius, 10px);
+    padding: 11px 12px;
+  }
+
+  .ctrl label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 7px;
+  }
+
+  .ctrl input[type="range"] {
+    width: 100%;
+    cursor: pointer;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .kpi {
+    background: var(--secondary, var(--sec-fb));
+    border: 1px solid var(--border, var(--border-fb));
+    border-radius: var(--radius, 10px);
+    padding: 10px 12px;
+  }
+
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted-foreground, var(--muted-fb));
+    margin-bottom: 4px;
+  }
+
+  .kpi-val {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .meter-track {
+    width: 100%;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--secondary, var(--sec-fb));
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.18s ease, background-color 0.18s ease;
+  }
+
+  .verdict {
+    font-size: 12.5px;
+    line-height: 1.55;
+    padding: 10px 12px;
+    border-radius: var(--radius, 9px);
+    border: 1px solid var(--border, var(--border-fb));
+    background: var(--secondary, var(--sec-fb));
+  }
+</style>
+</head>
+<body>
+<div class="sandbox">
+  <div class="panel">
+    <div class="top-row">
+      <div>
+        <div class="title">🎛️ DeepRead Studio 互动沙盒｜参照点怎么让人桌上堆着 20 亿日元还不走？</div>
+        <div class="sub">拖动「桌面筹码」和「背后暗债」滑块，看大脑怎么把大笔盈利算成“还没回本” ｜ 基准：1 美元 = 80 日元 = 6.8 人民币</div>
+      </div>
+      <div class="preset-row">
+        <button class="btn active" id="p1" onclick="applyPreset(20, 0, 'p1')">🟢 没背债视角</button>
+        <button class="btn" id="p2" onclick="applyPreset(20, 45, 'p2')">🟡 欠了一半债</button>
+        <button class="btn" id="p3" onclick="applyPreset(20, 80, 'p3')">🔴 深陷亏损区</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl">
+        <label>
+          <span>💰 当前桌面筹码</span>
+          <span id="chipsLabel">20 亿日元</span>
+        </label>
+        <input id="chipsSlider" type="range" min="0" max="60" step="1" value="20" oninput="update()">
+      </div>
+      <div class="ctrl">
+        <label>
+          <span>🕳️ 背后隐形暗债（心理参照点）</span>
+          <span id="debtLabel">0 亿日元</span>
+        </label>
+        <input id="debtSlider" type="range" min="0" max="110" step="5" value="0" oninput="update()">
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">⚖️ 真实净坐标（桌面 − 暗债）</div>
+        <div class="kpi-val" id="netVal">+20 亿日元</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">💵 等值美元 / 人民币</div>
+        <div class="kpi-val" id="fxVal">+$2500万 / +¥1.70亿</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">🧠 当下风险偏好</div>
+        <div class="kpi-val" id="stateVal">落袋为安</div>
+      </div>
+    </div>
+
+    <div class="meter-track">
+      <div id="meterFill" class="meter-fill" style="width: 15%; background: var(--ok-fb);"></div>
+    </div>
+
+    <div class="verdict" id="verdictBox"></div>
+  </div>
+</div>
+
+<script>
+  function fmtNum(n) {
+    return (Math.round(n * 100) / 100).toString();
+  }
+
+  function applyPreset(chips, debt, btnId) {
+    document.getElementById('chipsSlider').value = chips;
+    document.getElementById('debtSlider').value = debt;
+    ['p1', 'p2', 'p3'].forEach(id => {
+      document.getElementById(id).classList.toggle('active', id === btnId);
+    });
+    update();
+  }
+
+  function update() {
+    const chips = Number(document.getElementById('chipsSlider').value);
+    const debt = Number(document.getElementById('debtSlider').value);
+    const net = chips - debt;
+    const usdWan = (net * 10000) / 80;
+    const cnyYi = (net * 6.8) / 80;
+
+    document.getElementById('chipsLabel').textContent = `${chips} 亿日元`;
+    document.getElementById('debtLabel').textContent = `${debt} 亿日元`;
+
+    const sign = net > 0 ? '+' : '';
+    document.getElementById('netVal').textContent = `${sign}${net} 亿日元`;
+    document.getElementById('fxVal').textContent = `${sign}$${fmtNum(usdWan)}万 / ${sign}¥${fmtNum(cnyYi)}亿`;
+
+    const stateEl = document.getElementById('stateVal');
+    const fillEl = document.getElementById('meterFill');
+    const verdictEl = document.getElementById('verdictBox');
+
+    if (net >= 0) {
+      stateEl.textContent = '🟢 盈利区 → 求稳收手';
+      stateEl.style.color = 'var(--success, var(--ok-fb))';
+      fillEl.style.width = '18%';
+      fillEl.style.background = 'var(--success, var(--ok-fb))';
+      verdictEl.innerHTML = `<strong>📌 大脑算盘：</strong>你站在前景理论的<strong>盈利区</strong>（净值 ${sign}${net} 亿日元）。再多赢一点没那么爽，吐回去却很肉痛，正常人这时候只想把筹码换成现金走人。`;
+    } else if (net > -35) {
+      const pct = Math.min(72, 35 + Math.abs(net));
+      stateEl.textContent = '🟡 亏损区 → 想再追一把';
+      stateEl.style.color = 'var(--warning, var(--warn-fb))';
+      fillEl.style.width = pct + '%';
+      fillEl.style.background = 'var(--warning, var(--warn-fb))';
+      verdictEl.innerHTML = `<strong>⚠️ 大脑算盘：</strong>哪怕桌上摆着 ${chips} 亿日元（=${fmtNum(chips * 125)}万美元=${fmtNum(chips * 0.085)}亿人民币），扣掉暗债还差 ${Math.abs(net)} 亿日元。大脑会把收手算成“亲手认亏” → 胆子开始变大，只想再搏一把回本。`;
+    } else {
+      const pct = Math.min(100, 65 + Math.abs(net) * 0.45);
+      stateEl.textContent = '🔴 深亏区 → 押命翻盘';
+      stateEl.style.color = 'var(--destructive, var(--err-fb))';
+      fillEl.style.width = pct + '%';
+      fillEl.style.background = 'var(--destructive, var(--err-fb))';
+      verdictEl.innerHTML = `<strong>🔥 大脑算盘：</strong>净坐标已经跌到 ${net} 亿日元。停手意味着账目穿帮、刑责落地；继续加注成了大脑眼里唯一还能把窟窿填平的出口。`;
+    }
+  }
+
+  update();
+</script>
+</body>
+</html>

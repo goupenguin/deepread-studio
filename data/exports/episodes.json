@@ -1,0 +1,98 @@
+[
+  {
+    "episode_id": "EP01",
+    "book_group": "tokeru-daio-paper",
+    "ep_number": 1,
+    "title": "灼热开场与极限失控：106.8 亿抽血漏斗 × 2009 秋曾全回本",
+    "covered_chapters": "《熔ける》序章《灼熱》＋第一章《極限》",
+    "linked_lessons": "L01,L02,L05,L11",
+    "markdown_path": "examples/tokeru-daio-paper/episodes/ep01_scorching_and_limit.md",
+    "card_paths_json": "[\"examples/tokeru-daio-paper/assets/ep1_card1_funnel_2x.png\", \"examples/tokeru-daio-paper/assets/ep1_card2_prospect_2x.png\", \"examples/tokeru-daio-paper/assets/ep1_card3_hijack_2x.png\"]",
+    "summary": "从喜连川刑务所回望新加坡滨海湾金沙 VIP 桌：拆清 106.8 亿日元四套司法口径、2009 秋曾全额回本的关键转折，以及叠码仔零息授信与前景理论参照点锁定。",
+    "status": "ready"
+  },
+  {
+    "episode_id": "EP02",
+    "book_group": "tokeru-daio-paper",
+    "ep_number": 2,
+    "title": "打破“草包富二代”标签：筑驹东大、救活 900 亿赤字子社与成功者毒药",
+    "covered_chapters": "《熔ける》第二章《追憶》＋第三章《邁進》＋第四章《君臨》",
+    "linked_lessons": "L01,L03,L04",
+    "markdown_path": "examples/tokeru-daio-paper/episodes/ep02_memory_stride_reign.md",
+    "card_paths_json": "[\"examples/tokeru-daio-paper/assets/ep2_card1_career_2x.png\", \"examples/tokeru-daio-paper/assets/ep2_card2_poison_2x.png\"]",
+    "summary": "还原井川高雄斯巴达管教、筑驹东大履历、27 岁救活 900 亿赤字子公司与 42 岁执掌大王制纸的硬战绩，拆解“成功者全能感迁移到随机赌桌”的心理陷阱。",
+    "status": "ready"
+  },
+  {
+    "episode_id": "EP03",
+    "book_group": "tokeru-daio-paper",
+    "ep_number": 3,
+    "title": "从 100 日元家族麻将到运通黑卡变废铁：赌瘾点火的四味毒药",
+    "covered_chapters": "《熔ける》第五章《疼き》＋第六章《放熱》",
+    "linked_lessons": "L02,L05,L06,L15",
+    "markdown_path": "examples/tokeru-daio-paper/episodes/ep03_ache_and_heat.md",
+    "card_paths_json": "[\"examples/tokeru-daio-paper/assets/ep3_card1_escalation_2x.png\", \"examples/tokeru-daio-paper/assets/ep3_card2_poisons_2x.png\"]",
+    "summary": "穿透豪门享乐脱敏底色，追踪五级赌注升级链：从小学百元麻将、澳洲 100 万变 2000 万、当 10 块劳力士赢回 3000 万，直至运通百夫长黑卡沦为废铁。",
+    "status": "ready"
+  },
+  {
+    "episode_id": "EP04",
+    "book_group": "tokeru-daio-paper",
+    "ep_number": 4,
+    "title": "7 家连结子公司 106.8 亿精确账单 × 逮捕、4 年实刑与三重诊断",
+    "covered_chapters": "《熔ける》第七章《熔解》＋第八章《灰燼》",
+    "linked_lessons": "L02,L07,L14",
+    "markdown_path": "examples/tokeru-daio-paper/episodes/ep04_meltdown_and_ashes.md",
+    "card_paths_json": "[\"examples/tokeru-daio-paper/assets/ep4_card1_7subs_2x.png\", \"examples/tokeru-daio-paper/assets/ep4_card2_diagnosis_2x.png\"]",
+    "summary": "对照 2011.10.27 特别调查委员会报告逐笔核对 7 家子公司 26 次借款账单，还原赤平制纸 3 亿引爆、特搜部逮捕、3 亿保释金与 4 年实刑判决。",
+    "status": "ready"
+  },
+  {
+    "episode_id": "EP05",
+    "book_group": "tokeru-daio-paper",
+    "ep_number": 5,
+    "title": "铁窗 3 年 2 个月与囚号 2815：为什么坐牢仍洗不掉大脑回路？",
+    "covered_chapters": "《熔ける》終章《下獄》＋文库版特别增补《出所》",
+    "linked_lessons": "L06,L07,L10",
+    "markdown_path": "examples/tokeru-daio-paper/episodes/ep05_prison_and_release.md",
+    "card_paths_json": "[\"examples/tokeru-daio-paper/assets/ep5_card1_prison_2x.png\", \"examples/tokeru-daio-paper/assets/ep5_card2_relapse_2x.png\"]",
+    "summary": "深入喜连川刑务所 3 年 2 个月服刑实录与 2016.12.14 出狱同夜赌场法案通过的荒诞巧合，用“想要≠喜欢”和渴求潜伏解释为何物理隔离杀不死赌瘾。",
+    "status": "ready"
+  },
+  {
+    "episode_id": "EP06",
+    "book_group": "tokeru-daio-paper",
+    "ep_number": 6,
+    "title": "续篇前半：华克山庄 3000 万 4 天翻 9 亿，以及 1 个月后的突然冷却",
+    "covered_chapters": "《熔ける 再び》序章《賭場》～第 3 章《鉄火》",
+    "linked_lessons": "L06,L08,L14,L15",
+    "markdown_path": "examples/tokeru-daio-paper/episodes/ep06_relapse_walkerhill.md",
+    "card_paths_json": "[\"examples/tokeru-daio-paper/assets/ep6_card1_again_2x.png\", \"examples/tokeru-daio-paper/assets/ep6_card2_satiation_2x.png\"]",
+    "summary": "拆解 2018 年 6 月首尔华克山庄 3000 万变 9 亿日元复赌奇迹、PFI 监狱洗毛巾惩罚，以及连续死磕一个月惨败后的“饱和消退”心理转折。",
+    "status": "ready"
+  },
+  {
+    "episode_id": "EP07",
+    "book_group": "tokeru-daio-paper",
+    "ep_number": 7,
+    "title": "“然后连公司也失去了”：300 亿 CB 稀释战、老父绝笔与 GPF-301 脑科学合流",
+    "covered_chapters": "《熔ける 再び》第 4 章《蕩尽》～第 7 章《回向》",
+    "linked_lessons": "L06,L07,L08,L13",
+    "markdown_path": "examples/tokeru-daio-paper/episodes/ep07_coup_and_neuroscience.md",
+    "card_paths_json": "[\"examples/tokeru-daio-paper/assets/ep7_card1_coup_2x.png\", \"examples/tokeru-daio-paper/assets/ep7_card2_neuro_2x.png\"]",
+    "summary": "全景还原北越持股近 20%、2015 佐光突袭发 300 亿日元 CB、2018 东京地裁驳回 88 亿索赔与老父高雄 2021 书房绝笔，并将书内节点与 GPF-301 顶刊框架合流。",
+    "status": "ready"
+  },
+  {
+    "episode_id": "EP08",
+    "book_group": "tokeru-daio-paper",
+    "ep_number": 8,
+    "title": "全书大合拢：2013～2026 公开动态追踪 × 16 讲原典全景 × 普通人防坑清单",
+    "covered_chapters": "双册总复盘 × 2013～2026 公开媒体时间线 × 反向防沉迷规矩",
+    "linked_lessons": "L01-L16",
+    "markdown_path": "examples/tokeru-daio-paper/episodes/ep08_grand_synthesis_and_playbook.md",
+    "card_paths_json": "[\"examples/tokeru-daio-paper/assets/ep8_card1_map_2x.png\", \"examples/tokeru-daio-paper/assets/ep8_card2_quadrant_2x.png\"]",
+    "summary": "收束井川 2013～2026 从财阀三代到 YouTube/井川塾流量网红的 15 年轨迹，以 Annie Duke 决策四象限与 6 条个人反向防沉迷硬规矩完成全书闭卷。",
+    "status": "ready"
+  }
+]

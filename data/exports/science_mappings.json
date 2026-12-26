@@ -1,0 +1,156 @@
+[
+  {
+    "mapping_id": "SCI-L01",
+    "book_id": "tokeru-2013",
+    "course_ref": "GPF-301",
+    "lesson_id": "L01",
+    "concept_name": "控制错觉与赌徒谬误",
+    "primary_literature": "Ellen Langer (1975) 控制错觉实验（JPSP）；Tversky & Kahneman (1971) 小数定律",
+    "book_anchor_event": "井川迷信百家乐“波动规律”、大赌前斋戒沐浴、以为自己看懂了牌路",
+    "plain_mechanism": "把纯独立随机事件错当成可被技巧、仪式或“连开五把庄后该开闲”预测的规律。",
+    "boundary_note": "在实体经营里做对分析确实能提高胜率，但搬到每一手彼此独立的赌场牌桌上会完全失效。"
+  },
+  {
+    "mapping_id": "SCI-L02",
+    "book_id": "tokeru-2013",
+    "course_ref": "GPF-301",
+    "lesson_id": "L02",
+    "concept_name": "前景理论、赌场钱效应与追损螺旋",
+    "primary_literature": "Kahneman & Tversky (1979) Econometrica；Thaler (1985/1999) House Money Effect；Henry Lesieur (1979) The Chase",
+    "book_anchor_event": "澳洲 100 万变 2000 万日元后的轻率加注；2011 年桌上堆着 20 亿日元（=2500 万美元=1.7 亿人民币）因背负暗债仍不收手",
+    "plain_mechanism": "刚赢大钱时把利润当“白捡的赌场钱”乱加注；一旦跌进亏损区，人从怕风险反转为敢拿身家赌翻盘，陷入越输越加码的追损螺旋。",
+    "boundary_note": "并非所有亏损区加仓都等于追损：实体资产在基本面未变时的纪律化再平衡，和负期望赌桌加倍押注有本质区别。"
+  },
+  {
+    "mapping_id": "SCI-L03",
+    "book_id": "tokeru-2013",
+    "course_ref": "GPF-301",
+    "lesson_id": "L03",
+    "concept_name": "赌博成瘾三路径模型",
+    "primary_literature": "Blaszczynski & Nower (2002) Addiction 赌博障碍三路径模型",
+    "book_anchor_event": "井川兼具高自尊精英“控制感诅咒”、早熟享乐脱敏与 42 岁登顶后的高压空虚",
+    "plain_mechanism": "人走上病态赌博并非单一原因，而是行为条件化、情绪脆弱代偿与冲动寻求刺激三条路径叠加的结果。",
+    "boundary_note": "模型用于识别风险组合而非给人贴宿命标签，具备高刺激偏好不等于必然成瘾。"
+  },
+  {
+    "mapping_id": "SCI-L04",
+    "book_id": "tokeru-2013",
+    "course_ref": "GPF-301",
+    "lesson_id": "L04",
+    "concept_name": "赌博易感性的双生子遗传度",
+    "primary_literature": "Wendy Slutske et al. (2010) Archives of General Psychiatry（4,764 人双生子研究，遗传度 49.2%）",
+    "book_anchor_event": "同样出入赌场，多数同阶层企业家玩两把即腻，井川却迅速滑向百亿失控",
+    "plain_mechanism": "赌博障碍易感性约有 49.2% 来自遗传特质（如冲动性与奖赏敏感度），男女无显著差异，遇上高压与高可得环境极易引爆。",
+    "boundary_note": "49.2% 是群体方差比例，不代表基因决定命运；隔离环境与物理阻断依然决定最终结局。"
+  },
+  {
+    "mapping_id": "SCI-L05",
+    "book_id": "tokeru-2013",
+    "course_ref": "GPF-301",
+    "lesson_id": "L05",
+    "concept_name": "机器迷境、差一点就赢与无痛筹码",
+    "primary_literature": "Natasha Dow Schüll (2012)《运气的诱饵》；Clark et al. (2009) Neuron Near-Miss；Prelec & Loewenstein (1998) 支付痛感",
+    "book_anchor_event": "VIP 厅 10 秒慢挤牌、筹码替代现金、叠码仔签字即得 1 亿日元零息 Marker",
+    "plain_mechanism": "通过“差一点赢”激活与真赢相似的脑区，同时用筹码和签单剥离掏出现金时的肉痛感，让人不知不觉输掉天文数字。",
+    "boundary_note": "无痛支付在日常小额消费中提升效率，但一旦进入高波动、负期望场景，缺少肉痛感就是致命漏洞。"
+  },
+  {
+    "mapping_id": "SCI-L06",
+    "book_id": "tokeru-2013",
+    "course_ref": "GPF-301",
+    "lesson_id": "L06",
+    "concept_name": "多巴胺预测误差、想要≠喜欢与药片致赌病例",
+    "primary_literature": "Wolfram Schultz (1997) Science；Robinson & Berridge (1993) Wanting ≠ Liking；Dodd et al. (2005) 帕金森药片病例；Anna Lembke (2021)《多巴胺国度》",
+    "book_anchor_event": "坐牢 3 年 2 个月听见囚号 2815 仍本能算百家乐点数；2018 年首尔重回牌桌",
+    "plain_mechanism": "多巴胺奖励的不是满足感，而是不确定悬念与强迫冲动（Wanting 与 Liking 走两条通路）；帕金森老人吃 D3 激动剂突然狂赌证明这不是单纯道德败坏。",
+    "boundary_note": "生理机制解释“为什么很难靠硬忍”，绝不构成免除法律与财务责任的借口。"
+  },
+  {
+    "mapping_id": "SCI-L07",
+    "book_id": "tokeru-2013",
+    "course_ref": "GPF-301",
+    "lesson_id": "L07",
+    "concept_name": "脑岛开关、伏隔核抢跑、前额叶刹车与熬夜失灵",
+    "primary_literature": "Clark et al. (2014) PNAS 脑岛损伤；Kuhnen & Knutson (2005) Neuron 伏隔核抢跑；Bechara & Damasio (1994) 爱荷华任务；Venkatraman et al. (2007) SLEEP 熬夜实验",
+    "book_anchor_event": "新加坡滨海湾金沙通宵连战、最后 5 个月井喷抽血 60 亿日元（=7500 万美元=5.1 亿人民币）",
+    "plain_mechanism": "脑岛制造赌徒谬误与躯体警报，伏隔核比意识早两秒抢跑催促追高；通宵熬夜 24 小时后伏隔核更兴奋而脑岛痛感变钝，前额叶刹车彻底离线。",
+    "boundary_note": "实验室 fMRI 反映概率分布偏移，清醒状态下通过硬制度依然能先于冲动切断操作路径。"
+  },
+  {
+    "mapping_id": "SCI-L08",
+    "book_id": "tokeru-futatabi-2022",
+    "course_ref": "GPF-301",
+    "lesson_id": "L08",
+    "concept_name": "交易室荷尔蒙：睾酮赢家效应与皮质醇踩踏",
+    "primary_literature": "John Coates & Joe Herbert (2008) PNAS；John Coates (2012)《冒险与直觉》（GPF-301 直接引用井川案例）",
+    "book_anchor_event": "首尔 4 天 3000 万变 9 亿后的连胜狂热，以及大王制纸权力危机期的猜忌与剧烈对抗",
+    "plain_mechanism": "连续获胜推高睾酮催生自信膨胀的“赢家效应”；长期不可控压力推高皮质醇，让人进入猜忌、短视或极端防御状态。",
+    "boundary_note": "激素波动放大风险偏好，但不会取代具体的公司治理漏洞与激励扭曲。"
+  },
+  {
+    "mapping_id": "SCI-L10",
+    "book_id": "tokeru-2013",
+    "course_ref": "GPF-301",
+    "lesson_id": "L10",
+    "concept_name": "App 游戏化与高频操作损耗",
+    "primary_literature": "Barber, Huang, Odean & Schwarz (2022) JF Robinhood 实证；Barber & Odean (2000) 交易越勤亏得越多",
+    "book_anchor_event": "井川自己在《出所》中对比股市“ザラ場（盘中盯盘）”与赌场 VIP 厅的同构刺激",
+    "plain_mechanism": "把下注和交易做成低摩擦、高频反馈、随时可点开的游戏界面，会系统性诱发过度操作并让收益持续缩水。",
+    "boundary_note": "券商工具本身是中性的，决定它像投资还是像老虎机的是你的持有周期、杠杆倍数与看盘频率。"
+  },
+  {
+    "mapping_id": "SCI-L11",
+    "book_id": "tokeru-2013",
+    "course_ref": "GPF-301",
+    "lesson_id": "L11",
+    "concept_name": "叠码仔账本与庄家隐形抽水结构",
+    "primary_literature": "VIP 厅 Junket 放水返点机制；对照 Kyle (1985) & Glosten-Milgrom (1985) 做市商与平台摩擦成本",
+    "book_anchor_event": "井川 VIP 累计流水超 1 兆日元（=125 亿美元=850 亿人民币），看似每手近五五开却必然被抽干",
+    "plain_mechanism": "哪怕百家乐庄闲表面优势微弱，只要叠码仔用零息授信和专车把你的累计流水放大到 1 兆日元，1% 左右的赌场优势就足以稳定吞掉百亿本金。",
+    "boundary_note": "金融市场做市商提供必要流动性，与赌场纯负和抽水不同，但散户在高频杠杆下的隐形磨损轨迹高度相似。"
+  },
+  {
+    "mapping_id": "SCI-L13",
+    "book_id": "tokeru-futatabi-2022",
+    "course_ref": "GPF-301",
+    "lesson_id": "L13",
+    "concept_name": "遍历性生死线（吸收壁）与凯利公式",
+    "primary_literature": "Ole Peters (2019) Nature Physics 遍历性经济学；J. L. Kelly Jr. (1956) 凯利准则",
+    "book_anchor_event": "把不可再生的三代祖业控股权与自由身押上赌桌，最终触发“归零即出局”的吸收壁",
+    "plain_mechanism": "1000 个人各玩一次的平均回报，不等于 1 个人连续押重注 1000 次的轨迹；一旦碰上破产、坐牢或失去控股权这类吸收壁，后面再多好机会都与你无关。",
+    "boundary_note": "凯利公式只适用于存在严格正期望优势（Edge）的赌局；在负期望赌场里，数学最优仓位永远是零。"
+  },
+  {
+    "mapping_id": "SCI-L14",
+    "book_id": "tokeru-2013",
+    "course_ref": "GPF-301",
+    "lesson_id": "L14",
+    "concept_name": "7 种上头（Tilt）拆解与职业熔断",
+    "primary_literature": "Jared Tendler (2011)《扑克心理游戏》；Maria Konnikova (2020)《最大的赌注》",
+    "book_anchor_event": "输红眼后不服气、认为“凭什么运气一直跟我作对”的复仇式加注与通宵死磕",
+    "plain_mechanism": "“上头”不是笼统的脾气差，而是不公平感、憎恨输钱、复仇心理等可被提前识别生理信号的故障，必须靠预设熔断离场而非硬扛。",
+    "boundary_note": "扑克与交易熔断能防单日失控，但前提是你在清醒时就把止损线写死并交由外部机制执行。"
+  },
+  {
+    "mapping_id": "SCI-L15",
+    "book_id": "tokeru-2013",
+    "course_ref": "GPF-301",
+    "lesson_id": "L15",
+    "concept_name": "决策质量 × 结果好坏四象限（“蒙赢”陷阱）",
+    "primary_literature": "Annie Duke (2018)《对赌（Thinking in Bets）》；Nassim Taleb (2001)《随机漫步的傻瓜》",
+    "book_anchor_event": "毁掉井川的三次“烂决策蒙出好结果”：澳洲 100 万变 2000 万、当 10 块劳力士赢回 3000 万、首尔 3000 万变 9 亿",
+    "plain_mechanism": "最毒的陷阱不是一上来就输光，而是你做了坏决策却刚好撞上好运大赚——大脑会把这笔快钱错记成“可复制的高胜率绝招”。",
+    "boundary_note": "复盘必须把决策过程和短期结果分开打分，避免陷入“结果导向偏误（Resulting）”。"
+  },
+  {
+    "mapping_id": "SCI-L16",
+    "book_id": "tokeru-futatabi-2022",
+    "course_ref": "GPF-301",
+    "lesson_id": "L16",
+    "concept_name": "反向防沉迷 6 条个人账户硬规矩",
+    "primary_literature": "Thaler & Sunstein (2008)《助推》；Gary Klein (2007) 事前验尸法（Pre-Mortem）",
+    "book_anchor_event": "将全书两册教训反推为普通人面对交易、杠杆与高刺激诱惑时的 6 条外部物理防线",
+    "plain_mechanism": "既然人类大脑硬件换不掉，就把赌场的无痛筹码、24 小时营业、零延迟全部倒过来用：装回实物肉痛感、夜间禁交易锁、下单冷却、信息降频、主仓隔离与大额事前验尸。",
+    "boundary_note": "规矩有效的前提是在头脑清醒时先配置好外部摩擦，别指望上头那一刻靠自觉遵守。"
+  }
+]

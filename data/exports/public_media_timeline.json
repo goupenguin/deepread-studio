@@ -1,0 +1,101 @@
+[
+  {
+    "event_id": "MED-2013-11",
+    "book_id": "tokeru-2013",
+    "event_date": "2013-11-15",
+    "channel_or_outlet": "双叶社 / 日本出版界",
+    "topic": "《熔ける》初版发售并畅销 15 万册",
+    "summary": "井川意高入狱前抢先出版自白录，直白描写豪赌与家族企业内情，初版销量迅速突破 15 万册，打破日本财界丑闻当事人保持沉默的惯例。",
+    "controversy_or_impact": "引发日本财经界、出版界与大王制纸现经营层的强烈震动。"
+  },
+  {
+    "event_id": "MED-2016-12",
+    "book_id": "tokeru-2013",
+    "event_date": "2016-12-14",
+    "channel_or_outlet": "日本国会 / 综合媒体报道",
+    "topic": "假释出狱同日深夜日本通过 IR 赌场法案",
+    "summary": "井川在喜连川刑务所服刑 3 年 2 个月（囚号 2815，体重瘦 14 公斤）后于 2016 年 12 月 14 日假释出狱；当天深夜日本国会正式通过 IR 综合度假区（赌场）推进法案。",
+    "controversy_or_impact": "堪称现实荒诞喜剧，成为后来井川评论日本赌场政策的标志性履历背景。"
+  },
+  {
+    "event_id": "MED-2017-10",
+    "book_id": "tokeru-2013",
+    "event_date": "2017-10-01",
+    "channel_or_outlet": "幻冬舍文库",
+    "topic": "刑满释放与《熔ける 増補完全版》面世",
+    "summary": "假释期满恢复完全自由身，幻冬舍推出带特别增补章《出所》的文库完全版，公开喜连川监狱与囚号 2815 的真实细节。",
+    "controversy_or_impact": "让该书成为长销纪实经典，奠定井川后续写作与公共发声基础。"
+  },
+  {
+    "event_id": "MED-2018-06",
+    "book_id": "tokeru-futatabi-2022",
+    "event_date": "2018-06-01",
+    "channel_or_outlet": "首尔华克山庄 / 《熔ける 再び》公开自述",
+    "topic": "出狱复赌：3000 万日元 4 天翻到 9 亿日元",
+    "summary": "手提 3000 万日元（=37.5 万美元=255 万人民币）现金赴韩国首尔华克山庄，4 天连胜翻 30 倍打到 9 亿日元（=1125 万美元=7650 万人民币），随后连战一个月试图冲 100 亿失败并透支冷却。",
+    "controversy_or_impact": "以极端个案印证成瘾心理学中的渴求潜伏与饱和消退现象。"
+  },
+  {
+    "event_id": "MED-2018-12",
+    "book_id": "tokeru-2013",
+    "event_date": "2018-12-01",
+    "channel_or_outlet": "幻冬舍 / 对谈合著",
+    "topic": "与堀江贵文合著《東大から刑務所へ》",
+    "summary": "同为东大出身、同入东京拘置所并服实刑的井川意高与堀江贵文联名推出对谈书《東大から刑務所へ》，回顾两人在拘置所赠座垫结下的交情并大谈日本司法与商界。",
+    "controversy_or_impact": "两人当时互称盟友，为 2024～2025 年的公开网络决裂埋下强烈对比。"
+  },
+  {
+    "event_id": "MED-2022-06",
+    "book_id": "tokeru-futatabi-2022",
+    "event_date": "2022-06-01",
+    "channel_or_outlet": "幻冬舍",
+    "topic": "出版续篇《熔ける 再び そして会社も失った》",
+    "summary": "在父亲离世与三回忌遗物曝光后推出续篇，正面披露出狱复赌真相、佐光政变与家族彻底失权的血腥始末。",
+    "controversy_or_impact": "口碑与关注度再度拉高，正式开启井川向全职自媒体转型的拐点。"
+  },
+  {
+    "event_id": "MED-2023-YT",
+    "book_id": "tokeru-futatabi-2022",
+    "event_date": "2023-08-01",
+    "channel_or_outlet": "YouTube「井川意高が熔ける日本を斬る」/「政経電論TV」",
+    "topic": "转型爆款财经政论 YouTuber",
+    "summary": "开设个人频道「井川意高が熔ける日本を斬る」，并成为「政経電論TV」核心固定嘉宾，凭“大王制纸前会长 + 前科受刑者 + 东大法学部”的罕见标签快速积累高黏性观众。",
+    "controversy_or_impact": "单期评论视频频频收获数十万至百万播放，商业变现与公共影响力反超纸媒时期。"
+  },
+  {
+    "event_id": "MED-2024-NICO",
+    "book_id": "tokeru-futatabi-2022",
+    "event_date": "2024-03-01",
+    "channel_or_outlet": "Niconico 频道 / 会员制社群「井川塾」",
+    "topic": "上线付费订阅频道与「井川塾」",
+    "summary": "在 Niconico 搭建付费会员直播频道，并推出收费社群「井川塾」，定期讲授企业经营、日本政商内幕与赌桌人性。",
+    "controversy_or_impact": "形成“免费 YouTube 流量 + 付费 Niconico/井川塾会员”的变现路径。"
+  },
+  {
+    "event_id": "MED-2024-IR",
+    "book_id": "tokeru-futatabi-2022",
+    "event_date": "2024-07-01",
+    "channel_or_outlet": "公开视频访谈 / 媒体专栏",
+    "topic": "就大阪 IR 综合度假区（赌场）项目频频发声",
+    "summary": "以亲历澳门与新加坡 VIP 厅的资深豪客视角点评大阪 IR 赌场规划，直言日本本土帕青哥、赛马和彩票对普通民众的抽水更隐蔽，同时质疑日本 IR 在税制与吸引海外豪客上的制度短板。",
+    "controversy_or_impact": "因其本人即日本最知名赌债丑闻主角，相关言论每每引发激烈两极讨论。"
+  },
+  {
+    "event_id": "MED-2024-HORIE",
+    "book_id": "tokeru-futatabi-2022",
+    "event_date": "2024-11-01",
+    "channel_or_outlet": "X（原 Twitter）公开舆论场",
+    "topic": "X 平台频发争议言论并与堀江贵文公开决裂",
+    "summary": "在 X 上频繁就日本政治、财界人物与社会议题发表尖锐乃至具攻击性的言论；与昔日拘置所送座垫、合著书籍的堀江贵文在公开平台上爆发激烈口水战并彻底反目。",
+    "controversy_or_impact": "折射其“宁少十友莫树一敌”的狱后反思在流量与情绪刺激下再度面临考验。"
+  },
+  {
+    "event_id": "MED-2026-LIVE",
+    "book_id": "tokeru-futatabi-2022",
+    "event_date": "2026-03-01",
+    "channel_or_outlet": "「井川塾」线下活动 / 日本多地脱口秀与读者会",
+    "topic": "2026 持续开展「井川塾」线下活动与巡回对谈",
+    "summary": "进入 2026 年仍高强度活跃于 YouTube、X、Niconico 及「井川塾」线下见面会与收费沙龙，彻底完成从“造纸财阀三代”到“争议型政经网红”的身份转换。",
+    "controversy_or_impact": "跨度 15 年的公开轨迹证明：外部风暴结束后，一个人如何与自身性格底色共处仍是漫长功课。"
+  }
+]
