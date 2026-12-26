@@ -1,0 +1,84 @@
+name: DeepRead Studio Audit
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality-and-copyright-gate:
+    name: Copyright, Privacy, Prose & Vault Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check for prohibited raw e-book files
+        run: |
+          python - <<'PY'
+          import fnmatch
+          import subprocess
+          import sys
+
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          patterns = ("*.epub", "*.pdf", "*.mobi", "*epub*.txt")
+          violations = [
+              f for f in tracked
+              if any(fnmatch.fnmatch(f.lower(), p) for p in patterns)
+          ]
+          if violations:
+              print("[FAIL] Prohibited raw book / chapter dump files found in repository:")
+              for v in violations:
+                  print(f"  - {v}")
+              sys.exit(1)
+          print(f"[PASS] Checked {len(tracked)} tracked files: 0 prohibited e-book files.")
+          PY
+
+      - name: Check for local machine path leaks
+        run: |
+          python - <<'PY'
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          pattern = re.compile(r"(?:C:\\Users\\|/Users/|AppData)", re.IGNORECASE)
+          skip_exts = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".db", ".sqlite", ".woff", ".woff2"}
+          skip_files = {".github/workflows/audit.yml"}
+
+          leaks = []
+          for rel in tracked:
+              if rel in skip_files:
+                  continue
+              p = Path(rel)
+              if not p.is_file() or p.suffix.lower() in skip_exts:
+                  continue
+              try:
+                  text = p.read_text(encoding="utf-8", errors="ignore")
+              except OSError:
+                  continue
+              for idx, line in enumerate(text.splitlines(), 1):
+                  if pattern.search(line):
+                      leaks.append((rel, idx, line.strip()[:100]))
+
+          if leaks:
+              print("[FAIL] Local machine path leaks detected:")
+              for rel, idx, snippet in leaks:
+                  print(f"  - {rel}:{idx} -> {snippet}")
+              sys.exit(1)
+          print("[PASS] Zero local machine path leaks across tracked text files.")
+          PY
+
+      - name: Run reader-mode AI-slop and purity scorer
+        run: |
+          python tools/slop_scorer.py examples/tokeru-daio-paper/episodes --reader-mode --min-score 85
+
+      - name: Validate SQLite vault health
+        run: |
+          python tools/vault_cli.py status

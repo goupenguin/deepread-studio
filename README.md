@@ -1,130 +1,121 @@
-# 📚 深度阅读（DeepRead Studio）
+# 📚 深度阅读（DeepRead Studio）v3.0
 
-> 把一本难啃的外文原著、商业传记或非虚构纪实，拆成 **「四轨并行多集精讲 × 方案 C 2x 原位图卡与顶部互动沙盒 × 外部卷宗对账 × 跨库学术联动 × SQLite/JSON 本地知识库」** 的开源阅读工程。
+> 把一本难啃的外文原著、商业传记或非虚构纪实，拆成 **「零 AI 腔深度长文 × 原位 2x 信息图卡 × 零后端静态互动杂志站（GitHub Pages 直出）× 外部卷宗对账 × SQLite/JSON 本地知识库」** 的开源阅读工程。
 
-[为什么叫深度阅读](#一为什么叫深度阅读deepread-studio) · [方案 C 混合双打视觉](#二为什么坚持方案-c混合双打图文架构) · [首部实战案例《熔ける》](#三首部完整拆解案例熔ける与熔ける-再び) · [SQLite 资料库命令](#四sqlite--json-结构化资料库) · [安装与使用](#五安装与使用方法) · [English Overview](#-english-overview)
+🌐 **首部全本实战成品 · 在线互动阅读站（12 集 · 6.7 万字 · 19 张 2x 信息图 · 9 个原生 JS 互动实验台）**：
+👉 **[https://goupenguin.github.io/deepread-studio/](https://goupenguin.github.io/deepread-studio/)**
+
+[v3.0 新特性](#一v30-核心架构前后台严格隔离--全链路自动化) · [首部实战案例《熔ける》](#二首部全本实战案例熔ける与熔ける-再び12-集--67-万字) · [四大零依赖工具](#三四大零依赖命令行工具) · [安装与使用](#四安装与使用方法) · [English Overview](#-english-overview)
 
 ---
 
-## 🎯 一、为什么叫「深度阅读（DeepRead Studio）」？
+## 🚀 一、v3.0 核心架构：前后台严格隔离 × 全链路自动化
 
-把一本十几万字的外文原著丢给 AI，常见结果大多停在“几分钟听书摘要”：书里最有质感的细节被磨平，人物怎么一步步走到悬崖边看不见，作者在回忆录里替自己找补的话也照单全收。
+把一本十几万字的外文原著丢给 AI，常见结果要么停在“三分钟听书摘要”，要么满纸都是“赋能 / 底层逻辑 / 综上所述 / 值得注意的是”的 AI 腔，甚至把提示词、脚本和工作流黑话直接糊到读者脸上。
 
-我们原本先做过一个单向拆书的原型，后来在真正读完井川意高 14.3 万字日文原著《熔ける 増補完全版》和续篇《熔ける 再び》的过程中，逐步加进了几样真正用得上的东西，于是正式升级重铸为 **深度阅读（DeepRead Studio）**：
+**DeepRead Studio v3.0** 用一条完整工程流水线解决这四个痛点：
 
-1. 📥 **双轨输入 + 版权边界清晰**：有本地电子书（EPUB / PDF / TXT）时，用 Python 按章切到临时目录逐章核对一手细节，但严格隔离版权——**绝不把原书塞进 Git 仓库，也不整章搬运原文**；没有电子书时，先联网核查原语言目次、调查报告与法院判决，绝不替人物编引号对话。
-2. 🧭 **四轨并行，不写流水账**：每一集同时推进 **原书现场 × 外部卷宗打假 × 跨学科/脑科学机制 × 商业权力暗战**，加上 **60 秒微观慢动作**、**跨时间线对照** 和结尾可执行的 **现实防坑规矩**（`看到 X → 背后是 Y → 立刻做 Z`）。
-3. 🧬 **打通本地学术教材**：如果本机工作区里正好有相关领域的课程或文献库（例如隔壁的 `GPF-301` 赌徒心理、脑科学与金融圈 16 讲），直接把书里的真实节点和顶刊实验（前景理论、伏隔核抢跑、脑岛损伤、遍历性吸收壁）一一对上号。
-4. 🗣️ **说正常人话**：引入「熟人聊天检验法」与禁用词清单，去掉常见 AI 黑话和营销号感叹词；所有外币金额统一写成 **`原币金额（=XX美元=XX人民币）`** 并在文首标明固定汇率基准。
-5. 🗄️ **聊完不散，沉淀成库**：所有书目、原书小标题索引、外部调查报告、公开媒体时间线、学术映射与分集资产，统一收进 `data/deepread_vault.db`（SQLite）和 `data/exports/*.json`，跨会话、跨书都能随时检索。
+1. 🛡️ **前后台严格隔离（Reader Purity Redline）**：给读者看的正文、合订本、信息图卡和在线阅读网站，**零 AI 黑话、零工具术语、零内部课号泄漏**。读者只沉浸在自然人话、真实一手细节和可动手的交互实验里；所有工程规范严格收进开发者文档与 `tools/`。
+2. 🎬 **四角色虚拟编辑部 + 量化去 AI 门禁**：考据员（原书切章 + 外部司法/财报核实）→ 主讲人（自然白话精讲 + 三币种换算）→ 视觉导演（2x 静卡 + 原生 JS 互动实验台）→ 冷血去 AI 主编（融合 `blader/humanizer` × `op7418/Humanizer-zh` × `hardikpandya/stop-slop` 规则，强制过 `python tools/slop_scorer.py --reader-mode --min-score 85`）。
+3. 📥 **通用电子书切片器 + 严格版权隔离**：[`tools/ingest_book.py`](tools/ingest_book.py) 零依赖切分本地 EPUB / TXT（支持可选 PDF 库）到 `.gitignore` 隔离目录，生成仅含目录结构、字数与高频金额年份的 `manifest.json`，**绝不把任何原书文件或大段版权正文提交进 Git**。
+4. 🌐 **零后端静态互动杂志站生成器**：[`tools/build_site.py`](tools/build_site.py) 一键把分集 Markdown、2x 信息图卡和原生 JS 互动沙盒打包成纯静态 `docs/`，直接推上 GitHub Pages 即可手机/电脑阅读（纸墨浅色 & 暗房深色切换、阅读进度条、灯箱看图、免后端服务器）。
+5. 🗄️ **可扩展多书 SQLite + JSON 资料库 + CI 自动门禁**：6 张表结构化沉淀书目、原书小标题索引、外部卷宗、公开媒体时间线、跨学科原典与分集资产，配套 GitHub Actions 模板（[`templates/github-audit-workflow.yml`](templates/github-audit-workflow.yml)）在每次提交自动拦截版权文件、路径泄漏与 AI 腔超标。
 
 ```mermaid
 flowchart LR
-    A["📥 双轨输入<br/>Mode A 本地电子书切章(版权隔离)<br/>Mode B 联网核查一手档案"] --> B["🧭 四轨并行精讲<br/>原书现场 × 外部对账 × 学科机制 × 权力暗战"]
-    L["🧬 跨库学术联动<br/>(如 GPF-301 16讲原典)"] --> B
-    B --> C["🎨 方案 C 混合双打<br/>正文原位 2x 静卡 + 顶部单互动沙盒"]
-    B --> D["🗄️ SQLite + JSON 资料库<br/>books / chapters / dossiers / media / science / episodes"]
-    C --> E["📖 分集归档与合订本<br/>episodes/ + assets/ + MASTER_BOOK.md"]
+    A["📥 通用切书器<br/>ingest_book.py (本地版权隔离)<br/>+ 外部公开卷宗核实"] --> B["🎬 四角色编辑部<br/>考据 → 主讲 → 视觉 → 去AI主编"]
+    B --> C["🧪 量化门禁<br/>slop_scorer.py --reader-mode ≥ 85"]
+    C --> D["🌐 静态互动杂志站<br/>build_site.py → docs/ (GitHub Pages)<br/>12集正文 + 2x图卡 + 9个原生JS沙盒"]
+    C --> E["🗄️ SQLite + JSON 资料库<br/>init_vault.py / vault_cli.py"]
 ```
 
 ---
 
-## 🎨 二、为什么坚持「方案 C（混合双打）」图文架构？
+## 📖 二、首部全本实战案例：《熔ける》与《熔ける 再び》（12 集 · 6.7 万字）
 
-在 T3 Code 等同时支持 Markdown 嵌图与 `html_render` 的环境里，把所有图表一股脑堆在回复顶部会带来明显的阅读割裂：看到第三屏文字时，读者得反复滑回顶部找对应图表。
+我们在大王纸业前会长井川意高的双册回忆录《熔ける 増補完全版》（11 章、115 个原书小标题）与续篇《熔ける 再び そして会社も失った》（8 章）上完整跑通了 v3.0 流水线，并把追踪时间线拉到了 **2022–2026 自媒体下半场**（含 4 本新书、专栏、借水原一平案复盘、2025.06 大椿裕子 55 万日元名誉侵权败诉案与 2025.10.21 与堀江贵文在 X 公开决裂）。
 
-DeepRead Studio 把视觉元素拆成两条线，各干各的活：
+- **在线阅读（推荐，含全部 9 个可动手交互实验台）**：[https://goupenguin.github.io/deepread-studio/](https://goupenguin.github.io/deepread-studio/)
+- **全书 12 集目录**：[`examples/tokeru-daio-paper/BOOK_INDEX.md`](examples/tokeru-daio-paper/BOOK_INDEX.md)
+- **单文件合订本（6.7 万字）**：[`examples/tokeru-daio-paper/MASTER_BOOK.md`](examples/tokeru-daio-paper/MASTER_BOOK.md)
+- **去 AI 量化体检成绩**：12 集在 `slop_scorer.py --reader-mode` 中实测 **12/12 满分 100.0/100**（禁用 AI 词 0 命中、读者面黑话 0 泄漏）。
 
-| 视觉模块 | 放哪里 | 解决什么问题 | 制作标准 |
-| :--- | :--- | :--- | :--- |
-| 🖼️ **2x Retina 静态信息卡** | **精准插在对应正文段落正下方** | 讲到资金账单、演化时间线或脑区机制时，眼睛不用跳来跳去 | `html_preview` 设 `width: 1456`，CSS `html { zoom: 2; }` + `body { width: 712px; }`；逐张肉眼检查 **0 压线、0 溢出、0 截断** 后存 PNG |
-| 🎛️ **真·交互式沙盒** | **每集回复顶部（限 1 个）** | 适合亲手拖滑块体会临界点（如参照点锁定、仓位爆仓拐点） | `:root` CSS 变量适配浅/深色主题，内容绝不与正文静卡重复 |
+以下是其中 3 张正文原位穿插的 2x Retina 信息图卡样张：
 
-母版源码位于 [`templates/card-2x-retina.template.html`](templates/card-2x-retina.template.html) 与 [`templates/interactive-sandbox.template.html`](templates/interactive-sandbox.template.html)。
+### 样张 1｜27 岁救火战绩：掉进赌场之前，他曾把烂摊子拉回正轨（第 04 集）
+![27岁救火战绩与黑加班](examples/tokeru-daio-paper/assets/ep04_card_turnaround_2x.png)
 
----
-
-## 📖 三、首部完整拆解案例：《熔ける》与《熔ける 再び》
-
-我们在大王制纸前会长井川意高的双册回忆录《熔ける 増補完全版》（11 章、115 个原书小标题）与续篇《熔ける 再び そして会社も失った》（8 章）上完整跑通了这套方法，共产出 **8 集精讲、17 张 2x Retina 静态图卡、全书合订本 `MASTER_BOOK.md`**，并把 2011 年特别调查委员会报告、2015–2018 年可转债诉讼、2013–2026 年公开动态以及 `GPF-301` 16 讲脑科学文献全部装进了 SQLite 资料库。
-
-完整导航见 [`examples/tokeru-daio-paper/README.md`](examples/tokeru-daio-paper/README.md) 与 [`examples/tokeru-daio-paper/BOOK_INDEX.md`](examples/tokeru-daio-paper/BOOK_INDEX.md)。以下是其中 3 张真实导出的 2x Retina 正文穿插样张：
-
-### 样张 1｜抽血漏斗与司法四口径对照（第 1 集）
-![2010.05至2011.09大王制纸106.8亿日元抽血漏斗与司法四口径](examples/tokeru-daio-paper/assets/ep1_card1_funnel_2x.png)
-
-### 样张 2｜7 家连结子公司 106.8 亿日元精确分项账单（第 4 集）
+### 样张 2｜7 家法定子公司 106.8 亿日元精确抽血账单（第 07 集）
 ![7家连结子公司106.8亿日元精确抽血账单](examples/tokeru-daio-paper/assets/ep4_card1_7subs_2x.png)
 
-### 样张 3｜跨库学术合流：把书中现场对上 GPF-301 顶刊框架（第 7 集）
-![跨学科合流GPF-301顶刊框架对照](examples/tokeru-daio-paper/assets/ep7_card2_neuro_2x.png)
+### 样张 3｜2022–2026 下半场：从澳门包厢到互联网流量老虎机（第 12 集）
+![2022至2026下半场自媒体与流量老虎机](examples/tokeru-daio-paper/assets/ep12_card_selfmedia_2x.png)
 
 ---
 
-## 🗄️ 四、SQLite + JSON 结构化资料库
+## 🛠️ 三、四大零依赖命令行工具
 
-仓库自带可扩展到任意多本书的 6 表关系库（`books`、`chapters`、`external_dossiers`、`public_media_timeline`、`science_mappings`、`episodes`）和命令行管家 [`tools/vault_cli.py`](tools/vault_cli.py)，全程零外部依赖（仅用 Python 标准库 `sqlite3` / `json` / `argparse`）。
+全部工具均仅使用 Python 标准库编写，无需 `pip install` 即可直接运行：
 
 ```powershell
-# 1. 初始化或重建 SQLite 数据库，并自动导出全部 JSON 镜像
+# 1. 切分本地电子书到 .gitignore 隔离目录，生成结构化 manifest.json（严禁提交原书）
+python tools/ingest_book.py raw_books/my_book.epub --out raw_books/my_book_chapters
+
+# 2. 对读者向文稿运行去 AI 腔 + 读者纯净度量化门禁（目标 ≥ 85 分）
+python tools/slop_scorer.py examples/tokeru-daio-paper/episodes --reader-mode --min-score 85
+
+# 3. 一键生成零后端静态互动杂志站到 docs/（可直接开启 GitHub Pages）
+python tools/build_site.py
+
+# 4. 初始化 / 检索多书 SQLite + JSON 本地知识库
 python tools/init_vault.py
-
-# 2. 查看全库统计面板（书目、章节、卷宗、公开动态、学术映射、分集数量）
 python tools/vault_cli.py status
-
-# 3. 列出已入库书目与版权/汇率声明
-python tools/vault_cli.py book list
-
-# 4. 跨 6 张表全局关键词检索（例如查 2009、2815、北越、脑岛）
 python tools/vault_cli.py search 2009
-
-# 5. 查看外部调查卷宗 / 跨学科顶刊映射
-python tools/vault_cli.py dossiers
-python tools/vault_cli.py science
-
-# 6. 重新导出全部可读 JSON 快照至 data/exports/
-python tools/vault_cli.py export
 ```
 
 ---
 
-## 🛠️ 五、安装与使用方法
+## 📦 四、安装与使用方法
 
-### 方式一：作为 Agent Skill 安装（T3 Code / Antigravity / Claude Code / Codex）
+### 方式一：作为 Agent Skill 安装（Antigravity / T3 Code / Claude Code / Codex）
 
-将本仓库的 [`SKILL.md`](SKILL.md)、[`PROMPT.md`](PROMPT.md) 和 [`templates/`](templates/) 复制到你的本机 Skills 目录：
+将本仓库的 [`SKILL.md`](SKILL.md)、[`PROMPT.md`](PROMPT.md) 和 [`templates/`](templates/) 复制到本机 Skills 目录：
 - Antigravity：`~/.gemini/config/skills/deepread-studio/`
-- Claude Code：`~/.claude/skills/deepread-studio/`
 - Codex：`~/.codex/skills/deepread-studio/`
+- Claude Code：`~/.claude/skills/deepread-studio/`
 
-在对话里直接说明：
-> “启用 `deepread-studio`，我想精读《【书名与作者】》（附本地电子书路径 / 或先联网核实原版目录），锁定汇率基准后按方案 C 排片并开讲第 1 集。”
+在对话里直接输入：
+> “启用 `deepread-studio`，我想精读《【书名与作者】》（附本地电子书路径 / 或先联网核实原版目录），锁定汇率基准后按 3.0 流水线排片开讲，并生成在线阅读站。”
 
 ### 方式二：无 Skill 环境直接粘贴 `PROMPT.md`
 
-打开 [**PROMPT.md**](PROMPT.md)，复制对应版本直接粘贴进 ChatGPT / Claude / Gemini 任意网页对话框即可开工。
+打开 [**PROMPT.md**](PROMPT.md)，复制对应模板直接粘贴进任意大模型对话窗口即可使用。
 
 ---
 
-## 📂 六、仓库目录结构
+## 📂 五、仓库目录结构
 
-- [`SKILL.md`](SKILL.md)：DeepRead Studio Skill 2.0 完整执行规范
+- [`SKILL.md`](SKILL.md)：DeepRead Studio v3.0 完整执行规范（四角色流水线、Reader Purity 红线、方案 C 视觉规范）
 - [`PROMPT.md`](PROMPT.md)：无 Skill 环境单文件提示词
-- [`templates/`](templates/)：2x Retina 静卡母版、顶部互动沙盒母版、单集四轨写作母版
-- [`tools/init_vault.py`](tools/init_vault.py) & [`tools/vault_cli.py`](tools/vault_cli.py)：SQLite 6 表建库脚本与命令行检索/导出管家
-- [`data/deepread_vault.db`](data/deepread_vault.db) & [`data/exports/`](data/exports/)：本地资料库主库与可读 JSON 快照
-- [`examples/tokeru-daio-paper/`](examples/tokeru-daio-paper/)：首部全书实战拆解案例（8 集精讲、17 张 2x PNG 资产、`BOOK_INDEX.md`、`MASTER_BOOK.md`）
-- [`docs/twitter-launch-thread.md`](docs/twitter-launch-thread.md)：开源发布中英文长推文草稿
+- [`tools/ingest_book.py`](tools/ingest_book.py)：通用零依赖电子书切片器（EPUB / TXT / 可选 PDF）
+- [`tools/slop_scorer.py`](tools/slop_scorer.py)：中英双语去 AI 腔与读者黑话泄漏量化检测器
+- [`tools/build_site.py`](tools/build_site.py)：零后端静态互动杂志站生成器（Markdown → GitHub Pages + 原生 JS 沙盒）
+- [`tools/init_vault.py`](tools/init_vault.py) & [`tools/vault_cli.py`](tools/vault_cli.py)：6 表 SQLite + JSON 资料库建库与检索 CLI
+- [`docs/`](docs/)：已编译好的 GitHub Pages 静态互动阅读站（12 集、22 张图卡、9 个交互实验台）
+- [`examples/tokeru-daio-paper/`](examples/tokeru-daio-paper/)：首部全本实战案例（12 集 6.7 万字、`BOOK_INDEX.md`、`MASTER_BOOK.md`）
+- [`templates/`](templates/)：2x Retina 静卡母版、顶部互动沙盒母版、单集大纲母版
+- [`templates/github-audit-workflow.yml`](templates/github-audit-workflow.yml)：GitHub Actions 版权隔离 + 路径防泄 + 去 AI 评分 CI 模板（复制到 `.github/workflows/audit.yml` 即可启用）
+- [`marketing/twitter-launch-thread.md`](marketing/twitter-launch-thread.md)：开源发布中英文长推文草稿
 - [`LICENSE`](LICENSE)：MIT License
 
 ---
 
 ## 🌍 English Overview
 
-**DeepRead Studio** is an open-source workflow and local SQLite/JSON knowledge vault for reading dense foreign nonfiction, business biographies, and behavioral science classics deeply—without collapsing them into shallow 3-minute summaries or echoing a memoir author's blind spots.
+**DeepRead Studio v3.0** is an open-source reading workflow, zero-dependency CLI toolkit, and static interactive magazine generator for turning dense foreign nonfiction and biographies into immersive, human-voiced multi-episode deep dives—published cleanly to GitHub Pages with **zero AI-workflow jargon exposed to readers**.
 
-- **Dual-Track Input with Strict Copyright Hygiene**: Mode A splits local ebooks (EPUB/PDF/TXT) chapter-by-chapter in a scratch folder to verify granular facts while keeping raw books and verbatim body text strictly out of Git (`.gitignore` enforced). Mode B cross-checks primary-language tables of contents, court filings, and investigation reports online with zero fabricated dialogue quotes.
-- **4-Track Narrative Engine + Cross-Repo Science Linking**: Every episode weaves together Primary Text Immersion, External Dossier Fact-Checking, Behavioral/Neuroscience Mechanisms (optionally linked to local curricula such as `GPF-301`), and Corporate Governance/Power Undercurrents—plus a 60-second micro-scene zoom, cross-timeline contrast, and actionable `See X → Mechanism Y → Action Z` playbooks.
-- **Plan C Hybrid Visuals**: Single-purpose 2x Retina PNG cards (`width: 1456`, `html { zoom: 2; }`, `body { width: 712px; }`, visually checked for zero overlap) embedded inline right below the relevant paragraph, paired with at most one compact interactive `html_render` sandbox at the top.
-- **Reusable SQLite + JSON Vault**: A 6-table schema (`books`, `chapters`, `external_dossiers`, `public_media_timeline`, `science_mappings`, `episodes`) managed via a zero-dependency Python CLI (`tools/vault_cli.py`).
-- **First Full Showcase**: Mototaka Ikawa's *Tokeru* (Expanded Edition, 11 chapters / 115 subheadings) and its sequel *Tokeru Futatabi* (8 chapters)—packaged into 8 episodes, 17 2x PNG cards, verified 7-subsidiary financial ledgers, and 2013–2026 public-record tracking.
+- **Strict Reader Purity Redline**: Engineering workflows, prompts, and course codes stay strictly in developer docs; reader-facing chapters, charts, and the web reader contain pure storytelling, verified records, and natural prose.
+- **Quantitative Anti-Slop Gate (`tools/slop_scorer.py`)**: Synthesized from `blader/humanizer`, `op7418/Humanizer-zh`, and `hardikpandya/stop-slop` with a `--reader-mode` meta-jargon leak detector and GitHub Actions CI enforcement.
+- **Universal Ebook Splitter (`tools/ingest_book.py`)**: Zero-dependency EPUB/TXT chapter slicer (plus optional PDF support) with strict copyright isolation—raw ebooks and copyrighted body text are gitignored and never committed.
+- **Zero-Backend Interactive Magazine Site (`tools/build_site.py`)**: Compiles Markdown episodes, 2x Retina inline visual cards, and **9 interactive vanilla-JS sandboxes** into a responsive dark/light static site in `docs/` ready for GitHub Pages.
+- **Live Showcase (*Tokeru* & *Tokeru Futatabi*, 12 Episodes, ~67k Chinese chars)**: Read the full 15-year (2011–2026) deep dive into former Daio Paper chairman Mototaka Ikawa's 10.68B JPY gambling meltdown, prison memoir, Seoul relapse, family coup, and 2022–2026 self-media era at **[https://goupenguin.github.io/deepread-studio/](https://goupenguin.github.io/deepread-studio/)**.
