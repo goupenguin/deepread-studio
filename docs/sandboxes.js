@@ -2931,6 +2931,125 @@
     ep24: initEp24
   };
 
+  /* =========================================================
+   * DUAL-MODE VISITOR & LIVE ONLINE READER STATS
+   * Mode 1: Cloudflare Worker (Real PV + Real 90s Live Online Readers)
+   * Mode 2: Busuanzi Zero-Config Fallback (Real Per-Page & Site PV)
+   * ========================================================= */
+  function initVisitorStats() {
+    var body = document.body;
+    var badge = document.getElementById("pageStatBadge");
+    var pvEl = document.getElementById("statPageViews");
+    var onlineWrap = document.getElementById("statOnlineWrap");
+    var onlineEl = document.getElementById("statOnlineNow");
+    var siteStatEl = document.getElementById("footerSiteStat");
+    var sitePvEl = document.getElementById("statSiteViews");
+    if (!badge || !pvEl) return;
+
+    var apiUrl = (body.getAttribute("data-stats-api") || "").trim();
+    var statKey = body.getAttribute("data-stat-key") || "index";
+
+    function fmtNum(n) {
+      var num = Number(n);
+      if (!isFinite(num) || num <= 0) return "";
+      return num.toLocaleString("en-US");
+    }
+
+    function showStats(pageViews, siteViews, onlineNow) {
+      var pvTxt = fmtNum(pageViews);
+      if (pvTxt) {
+        pvEl.textContent = pvTxt;
+        badge.classList.remove("is-hidden");
+      }
+      var svTxt = fmtNum(siteViews);
+      if (svTxt && siteStatEl && sitePvEl) {
+        sitePvEl.textContent = svTxt;
+        siteStatEl.classList.remove("is-hidden");
+      }
+      var onTxt = fmtNum(onlineNow);
+      if (onTxt && onlineWrap && onlineEl) {
+        onlineEl.textContent = onTxt;
+        onlineWrap.classList.remove("is-hidden");
+        badge.classList.remove("is-hidden");
+      }
+    }
+
+    // Mode 1: Custom Cloudflare Worker (Cumulative Views + Live Concurrent Readers)
+    if (apiUrl) {
+      var sid = "";
+      try {
+        sid = sessionStorage.getItem("mag-stat-sid") || "";
+        if (!sid) {
+          sid = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+          sessionStorage.setItem("mag-stat-sid", sid);
+        }
+      } catch (e) {
+        sid = "s" + Math.random().toString(36).slice(2, 10);
+      }
+
+      var hitFlagKey = "mag-stat-hit-" + statKey;
+      var alreadyHit = false;
+      try { alreadyHit = sessionStorage.getItem(hitFlagKey) === "1"; } catch (e) {}
+
+      function pingWorker(isHit) {
+        var sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
+        var q = apiUrl + sep + "page=" + encodeURIComponent(statKey) +
+          "&sid=" + encodeURIComponent(sid) +
+          "&hit=" + (isHit ? "1" : "0");
+        fetch(q, { method: "GET", mode: "cors", cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !data.ok) return;
+            if (isHit) {
+              try { sessionStorage.setItem(hitFlagKey, "1"); } catch (e) {}
+            }
+            showStats(data.pageViews, data.siteViews, data.onlineNow);
+          })
+          .catch(function () {});
+      }
+
+      pingWorker(!alreadyHit);
+      setInterval(function () {
+        if (document.visibilityState === "visible") {
+          pingWorker(false);
+        }
+      }, 45000);
+      return;
+    }
+
+    // Mode 2: Busuanzi Zero-Config Fallback (Real Cumulative Per-Page & Site PV)
+    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+
+    var sink = document.createElement("div");
+    sink.style.display = "none";
+    sink.setAttribute("aria-hidden", "true");
+    sink.innerHTML =
+      '<span id="busuanzi_value_page_pv"></span>' +
+      '<span id="busuanzi_value_site_pv"></span>';
+    document.body.appendChild(sink);
+
+    var tries = 0;
+    var poll = setInterval(function () {
+      tries += 1;
+      var pEl = document.getElementById("busuanzi_value_page_pv");
+      var sEl = document.getElementById("busuanzi_value_site_pv");
+      var pv = pEl ? Number((pEl.textContent || "").replace(/,/g, "").trim()) : 0;
+      var sv = sEl ? Number((sEl.textContent || "").replace(/,/g, "").trim()) : 0;
+      if (pv > 0 || sv > 0) {
+        showStats(pv, sv, 0);
+        clearInterval(poll);
+      } else if (tries >= 30) {
+        clearInterval(poll);
+      }
+    }, 300);
+
+    var sc = document.createElement("script");
+    sc.async = true;
+    sc.src = "https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js";
+    sc.onerror = function () { clearInterval(poll); };
+    document.head.appendChild(sc);
+  }
+
   function boot() {
     initShell();
     initAaPanel();
@@ -2940,6 +3059,7 @@
     initBookmarks();
     initSearch();
     initDashboard();
+    initVisitorStats();
 
     Object.keys(SANDBOX_REGISTRY).forEach(function (key) {
       var mount = document.getElementById("sandbox-" + key);

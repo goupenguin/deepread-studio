@@ -44,31 +44,127 @@ AUTHOR_NAME = "小企鹅"
 AUTHOR_X_HANDLE = "@goupenguin"
 AUTHOR_X_URL = "https://x.com/goupenguin"
 
-# Multi-book digital publisher catalog (written to docs/library.json & rendered in bookshelf bar)
+# Optional Cloudflare Worker endpoint for real-time per-page views + live concurrent readers.
+# Leave empty ("") to automatically fall back to Busuanzi real cumulative per-page views on GitHub Pages.
+# Once you deploy `worker/stats-worker.js`, paste e.g. "https://deepread-stats.<subdomain>.workers.dev/api/stats"
+STATS_API_URL = ""
+
+SERIES_TITLE = "失控的大脑：全球超级赌徒档案"
+SERIES_SUBTITLE = "非虚构长文精读 × 赌博心理学 × 神经科学交叉拆解书系"
+
+# Multi-book digital publisher catalog (written to docs/library.json & rendered in bookshelf.html)
 BOOKS_CATALOG: list[dict[str, Any]] = [
     {
         "slug": "tokeru-daio-paper",
         "issue": "创刊 01 号",
+        "protagonist": "井川意高",
+        "source_book": "《熔ける》＋《熔ける 再び》",
         "title": "熔ける：百亿日元是如何融化在牌桌上的",
-        "subtitle": "大王制纸前会长井川意高双册纪实 × 外部调查卷宗 × 行为金融深度连载",
+        "short_title": "熔ける：百亿深渊",
+        "subtitle": "东大三代目、4.5 小时 1.88 万美元赌成 2750 万美元，最终挪用 106.8 亿日元（=1.335 亿美元=9.08 亿人民币）入狱、复赌归零并痛失家族企业。",
+        "neuro_focus": "筹码痛感脱敏 × 熬夜脑岛宕机 × 前景理论参照点锁定 × 多巴胺剪刀差",
         "status": "published",
-        "status_label": "全 4 卷 · 24 集重磅特辑",
+        "status_label": "已完结 · 全 4 卷 24 集",
         "volumes_count": 4,
         "planned_episodes": 24,
         "fx_base": "1 美元 = 80 日元 = 6.8 人民币",
+        "cover_image": "./assets/book_cover_abyss.png",
+        "cover_theme": "cover-theme-1",
         "entry_url": "index.html",
         "dashboard_url": "dashboard.html",
     },
     {
-        "slug": "upcoming-02",
-        "issue": "第 02 号新刊",
-        "title": "金融大案与决策心理档案（筹备中）",
-        "subtitle": "下一本非虚构长文深度连载正在核验一手卷宗与时间线",
+        "slug": "mizuhara-19000-bets",
+        "issue": "第 02 号 · 下一本",
+        "protagonist": "水原一平",
+        "source_book": "美联邦起诉书 × 2025 量刑备忘录 × 银行录音卷宗",
+        "title": "19,000 次下注与 1,697 万美元的影子人生",
+        "short_title": "水原一平：影子赌徒",
+        "subtitle": "大谷翔平贴身翻译如何在手机上狂下 19,000 单、净亏 4,070 万美元、冒充本人声音绕过银行风控，并于 2025 年 6 月步入联邦监狱。",
+        "neuro_focus": "高频微下注成瘾 × 赊账结算零摩擦 × 活在顶级自律者阴影下的认知失调",
         "status": "upcoming",
-        "status_label": "选题筹备中",
-        "volumes_count": 4,
-        "planned_episodes": 24,
-        "fx_base": "随刊公布",
+        "status_label": "正在立项 · 卷宗整理中",
+        "volumes_count": 3,
+        "planned_episodes": 18,
+        "fx_base": "以美元原币计价",
+        "cover_image": "",
+        "cover_theme": "cover-theme-2",
+        "entry_url": "",
+        "dashboard_url": "",
+    },
+    {
+        "slug": "molony-stung",
+        "issue": "第 03 号 · 筹备中",
+        "protagonist": "布莱恩·马洛尼",
+        "source_book": "《Stung》（Gary Ross · 无简体中文版）",
+        "title": "无欲副行长：不在乎钱，只为留在牌桌上",
+        "short_title": "Stung：无欲赌徒",
+        "subtitle": "加拿大帝国商业银行最年轻的模范副行长，平时穿破西装、不抽烟不享乐，却挪用 1,020 万美元全输进赌场——哪怕单晚赢走 900 万也不肯提现。",
+        "neuro_focus": "纯行动成瘾（Action Addiction）× 无欲赌徒大脑解剖 × 赌场 VIP 主管情感围猎",
+        "status": "upcoming",
+        "status_label": "选题排期中",
+        "volumes_count": 3,
+        "planned_episodes": 16,
+        "fx_base": "以美元 / 加元对照",
+        "cover_image": "",
+        "cover_theme": "cover-theme-3",
+        "entry_url": "",
+        "dashboard_url": "",
+    },
+    {
+        "slug": "leeson-hwang-wallstreet",
+        "issue": "第 04 号 · 筹备中",
+        "protagonist": "尼克·里森 × 比尔·黄",
+        "source_book": "《Rogue Trader》自传 × Archegos 联邦庭审卷宗",
+        "title": "88888 账户与 1,600 亿杠杆：华尔街的超级赌桌",
+        "short_title": "88888 与 1600 亿杠杆",
+        "subtitle": "28 岁交易员藏匿亏损击垮 233 年老牌巴林银行（亏空 13 亿美元），对比 Archegos 48 小时百亿美元爆仓——金融杠杆与赌场如何完全同构。",
+        "neuro_focus": "隐藏亏损与追损螺旋 × 委托代理激励扭曲 × 睾酮与皮质醇双激素过载",
+        "status": "upcoming",
+        "status_label": "选题排期中",
+        "volumes_count": 3,
+        "planned_episodes": 18,
+        "fx_base": "以美元 / 英镑对照",
+        "cover_image": "",
+        "cover_theme": "cover-theme-4",
+        "entry_url": "",
+        "dashboard_url": "",
+    },
+    {
+        "slug": "stu-ungar-one-of-a-kind",
+        "issue": "第 05 号 · 筹备中",
+        "protagonist": "斯图·安加（Stu Ungar）",
+        "source_book": "《One of a Kind》（无中译本）× Archie Karas 番外",
+        "title": "正期望神童为何死在负期望牌桌",
+        "short_title": "One of a Kind：神童归零",
+        "subtitle": "3 届 WSOP 主赛冠军、扑克史上天赋天花板，生涯赢走超 3,000 万美元却全送给赛马和赌场，兜里剩 800 美元死在汽车旅馆（附 50 美元滚成 4,000 万的 Karas 番外）。",
+        "neuro_focus": "高刺激寻求人格（Sensation Seeking）× ADHD 与多巴胺基线枯竭",
+        "status": "upcoming",
+        "status_label": "选题排期中",
+        "volumes_count": 3,
+        "planned_episodes": 16,
+        "fx_base": "以美元原币计价",
+        "cover_image": "",
+        "cover_theme": "cover-theme-5",
+        "entry_url": "",
+        "dashboard_url": "",
+    },
+    {
+        "slug": "billy-walters-gambler",
+        "issue": "第 06 号 · 破局终章",
+        "protagonist": "比利·沃尔特斯（Billy Walters）",
+        "source_book": "《Gambler: Secrets from a Life at Risk》（2023 自传 · 无中译本）",
+        "title": "反情绪机器：连续 30 年正收益的体彩赢家",
+        "short_title": "Gambler：破局赢家",
+        "subtitle": "体育博彩史上最恐怖的长期赢家如何靠数据模型、分散账户与冷血仓位管理，把自己改造成一台没有情绪的风险套利机器。",
+        "neuro_focus": "凯利公式 × 遍历性破产边界 × 职业风险套利者与赌徒的神经分水岭",
+        "status": "upcoming",
+        "status_label": "收官特辑排期",
+        "volumes_count": 3,
+        "planned_episodes": 16,
+        "fx_base": "以美元原币计价",
+        "cover_image": "",
+        "cover_theme": "cover-theme-6",
         "entry_url": "",
         "dashboard_url": "",
     },
@@ -713,8 +809,10 @@ GITHUB_SVG = (
 def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
     total_eps = len(episodes) or 24
     items: list[str] = [
+        f'<a class="nav-item{" active" if active_key == "bookshelf" else ""}" href="bookshelf.html">'
+        f'<span class="nav-num">书架</span><span class="nav-label">全球赌徒档案（{len(BOOKS_CATALOG)} 册）</span></a>',
         f'<a class="nav-item{" active" if active_key == "index" else ""}" href="index.html">'
-        '<span class="nav-num">目录</span><span class="nav-label">全书封面与目录</span></a>',
+        '<span class="nav-num">目录</span><span class="nav-label">01 号 · 《熔ける》封面</span></a>',
         f'<a class="nav-item{" active" if active_key == "dashboard" else ""}" href="dashboard.html">'
         '<span class="nav-num">作战室</span><span class="nav-label">人物图谱 × 15 年时间轴</span></a>',
     ]
@@ -855,7 +953,7 @@ def _render_shell(
     }})();
   </script>
 </head>
-<body data-page="{html.escape(page_kind, quote=True)}" data-total-eps="{total_eps}" data-ep-keys="{ep_keys_json}"{ep_attrs}>
+<body data-page="{html.escape(page_kind, quote=True)}" data-stat-key="{html.escape(active_key, quote=True)}" data-stats-api="{html.escape(STATS_API_URL, quote=True)}" data-total-eps="{total_eps}" data-ep-keys="{ep_keys_json}"{ep_attrs}>
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
 
   <!-- Slim Top Reader Utility Bar (Desktop) -->
@@ -864,6 +962,7 @@ def _render_shell(
       <button type="button" class="dt-btn" id="desktopSidebarToggle" aria-label="展开或收起目录栏">
         <span class="dt-ico">☰</span><span class="dt-lbl" id="desktopSidebarLabel">目录</span>
       </button>
+      <a class="dt-btn dt-shelf-btn" href="bookshelf.html" title="查看全部 6 册系列书架">📚 书架</a>
       <a class="dt-crumb" href="index.html">熔ける</a>
       <span class="dt-pct" id="desktopPct" aria-hidden="true"></span>
     </div>
@@ -891,6 +990,7 @@ def _render_shell(
     <button type="button" class="icon-btn" id="menuToggle" aria-label="打开章节目录">☰ 目录</button>
     <a class="mobile-brand" href="index.html">熔ける · 百亿深渊</a>
     <div class="mobile-actions">
+      <a class="icon-btn" href="bookshelf.html" aria-label="系列书架" title="系列书架">📚</a>
       <a class="icon-btn icon-x-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" aria-label="关注作者 X {AUTHOR_X_HANDLE}" title="X {AUTHOR_X_HANDLE}">{X_SVG}</a>
       <button type="button" class="icon-btn" data-open-search aria-label="全站搜索">🔍</button>
       <button type="button" class="icon-btn" data-open-aa aria-label="排版与护眼设置">Aa</button>
@@ -904,7 +1004,7 @@ def _render_shell(
       <footer class="site-footer">
         {footer_nav_html}
         <div class="footer-meta">
-          <span>非虚构长文精读 · 出品：<a class="footer-author-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{AUTHOR_NAME}（{AUTHOR_X_HANDLE}）</a> · 基准：1 美元 = 80 日元 = 6.8 人民币</span>
+          <span>非虚构长文精读 · 出品：<a class="footer-author-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{AUTHOR_NAME}（{AUTHOR_X_HANDLE}）</a> · <a class="footer-author-link" href="bookshelf.html">📚 全部 {len(BOOKS_CATALOG)} 册书架</a><span class="footer-stat is-hidden" id="footerSiteStat"> · 全站累计 <strong id="statSiteViews">—</strong> 次阅读</span></span>
           <div class="footer-socials">
             <a class="gh-link x-social-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" aria-label="关注作者 X {AUTHOR_X_HANDLE}" title="X ({AUTHOR_X_HANDLE})">
               {X_SVG}
@@ -1091,7 +1191,7 @@ def _render_shell(
 
 def _render_library_shelf() -> str:
     pills: list[str] = []
-    for book in BOOKS_CATALOG:
+    for book in BOOKS_CATALOG[:4]:
         if book["status"] == "published":
             pills.append(
                 f'<a class="shelf-book active" href="{html.escape(book["entry_url"], quote=True)}">'
@@ -1102,20 +1202,127 @@ def _render_library_shelf() -> str:
             )
         else:
             pills.append(
-                '<div class="shelf-book upcoming" aria-disabled="true">'
+                '<a class="shelf-book upcoming" href="bookshelf.html">'
                 f'<span class="shelf-issue">{html.escape(book["issue"])}</span>'
-                f'<span class="shelf-title">{html.escape(book["title"])}</span>'
+                f'<span class="shelf-title">{html.escape(book["protagonist"])} · {html.escape(book["short_title"])}</span>'
                 f'<span class="shelf-status">{html.escape(book["status_label"])}</span>'
-                "</div>"
+                "</a>"
             )
     return (
-        '<section class="library-shelf compact-shelf" aria-label="深度阅读书架">'
+        '<section class="library-shelf compact-shelf" aria-label="系列书架预览">'
         '<div class="shelf-head">'
-        '<span class="shelf-brand">📚 深度阅读书系</span>'
-        '<span class="shelf-hint">独立数字长文出版 · 持续上架非虚构深度档案</span>'
+        f'<span class="shelf-brand">📚 {html.escape(SERIES_TITLE)}（共 {len(BOOKS_CATALOG)} 册规划）</span>'
+        '<a class="text-link-btn" href="bookshelf.html">进入完整书架大厅 →</a>'
         "</div>"
         '<div class="shelf-track">' + "".join(pills) + "</div>"
         "</section>"
+    )
+
+
+def render_bookshelf_page(episodes: list[EpisodeDoc], available_assets: set[str]) -> str:
+    published_count = sum(1 for b in BOOKS_CATALOG if b["status"] == "published")
+    cards_html: list[str] = []
+
+    for idx, book in enumerate(BOOKS_CATALOG, start=1):
+        is_live = book["status"] == "published"
+        issue_esc = html.escape(book["issue"])
+        title_esc = html.escape(book["title"])
+        short_esc = html.escape(book["short_title"])
+        protag_esc = html.escape(book["protagonist"])
+        src_esc = html.escape(book["source_book"])
+        sub_esc = html.escape(book["subtitle"])
+        neuro_esc = html.escape(book["neuro_focus"])
+        status_esc = html.escape(book["status_label"])
+        theme_cls = html.escape(book.get("cover_theme", "cover-theme-1"))
+
+        has_img = bool(book.get("cover_image")) and (
+            Path(book["cover_image"]).name in available_assets
+        )
+        if has_img:
+            cover_visual = (
+                f'<div class="bs-cover has-art {theme_cls}">'
+                f'<img src="{html.escape(book["cover_image"], quote=True)}" alt="{title_esc}" loading="lazy">'
+                '<div class="bs-spine" aria-hidden="true"></div>'
+                f'<span class="bs-badge live">{status_esc}</span>'
+                "</div>"
+            )
+        else:
+            cover_visual = (
+                f'<div class="bs-cover typo-cover {theme_cls}">'
+                '<div class="bs-spine" aria-hidden="true"></div>'
+                f'<div class="bs-typo-top"><span>NO. 0{idx}</span><span>{protag_esc}</span></div>'
+                f'<div class="bs-typo-main">{short_esc}</div>'
+                f'<div class="bs-typo-src">{src_esc}</div>'
+                f'<span class="bs-badge upcoming">{status_esc}</span>'
+                "</div>"
+            )
+
+        if is_live:
+            actions_html = (
+                f'<a class="hero-cta" href="{html.escape(book["entry_url"], quote=True)}">开始阅读（{len(episodes)} 集）→</a>'
+                f'<a class="sb-btn" href="{html.escape(book["dashboard_url"], quote=True)}">🕸️ 全案作战室</a>'
+            )
+        else:
+            actions_html = (
+                f'<a class="sb-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_X_HANDLE} 追更上架</a>'
+            )
+
+        cards_html.append(
+            f'<article class="bs-card{" is-live" if is_live else " is-upcoming"}">'
+            f"{cover_visual}"
+            '<div class="bs-info">'
+            f'<div class="bs-issue">{issue_esc} · {protag_esc}</div>'
+            f'<h2 class="bs-title">{title_esc}</h2>'
+            f'<div class="bs-source">底本：{src_esc}</div>'
+            f'<p class="bs-desc">{sub_esc}</p>'
+            f'<div class="bs-neuro"><strong>🧠 脑科学切片：</strong>{neuro_esc}</div>'
+            f'<div class="bs-actions">{actions_html}</div>'
+            "</div>"
+            "</article>"
+        )
+
+    main_html = f"""
+      <div class="cover-wrap bookshelf-wrap">
+        <header class="cover-hero bookshelf-hero">
+          <div class="cover-eyebrow">独立非虚构数字书系 · 持续连载上架</div>
+          <h1 class="cover-title">📚 {html.escape(SERIES_TITLE)}</h1>
+          <p class="cover-lead">
+            {html.escape(SERIES_SUBTITLE)}。每一册只解剖一种独一无二的失控样本——从百亿造纸继承人、手机高频微下注翻译、无欲模范副行长、华尔街隐藏账户爆仓，到扑克神童归零，最后以连续 30 年正收益的职业风险套利者收官。
+          </p>
+          <div class="hero-meta-strip">
+            <span><strong>{published_count} 本</strong> 已完结可读</span>
+            <span>·</span>
+            <span><strong>{len(BOOKS_CATALOG)} 册</strong> 全系列书目</span>
+            <span>·</span>
+            <a class="hero-author-tag" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG}<span>出品：{AUTHOR_NAME} {AUTHOR_X_HANDLE}</span></a>
+            <span class="meta-stat is-hidden" id="pageStatBadge"><span>·</span> 👁 本页 <strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在读</span></span>
+          </div>
+          <div class="hero-actions">
+            <a class="hero-cta" href="index.html">阅读创刊 01 号：《熔ける》→</a>
+            <a class="hero-cta secondary" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_X_HANDLE} 追更新书</a>
+          </div>
+        </header>
+
+        <section class="bs-grid" aria-label="全部系列书目">
+          {"".join(cards_html)}
+        </section>
+      </div>
+    """
+
+    footer_nav = (
+        '<div class="footer-nav">'
+        '<a class="footer-btn primary" href="index.html">阅读创刊 01 号：《熔ける》→</a>'
+        '<a class="footer-btn" href="dashboard.html">🕸️ 全案作战室</a>'
+        "</div>"
+    )
+
+    return _render_shell(
+        page_title=f"书架 · {SERIES_TITLE} · {AUTHOR_NAME}",
+        episodes=episodes,
+        active_key="bookshelf",
+        main_html=main_html,
+        footer_nav_html=footer_nav,
+        page_kind="bookshelf",
     )
 
 
@@ -1259,11 +1466,13 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
               <span><strong>{sandbox_count} 个</strong> 互动实验台</span>
               <span>·</span>
               <a class="hero-author-tag" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG}<span>出品：{AUTHOR_NAME} {AUTHOR_X_HANDLE}</span></a>
+              <span class="meta-stat is-hidden" id="pageStatBadge"><span>·</span> 👁 <strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在读</span></span>
             </div>
 
             <div class="hero-actions">
               <a class="hero-cta" id="heroPrimaryCta" href="{first_href}">{first_label}</a>
               <a class="hero-cta secondary" href="dashboard.html">🕸️ 全案作战室</a>
+              <a class="hero-cta ghost" href="bookshelf.html">📚 全部 {len(BOOKS_CATALOG)} 册书架</a>
             </div>
 
             <div class="hero-sub-tools">
@@ -1333,6 +1542,7 @@ def render_dashboard_page(episodes: list[EpisodeDoc]) -> str:
             <a class="vol-pill" href="#war-flow">③ 7 家子公司 106.8 亿流向</a>
             <button type="button" class="vol-pill btn-pill" data-open-search>🔍 检索全部档案（Ctrl+K）</button>
             <a class="vol-pill x-vol-pill" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer">𝕏 关注 @goupenguin</a>
+            <span class="meta-stat is-hidden" id="pageStatBadge">👁 <strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在读</span></span>
           </div>
         </header>
 
@@ -1488,6 +1698,7 @@ def render_episode_page(ep: EpisodeDoc, episodes: list[EpisodeDoc], idx: int) ->
               <span class="meta-pill">EP {ep.ep_num:02d} / {len(episodes):02d}</span>
               <span class="meta-text">约 {ep.reading_minutes} 分钟 · {ep.char_count:,} 字</span>
               {sandbox_pill}
+              <span class="meta-stat is-hidden" id="pageStatBadge" title="本页累计阅读统计">👁 <strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在读</span></span>
               <a class="meta-author-x" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG}<span>{AUTHOR_X_HANDLE}</span></a>
             </div>
             <h1 class="article-title">{html.escape(ep.display_title)}</h1>
@@ -4385,6 +4596,230 @@ html { background: var(--bg); }
 .x-vol-pill {
   border-color: var(--ink-soft);
   color: var(--ink);
+}
+
+/* Subtle Real-Time Visitor & Online Reader Stats */
+.meta-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.2px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.meta-stat strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.stat-online-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--emerald);
+  box-shadow: 0 0 0 3px var(--emerald-soft);
+  animation: livePulse 2.2s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.86); }
+}
+.footer-stat strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dedicated Multi-Book Hardcover Bookshelf Page (bookshelf.html) */
+.dt-shelf-btn {
+  color: var(--ink);
+  text-decoration: none;
+}
+.dt-shelf-btn:hover { text-decoration: none; border-color: var(--accent); color: var(--accent); }
+
+.bookshelf-wrap { max-width: 1020px; }
+.bookshelf-hero { margin-bottom: 28px; }
+
+.bs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+@media (max-width: 860px) {
+  .bs-grid { grid-template-columns: 1fr; }
+}
+
+.bs-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.bs-card.is-live {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+.bs-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+@media (max-width: 560px) {
+  .bs-card {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .bs-cover { max-width: 210px; margin: 0 auto; width: 100%; }
+}
+
+.bs-cover {
+  position: relative;
+  width: 100%;
+  height: auto;
+  align-self: start;
+  border-radius: 6px 11px 11px 6px;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  box-shadow: -3px 6px 18px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 13px 14px 18px;
+  color: #f8fafc;
+}
+.bs-cover.has-art { padding: 0; }
+.bs-cover.has-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.icon-btn { white-space: nowrap; flex: 0 0 auto; }
+@media (max-width: 440px) {
+  .mobile-bar { padding: 0 10px; gap: 6px; }
+  .mobile-actions { gap: 4px; }
+  .icon-btn { padding: 5px 7px; font-size: 12.5px; }
+}
+.bs-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 10px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.22), rgba(0,0,0,0.28) 55%, rgba(255,255,255,0.08));
+  pointer-events: none;
+  z-index: 2;
+}
+.bs-typo-top {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  opacity: 0.82;
+}
+.bs-typo-main {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.bs-typo-src {
+  font-size: 10.5px;
+  line-height: 1.45;
+  opacity: 0.78;
+}
+.bs-badge {
+  position: absolute;
+  left: 14px;
+  bottom: 10px;
+  z-index: 3;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+.bs-badge.live {
+  background: rgba(21, 128, 61, 0.90);
+  color: #ffffff;
+}
+.bs-badge.upcoming {
+  position: static;
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.cover-theme-1 { background: linear-gradient(155deg, #1b1114 0%, #3d181c 55%, #111318 100%); }
+.cover-theme-2 { background: linear-gradient(155deg, #0d1f3c 0%, #1c3d6e 55%, #0c1424 100%); }
+.cover-theme-3 { background: linear-gradient(155deg, #0e2a23 0%, #1d4d3e 55%, #0a1815 100%); }
+.cover-theme-4 { background: linear-gradient(155deg, #1d222c 0%, #373f50 55%, #12151c 100%); }
+.cover-theme-5 { background: linear-gradient(155deg, #321222 0%, #5e1d36 55%, #180c13 100%); }
+.cover-theme-6 { background: linear-gradient(155deg, #101914 0%, #1f3c2d 55%, #090e0c 100%); }
+
+.bs-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bs-issue {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+.bs-title {
+  font-family: var(--font-serif);
+  font-size: 18.5px;
+  line-height: 1.35;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+.bs-source {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.bs-desc {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  margin: 0 0 10px;
+}
+.bs-neuro {
+  font-size: 12.2px;
+  line-height: 1.55;
+  color: var(--muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 7px 10px;
+  margin-bottom: 14px;
+}
+.bs-neuro strong { color: var(--ink); }
+.bs-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.bs-actions .hero-cta {
+  padding: 8px 15px;
+  font-size: 13px;
 }
 """
 
@@ -7322,6 +7757,125 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     ep24: initEp24
   };
 
+  /* =========================================================
+   * DUAL-MODE VISITOR & LIVE ONLINE READER STATS
+   * Mode 1: Cloudflare Worker (Real PV + Real 90s Live Online Readers)
+   * Mode 2: Busuanzi Zero-Config Fallback (Real Per-Page & Site PV)
+   * ========================================================= */
+  function initVisitorStats() {
+    var body = document.body;
+    var badge = document.getElementById("pageStatBadge");
+    var pvEl = document.getElementById("statPageViews");
+    var onlineWrap = document.getElementById("statOnlineWrap");
+    var onlineEl = document.getElementById("statOnlineNow");
+    var siteStatEl = document.getElementById("footerSiteStat");
+    var sitePvEl = document.getElementById("statSiteViews");
+    if (!badge || !pvEl) return;
+
+    var apiUrl = (body.getAttribute("data-stats-api") || "").trim();
+    var statKey = body.getAttribute("data-stat-key") || "index";
+
+    function fmtNum(n) {
+      var num = Number(n);
+      if (!isFinite(num) || num <= 0) return "";
+      return num.toLocaleString("en-US");
+    }
+
+    function showStats(pageViews, siteViews, onlineNow) {
+      var pvTxt = fmtNum(pageViews);
+      if (pvTxt) {
+        pvEl.textContent = pvTxt;
+        badge.classList.remove("is-hidden");
+      }
+      var svTxt = fmtNum(siteViews);
+      if (svTxt && siteStatEl && sitePvEl) {
+        sitePvEl.textContent = svTxt;
+        siteStatEl.classList.remove("is-hidden");
+      }
+      var onTxt = fmtNum(onlineNow);
+      if (onTxt && onlineWrap && onlineEl) {
+        onlineEl.textContent = onTxt;
+        onlineWrap.classList.remove("is-hidden");
+        badge.classList.remove("is-hidden");
+      }
+    }
+
+    // Mode 1: Custom Cloudflare Worker (Cumulative Views + Live Concurrent Readers)
+    if (apiUrl) {
+      var sid = "";
+      try {
+        sid = sessionStorage.getItem("mag-stat-sid") || "";
+        if (!sid) {
+          sid = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+          sessionStorage.setItem("mag-stat-sid", sid);
+        }
+      } catch (e) {
+        sid = "s" + Math.random().toString(36).slice(2, 10);
+      }
+
+      var hitFlagKey = "mag-stat-hit-" + statKey;
+      var alreadyHit = false;
+      try { alreadyHit = sessionStorage.getItem(hitFlagKey) === "1"; } catch (e) {}
+
+      function pingWorker(isHit) {
+        var sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
+        var q = apiUrl + sep + "page=" + encodeURIComponent(statKey) +
+          "&sid=" + encodeURIComponent(sid) +
+          "&hit=" + (isHit ? "1" : "0");
+        fetch(q, { method: "GET", mode: "cors", cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !data.ok) return;
+            if (isHit) {
+              try { sessionStorage.setItem(hitFlagKey, "1"); } catch (e) {}
+            }
+            showStats(data.pageViews, data.siteViews, data.onlineNow);
+          })
+          .catch(function () {});
+      }
+
+      pingWorker(!alreadyHit);
+      setInterval(function () {
+        if (document.visibilityState === "visible") {
+          pingWorker(false);
+        }
+      }, 45000);
+      return;
+    }
+
+    // Mode 2: Busuanzi Zero-Config Fallback (Real Cumulative Per-Page & Site PV)
+    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+
+    var sink = document.createElement("div");
+    sink.style.display = "none";
+    sink.setAttribute("aria-hidden", "true");
+    sink.innerHTML =
+      '<span id="busuanzi_value_page_pv"></span>' +
+      '<span id="busuanzi_value_site_pv"></span>';
+    document.body.appendChild(sink);
+
+    var tries = 0;
+    var poll = setInterval(function () {
+      tries += 1;
+      var pEl = document.getElementById("busuanzi_value_page_pv");
+      var sEl = document.getElementById("busuanzi_value_site_pv");
+      var pv = pEl ? Number((pEl.textContent || "").replace(/,/g, "").trim()) : 0;
+      var sv = sEl ? Number((sEl.textContent || "").replace(/,/g, "").trim()) : 0;
+      if (pv > 0 || sv > 0) {
+        showStats(pv, sv, 0);
+        clearInterval(poll);
+      } else if (tries >= 30) {
+        clearInterval(poll);
+      }
+    }, 300);
+
+    var sc = document.createElement("script");
+    sc.async = true;
+    sc.src = "https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js";
+    sc.onerror = function () { clearInterval(poll); };
+    document.head.appendChild(sc);
+  }
+
   function boot() {
     initShell();
     initAaPanel();
@@ -7331,6 +7885,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     initBookmarks();
     initSearch();
     initDashboard();
+    initVisitorStats();
 
     Object.keys(SANDBOX_REGISTRY).forEach(function (key) {
       var mount = document.getElementById("sandbox-" + key);
@@ -7412,7 +7967,10 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
         json.dumps(search_payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
 
-    # Write index.html, dashboard.html, and each episode page
+    # Write bookshelf.html, index.html, dashboard.html, and each episode page
+    (out_dir / "bookshelf.html").write_text(
+        render_bookshelf_page(episodes, available_assets), encoding="utf-8"
+    )
     (out_dir / "index.html").write_text(
         render_index_page(episodes, available_assets), encoding="utf-8"
     )

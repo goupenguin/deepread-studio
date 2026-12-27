@@ -1,0 +1,10 @@
+name = "deepread-stats"
+main = "stats-worker.js"
+compatibility_date = "2026-12-01"
+
+# Create KV once with:
+#   npx wrangler kv namespace create READER_STATS
+# Then paste the returned id below before running `npx wrangler deploy`:
+[[kv_namespaces]]
+binding = "READER_STATS"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
