@@ -47,7 +47,7 @@ AUTHOR_X_URL = "https://x.com/goupenguin"
 # Optional Cloudflare Worker endpoint for real-time per-page views + live concurrent readers.
 # Leave empty ("") to automatically fall back to Busuanzi real cumulative per-page views on GitHub Pages.
 # Once you deploy `worker/stats-worker.js`, paste e.g. "https://deepread-stats.<subdomain>.workers.dev/api/stats"
-STATS_API_URL = ""
+STATS_API_URL = "https://deepread-stats.freshfeed.workers.dev/api/stats"
 
 SERIES_TITLE = "失控的大脑：全球超级赌徒档案"
 SERIES_SUBTITLE = "非虚构长文精读 × 赌博心理学 × 神经科学交叉拆解书系"

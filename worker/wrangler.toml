@@ -7,4 +7,4 @@ compatibility_date = "2026-12-01"
 # Then paste the returned id below before running `npx wrangler deploy`:
 [[kv_namespaces]]
 binding = "READER_STATS"
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+id = "6fcbeaf4bfa3444da6bc5a388388790b"
