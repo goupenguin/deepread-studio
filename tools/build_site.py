@@ -53,6 +53,7 @@ SERIES_TITLE = "失控的大脑：全球超级赌徒档案"
 SERIES_SUBTITLE = "非虚构长文精读 × 赌博心理学 × 神经科学交叉拆解书系"
 
 # Multi-book digital publisher catalog (written to docs/library.json & rendered in bookshelf.html)
+# Note: Upcoming issues stay intentionally sealed/mysterious until published.
 BOOKS_CATALOG: list[dict[str, Any]] = [
     {
         "slug": "tokeru-daio-paper",
@@ -74,97 +75,59 @@ BOOKS_CATALOG: list[dict[str, Any]] = [
         "dashboard_url": "dashboard.html",
     },
     {
-        "slug": "mizuhara-19000-bets",
-        "issue": "第 02 号 · 下一本",
-        "protagonist": "水原一平",
-        "source_book": "美联邦起诉书 × 2025 量刑备忘录 × 银行录音卷宗",
-        "title": "19,000 次下注与 1,697 万美元的影子人生",
-        "short_title": "水原一平：影子赌徒",
-        "subtitle": "大谷翔平贴身翻译如何在手机上狂下 19,000 单、净亏 4,070 万美元、冒充本人声音绕过银行风控，并于 2025 年 6 月步入联邦监狱。",
-        "neuro_focus": "高频微下注成瘾 × 赊账结算零摩擦 × 活在顶级自律者阴影下的认知失调",
+        "slug": "mystery-02",
+        "issue": "第 02 号 · 待揭晓",
+        "protagonist": "神秘档案 NO.02",
+        "source_book": "绝密一手卷宗 · 整理中",
+        "title": "未公开档案：下一场百亿级失控",
+        "short_title": "NO.02 · 敬请期待",
+        "subtitle": "第二册主角与一手底本暂不剧透。同样无简体中文精读本，将从全新视角切入极端博弈下的大脑失衡与真实人性。",
+        "neuro_focus": "即将解锁全新赌博心理学 × 神经科学实验模块",
         "status": "upcoming",
-        "status_label": "正在立项 · 卷宗整理中",
-        "volumes_count": 3,
-        "planned_episodes": 18,
-        "fx_base": "以美元原币计价",
+        "status_label": "悬念封存 · 即将上架",
+        "volumes_count": 0,
+        "planned_episodes": 0,
+        "fx_base": "随刊公布",
         "cover_image": "",
         "cover_theme": "cover-theme-2",
         "entry_url": "",
         "dashboard_url": "",
     },
     {
-        "slug": "molony-stung",
-        "issue": "第 03 号 · 筹备中",
-        "protagonist": "布莱恩·马洛尼",
-        "source_book": "《Stung》（Gary Ross · 无简体中文版）",
-        "title": "无欲副行长：不在乎钱，只为留在牌桌上",
-        "short_title": "Stung：无欲赌徒",
-        "subtitle": "加拿大帝国商业银行最年轻的模范副行长，平时穿破西装、不抽烟不享乐，却挪用 1,020 万美元全输进赌场——哪怕单晚赢走 900 万也不肯提现。",
-        "neuro_focus": "纯行动成瘾（Action Addiction）× 无欲赌徒大脑解剖 × 赌场 VIP 主管情感围猎",
+        "slug": "mystery-03",
+        "issue": "第 03 号 · 待揭晓",
+        "protagonist": "神秘档案 NO.03",
+        "source_book": "外文原著精读 · 封存中",
+        "title": "未公开档案：待启封",
+        "short_title": "NO.03 · 待启封",
+        "subtitle": "全新样本正在核验一手资料，成书后将同步配齐专属人物图谱、时间轴与原生交互实验台，直接上架本座书架。",
+        "neuro_focus": "全新行为金融与大脑机制专题 · 敬请期待",
         "status": "upcoming",
-        "status_label": "选题排期中",
-        "volumes_count": 3,
-        "planned_episodes": 16,
-        "fx_base": "以美元 / 加元对照",
+        "status_label": "敬请期待",
+        "volumes_count": 0,
+        "planned_episodes": 0,
+        "fx_base": "随刊公布",
         "cover_image": "",
         "cover_theme": "cover-theme-3",
         "entry_url": "",
         "dashboard_url": "",
     },
     {
-        "slug": "leeson-hwang-wallstreet",
-        "issue": "第 04 号 · 筹备中",
-        "protagonist": "尼克·里森 × 比尔·黄",
-        "source_book": "《Rogue Trader》自传 × Archegos 联邦庭审卷宗",
-        "title": "88888 账户与 1,600 亿杠杆：华尔街的超级赌桌",
-        "short_title": "88888 与 1600 亿杠杆",
-        "subtitle": "28 岁交易员藏匿亏损击垮 233 年老牌巴林银行（亏空 13 亿美元），对比 Archegos 48 小时百亿美元爆仓——金融杠杆与赌场如何完全同构。",
-        "neuro_focus": "隐藏亏损与追损螺旋 × 委托代理激励扭曲 × 睾酮与皮质醇双激素过载",
+        "slug": "mystery-04",
+        "issue": "第 04 号 · 待揭晓",
+        "protagonist": "神秘档案 NO.04",
+        "source_book": "外文原著精读 · 封存中",
+        "title": "未公开档案：待启封",
+        "short_title": "NO.04 · 待启封",
+        "subtitle": "系列持续更新，每一册只讲一种截然不同的真实博弈命运与脑科学切片，欢迎在 X 上留言推荐你想看的外文神书。",
+        "neuro_focus": "全新跨学科实验模块 · 敬请期待",
         "status": "upcoming",
-        "status_label": "选题排期中",
-        "volumes_count": 3,
-        "planned_episodes": 18,
-        "fx_base": "以美元 / 英镑对照",
+        "status_label": "敬请期待",
+        "volumes_count": 0,
+        "planned_episodes": 0,
+        "fx_base": "随刊公布",
         "cover_image": "",
         "cover_theme": "cover-theme-4",
-        "entry_url": "",
-        "dashboard_url": "",
-    },
-    {
-        "slug": "stu-ungar-one-of-a-kind",
-        "issue": "第 05 号 · 筹备中",
-        "protagonist": "斯图·安加（Stu Ungar）",
-        "source_book": "《One of a Kind》（无中译本）× Archie Karas 番外",
-        "title": "正期望神童为何死在负期望牌桌",
-        "short_title": "One of a Kind：神童归零",
-        "subtitle": "3 届 WSOP 主赛冠军、扑克史上天赋天花板，生涯赢走超 3,000 万美元却全送给赛马和赌场，兜里剩 800 美元死在汽车旅馆（附 50 美元滚成 4,000 万的 Karas 番外）。",
-        "neuro_focus": "高刺激寻求人格（Sensation Seeking）× ADHD 与多巴胺基线枯竭",
-        "status": "upcoming",
-        "status_label": "选题排期中",
-        "volumes_count": 3,
-        "planned_episodes": 16,
-        "fx_base": "以美元原币计价",
-        "cover_image": "",
-        "cover_theme": "cover-theme-5",
-        "entry_url": "",
-        "dashboard_url": "",
-    },
-    {
-        "slug": "billy-walters-gambler",
-        "issue": "第 06 号 · 破局终章",
-        "protagonist": "比利·沃尔特斯（Billy Walters）",
-        "source_book": "《Gambler: Secrets from a Life at Risk》（2023 自传 · 无中译本）",
-        "title": "反情绪机器：连续 30 年正收益的体彩赢家",
-        "short_title": "Gambler：破局赢家",
-        "subtitle": "体育博彩史上最恐怖的长期赢家如何靠数据模型、分散账户与冷血仓位管理，把自己改造成一台没有情绪的风险套利机器。",
-        "neuro_focus": "凯利公式 × 遍历性破产边界 × 职业风险套利者与赌徒的神经分水岭",
-        "status": "upcoming",
-        "status_label": "收官特辑排期",
-        "volumes_count": 3,
-        "planned_episodes": 16,
-        "fx_base": "以美元原币计价",
-        "cover_image": "",
-        "cover_theme": "cover-theme-6",
         "entry_url": "",
         "dashboard_url": "",
     },
@@ -810,7 +773,7 @@ def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
     total_eps = len(episodes) or 24
     items: list[str] = [
         f'<a class="nav-item{" active" if active_key == "bookshelf" else ""}" href="bookshelf.html">'
-        f'<span class="nav-num">书架</span><span class="nav-label">全球赌徒档案（{len(BOOKS_CATALOG)} 册）</span></a>',
+        '<span class="nav-num">书架</span><span class="nav-label">全球赌徒档案系列</span></a>',
         f'<a class="nav-item{" active" if active_key == "index" else ""}" href="index.html">'
         '<span class="nav-num">目录</span><span class="nav-label">01 号 · 《熔ける》封面</span></a>',
         f'<a class="nav-item{" active" if active_key == "dashboard" else ""}" href="dashboard.html">'
@@ -962,7 +925,7 @@ def _render_shell(
       <button type="button" class="dt-btn" id="desktopSidebarToggle" aria-label="展开或收起目录栏">
         <span class="dt-ico">☰</span><span class="dt-lbl" id="desktopSidebarLabel">目录</span>
       </button>
-      <a class="dt-btn dt-shelf-btn" href="bookshelf.html" title="查看全部 6 册系列书架">📚 书架</a>
+      <a class="dt-btn dt-shelf-btn" href="bookshelf.html" title="进入系列书架">📚 书架</a>
       <a class="dt-crumb" href="index.html">熔ける</a>
       <span class="dt-pct" id="desktopPct" aria-hidden="true"></span>
     </div>
@@ -1004,7 +967,7 @@ def _render_shell(
       <footer class="site-footer">
         {footer_nav_html}
         <div class="footer-meta">
-          <span>非虚构长文精读 · 出品：<a class="footer-author-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{AUTHOR_NAME}（{AUTHOR_X_HANDLE}）</a> · <a class="footer-author-link" href="bookshelf.html">📚 全部 {len(BOOKS_CATALOG)} 册书架</a><span class="footer-stat is-hidden" id="footerSiteStat"> · 全站累计 <strong id="statSiteViews">—</strong> 次阅读</span></span>
+          <span>非虚构长文精读 · 出品：<a class="footer-author-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{AUTHOR_NAME}（{AUTHOR_X_HANDLE}）</a> · <a class="footer-author-link" href="bookshelf.html">📚 系列书架</a><span class="footer-stat is-hidden" id="footerSiteStat"> · 全站累计 <strong id="statSiteViews">—</strong> 次阅读</span></span>
           <div class="footer-socials">
             <a class="gh-link x-social-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" aria-label="关注作者 X {AUTHOR_X_HANDLE}" title="X ({AUTHOR_X_HANDLE})">
               {X_SVG}
@@ -1211,8 +1174,8 @@ def _render_library_shelf() -> str:
     return (
         '<section class="library-shelf compact-shelf" aria-label="系列书架预览">'
         '<div class="shelf-head">'
-        f'<span class="shelf-brand">📚 {html.escape(SERIES_TITLE)}（共 {len(BOOKS_CATALOG)} 册规划）</span>'
-        '<a class="text-link-btn" href="bookshelf.html">进入完整书架大厅 →</a>'
+        f'<span class="shelf-brand">📚 {html.escape(SERIES_TITLE)}（持续连载）</span>'
+        '<a class="text-link-btn" href="bookshelf.html">进入书架大厅 →</a>'
         "</div>"
         '<div class="shelf-track">' + "".join(pills) + "</div>"
         "</section>"
@@ -1287,12 +1250,12 @@ def render_bookshelf_page(episodes: list[EpisodeDoc], available_assets: set[str]
           <div class="cover-eyebrow">独立非虚构数字书系 · 持续连载上架</div>
           <h1 class="cover-title">📚 {html.escape(SERIES_TITLE)}</h1>
           <p class="cover-lead">
-            {html.escape(SERIES_SUBTITLE)}。每一册只解剖一种独一无二的失控样本——从百亿造纸继承人、手机高频微下注翻译、无欲模范副行长、华尔街隐藏账户爆仓，到扑克神童归零，最后以连续 30 年正收益的职业风险套利者收官。
+            {html.escape(SERIES_SUBTITLE)}。每一册深入拆解一部没有中译本的外文重磅原著或一手卷宗，配齐人物图谱、时间轴与原生交互实验台——创刊 01 号已全本上线，后续档案保持悬念、陆续启封。
           </p>
           <div class="hero-meta-strip">
             <span><strong>{published_count} 本</strong> 已完结可读</span>
             <span>·</span>
-            <span><strong>{len(BOOKS_CATALOG)} 册</strong> 全系列书目</span>
+            <span><strong>持续连载</strong> 后续档案悬念封存中</span>
             <span>·</span>
             <a class="hero-author-tag" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG}<span>出品：{AUTHOR_NAME} {AUTHOR_X_HANDLE}</span></a>
             <span class="meta-stat is-hidden" id="pageStatBadge"><span>·</span> 👁 本页 <strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在读</span></span>
@@ -1472,7 +1435,7 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
             <div class="hero-actions">
               <a class="hero-cta" id="heroPrimaryCta" href="{first_href}">{first_label}</a>
               <a class="hero-cta secondary" href="dashboard.html">🕸️ 全案作战室</a>
-              <a class="hero-cta ghost" href="bookshelf.html">📚 全部 {len(BOOKS_CATALOG)} 册书架</a>
+              <a class="hero-cta ghost" href="bookshelf.html">📚 系列书架</a>
             </div>
 
             <div class="hero-sub-tools">
