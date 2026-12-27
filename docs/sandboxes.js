@@ -891,7 +891,7 @@
     }
 
     function buildMarkdown(arr) {
-      var lines = ["# 《熔ける》个人阅读摘录与笔记", ""];
+      var lines = ["# 《熔ける》个人阅读摘录与笔记", "整理出品：小企鹅（https://x.com/goupenguin） · https://goupenguin.github.io/deepread-studio/", ""];
       if (!arr.length) {
         lines.push("（暂无摘录）");
         return lines.join("\n");
@@ -1138,7 +1138,7 @@
 
       ctx.font = '600 22px ui-monospace, Menlo, monospace';
       ctx.fillStyle = isDark ? "#e06c58" : "#b33a2b";
-      ctx.fillText("goupenguin.github.io/deepread-studio", 108, H - 104);
+      ctx.fillText("出品：小企鹅 X @goupenguin  ·  goupenguin.github.io/deepread-studio", 108, H - 104);
     }
 
     function openQuoteCard(text) {
@@ -1180,7 +1180,7 @@
     }
     if (qCopy) {
       qCopy.addEventListener("click", function () {
-        var str = "“" + qText + "”\n——《熔ける：百亿日元是如何融化在牌桌上的》（" + currentEpLabel + "）\nhttps://goupenguin.github.io/deepread-studio/";
+        var str = "“" + qText + "”\n——《熔ける：百亿日元是如何融化在牌桌上的》（" + currentEpLabel + "）\n整理出品：小企鹅 https://x.com/goupenguin\n在线阅读：https://goupenguin.github.io/deepread-studio/";
         copyText(str, function () {
           var old = qCopy.textContent;
           qCopy.textContent = "✓ 已复制";

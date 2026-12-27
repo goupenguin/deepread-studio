@@ -40,6 +40,9 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BOOK_DIR = ROOT / "examples" / "tokeru-daio-paper"
 DEFAULT_OUT_DIR = ROOT / "docs"
 REPO_URL = "https://github.com/goupenguin/deepread-studio"
+AUTHOR_NAME = "小企鹅"
+AUTHOR_X_HANDLE = "@goupenguin"
+AUTHOR_X_URL = "https://x.com/goupenguin"
 
 # Multi-book digital publisher catalog (written to docs/library.json & rendered in bookshelf bar)
 BOOKS_CATALOG: list[dict[str, Any]] = [
@@ -689,6 +692,12 @@ def load_episodes(episodes_dir: Path) -> list[EpisodeDoc]:
     return docs
 
 
+X_SVG = (
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">'
+    '<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>'
+    "</svg>"
+)
+
 GITHUB_SVG = (
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">'
     '<path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 '
@@ -755,6 +764,10 @@ def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
         "</div>"
         '<nav class="sidebar-nav">' + "".join(items) + "</nav>"
         '<div class="sidebar-foot">'
+        f'<a class="sidebar-author-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" aria-label="关注作者 X {AUTHOR_X_HANDLE}">'
+        f'<span class="sal-left">{X_SVG}<span>{AUTHOR_NAME} {AUTHOR_X_HANDLE}</span></span>'
+        '<span class="sal-arrow">关注 →</span>'
+        "</a>"
         '<button type="button" class="theme-btn" data-open-aa aria-label="打开阅读排版与护眼设置">'
         '<span class="theme-icon">Aa</span><span class="theme-text">排版 · 护眼 · 币种</span>'
         "</button>"
@@ -867,6 +880,9 @@ def _render_shell(
       <button type="button" class="dt-btn" data-open-bookmarks title="我的书签与金句笔记">
         <span>🔖</span><span class="bm-badge" data-bm-count>0</span>
       </button>
+      <a class="dt-btn dt-x-pill" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" title="关注作者 X ({AUTHOR_X_HANDLE})">
+        {X_SVG}<span>{AUTHOR_X_HANDLE}</span>
+      </a>
     </div>
   </header>
 
@@ -875,6 +891,7 @@ def _render_shell(
     <button type="button" class="icon-btn" id="menuToggle" aria-label="打开章节目录">☰ 目录</button>
     <a class="mobile-brand" href="index.html">熔ける · 百亿深渊</a>
     <div class="mobile-actions">
+      <a class="icon-btn icon-x-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" aria-label="关注作者 X {AUTHOR_X_HANDLE}" title="X {AUTHOR_X_HANDLE}">{X_SVG}</a>
       <button type="button" class="icon-btn" data-open-search aria-label="全站搜索">🔍</button>
       <button type="button" class="icon-btn" data-open-aa aria-label="排版与护眼设置">Aa</button>
     </div>
@@ -887,10 +904,15 @@ def _render_shell(
       <footer class="site-footer">
         {footer_nav_html}
         <div class="footer-meta">
-          <span>非虚构长文精读 · 井川意高《熔ける》双册深度档案（基准：1 美元 = 80 日元 = 6.8 人民币）</span>
-          <a class="gh-link" href="{REPO_URL}" target="_blank" rel="noopener noreferrer" aria-label="开源仓库" title="GitHub">
-            {GITHUB_SVG}
-          </a>
+          <span>非虚构长文精读 · 出品：<a class="footer-author-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{AUTHOR_NAME}（{AUTHOR_X_HANDLE}）</a> · 基准：1 美元 = 80 日元 = 6.8 人民币</span>
+          <div class="footer-socials">
+            <a class="gh-link x-social-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" aria-label="关注作者 X {AUTHOR_X_HANDLE}" title="X ({AUTHOR_X_HANDLE})">
+              {X_SVG}
+            </a>
+            <a class="gh-link" href="{REPO_URL}" target="_blank" rel="noopener noreferrer" aria-label="开源仓库" title="GitHub">
+              {GITHUB_SVG}
+            </a>
+          </div>
         </div>
       </footer>
     </main>
@@ -1235,6 +1257,8 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
               <span><strong>{total_chars // 10000} 万字</strong> 原创精读</span>
               <span>·</span>
               <span><strong>{sandbox_count} 个</strong> 互动实验台</span>
+              <span>·</span>
+              <a class="hero-author-tag" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG}<span>出品：{AUTHOR_NAME} {AUTHOR_X_HANDLE}</span></a>
             </div>
 
             <div class="hero-actions">
@@ -1248,6 +1272,8 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
               <button type="button" class="text-link-btn" data-open-search>🔍 全站搜索</button>
               <span aria-hidden="true">·</span>
               <button type="button" class="text-link-btn" data-open-bookmarks>🔖 我的书签（<span data-bm-count>0</span>）</button>
+              <span aria-hidden="true">·</span>
+              <a class="text-link-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">关注 X {AUTHOR_X_HANDLE} 追更 →</a>
             </div>
 
             <div class="hero-progress-box is-hidden" id="heroProgressBox">
@@ -1306,6 +1332,7 @@ def render_dashboard_page(episodes: list[EpisodeDoc]) -> str:
             <a class="vol-pill" href="#war-timeline">② 2010–2026 十五年时间轴</a>
             <a class="vol-pill" href="#war-flow">③ 7 家子公司 106.8 亿流向</a>
             <button type="button" class="vol-pill btn-pill" data-open-search>🔍 检索全部档案（Ctrl+K）</button>
+            <a class="vol-pill x-vol-pill" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer">𝕏 关注 @goupenguin</a>
           </div>
         </header>
 
@@ -1432,7 +1459,7 @@ def render_episode_page(ep: EpisodeDoc, episodes: list[EpisodeDoc], idx: int) ->
             <span aria-hidden="true">·</span>
             <button type="button" class="text-link-btn" data-quick-note>🔖 写一条本集笔记</button>
             <span aria-hidden="true">·</span>
-            <button type="button" class="text-link-btn" data-open-bookmarks>查看全部书签</button>
+            <a class="text-link-btn author-x-inline" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_NAME}（{AUTHOR_X_HANDLE}）追更下一本</a>
           </div>
         </section>"""
     else:
@@ -1440,9 +1467,10 @@ def render_episode_page(ep: EpisodeDoc, episodes: list[EpisodeDoc], idx: int) ->
         <section class="next-ep-card finale" aria-label="全书终章">
           <div class="next-ep-kicker">全 4 卷 · 24 集阅读收官</div>
           <h3 class="next-ep-title">你已读完《熔ける》十五年完整档案</h3>
-          <p class="next-ep-excerpt">可以回到全案作战室纵览人物关系与 15 年时间轴，或在右上角书签抽屉里一键导出你的个人阅读笔记。</p>
+          <p class="next-ep-excerpt">可以回到全案作战室纵览人物关系与 15 年时间轴，或在右上角书签抽屉里一键导出个人笔记；下一本外文深度精读也会第一时间发在 X。</p>
           <div class="next-ep-foot">
-            <a class="hero-cta" href="dashboard.html">🕸️ 进入全案作战室 →</a>
+            <a class="hero-cta" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_NAME}（{AUTHOR_X_HANDLE}）追更下一本 →</a>
+            <a class="hero-cta secondary" href="dashboard.html">🕸️ 进入全案作战室</a>
             <button type="button" class="hero-cta ghost" data-open-bookmarks>🔖 导出我的笔记</button>
           </div>
         </section>"""
@@ -1460,6 +1488,7 @@ def render_episode_page(ep: EpisodeDoc, episodes: list[EpisodeDoc], idx: int) ->
               <span class="meta-pill">EP {ep.ep_num:02d} / {len(episodes):02d}</span>
               <span class="meta-text">约 {ep.reading_minutes} 分钟 · {ep.char_count:,} 字</span>
               {sandbox_pill}
+              <a class="meta-author-x" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG}<span>{AUTHOR_X_HANDLE}</span></a>
             </div>
             <h1 class="article-title">{html.escape(ep.display_title)}</h1>
             <div class="article-actions">
@@ -4260,6 +4289,103 @@ html { background: var(--bg); }
   border-radius: 8px;
   box-shadow: var(--shadow-md);
 }
+
+/* Subtle Editorial Author X (@goupenguin) Signatures */
+.dt-x-pill {
+  color: var(--ink);
+  text-decoration: none;
+}
+.dt-x-pill:hover {
+  text-decoration: none;
+  border-color: var(--ink);
+  background: var(--surface-alt);
+}
+.icon-x-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 9px;
+  color: var(--ink);
+}
+.icon-x-btn:hover { text-decoration: none; border-color: var(--ink); }
+
+.sidebar-author-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  margin-bottom: 7px;
+  border-radius: 9px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 12.4px;
+  font-weight: 600;
+}
+.sidebar-author-link:hover {
+  border-color: var(--ink);
+  text-decoration: none;
+}
+.sal-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sal-arrow {
+  font-size: 11.5px;
+  color: var(--accent);
+}
+
+.hero-author-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.hero-author-tag:hover { color: var(--accent); text-decoration: none; }
+
+.meta-author-x {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+.meta-author-x:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.author-x-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.footer-author-link {
+  color: var(--ink);
+  font-weight: 600;
+}
+.footer-author-link:hover { color: var(--accent); }
+.footer-socials {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.x-vol-pill {
+  border-color: var(--ink-soft);
+  color: var(--ink);
+}
 """
 
 
@@ -5156,7 +5282,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     }
 
     function buildMarkdown(arr) {
-      var lines = ["# 《熔ける》个人阅读摘录与笔记", ""];
+      var lines = ["# 《熔ける》个人阅读摘录与笔记", "整理出品：小企鹅（https://x.com/goupenguin） · https://goupenguin.github.io/deepread-studio/", ""];
       if (!arr.length) {
         lines.push("（暂无摘录）");
         return lines.join("\n");
@@ -5403,7 +5529,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
 
       ctx.font = '600 22px ui-monospace, Menlo, monospace';
       ctx.fillStyle = isDark ? "#e06c58" : "#b33a2b";
-      ctx.fillText("goupenguin.github.io/deepread-studio", 108, H - 104);
+      ctx.fillText("出品：小企鹅 X @goupenguin  ·  goupenguin.github.io/deepread-studio", 108, H - 104);
     }
 
     function openQuoteCard(text) {
@@ -5445,7 +5571,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     }
     if (qCopy) {
       qCopy.addEventListener("click", function () {
-        var str = "“" + qText + "”\n——《熔ける：百亿日元是如何融化在牌桌上的》（" + currentEpLabel + "）\nhttps://goupenguin.github.io/deepread-studio/";
+        var str = "“" + qText + "”\n——《熔ける：百亿日元是如何融化在牌桌上的》（" + currentEpLabel + "）\n整理出品：小企鹅 https://x.com/goupenguin\n在线阅读：https://goupenguin.github.io/deepread-studio/";
         copyText(str, function () {
           var old = qCopy.textContent;
           qCopy.textContent = "✓ 已复制";
