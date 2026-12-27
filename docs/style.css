@@ -3076,3 +3076,671 @@ html { background: var(--bg); }
   padding: 8px 15px;
   font-size: 13px;
 }
+
+/* =========================================================
+ * LUXURY SKEUOMORPHIC WALNUT STUDY BOOKSHELF & PHYSICS PROPS
+ * ========================================================= */
+.study-page {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.study-cabinet {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 40px 40px 36px;
+  background:
+    radial-gradient(ellipse 85% 48% at 50% 0%, rgba(255, 204, 138, 0.17), transparent 68%),
+    linear-gradient(180deg, #1b1512 0%, #14100d 55%, #110d0b 100%);
+  border: 1px solid rgba(224, 188, 138, 0.16);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 232, 198, 0.10);
+  color: #f2ebe1;
+  transition: background 0.55s ease, color 0.35s ease, border-color 0.35s ease;
+}
+.study-page[data-lamp="daylight"] .study-cabinet {
+  background:
+    radial-gradient(ellipse 88% 55% at 24% 0%, rgba(255, 251, 240, 0.85), transparent 65%),
+    linear-gradient(180deg, #efe7d8 0%, #e4d8c3 58%, #dacbb2 100%);
+  border-color: rgba(120, 92, 62, 0.28);
+  box-shadow: 0 24px 60px rgba(55, 38, 22, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  color: #261e17;
+}
+
+/* Subtle analog paper/film grain to remove flat digital sheen */
+.study-noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  z-index: 1;
+}
+
+/* Mouse-tracked warm gallery spotlight */
+.study-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    520px circle at var(--spot-x, 50%) var(--spot-y, 26%),
+    rgba(255, 214, 152, 0.16),
+    transparent 65%
+  );
+  transition: opacity 0.4s ease;
+}
+.study-page[data-lamp="daylight"] .study-spotlight {
+  background: radial-gradient(
+    520px circle at var(--spot-x, 30%) var(--spot-y, 20%),
+    rgba(255, 255, 255, 0.34),
+    transparent 65%
+  );
+}
+
+/* Hanging Brass Pull-Chain Lamp Switch */
+.lamp-pull {
+  position: absolute;
+  top: 0;
+  right: 34px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: none;
+  padding: 0 8px 10px;
+  cursor: pointer;
+  color: inherit;
+}
+.lamp-cord {
+  width: 2.5px;
+  height: 54px;
+  background: repeating-linear-gradient(180deg, #d7b26a 0 4px, #8c6b2f 4px 7px);
+  box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.45);
+  transition: height 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lamp-pull.pulled .lamp-cord { height: 74px; }
+.lamp-handle {
+  width: 14px;
+  height: 22px;
+  border-radius: 7px 7px 9px 9px;
+  background: linear-gradient(135deg, #f3d79b 0%, #b88a3c 55%, #6f4f1c 100%);
+  border: 1px solid rgba(255, 240, 200, 0.45);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+}
+.lamp-tip {
+  margin-top: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  opacity: 0.62;
+  white-space: nowrap;
+}
+.lamp-pull:hover .lamp-tip { opacity: 1; }
+
+.study-header {
+  position: relative;
+  z-index: 4;
+  max-width: 680px;
+  margin-bottom: 34px;
+}
+.study-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #d9a15b;
+  margin-bottom: 10px;
+}
+.study-page[data-lamp="daylight"] .study-eyebrow { color: #8c4b1e; }
+.study-title {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3.6vw, 38px);
+  font-weight: 900;
+  line-height: 1.24;
+  margin: 0 0 12px;
+  letter-spacing: -0.02em;
+}
+.study-sub {
+  font-size: 14.8px;
+  line-height: 1.75;
+  opacity: 0.80;
+  margin: 0 0 14px;
+}
+.study-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.8px;
+  opacity: 0.78;
+}
+.study-meta-row strong { opacity: 1; }
+
+/* Solid Walnut Shelf Tiers */
+.walnut-tier {
+  position: relative;
+  z-index: 4;
+  margin-bottom: 40px;
+}
+.tier-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 16px 26px 0;
+  min-height: 274px;
+  position: relative;
+  z-index: 3;
+}
+.tier-books {
+  display: flex;
+  align-items: flex-end;
+  gap: 34px;
+  flex-wrap: wrap;
+}
+.walnut-plank {
+  position: relative;
+  z-index: 2;
+  margin-top: -4px;
+}
+.plank-top {
+  height: 12px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 226, 184, 0.16) 0%,
+    #4c3322 18%,
+    #362216 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 232, 198, 0.22);
+}
+.plank-front {
+  height: 20px;
+  border-radius: 0 0 6px 6px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 224, 180, 0.03) 0 18px,
+      rgba(0, 0, 0, 0.08) 18px 42px
+    ),
+    linear-gradient(180deg, #3c2618 0%, #26170e 65%, #1a0f09 100%);
+  box-shadow:
+    0 18px 34px rgba(0, 0, 0, 0.58),
+    0 4px 10px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 214, 165, 0.14);
+}
+.study-page[data-lamp="daylight"] .plank-top {
+  background: linear-gradient(180deg, #d7b992 0%, #b48c5f 100%);
+}
+.study-page[data-lamp="daylight"] .plank-front {
+  background: linear-gradient(180deg, #9d754a 0%, #7d5935 72%, #634426 100%);
+  box-shadow: 0 14px 26px rgba(68, 46, 24, 0.28), 0 4px 8px rgba(68, 46, 24, 0.22);
+}
+
+/* 3D Physical Hardcover Books */
+.sb3d-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  perspective: 1100px;
+}
+.sb3d-book {
+  appearance: none;
+  position: relative;
+  width: 176px;
+  height: 228px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transform-origin: center bottom;
+  will-change: transform;
+  z-index: 3;
+}
+.sb3d-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px 9px 9px 3px;
+  overflow: hidden;
+  box-shadow:
+    -6px 10px 22px rgba(0, 0, 0, 0.52),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.20),
+    inset -2px 0 4px rgba(0, 0, 0, 0.35);
+}
+.sb3d-book.cover-theme-1 .sb3d-cover { background: #141013; }
+.sb3d-book.cover-theme-2 .sb3d-cover { background: linear-gradient(155deg, #132238 0%, #0d1726 100%); }
+.sb3d-book.cover-theme-3 .sb3d-cover { background: linear-gradient(155deg, #122a22 0%, #0b1a15 100%); }
+.sb3d-book.cover-theme-4 .sb3d-cover { background: linear-gradient(155deg, #22252d 0%, #13151a 100%); }
+
+.sb3d-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sb3d-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 13px;
+  z-index: 4;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(0, 0, 0, 0.34) 38%,
+    rgba(255, 255, 255, 0.14) 68%,
+    rgba(0, 0, 0, 0.22) 100%
+  );
+  pointer-events: none;
+}
+.sb3d-pages {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  right: -6px;
+  width: 7px;
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #e8e0cf 0 1px,
+    #c7bda8 1px 2px
+  );
+  box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.35);
+  z-index: 1;
+  pointer-events: none;
+}
+.sb3d-sheen {
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 240, 215, 0.22) 50%,
+    transparent 65%
+  );
+  transform: translateX(var(--sheen-x, -120%));
+  transition: opacity 0.2s ease;
+}
+.sb3d-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 6;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(21, 128, 61, 0.90);
+  color: #ffffff;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Sealed Mystery Archive Buckram + 3D Crimson Wax Seal */
+.sb3d-foil-frame {
+  position: relative;
+  height: 100%;
+  margin: 12px 12px 12px 18px;
+  padding: 14px 10px;
+  border: 1px solid rgba(217, 173, 102, 0.36);
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  color: #e4c997;
+}
+.sb3d-foil-no {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  opacity: 0.78;
+}
+.sb3d-foil-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+  color: #f4dfb4;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.sb3d-wax-seal {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #c93b2b 0%, #8f1d14 62%, #590d08 100%);
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.52),
+    inset 0 2px 4px rgba(255, 195, 180, 0.35),
+    inset 0 -3px 6px rgba(45, 5, 2, 0.65);
+  border: 2px solid rgba(190, 58, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 900;
+  color: rgba(255, 224, 194, 0.88);
+  text-shadow: 0 -1px 1px rgba(60, 5, 2, 0.8);
+}
+.sb3d-foil-sub {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  opacity: 0.72;
+}
+.sb3d-shadow {
+  width: 162px;
+  height: 12px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.68) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 2;
+}
+.sb3d-label {
+  display: none;
+}
+
+/* Interactive Gambling Desk Props (Chips, Die, Playing Card) */
+.study-props {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  padding-bottom: 6px;
+  position: relative;
+  z-index: 4;
+}
+
+/* Clay Casino Chip Stack */
+.prop-chips {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.chip {
+  position: absolute;
+  left: 8px;
+  width: 64px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: rgba(255, 245, 220, 0.92);
+  border: 2.5px dashed rgba(246, 224, 178, 0.85);
+  will-change: transform;
+}
+.chip em { font-style: normal; }
+.chip-1 {
+  bottom: 24px;
+  background: radial-gradient(ellipse at 35% 30%, #c83d2e, #841c13 72%);
+  box-shadow: 0 5px 0 #5b110b, 0 9px 14px rgba(0, 0, 0, 0.55);
+  z-index: 3;
+}
+.chip-2 {
+  bottom: 14px;
+  left: 12px;
+  background: radial-gradient(ellipse at 35% 30%, #2f3542, #12151c 75%);
+  box-shadow: 0 5px 0 #090b0f, 0 9px 14px rgba(0, 0, 0, 0.55);
+  z-index: 2;
+}
+.chip-3 {
+  bottom: 4px;
+  left: 6px;
+  background: radial-gradient(ellipse at 35% 30%, #c89d4e, #7c591e 75%);
+  box-shadow: 0 5px 0 #4d350f, 0 10px 16px rgba(0, 0, 0, 0.60);
+  z-index: 1;
+}
+
+/* Weighted Ivory Die */
+.prop-die {
+  position: relative;
+  width: 56px;
+  height: 58px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.die-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 4px;
+  padding: 7px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #fffdf7 0%, #eae0cb 68%, #cfc2a7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    inset -3px -4px 6px rgba(130, 108, 76, 0.35),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.9),
+    0 8px 16px rgba(0, 0, 0, 0.50);
+  will-change: transform;
+}
+.pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #221d18;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+}
+.prop-die[data-face="1"] .p5 { opacity: 1; width: 10px; height: 10px; background: #b3261e; }
+.prop-die[data-face="2"] .p1, .prop-die[data-face="2"] .p9 { opacity: 1; }
+.prop-die[data-face="3"] .p1, .prop-die[data-face="3"] .p5, .prop-die[data-face="3"] .p9 { opacity: 1; }
+.prop-die[data-face="4"] .p1, .prop-die[data-face="4"] .p3, .prop-die[data-face="4"] .p7, .prop-die[data-face="4"] .p9 { opacity: 1; background: #b3261e; }
+.prop-die[data-face="5"] .p1, .prop-die[data-face="5"] .p3, .prop-die[data-face="5"] .p5, .prop-die[data-face="5"] .p7, .prop-die[data-face="5"] .p9 { opacity: 1; }
+.prop-die[data-face="6"] .p1, .prop-die[data-face="6"] .p3, .prop-die[data-face="6"] .p4, .prop-die[data-face="6"] .p6, .prop-die[data-face="6"] .p7, .prop-die[data-face="6"] .p9 { opacity: 1; }
+
+/* Vintage Linen Playing Card */
+.prop-card {
+  position: relative;
+  width: 68px;
+  height: 94px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  perspective: 700px;
+}
+.pcard-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotate(-6deg);
+}
+.prop-card.flipped .pcard-inner {
+  transform: rotate(5deg) rotateY(180deg);
+}
+.pcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 7px;
+  background: linear-gradient(155deg, #fbf7ec 0%, #ebe1cb 100%);
+  border: 1px solid rgba(170, 148, 114, 0.55);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 #ffffff;
+  color: #1c1917;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5px 6px;
+}
+.pcard-back { transform: rotateY(180deg); }
+.pc-corner {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: left;
+}
+.pc-corner.bot { transform: rotate(180deg); }
+.pc-corner.red, .pc-center.red { color: #a9231b; }
+.pc-center {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+}
+.pc-tag {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #a9231b;
+  text-align: center;
+}
+.prop-shadow {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: -2px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.65) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+/* Brass Desk Note Plaque */
+.brass-plaque {
+  width: 260px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: linear-gradient(155deg, rgba(217, 173, 102, 0.16), rgba(90, 62, 24, 0.20));
+  border: 1px solid rgba(217, 173, 102, 0.34);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 232, 185, 0.18);
+  font-size: 12.6px;
+  line-height: 1.6;
+}
+.study-page[data-lamp="daylight"] .brass-plaque {
+  background: linear-gradient(155deg, rgba(255, 250, 240, 0.78), rgba(226, 206, 174, 0.65));
+  border-color: rgba(132, 92, 46, 0.30);
+}
+.plaque-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #d9a15b;
+  margin-bottom: 6px;
+}
+.study-page[data-lamp="daylight"] .plaque-kicker { color: #8c4b1e; }
+.brass-plaque p { margin: 0 0 10px; opacity: 0.88; }
+.plaque-x {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f3c87b;
+}
+.study-page[data-lamp="daylight"] .plaque-x { color: #9f2f22; }
+
+/* Bottom Archival Book Inspector */
+.study-inspector {
+  position: relative;
+  z-index: 4;
+  margin-top: 8px;
+  padding: 20px 24px;
+  border-radius: 14px;
+  background: rgba(255, 250, 242, 0.06);
+  border: 1px solid rgba(224, 188, 138, 0.20);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.study-page[data-lamp="daylight"] .study-inspector {
+  background: rgba(255, 253, 248, 0.78);
+  border-color: rgba(132, 92, 46, 0.24);
+}
+.ins-left { flex: 1; min-width: 240px; }
+.ins-issue {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #e08d58;
+  display: block;
+  margin-bottom: 5px;
+}
+.study-page[data-lamp="daylight"] .ins-issue { color: #9f2f22; }
+.ins-title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  margin: 0 0 7px;
+  line-height: 1.32;
+}
+.ins-desc {
+  font-size: 13.5px;
+  line-height: 1.65;
+  opacity: 0.84;
+  margin: 0 0 8px;
+}
+.ins-neuro {
+  font-size: 12.2px;
+  opacity: 0.78;
+}
+.ins-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 820px) {
+  .study-cabinet { padding: 26px 16px 24px; border-radius: 16px; }
+  .study-header { padding-right: 58px; margin-bottom: 24px; }
+  .lamp-pull { right: 10px; }
+  .lamp-cord { height: 32px; }
+  .lamp-pull.pulled .lamp-cord { height: 48px; }
+  .tier-stage {
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 4px 0;
+    min-height: 0;
+    gap: 18px;
+  }
+  .tier-books {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    gap: 14px;
+  }
+  .sb3d-book { width: 138px; height: 182px; }
+  .sb3d-foil-frame { margin: 9px 9px 9px 15px; padding: 10px 6px; }
+  .sb3d-foil-title { font-size: 13.5px; }
+  .sb3d-wax-seal { width: 38px; height: 38px; font-size: 15px; }
+  .sb3d-shadow { width: 128px; }
+  .brass-plaque { width: 100%; margin-bottom: 8px; }
+  .study-inspector { padding: 16px 16px; }
+}

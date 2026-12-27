@@ -26,6 +26,13 @@ BANNED_WORDS_CN = [
     "毋庸置疑", "毫无疑问", "值得一提的是", "总而言之", "归根结底",
     "在当今这个", "在瞬息万变的", "随着社会的发展", "不禁让人深思",
     "引发了广泛的关注", "具有深远的意义", "如同一把双刃剑",
+    "全链路", "脱胎换骨", "磨刀砍柴", "垂直护城河", "满配拉满",
+]
+
+# Gen-2 subtle AI / self-media pseudo-colloquialisms (flagged cleanly in tweet/prose checks)
+SUBTLE_AI_CN = [
+    "劝退了", "挺上头的", "真上头", "最魔幻的是", "值得琢磨",
+    "干货满满", "一眼看懂", "不得不说", "说白了就是",
 ]
 
 BANNED_WORDS_EN = [
@@ -37,7 +44,8 @@ BANNED_WORDS_EN = [
 # Patterns for structural AI tells
 RE_NOT_BUT_CN = re.compile(r"(?:不是|并非|不只是|不仅仅)[^。！？\n]{1,28}(?:而是|更是|也是)")
 RE_SURFACE_ESSENCE = re.compile(r"(?:表面[上是]?|看似)[^。！？\n]{1,24}(?:本质[上是]?|实则|其实)")
-RE_NOT_ONLY_BUT = re.compile(r"不仅[^。！？\n]{1,30}(?:而且|还|更)")
+RE_NOT_ONLY_BUT = re.compile(r"(?:不仅|不光)[^。！？\n]{1,30}(?:而且|还|更)")
+RE_PAST_VS_NOW = re.compile(r"以前[^。！？\n]{2,26}[，,。]\s*(?:现在|如今)")
 RE_JINXING_VERB = re.compile(r"进行[\u4e00-\u9fff]{2,4}")
 RE_STACKED_DE = re.compile(r"的[\u4e00-\u9fff]{1,6}的[\u4e00-\u9fff]{1,6}的")
 RE_NOT_BUT_EN = re.compile(r"\bnot\s+(?:just|only|merely)?\s*[^.!?\n]{1,40},\s*but\b", re.I)
@@ -59,7 +67,7 @@ def strip_markdown_noise(text: str) -> str:
     return text
 
 
-def analyze_file(path: Path, reader_mode: bool = False) -> dict:
+def analyze_file(path: Path, reader_mode: bool = False, tweet_mode: bool = False) -> dict:
     raw = path.read_text(encoding="utf-8", errors="replace")
     clean = strip_markdown_noise(raw)
     lines = clean.splitlines()
@@ -70,13 +78,18 @@ def analyze_file(path: Path, reader_mode: bool = False) -> dict:
 
     issues = []
 
-    # 1. Banned words
+    # 1. Banned words & Gen-2 subtle AI phrases
     banned_hits = 0
+    subtle_hits = 0
     for idx, line in enumerate(lines, 1):
         for w in BANNED_WORDS_CN:
             if w in line:
                 banned_hits += line.count(w)
                 issues.append({"line": idx, "type": "banned_word_cn", "token": w, "snippet": line.strip()[:90]})
+        for w in SUBTLE_AI_CN:
+            if w in line:
+                subtle_hits += line.count(w)
+                issues.append({"line": idx, "type": "subtle_ai_cn", "token": w, "snippet": line.strip()[:90]})
         low = line.lower()
         for w in BANNED_WORDS_EN:
             if re.search(r"\b" + re.escape(w) + r"\b", low):
@@ -86,6 +99,7 @@ def analyze_file(path: Path, reader_mode: bool = False) -> dict:
     # 2. Formulaic patterns
     not_but_hits = 0
     not_only_hits = 0
+    past_now_hits = 0
     jinxing_hits = 0
     stacked_de_hits = 0
     for idx, line in enumerate(lines, 1):
@@ -101,6 +115,9 @@ def analyze_file(path: Path, reader_mode: bool = False) -> dict:
         for m in RE_NOT_ONLY_BUT.finditer(line):
             not_only_hits += 1
             issues.append({"line": idx, "type": "not_only_but", "token": m.group(0)[:24], "snippet": line.strip()[:90]})
+        for m in RE_PAST_VS_NOW.finditer(line):
+            past_now_hits += 1
+            issues.append({"line": idx, "type": "past_vs_now_cliche", "token": m.group(0)[:24], "snippet": line.strip()[:90]})
         for m in RE_JINXING_VERB.finditer(line):
             jinxing_hits += 1
             issues.append({"line": idx, "type": "jinxing_verb", "token": m.group(0), "snippet": line.strip()[:90]})
@@ -131,17 +148,33 @@ def analyze_file(path: Path, reader_mode: bool = False) -> dict:
     meta_leaks = []
     if reader_mode:
         for idx, line in enumerate(lines, 1):
+            if tweet_mode and ("http://" in line or "https://" in line):
+                continue
             for kw in READER_META_LEAKS:
                 if kw in line:
                     meta_leaks.append({"line": idx, "token": kw, "snippet": line.strip()[:90]})
 
+    # 6. Tweet-mode specific checks (length, preachy closer, audience callout)
+    tweet_penalties = 0.0
+    if tweet_mode:
+        if zh_chars > 320:
+            tweet_penalties += 8.0
+            issues.append({"line": 1, "type": "tweet_too_long", "token": f"{zh_chars}字", "snippet": "单条短推建议控制在 140–280 字内"})
+        for idx, line in enumerate(lines, 1):
+            if re.search(r"(?:现在会用\s*AI|有了\s*AI.*没[啥什么]?门槛|币圈天天|你们在交易所)", line):
+                tweet_penalties += 6.0
+                issues.append({"line": idx, "type": "tweet_preachy_or_callout", "token": line.strip()[:22], "snippet": line.strip()[:90]})
+
     # Scoring (start at 100, deduct penalties)
     score = 100.0
     score -= banned_hits * 6.0
+    score -= subtle_hits * 4.5
     score -= max(0, not_but_hits - int(unit_k * 1.2)) * 3.0
     score -= max(0, not_only_hits - int(unit_k * 1.0)) * 2.5
+    score -= past_now_hits * 4.0
     score -= jinxing_hits * 2.0
     score -= stacked_de_hits * 1.5
+    score -= tweet_penalties
     if dash_per_k > 6.0:
         score -= (dash_per_k - 6.0) * 1.5
     if exclaim_per_k > 5.0:
@@ -161,8 +194,10 @@ def analyze_file(path: Path, reader_mode: bool = False) -> dict:
         "en_words": en_words,
         "metrics": {
             "banned_hits": banned_hits,
+            "subtle_ai_hits": subtle_hits,
             "not_x_but_y": not_but_hits,
             "not_only_but": not_only_hits,
+            "past_vs_now": past_now_hits,
             "jinxing_verb": jinxing_hits,
             "stacked_de": stacked_de_hits,
             "dash_per_1k": dash_per_k,
@@ -181,12 +216,13 @@ def main():
     parser.add_argument("target", help="Markdown/text file or directory to inspect")
     parser.add_argument("--min-score", type=float, default=85.0, help="Pass threshold (default: 85)")
     parser.add_argument("--reader-mode", action="store_true", help="Also fail on internal workflow/AI-tool jargon leaks")
+    parser.add_argument("--tweet-mode", action="store_true", help="Enable short-tweet tension, preachy-closer and length checks")
     parser.add_argument("--json", action="store_true", help="Output JSON")
     args = parser.parse_args()
 
     t = Path(args.target)
     files = [t] if t.is_file() else sorted(p for p in t.rglob("*.md") if ".git" not in p.parts)
-    results = [analyze_file(f, reader_mode=args.reader_mode) for f in files]
+    results = [analyze_file(f, reader_mode=args.reader_mode, tweet_mode=args.tweet_mode) for f in files]
 
     if args.json:
         print(json.dumps(results, ensure_ascii=False, indent=2))

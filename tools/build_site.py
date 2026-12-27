@@ -80,7 +80,7 @@ BOOKS_CATALOG: list[dict[str, Any]] = [
         "protagonist": "神秘档案 NO.02",
         "source_book": "绝密一手卷宗 · 整理中",
         "title": "未公开档案：下一场百亿级失控",
-        "short_title": "NO.02 · 敬请期待",
+        "short_title": "神秘档案 02",
         "subtitle": "第二册主角与一手底本暂不剧透。同样无简体中文精读本，将从全新视角切入极端博弈下的大脑失衡与真实人性。",
         "neuro_focus": "即将解锁全新赌博心理学 × 神经科学实验模块",
         "status": "upcoming",
@@ -99,7 +99,7 @@ BOOKS_CATALOG: list[dict[str, Any]] = [
         "protagonist": "神秘档案 NO.03",
         "source_book": "外文原著精读 · 封存中",
         "title": "未公开档案：待启封",
-        "short_title": "NO.03 · 待启封",
+        "short_title": "神秘档案 03",
         "subtitle": "全新样本正在核验一手资料，成书后将同步配齐专属人物图谱、时间轴与原生交互实验台，直接上架本座书架。",
         "neuro_focus": "全新行为金融与大脑机制专题 · 敬请期待",
         "status": "upcoming",
@@ -118,7 +118,7 @@ BOOKS_CATALOG: list[dict[str, Any]] = [
         "protagonist": "神秘档案 NO.04",
         "source_book": "外文原著精读 · 封存中",
         "title": "未公开档案：待启封",
-        "short_title": "NO.04 · 待启封",
+        "short_title": "神秘档案 04",
         "subtitle": "系列持续更新，每一册只讲一种截然不同的真实博弈命运与脑科学切片，欢迎在 X 上留言推荐你想看的外文神书。",
         "neuro_focus": "全新跨学科实验模块 · 敬请期待",
         "status": "upcoming",
@@ -268,11 +268,34 @@ class EpisodeDoc:
     has_sandbox: bool = False
 
 
-def _find_volume_for_ep(ep_num: int) -> dict[str, Any]:
-    for vol in VOLUMES_CATALOG:
+def load_book_config(book_dir: Path) -> dict[str, Any]:
+    """Load per-book configuration from `book.json` if present, else fall back to built-in Issue 01 defaults."""
+    cfg_path = book_dir / "book.json"
+    if cfg_path.exists():
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data
+    return {
+        "slug": book_dir.name,
+        "issue": BOOKS_CATALOG[0]["issue"],
+        "title": BOOKS_CATALOG[0]["title"],
+        "short_title": BOOKS_CATALOG[0]["short_title"],
+        "hero_lead": BOOKS_CATALOG[0]["subtitle"],
+        "fx_base": BOOKS_CATALOG[0]["fx_base"],
+        "cover_image": "book_cover_abyss.png",
+        "root_output": True,
+        "volumes": VOLUMES_CATALOG,
+        "sandboxes": SANDBOX_CATALOG,
+        "entities": [],
+    }
+
+
+def _find_volume_for_ep(ep_num: int, volumes: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    vols = volumes or VOLUMES_CATALOG
+    for vol in vols:
         if vol["ep_start"] <= ep_num <= vol["ep_end"]:
             return vol
-    return VOLUMES_CATALOG[-1]
+    return vols[-1]
 
 
 def _clean_caption(alt_text: str) -> str:
@@ -776,8 +799,6 @@ def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
         '<span class="nav-num">书架</span><span class="nav-label">全球赌徒档案系列</span></a>',
         f'<a class="nav-item{" active" if active_key == "index" else ""}" href="index.html">'
         '<span class="nav-num">目录</span><span class="nav-label">01 号 · 《熔ける》封面</span></a>',
-        f'<a class="nav-item{" active" if active_key == "dashboard" else ""}" href="dashboard.html">'
-        '<span class="nav-num">作战室</span><span class="nav-label">人物图谱 × 15 年时间轴</span></a>',
     ]
 
     # Group episodes by volume for crisp navigation
@@ -1069,7 +1090,7 @@ def _render_shell(
         <input type="search" id="searchInput" placeholder="搜索人物、金额、年份、子公司或心理学机制（如：赤平制纸、可转债、水原一平）" autocomplete="off">
         <button type="button" class="modal-close" id="searchClose" aria-label="关闭搜索">Esc</button>
       </div>
-      <div class="search-meta" id="searchMeta">输入关键词即时检索全部章节与作战室档案</div>
+      <div class="search-meta" id="searchMeta">输入关键词即时检索全书全部章节与细节</div>
       <div class="search-results" id="searchResults"></div>
       <div class="search-foot">
         <span>支持多词空格组合检索</span>
@@ -1184,8 +1205,9 @@ def _render_library_shelf() -> str:
 
 def render_bookshelf_page(episodes: list[EpisodeDoc], available_assets: set[str]) -> str:
     published_count = sum(1 for b in BOOKS_CATALOG if b["status"] == "published")
-    cards_html: list[str] = []
 
+    # Build 3D physical hardcover books on walnut shelves
+    book_objs: list[str] = []
     for idx, book in enumerate(BOOKS_CATALOG, start=1):
         is_live = book["status"] == "published"
         issue_esc = html.escape(book["issue"])
@@ -1197,90 +1219,169 @@ def render_bookshelf_page(episodes: list[EpisodeDoc], available_assets: set[str]
         neuro_esc = html.escape(book["neuro_focus"])
         status_esc = html.escape(book["status_label"])
         theme_cls = html.escape(book.get("cover_theme", "cover-theme-1"))
-
         has_img = bool(book.get("cover_image")) and (
             Path(book["cover_image"]).name in available_assets
         )
-        if has_img:
-            cover_visual = (
-                f'<div class="bs-cover has-art {theme_cls}">'
-                f'<img src="{html.escape(book["cover_image"], quote=True)}" alt="{title_esc}" loading="lazy">'
-                '<div class="bs-spine" aria-hidden="true"></div>'
-                f'<span class="bs-badge live">{status_esc}</span>'
-                "</div>"
-            )
-        else:
-            cover_visual = (
-                f'<div class="bs-cover typo-cover {theme_cls}">'
-                '<div class="bs-spine" aria-hidden="true"></div>'
-                f'<div class="bs-typo-top"><span>NO. 0{idx}</span><span>{protag_esc}</span></div>'
-                f'<div class="bs-typo-main">{short_esc}</div>'
-                f'<div class="bs-typo-src">{src_esc}</div>'
-                f'<span class="bs-badge upcoming">{status_esc}</span>'
-                "</div>"
-            )
 
-        if is_live:
-            actions_html = (
-                f'<a class="hero-cta" href="{html.escape(book["entry_url"], quote=True)}">开始阅读（{len(episodes)} 集）→</a>'
-                f'<a class="sb-btn" href="{html.escape(book["dashboard_url"], quote=True)}">🕸️ 全案作战室</a>'
+        if is_live and has_img:
+            front_face = (
+                f'<img class="sb3d-art" src="{html.escape(book["cover_image"], quote=True)}" alt="{title_esc}" loading="eager">'
+                '<div class="sb3d-sheen" aria-hidden="true"></div>'
+                f'<span class="sb3d-pill live">已完结 · {len(episodes)} 集</span>'
             )
+            action_attr = f' data-href="{html.escape(book["entry_url"], quote=True)}"'
         else:
-            actions_html = (
-                f'<a class="sb-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_X_HANDLE} 追更上架</a>'
+            front_face = (
+                '<div class="sb3d-foil-frame">'
+                f'<div class="sb3d-foil-no">ARCHIVE NO. 0{idx}</div>'
+                f'<div class="sb3d-foil-title">{short_esc}</div>'
+                '<div class="sb3d-wax-seal" aria-hidden="true"><span>封</span></div>'
+                f'<div class="sb3d-foil-sub">{status_esc}</div>'
+                "</div>"
+                '<div class="sb3d-sheen" aria-hidden="true"></div>'
             )
+            action_attr = ""
 
-        cards_html.append(
-            f'<article class="bs-card{" is-live" if is_live else " is-upcoming"}">'
-            f"{cover_visual}"
-            '<div class="bs-info">'
-            f'<div class="bs-issue">{issue_esc} · {protag_esc}</div>'
-            f'<h2 class="bs-title">{title_esc}</h2>'
-            f'<div class="bs-source">底本：{src_esc}</div>'
-            f'<p class="bs-desc">{sub_esc}</p>'
-            f'<div class="bs-neuro"><strong>🧠 脑科学切片：</strong>{neuro_esc}</div>'
-            f'<div class="bs-actions">{actions_html}</div>'
+        book_objs.append(
+            f'<div class="sb3d-slot">'
+            f'<button type="button" class="sb3d-book {theme_cls}{" is-live" if is_live else " is-sealed"}" '
+            f'data-book-idx="{idx - 1}" data-live="{"1" if is_live else "0"}"{action_attr} '
+            f'data-title="{title_esc}" data-issue="{issue_esc}" data-protag="{protag_esc}" '
+            f'data-source="{src_esc}" data-desc="{sub_esc}" data-neuro="{neuro_esc}" '
+            f'aria-label="{issue_esc}：{title_esc}">'
+            '<span class="sb3d-spine" aria-hidden="true"></span>'
+            f'<span class="sb3d-cover">{front_face}</span>'
+            '<span class="sb3d-pages" aria-hidden="true"></span>'
+            "</button>"
+            '<div class="sb3d-shadow" aria-hidden="true"></div>'
+            f'<div class="sb3d-label"><span class="sb3d-lbl-no">0{idx}</span>{short_esc}</div>'
             "</div>"
-            "</article>"
         )
 
-    main_html = f"""
-      <div class="cover-wrap bookshelf-wrap">
-        <header class="cover-hero bookshelf-hero">
-          <div class="cover-eyebrow">独立非虚构数字书系 · 持续连载上架</div>
-          <h1 class="cover-title">📚 {html.escape(SERIES_TITLE)}</h1>
-          <p class="cover-lead">
-            {html.escape(SERIES_SUBTITLE)}。每一册深入拆解一部没有中译本的外文重磅原著或一手卷宗，配齐人物图谱、时间轴与原生交互实验台——创刊 01 号已全本上线，后续档案保持悬念、陆续启封。
-          </p>
-          <div class="hero-meta-strip">
-            <span><strong>{published_count} 本</strong> 已完结可读</span>
-            <span>·</span>
-            <span><strong>持续连载</strong> 后续档案悬念封存中</span>
-            <span>·</span>
-            <a class="hero-author-tag" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG}<span>出品：{AUTHOR_NAME} {AUTHOR_X_HANDLE}</span></a>
-            <span class="meta-stat is-hidden" id="pageStatBadge"><span>·</span> 👁 本页 <strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在读</span></span>
-          </div>
-          <div class="hero-actions">
-            <a class="hero-cta" href="index.html">阅读创刊 01 号：《熔ける》→</a>
-            <a class="hero-cta secondary" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_X_HANDLE} 追更新书</a>
-          </div>
-        </header>
+    top_shelf_books = "".join(book_objs[:2])
+    bottom_shelf_books = "".join(book_objs[2:])
 
-        <section class="bs-grid" aria-label="全部系列书目">
-          {"".join(cards_html)}
-        </section>
+    # Interactive Casino Props (Clay Chip Stack + Physics Ivory Die + Vintage Natural-9 Card)
+    props_html = """
+      <div class="study-props" id="studyProps" aria-label="可互动桌面赌博小物">
+        <!-- Tactile Clay Casino Chip Stack -->
+        <button type="button" class="prop-chips" id="propChips" title="轻点拨动筹码堆">
+          <span class="chip chip-3" aria-hidden="true"><em>1M</em></span>
+          <span class="chip chip-2" aria-hidden="true"><em>10M</em></span>
+          <span class="chip chip-1" aria-hidden="true"><em>100M</em></span>
+          <span class="prop-shadow" aria-hidden="true"></span>
+        </button>
+
+        <!-- Physics Ivory Casino Die -->
+        <button type="button" class="prop-die" id="propDie" data-face="6" title="点击掷骰子（独立随机物理弹跳）" aria-label="点击掷骰子">
+          <span class="die-body" id="dieBody">
+            <span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span>
+            <span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span>
+            <span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span>
+          </span>
+          <span class="prop-shadow die-shadow" aria-hidden="true"></span>
+        </button>
+
+        <!-- Vintage Linen Playing Card (Click to flip between A♠ and Natural 9♥) -->
+        <button type="button" class="prop-card" id="propCard" title="点击翻牌" aria-label="翻开桌面扑克牌">
+          <span class="pcard-inner" id="pcardInner">
+            <span class="pcard-face pcard-front">
+              <span class="pc-corner">A<br>♠</span>
+              <span class="pc-center">♠</span>
+              <span class="pc-corner bot">A<br>♠</span>
+            </span>
+            <span class="pcard-face pcard-back">
+              <span class="pc-corner red">9<br>♥</span>
+              <span class="pc-center red">9</span>
+              <span class="pc-tag">NATURAL</span>
+            </span>
+          </span>
+          <span class="prop-shadow card-shadow" aria-hidden="true"></span>
+        </button>
+      </div>
+    """
+
+    main_html = f"""
+      <div class="study-page" id="studyPage" data-lamp="warm">
+        <div class="study-cabinet" id="studyCabinet">
+          <div class="study-noise" aria-hidden="true"></div>
+          <div class="study-spotlight" id="studySpotlight" aria-hidden="true"></div>
+
+          <!-- Hanging Brass Pull-Chain Lamp Switch -->
+          <button type="button" class="lamp-pull" id="lampPull" title="拉动黄铜灯绳：切换深夜暖灯 / 午后窗光" aria-label="切换书房光影">
+            <span class="lamp-cord" id="lampCord"></span>
+            <span class="lamp-handle"></span>
+            <span class="lamp-tip" id="lampTip">拉绳切光影</span>
+          </button>
+
+          <header class="study-header">
+            <div class="study-eyebrow">PRIVATE ARCHIVE · {AUTHOR_NAME} {AUTHOR_X_HANDLE}</div>
+            <h1 class="study-title">{html.escape(SERIES_TITLE)}</h1>
+            <p class="study-sub">
+              每一册拆解一部外文重磅原著或一手卷宗，用心理学与神经科学解剖极端博弈下的人类大脑。轻触书本可抽出预览，桌面筹码、骰子与扑克皆可拨动。
+            </p>
+            <div class="study-meta-row">
+              <span><strong>{published_count} 册</strong> 已启封可读</span>
+              <span>·</span>
+              <span><strong>其余档案</strong> 封蜡悬念待启</span>
+              <span class="meta-stat is-hidden" id="pageStatBadge"><span>·</span> 👁 <strong id="statPageViews">—</strong> 次到访<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在书房</span></span>
+            </div>
+          </header>
+
+          <!-- Shelf Tier 1: Flagship Published + Mystery 02 + Interactive Gambling Props -->
+          <section class="walnut-tier" aria-label="第一层胡桃木书架">
+            <div class="tier-stage">
+              <div class="tier-books">{top_shelf_books}</div>
+              {props_html}
+            </div>
+            <div class="walnut-plank" aria-hidden="true">
+              <div class="plank-top"></div>
+              <div class="plank-front"></div>
+            </div>
+          </section>
+
+          <!-- Shelf Tier 2: Sealed Mystery Dossiers 03-04 + Subtle Status Plaque -->
+          <section class="walnut-tier" aria-label="第二层胡桃木书架">
+            <div class="tier-stage">
+              <div class="tier-books">{bottom_shelf_books}</div>
+              <div class="brass-plaque">
+                <div class="plaque-kicker">DESK NOTE</div>
+                <p id="propToast">轻点桌面筹码或骰子试试手感，拉动右上角黄铜绳可切换书房光影。</p>
+                <a class="plaque-x" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_X_HANDLE} 追更启封 →</a>
+              </div>
+            </div>
+            <div class="walnut-plank" aria-hidden="true">
+              <div class="plank-top"></div>
+              <div class="plank-front"></div>
+            </div>
+          </section>
+
+          <!-- Interactive Book Inspection Drawer (Updates when clicking any book on shelf) -->
+          <section class="study-inspector" id="studyInspector" aria-live="polite">
+            <div class="ins-left">
+              <span class="ins-issue" id="insIssue">{html.escape(BOOKS_CATALOG[0]["issue"])} · {html.escape(BOOKS_CATALOG[0]["protagonist"])}</span>
+              <h2 class="ins-title" id="insTitle">{html.escape(BOOKS_CATALOG[0]["title"])}</h2>
+              <p class="ins-desc" id="insDesc">{html.escape(BOOKS_CATALOG[0]["subtitle"])}</p>
+              <div class="ins-neuro" id="insNeuro"><strong>🧠 脑科学主线：</strong>{html.escape(BOOKS_CATALOG[0]["neuro_focus"])}</div>
+            </div>
+            <div class="ins-right" id="insActions">
+              <a class="hero-cta" href="index.html">翻开阅读（{len(episodes)} 集）→</a>
+              <a class="sb-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} {AUTHOR_X_HANDLE}</a>
+            </div>
+          </section>
+        </div>
       </div>
     """
 
     footer_nav = (
         '<div class="footer-nav">'
-        '<a class="footer-btn primary" href="index.html">阅读创刊 01 号：《熔ける》→</a>'
-        '<a class="footer-btn" href="dashboard.html">🕸️ 全案作战室</a>'
+        '<a class="footer-btn primary" href="index.html">翻开创刊 01 号：《熔ける》→</a>'
+        f'<a class="footer-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_X_HANDLE} 追更新书</a>'
         "</div>"
     )
 
     return _render_shell(
-        page_title=f"书架 · {SERIES_TITLE} · {AUTHOR_NAME}",
+        page_title=f"私人书房 · {SERIES_TITLE} · {AUTHOR_NAME}",
         episodes=episodes,
         active_key="bookshelf",
         main_html=main_html,
@@ -1383,7 +1484,7 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
         first_label = f"开始阅读：第 {episodes[0].ep_num:02d} 集 →"
         footer_nav = (
             '<div class="footer-nav">'
-            '<a class="footer-btn" href="dashboard.html">🕸️ 进入全案作战室</a>'
+            '<a class="footer-btn" href="bookshelf.html">📚 回到私人书房</a>'
             f'<a class="footer-btn primary" href="{first_href}">{first_label}</a>'
             "</div>"
         )
@@ -1391,12 +1492,12 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
         catalog_html = (
             '<div class="empty-state">'
             "<h2>连载排版筹备中</h2>"
-            "<p>当前目录尚未放入分集文稿，正文就绪后刷新站点即可呈现全部四卷章节与互动实验台。</p>"
+            "<p>当前目录尚未放入分集文稿，正文就绪后刷新站点即可呈现全部章节与互动实验台。</p>"
             "</div>"
         )
-        first_href = "dashboard.html"
-        first_label = "进入全案作战室 →"
-        footer_nav = '<div class="footer-nav"><a class="footer-btn primary" href="dashboard.html">🕸️ 进入全案作战室</a></div>'
+        first_href = "bookshelf.html"
+        first_label = "进入私人书房 →"
+        footer_nav = '<div class="footer-nav"><a class="footer-btn primary" href="bookshelf.html">📚 进入私人书房</a></div>'
 
     shelf_html = _render_library_shelf()
     has_book_cover = "book_cover_abyss.png" in available_assets
@@ -1434,8 +1535,7 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
 
             <div class="hero-actions">
               <a class="hero-cta" id="heroPrimaryCta" href="{first_href}">{first_label}</a>
-              <a class="hero-cta secondary" href="dashboard.html">🕸️ 全案作战室</a>
-              <a class="hero-cta ghost" href="bookshelf.html">📚 系列书架</a>
+              <a class="hero-cta secondary" href="bookshelf.html">📚 进入私人书房</a>
             </div>
 
             <div class="hero-sub-tools">
@@ -1482,97 +1582,28 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
 
 
 def render_dashboard_page(episodes: list[EpisodeDoc]) -> str:
-    first_href = episodes[0].out_filename if episodes else "index.html"
-    footer_nav = (
-        '<div class="footer-nav">'
-        '<a class="footer-btn" href="index.html">← 返回封面目录</a>'
-        f'<a class="footer-btn primary" href="{first_href}">开始阅读：第 01 集 →</a>'
-        "</div>"
-    )
-
-    main_html = """
-      <div class="dashboard-wrap" id="dashboard-app">
-        <header class="dash-hero">
-          <div class="cover-eyebrow">全案总控台 · 人物关系 × 15 年时间轴 × 106.8 亿流向</div>
-          <h1 class="cover-title">🕸️ 全案作战室</h1>
-          <p class="cover-lead">
-            把跨越 15 年、横跨日本大王制纸总部、澳门贵宾厅、新加坡赌场、长野刑务所、首尔华克山庄与全球爆仓史的关键人物、节点与账本放进同一张作战台。
-            点击任意人物节点或时间轴卡片，可直接跳转到对应集数正文。
-          </p>
-          <div class="dash-anchor-bar">
-            <a class="vol-pill" href="#war-network">① 人物关系图谱（8 人/机构）</a>
-            <a class="vol-pill" href="#war-timeline">② 2010–2026 十五年时间轴</a>
-            <a class="vol-pill" href="#war-flow">③ 7 家子公司 106.8 亿流向</a>
-            <button type="button" class="vol-pill btn-pill" data-open-search>🔍 检索全部档案（Ctrl+K）</button>
-            <a class="vol-pill x-vol-pill" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer">𝕏 关注 @goupenguin</a>
-            <span class="meta-stat is-hidden" id="pageStatBadge">👁 <strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在读</span></span>
-          </div>
-        </header>
-
-        <!-- Module 1: Interactive Character Network -->
-        <section class="war-section" id="war-network" aria-label="可点击人物关系图谱">
-          <div class="war-sec-head">
-            <div>
-              <span class="sandbox-badge">模块 01</span>
-              <h2>可点击人物与机构关系图谱</h2>
-              <p>点击图谱中任意节点或下方人物标签，右侧即时展开其身份、关键资金数据（三币种）、命运转折与出场集数直达链接。</p>
-            </div>
-          </div>
-          <div class="war-network-grid">
-            <div class="network-stage">
-              <div class="network-svg-wrap" id="warNetworkSvgWrap"></div>
-              <div class="network-pills" id="warNetworkPills"></div>
-            </div>
-            <div class="char-dossier" id="warCharDossier" aria-live="polite"></div>
-          </div>
-        </section>
-
-        <!-- Module 2: 2010-2026 15-Year Interactive Timeline -->
-        <section class="war-section" id="war-timeline" aria-label="2010至2026年十五年全案时间轴">
-          <div class="war-sec-head">
-            <div>
-              <span class="sandbox-badge">模块 02</span>
-              <h2>2010–2026 交互式 15 年全案时间轴</h2>
-              <p>按事件主线筛选，追踪资金、司法、商战与对照人物的完整演变轨迹（汇率统一基准：1 美元 = 80 日元 = 6.8 人民币）。</p>
-            </div>
-            <span class="war-count-pill" id="warTimelineCount">共 16 个关键节点</span>
-          </div>
-          <div class="sb-btn-row" id="warTimelineFilters">
-            <button type="button" class="sb-btn active" data-tl-cat="all">全部节点</button>
-            <button type="button" class="sb-btn" data-tl-cat="casino">🎰 牌桌赌局</button>
-            <button type="button" class="sb-btn" data-tl-cat="justice">⚖️ 司法铁窗</button>
-            <button type="button" class="sb-btn" data-tl-cat="corporate">🏛️ 股权商战</button>
-            <button type="button" class="sb-btn" data-tl-cat="media">📱 自媒体与对照</button>
-          </div>
-          <div class="war-timeline" id="warTimelineList"></div>
-        </section>
-
-        <!-- Module 3: 106.8B JPY 7 Statutory Subsidiaries Fund Flow -->
-        <section class="war-section" id="war-flow" aria-label="106.8亿日元7家法定子公司资金流向总览">
-          <div class="war-sec-head">
-            <div>
-              <span class="sandbox-badge">模块 03</span>
-              <h2>106.8 亿日元 · 7 家法定子公司资金流向总览</h2>
-              <p>2010 年 5 月至 2011 年 9 月，共 26 次违规拆借合计 106.8 亿日元（=1.335 亿美元=9.08 亿人民币）。点击子公司条形可核对详情。</p>
-            </div>
-            <a class="sb-btn" href="ep07.html">进入 EP 07 互动账本 →</a>
-          </div>
-          <div id="warFlowMount"></div>
-        </section>
-      </div>
-    """
-
-    return _render_shell(
-        page_title="全案作战室 · 人物图谱 × 15 年时间轴 · 熔ける",
-        episodes=episodes,
-        active_key="dashboard",
-        main_html=main_html,
-        footer_nav_html=footer_nav,
-        page_kind="dashboard",
-    )
+    """Graceful zero-404 redirect stub so any legacy link to dashboard.html lands smoothly on index.html."""
+    return """<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="refresh" content="0; url=index.html">
+  <title>正在前往正文目录 · 熔ける</title>
+</head>
+<body>
+  <p>正在前往 <a href="index.html">《熔ける》全书目录</a>…</p>
+  <script>window.location.replace("index.html");</script>
+</body>
+</html>
+"""
 
 
-def render_episode_page(ep: EpisodeDoc, episodes: list[EpisodeDoc], idx: int) -> str:
+def render_episode_page(
+    ep: EpisodeDoc,
+    episodes: list[EpisodeDoc],
+    idx: int,
+    book_entities: list[dict[str, Any]] | None = None,
+) -> str:
     prev_ep = episodes[idx - 1] if idx > 0 else None
     next_ep = episodes[idx + 1] if idx + 1 < len(episodes) else None
 
@@ -1581,11 +1612,11 @@ def render_episode_page(ep: EpisodeDoc, episodes: list[EpisodeDoc], idx: int) ->
         if prev_ep
         else '<a class="footer-btn" href="index.html">← 回到目录</a>'
     )
-    mid_link = '<a class="footer-btn subtle" href="dashboard.html">🕸️ 全案作战室</a>'
+    mid_link = '<a class="footer-btn subtle" href="bookshelf.html">📚 私人书房</a>'
     next_link = (
         f'<a class="footer-btn primary" href="{next_ep.out_filename}">下一集：EP {next_ep.ep_num:02d} →</a>'
         if next_ep
-        else '<a class="footer-btn primary" href="index.html">已至终章 · 回到目录</a>'
+        else '<a class="footer-btn primary" href="bookshelf.html">已至终章 · 回到书房</a>'
     )
 
     footer_nav = f'<div class="footer-nav">{prev_link}{mid_link}{next_link}</div>'
@@ -1640,13 +1671,18 @@ def render_episode_page(ep: EpisodeDoc, episodes: list[EpisodeDoc], idx: int) ->
         <section class="next-ep-card finale" aria-label="全书终章">
           <div class="next-ep-kicker">全 4 卷 · 24 集阅读收官</div>
           <h3 class="next-ep-title">你已读完《熔ける》十五年完整档案</h3>
-          <p class="next-ep-excerpt">可以回到全案作战室纵览人物关系与 15 年时间轴，或在右上角书签抽屉里一键导出个人笔记；下一本外文深度精读也会第一时间发在 X。</p>
+          <p class="next-ep-excerpt">可以在右上角书签抽屉里一键导出个人笔记，或回到私人书房等待下一本神秘档案启封；新书上架也会第一时间发在 X。</p>
           <div class="next-ep-foot">
             <a class="hero-cta" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_NAME}（{AUTHOR_X_HANDLE}）追更下一本 →</a>
-            <a class="hero-cta secondary" href="dashboard.html">🕸️ 进入全案作战室</a>
+            <a class="hero-cta secondary" href="bookshelf.html">📚 回到私人书房</a>
             <button type="button" class="hero-cta ghost" data-open-bookmarks>🔖 导出我的笔记</button>
           </div>
         </section>"""
+
+    entities_script = ""
+    if book_entities:
+        safe_json = json.dumps(book_entities, ensure_ascii=False).replace("</", "<\\/")
+        entities_script = f'<script id="bookEntitiesData" type="application/json">{safe_json}</script>'
 
     main_html = f"""
       <div class="article-stage">
@@ -1684,6 +1720,7 @@ def render_episode_page(ep: EpisodeDoc, episodes: list[EpisodeDoc], idx: int) ->
           </div>
 
           {next_card_html}
+          {entities_script}
         </article>
         {rail_html}
       </div>
@@ -4784,6 +4821,674 @@ html { background: var(--bg); }
   padding: 8px 15px;
   font-size: 13px;
 }
+
+/* =========================================================
+ * LUXURY SKEUOMORPHIC WALNUT STUDY BOOKSHELF & PHYSICS PROPS
+ * ========================================================= */
+.study-page {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.study-cabinet {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 40px 40px 36px;
+  background:
+    radial-gradient(ellipse 85% 48% at 50% 0%, rgba(255, 204, 138, 0.17), transparent 68%),
+    linear-gradient(180deg, #1b1512 0%, #14100d 55%, #110d0b 100%);
+  border: 1px solid rgba(224, 188, 138, 0.16);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 232, 198, 0.10);
+  color: #f2ebe1;
+  transition: background 0.55s ease, color 0.35s ease, border-color 0.35s ease;
+}
+.study-page[data-lamp="daylight"] .study-cabinet {
+  background:
+    radial-gradient(ellipse 88% 55% at 24% 0%, rgba(255, 251, 240, 0.85), transparent 65%),
+    linear-gradient(180deg, #efe7d8 0%, #e4d8c3 58%, #dacbb2 100%);
+  border-color: rgba(120, 92, 62, 0.28);
+  box-shadow: 0 24px 60px rgba(55, 38, 22, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  color: #261e17;
+}
+
+/* Subtle analog paper/film grain to remove flat digital sheen */
+.study-noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  z-index: 1;
+}
+
+/* Mouse-tracked warm gallery spotlight */
+.study-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    520px circle at var(--spot-x, 50%) var(--spot-y, 26%),
+    rgba(255, 214, 152, 0.16),
+    transparent 65%
+  );
+  transition: opacity 0.4s ease;
+}
+.study-page[data-lamp="daylight"] .study-spotlight {
+  background: radial-gradient(
+    520px circle at var(--spot-x, 30%) var(--spot-y, 20%),
+    rgba(255, 255, 255, 0.34),
+    transparent 65%
+  );
+}
+
+/* Hanging Brass Pull-Chain Lamp Switch */
+.lamp-pull {
+  position: absolute;
+  top: 0;
+  right: 34px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: none;
+  padding: 0 8px 10px;
+  cursor: pointer;
+  color: inherit;
+}
+.lamp-cord {
+  width: 2.5px;
+  height: 54px;
+  background: repeating-linear-gradient(180deg, #d7b26a 0 4px, #8c6b2f 4px 7px);
+  box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.45);
+  transition: height 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lamp-pull.pulled .lamp-cord { height: 74px; }
+.lamp-handle {
+  width: 14px;
+  height: 22px;
+  border-radius: 7px 7px 9px 9px;
+  background: linear-gradient(135deg, #f3d79b 0%, #b88a3c 55%, #6f4f1c 100%);
+  border: 1px solid rgba(255, 240, 200, 0.45);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+}
+.lamp-tip {
+  margin-top: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  opacity: 0.62;
+  white-space: nowrap;
+}
+.lamp-pull:hover .lamp-tip { opacity: 1; }
+
+.study-header {
+  position: relative;
+  z-index: 4;
+  max-width: 680px;
+  margin-bottom: 34px;
+}
+.study-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #d9a15b;
+  margin-bottom: 10px;
+}
+.study-page[data-lamp="daylight"] .study-eyebrow { color: #8c4b1e; }
+.study-title {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3.6vw, 38px);
+  font-weight: 900;
+  line-height: 1.24;
+  margin: 0 0 12px;
+  letter-spacing: -0.02em;
+}
+.study-sub {
+  font-size: 14.8px;
+  line-height: 1.75;
+  opacity: 0.80;
+  margin: 0 0 14px;
+}
+.study-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.8px;
+  opacity: 0.78;
+}
+.study-meta-row strong { opacity: 1; }
+
+/* Solid Walnut Shelf Tiers */
+.walnut-tier {
+  position: relative;
+  z-index: 4;
+  margin-bottom: 40px;
+}
+.tier-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 16px 26px 0;
+  min-height: 274px;
+  position: relative;
+  z-index: 3;
+}
+.tier-books {
+  display: flex;
+  align-items: flex-end;
+  gap: 34px;
+  flex-wrap: wrap;
+}
+.walnut-plank {
+  position: relative;
+  z-index: 2;
+  margin-top: -4px;
+}
+.plank-top {
+  height: 12px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 226, 184, 0.16) 0%,
+    #4c3322 18%,
+    #362216 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 232, 198, 0.22);
+}
+.plank-front {
+  height: 20px;
+  border-radius: 0 0 6px 6px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 224, 180, 0.03) 0 18px,
+      rgba(0, 0, 0, 0.08) 18px 42px
+    ),
+    linear-gradient(180deg, #3c2618 0%, #26170e 65%, #1a0f09 100%);
+  box-shadow:
+    0 18px 34px rgba(0, 0, 0, 0.58),
+    0 4px 10px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 214, 165, 0.14);
+}
+.study-page[data-lamp="daylight"] .plank-top {
+  background: linear-gradient(180deg, #d7b992 0%, #b48c5f 100%);
+}
+.study-page[data-lamp="daylight"] .plank-front {
+  background: linear-gradient(180deg, #9d754a 0%, #7d5935 72%, #634426 100%);
+  box-shadow: 0 14px 26px rgba(68, 46, 24, 0.28), 0 4px 8px rgba(68, 46, 24, 0.22);
+}
+
+/* 3D Physical Hardcover Books */
+.sb3d-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  perspective: 1100px;
+}
+.sb3d-book {
+  appearance: none;
+  position: relative;
+  width: 176px;
+  height: 228px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transform-origin: center bottom;
+  will-change: transform;
+  z-index: 3;
+}
+.sb3d-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px 9px 9px 3px;
+  overflow: hidden;
+  box-shadow:
+    -6px 10px 22px rgba(0, 0, 0, 0.52),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.20),
+    inset -2px 0 4px rgba(0, 0, 0, 0.35);
+}
+.sb3d-book.cover-theme-1 .sb3d-cover { background: #141013; }
+.sb3d-book.cover-theme-2 .sb3d-cover { background: linear-gradient(155deg, #132238 0%, #0d1726 100%); }
+.sb3d-book.cover-theme-3 .sb3d-cover { background: linear-gradient(155deg, #122a22 0%, #0b1a15 100%); }
+.sb3d-book.cover-theme-4 .sb3d-cover { background: linear-gradient(155deg, #22252d 0%, #13151a 100%); }
+
+.sb3d-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sb3d-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 13px;
+  z-index: 4;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(0, 0, 0, 0.34) 38%,
+    rgba(255, 255, 255, 0.14) 68%,
+    rgba(0, 0, 0, 0.22) 100%
+  );
+  pointer-events: none;
+}
+.sb3d-pages {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  right: -6px;
+  width: 7px;
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #e8e0cf 0 1px,
+    #c7bda8 1px 2px
+  );
+  box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.35);
+  z-index: 1;
+  pointer-events: none;
+}
+.sb3d-sheen {
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 240, 215, 0.22) 50%,
+    transparent 65%
+  );
+  transform: translateX(var(--sheen-x, -120%));
+  transition: opacity 0.2s ease;
+}
+.sb3d-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 6;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(21, 128, 61, 0.90);
+  color: #ffffff;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Sealed Mystery Archive Buckram + 3D Crimson Wax Seal */
+.sb3d-foil-frame {
+  position: relative;
+  height: 100%;
+  margin: 12px 12px 12px 18px;
+  padding: 14px 10px;
+  border: 1px solid rgba(217, 173, 102, 0.36);
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  color: #e4c997;
+}
+.sb3d-foil-no {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  opacity: 0.78;
+}
+.sb3d-foil-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+  color: #f4dfb4;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.sb3d-wax-seal {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #c93b2b 0%, #8f1d14 62%, #590d08 100%);
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.52),
+    inset 0 2px 4px rgba(255, 195, 180, 0.35),
+    inset 0 -3px 6px rgba(45, 5, 2, 0.65);
+  border: 2px solid rgba(190, 58, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 900;
+  color: rgba(255, 224, 194, 0.88);
+  text-shadow: 0 -1px 1px rgba(60, 5, 2, 0.8);
+}
+.sb3d-foil-sub {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  opacity: 0.72;
+}
+.sb3d-shadow {
+  width: 162px;
+  height: 12px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.68) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 2;
+}
+.sb3d-label {
+  display: none;
+}
+
+/* Interactive Gambling Desk Props (Chips, Die, Playing Card) */
+.study-props {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  padding-bottom: 6px;
+  position: relative;
+  z-index: 4;
+}
+
+/* Clay Casino Chip Stack */
+.prop-chips {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.chip {
+  position: absolute;
+  left: 8px;
+  width: 64px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: rgba(255, 245, 220, 0.92);
+  border: 2.5px dashed rgba(246, 224, 178, 0.85);
+  will-change: transform;
+}
+.chip em { font-style: normal; }
+.chip-1 {
+  bottom: 24px;
+  background: radial-gradient(ellipse at 35% 30%, #c83d2e, #841c13 72%);
+  box-shadow: 0 5px 0 #5b110b, 0 9px 14px rgba(0, 0, 0, 0.55);
+  z-index: 3;
+}
+.chip-2 {
+  bottom: 14px;
+  left: 12px;
+  background: radial-gradient(ellipse at 35% 30%, #2f3542, #12151c 75%);
+  box-shadow: 0 5px 0 #090b0f, 0 9px 14px rgba(0, 0, 0, 0.55);
+  z-index: 2;
+}
+.chip-3 {
+  bottom: 4px;
+  left: 6px;
+  background: radial-gradient(ellipse at 35% 30%, #c89d4e, #7c591e 75%);
+  box-shadow: 0 5px 0 #4d350f, 0 10px 16px rgba(0, 0, 0, 0.60);
+  z-index: 1;
+}
+
+/* Weighted Ivory Die */
+.prop-die {
+  position: relative;
+  width: 56px;
+  height: 58px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.die-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 4px;
+  padding: 7px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #fffdf7 0%, #eae0cb 68%, #cfc2a7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    inset -3px -4px 6px rgba(130, 108, 76, 0.35),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.9),
+    0 8px 16px rgba(0, 0, 0, 0.50);
+  will-change: transform;
+}
+.pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #221d18;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+}
+.prop-die[data-face="1"] .p5 { opacity: 1; width: 10px; height: 10px; background: #b3261e; }
+.prop-die[data-face="2"] .p1, .prop-die[data-face="2"] .p9 { opacity: 1; }
+.prop-die[data-face="3"] .p1, .prop-die[data-face="3"] .p5, .prop-die[data-face="3"] .p9 { opacity: 1; }
+.prop-die[data-face="4"] .p1, .prop-die[data-face="4"] .p3, .prop-die[data-face="4"] .p7, .prop-die[data-face="4"] .p9 { opacity: 1; background: #b3261e; }
+.prop-die[data-face="5"] .p1, .prop-die[data-face="5"] .p3, .prop-die[data-face="5"] .p5, .prop-die[data-face="5"] .p7, .prop-die[data-face="5"] .p9 { opacity: 1; }
+.prop-die[data-face="6"] .p1, .prop-die[data-face="6"] .p3, .prop-die[data-face="6"] .p4, .prop-die[data-face="6"] .p6, .prop-die[data-face="6"] .p7, .prop-die[data-face="6"] .p9 { opacity: 1; }
+
+/* Vintage Linen Playing Card */
+.prop-card {
+  position: relative;
+  width: 68px;
+  height: 94px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  perspective: 700px;
+}
+.pcard-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotate(-6deg);
+}
+.prop-card.flipped .pcard-inner {
+  transform: rotate(5deg) rotateY(180deg);
+}
+.pcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 7px;
+  background: linear-gradient(155deg, #fbf7ec 0%, #ebe1cb 100%);
+  border: 1px solid rgba(170, 148, 114, 0.55);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 #ffffff;
+  color: #1c1917;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5px 6px;
+}
+.pcard-back { transform: rotateY(180deg); }
+.pc-corner {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: left;
+}
+.pc-corner.bot { transform: rotate(180deg); }
+.pc-corner.red, .pc-center.red { color: #a9231b; }
+.pc-center {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+}
+.pc-tag {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #a9231b;
+  text-align: center;
+}
+.prop-shadow {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: -2px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.65) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+/* Brass Desk Note Plaque */
+.brass-plaque {
+  width: 260px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: linear-gradient(155deg, rgba(217, 173, 102, 0.16), rgba(90, 62, 24, 0.20));
+  border: 1px solid rgba(217, 173, 102, 0.34);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 232, 185, 0.18);
+  font-size: 12.6px;
+  line-height: 1.6;
+}
+.study-page[data-lamp="daylight"] .brass-plaque {
+  background: linear-gradient(155deg, rgba(255, 250, 240, 0.78), rgba(226, 206, 174, 0.65));
+  border-color: rgba(132, 92, 46, 0.30);
+}
+.plaque-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #d9a15b;
+  margin-bottom: 6px;
+}
+.study-page[data-lamp="daylight"] .plaque-kicker { color: #8c4b1e; }
+.brass-plaque p { margin: 0 0 10px; opacity: 0.88; }
+.plaque-x {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f3c87b;
+}
+.study-page[data-lamp="daylight"] .plaque-x { color: #9f2f22; }
+
+/* Bottom Archival Book Inspector */
+.study-inspector {
+  position: relative;
+  z-index: 4;
+  margin-top: 8px;
+  padding: 20px 24px;
+  border-radius: 14px;
+  background: rgba(255, 250, 242, 0.06);
+  border: 1px solid rgba(224, 188, 138, 0.20);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.study-page[data-lamp="daylight"] .study-inspector {
+  background: rgba(255, 253, 248, 0.78);
+  border-color: rgba(132, 92, 46, 0.24);
+}
+.ins-left { flex: 1; min-width: 240px; }
+.ins-issue {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #e08d58;
+  display: block;
+  margin-bottom: 5px;
+}
+.study-page[data-lamp="daylight"] .ins-issue { color: #9f2f22; }
+.ins-title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  margin: 0 0 7px;
+  line-height: 1.32;
+}
+.ins-desc {
+  font-size: 13.5px;
+  line-height: 1.65;
+  opacity: 0.84;
+  margin: 0 0 8px;
+}
+.ins-neuro {
+  font-size: 12.2px;
+  opacity: 0.78;
+}
+.ins-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 820px) {
+  .study-cabinet { padding: 26px 16px 24px; border-radius: 16px; }
+  .study-header { padding-right: 58px; margin-bottom: 24px; }
+  .lamp-pull { right: 10px; }
+  .lamp-cord { height: 32px; }
+  .lamp-pull.pulled .lamp-cord { height: 48px; }
+  .tier-stage {
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 4px 0;
+    min-height: 0;
+    gap: 18px;
+  }
+  .tier-books {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    gap: 14px;
+  }
+  .sb3d-book { width: 138px; height: 182px; }
+  .sb3d-foil-frame { margin: 9px 9px 9px 15px; padding: 10px 6px; }
+  .sb3d-foil-title { font-size: 13.5px; }
+  .sb3d-wax-seal { width: 38px; height: 38px; font-size: 15px; }
+  .sb3d-shadow { width: 128px; }
+  .brass-plaque { width: 100%; margin-bottom: 8px; }
+  .study-inspector { padding: 16px 16px; }
+}
 """
 
 
@@ -5341,9 +6046,19 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     var pop = document.getElementById("entityPopover");
     if (!body || !pop) return;
 
+    // Prefer per-book entities injected from `book.json`, fall back to built-in list
+    var profiles = ENTITY_PROFILES;
+    var dataEl = document.getElementById("bookEntitiesData");
+    if (dataEl && dataEl.textContent) {
+      try {
+        var parsed = JSON.parse(dataEl.textContent);
+        if (Array.isArray(parsed) && parsed.length) profiles = parsed;
+      } catch (e) {}
+    }
+
     var nameMap = {};
     var allNames = [];
-    ENTITY_PROFILES.forEach(function (prof, idx) {
+    profiles.forEach(function (prof, idx) {
       prof.names.forEach(function (n) {
         nameMap[n] = idx;
         allNames.push(n);
@@ -5413,7 +6128,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
 
     function openPop(target) {
       var idx = Number(target.getAttribute("data-entity-idx"));
-      var prof = ENTITY_PROFILES[idx];
+      var prof = profiles[idx];
       if (!prof) return;
       nameEl.textContent = prof.title;
       roleEl.textContent = prof.role;
@@ -5633,6 +6348,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
             dwellTimer = setTimeout(function () {
               autoMarked = true;
               setRead(currentEp, true);
+              window.dispatchEvent(new CustomEvent("mag-ep-finished", { detail: { epKey: currentEp } }));
             }, 900);
           }
         }
@@ -7803,6 +8519,19 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
           pingWorker(false);
         }
       }, 45000);
+
+      // Report episode completion funnel (once per session when reaching 88%)
+      window.addEventListener("mag-ep-finished", function () {
+        var finKey = "mag-stat-fin-" + statKey;
+        var doneFin = false;
+        try { doneFin = sessionStorage.getItem(finKey) === "1"; } catch (e) {}
+        if (doneFin) return;
+        try { sessionStorage.setItem(finKey, "1"); } catch (e) {}
+        var sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
+        var q = apiUrl + sep + "page=" + encodeURIComponent(statKey) +
+          "&sid=" + encodeURIComponent(sid) + "&hit=0&finish=1";
+        fetch(q, { method: "GET", mode: "cors", cache: "no-store" }).catch(function () {});
+      });
       return;
     }
 
@@ -7839,6 +8568,255 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     document.head.appendChild(sc);
   }
 
+  /* =========================================================
+   * LUXURY SKEUOMORPHIC WALNUT BOOKSHELF & 60FPS SPRING PHYSICS
+   * ========================================================= */
+  function initStudyBookshelf() {
+    var page = document.getElementById("studyPage");
+    var cabinet = document.getElementById("studyCabinet");
+    if (!page || !cabinet) return;
+
+    var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var toastEl = document.getElementById("propToast");
+    function setDeskNote(msg) {
+      if (toastEl) toastEl.textContent = msg;
+    }
+
+    // 1. Mouse-tracked warm gallery spotlight
+    cabinet.addEventListener("mousemove", function (e) {
+      var rect = cabinet.getBoundingClientRect();
+      var x = ((e.clientX - rect.left) / rect.width) * 100;
+      var y = ((e.clientY - rect.top) / rect.height) * 100;
+      cabinet.style.setProperty("--spot-x", x.toFixed(1) + "%");
+      cabinet.style.setProperty("--spot-y", y.toFixed(1) + "%");
+    });
+
+    // 2. Hanging Brass Pull-Chain Lamp Switch (Night Warm Lamp <-> Afternoon Daylight)
+    var lampPull = document.getElementById("lampPull");
+    var lampTip = document.getElementById("lampTip");
+    function applyLamp(mode) {
+      page.setAttribute("data-lamp", mode);
+      if (lampTip) lampTip.textContent = mode === "warm" ? "拉绳切午后光" : "拉绳切暖灯";
+    }
+    try {
+      var savedLamp = localStorage.getItem("mag-study-lamp");
+      if (savedLamp === "warm" || savedLamp === "daylight") applyLamp(savedLamp);
+    } catch (e) {}
+    if (lampPull) {
+      lampPull.addEventListener("click", function () {
+        lampPull.classList.add("pulled");
+        setTimeout(function () { lampPull.classList.remove("pulled"); }, 180);
+        var next = page.getAttribute("data-lamp") === "warm" ? "daylight" : "warm";
+        applyLamp(next);
+        try { localStorage.setItem("mag-study-lamp", next); } catch (e) {}
+        setDeskNote(next === "warm" ? "💡 深夜暖灯已开：银座书房暗房光影。" : "☀️ 午后窗光已开：原木层板自然光影。");
+      });
+    }
+
+    // 3. Hooke's-Law Spring Physics for 3D Hardcover Books + Inspector Drawer
+    var books = Array.prototype.slice.call(cabinet.querySelectorAll(".sb3d-book"));
+    var insIssue = document.getElementById("insIssue");
+    var insTitle = document.getElementById("insTitle");
+    var insDesc = document.getElementById("insDesc");
+    var insNeuro = document.getElementById("insNeuro");
+    var insActions = document.getElementById("insActions");
+
+    var springStates = books.map(function (el) {
+      return {
+        el: el,
+        lift: 0, vLift: 0, tLift: 0,
+        rotY: 0, vRotY: 0, tRotY: 0,
+        rotX: 0, vRotX: 0, tRotX: 0,
+        shake: 0, vShake: 0
+      };
+    });
+
+    function selectBook(el) {
+      if (!insTitle) return;
+      var isLive = el.getAttribute("data-live") === "1";
+      var href = el.getAttribute("data-href") || "index.html";
+      insIssue.textContent = (el.getAttribute("data-issue") || "") + " · " + (el.getAttribute("data-protag") || "");
+      insTitle.textContent = el.getAttribute("data-title") || "";
+      insDesc.textContent = el.getAttribute("data-desc") || "";
+      insNeuro.innerHTML = "<strong>🧠 脑科学主线：</strong>" + escHtml(el.getAttribute("data-neuro") || "");
+      if (isLive) {
+        insActions.innerHTML =
+          '<a class="hero-cta" href="' + escHtml(href) + '">翻开阅读 →</a>' +
+          '<a class="sb-btn" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer">@goupenguin</a>';
+      } else {
+        insActions.innerHTML =
+          '<a class="hero-cta" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer">关注 @goupenguin 等启封 →</a>';
+      }
+    }
+
+    springStates.forEach(function (st) {
+      st.el.addEventListener("mouseenter", function () {
+        st.tLift = -14;
+        st.tRotY = -12;
+        st.tRotX = 4;
+        st.el.style.setProperty("--sheen-x", "120%");
+      });
+      st.el.addEventListener("mousemove", function (e) {
+        var r = st.el.getBoundingClientRect();
+        var nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+        var ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+        st.tRotY = -nx * 14;
+        st.tRotX = ny * 7;
+        st.el.style.setProperty("--sheen-x", Math.round(nx * 95) + "%");
+      });
+      st.el.addEventListener("mouseleave", function () {
+        st.tLift = 0;
+        st.tRotY = 0;
+        st.tRotX = 0;
+        st.el.style.setProperty("--sheen-x", "-120%");
+      });
+      st.el.addEventListener("click", function () {
+        selectBook(st.el);
+        var isLive = st.el.getAttribute("data-live") === "1";
+        if (isLive) {
+          var href = st.el.getAttribute("data-href");
+          if (href) window.location.href = href;
+        } else {
+          // Sealed wax recoil spring impulse
+          st.vShake = 280;
+          st.vLift = -180;
+          setDeskNote("🔒 " + (st.el.getAttribute("data-protag") || "神秘档案") + " 尚在封蜡保密中，关注 @goupenguin 第一时间启封。");
+        }
+      });
+    });
+
+    // 4. Interactive Clay Casino Chip Stack (Spring Scatter & Restack)
+    var chipsBtn = document.getElementById("propChips");
+    var chipNodes = chipsBtn ? Array.prototype.slice.call(chipsBtn.querySelectorAll(".chip")) : [];
+    var chipSprings = chipNodes.map(function (el) {
+      return { el: el, x: 0, vx: 0, y: 0, vy: 0, r: 0, vr: 0 };
+    });
+    var chipQuotes = [
+      "🎰 100M 筹码脱敏效应：塑料片抹掉了掏现金时大脑脑岛的疼痛警报。",
+      "🎰 桌面筹码只要还没离开赌场，在数学上只是庄家暂借给你的道具。",
+      "🎰 拨开这三枚筹码很容易，但在牌桌上把赢来的筹码收进兜里极难。"
+    ];
+    var chipClickCount = 0;
+    if (chipsBtn) {
+      chipsBtn.addEventListener("click", function () {
+        chipClickCount += 1;
+        chipSprings.forEach(function (cs, idx) {
+          var dir = idx === 0 ? -1 : (idx === 1 ? 1 : -0.4);
+          cs.vx += dir * (160 + Math.random() * 140);
+          cs.vy -= 140 + idx * 55;
+          cs.vr += dir * (140 + Math.random() * 110);
+        });
+        setDeskNote(chipQuotes[chipClickCount % chipQuotes.length]);
+      });
+    }
+
+    // 5. Physics-Thrown Ivory Die (Gravity + Bounce Restitution + Spin)
+    var dieBtn = document.getElementById("propDie");
+    var dieBody = document.getElementById("dieBody");
+    var diePhys = { y: 0, vy: 0, x: 0, vx: 0, rot: 0, vrot: 0, active: false };
+    var dieNotes = [
+      "独立随机事件，上一把的结果不会改变下一把的概率。",
+      "骰子没有记忆，但赌徒的大脑总爱在随机里脑补规律。",
+      "连出三次大，下一次出小的概率依然是 50%。"
+    ];
+    if (dieBtn && dieBody) {
+      dieBtn.addEventListener("click", function () {
+        diePhys.active = true;
+        diePhys.vy = -340;
+        diePhys.vx = (Math.random() - 0.5) * 90;
+        diePhys.vrot = (Math.random() > 0.5 ? 1 : -1) * (540 + Math.random() * 240);
+        var nextFace = Math.floor(Math.random() * 6) + 1;
+        setTimeout(function () {
+          dieBtn.setAttribute("data-face", String(nextFace));
+          setDeskNote("🎲 掷出 " + nextFace + " 点 · " + dieNotes[nextFace % dieNotes.length]);
+        }, 220);
+      });
+    }
+
+    // 6. Vintage Linen Playing Card Flip
+    var cardBtn = document.getElementById("propCard");
+    if (cardBtn) {
+      cardBtn.addEventListener("click", function () {
+        var flipped = cardBtn.classList.toggle("flipped");
+        setDeskNote(flipped
+          ? "🃏 翻出红桃 9 点（Natural 9）：百家乐里最容易触发“魔法时刻”错觉的一张牌。"
+          : "🃏 黑桃 A 盖回桌面：所有暴富幻觉，最后都要还给大数定律。");
+      });
+    }
+
+    // Unified 60fps spring & physics loop
+    if (!reducedMotion) {
+      var lastTs = performance.now();
+      function step(ts) {
+        var dt = Math.min(0.032, Math.max(0.004, (ts - lastTs) / 1000));
+        lastTs = ts;
+
+        // Books spring update
+        var k = 190, d = 17;
+        for (var i = 0; i < springStates.length; i++) {
+          var s = springStates[i];
+          s.vLift += ((s.tLift - s.lift) * k - s.vLift * d) * dt;
+          s.lift += s.vLift * dt;
+          s.vRotY += ((s.tRotY - s.rotY) * k - s.vRotY * d) * dt;
+          s.rotY += s.vRotY * dt;
+          s.vRotX += ((s.tRotX - s.rotX) * k - s.vRotX * d) * dt;
+          s.rotX += s.vRotX * dt;
+          s.vShake += (-s.shake * 420 - s.vShake * 18) * dt;
+          s.shake += s.vShake * dt;
+
+          if (Math.abs(s.lift) > 0.02 || Math.abs(s.rotY) > 0.02 || Math.abs(s.shake) > 0.02 || Math.abs(s.vLift) > 0.02) {
+            s.el.style.transform =
+              "translate3d(" + s.shake.toFixed(2) + "px," + s.lift.toFixed(2) + "px,0) " +
+              "rotateY(" + s.rotY.toFixed(2) + "deg) rotateX(" + s.rotX.toFixed(2) + "deg)";
+          }
+        }
+
+        // Clay chips spring scatter & return
+        for (var c = 0; c < chipSprings.length; c++) {
+          var cs = chipSprings[c];
+          cs.vx += (-cs.x * 110 - cs.vx * 9) * dt;
+          cs.vy += (-cs.y * 140 - cs.vy * 10) * dt;
+          cs.vr += (-cs.r * 95 - cs.vr * 8) * dt;
+          cs.x += cs.vx * dt;
+          cs.y += cs.vy * dt;
+          cs.r += cs.vr * dt;
+          if (Math.abs(cs.x) > 0.05 || Math.abs(cs.y) > 0.05 || Math.abs(cs.r) > 0.05) {
+            cs.el.style.transform = "translate3d(" + cs.x.toFixed(1) + "px," + cs.y.toFixed(1) + "px,0) rotate(" + cs.r.toFixed(1) + "deg)";
+          }
+        }
+
+        // Die bounce gravity physics
+        if (diePhys.active && dieBody) {
+          diePhys.vy += 1280 * dt;
+          diePhys.y += diePhys.vy * dt;
+          diePhys.x += diePhys.vx * dt;
+          diePhys.vx *= 0.94;
+          diePhys.rot += diePhys.vrot * dt;
+          diePhys.vrot *= 0.95;
+          if (diePhys.y > 0) {
+            diePhys.y = 0;
+            if (Math.abs(diePhys.vy) > 45) {
+              diePhys.vy = -diePhys.vy * 0.48;
+            } else {
+              diePhys.vy = 0;
+              diePhys.vrot = 0;
+              diePhys.rot = Math.round(diePhys.rot / 90) * 90;
+              diePhys.x *= 0.7;
+              if (Math.abs(diePhys.x) < 0.4) {
+                diePhys.x = 0;
+                diePhys.active = false;
+              }
+            }
+          }
+          dieBody.style.transform = "translate3d(" + diePhys.x.toFixed(1) + "px," + diePhys.y.toFixed(1) + "px,0) rotate(" + diePhys.rot.toFixed(1) + "deg)";
+        }
+
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+  }
+
   function boot() {
     initShell();
     initAaPanel();
@@ -7849,6 +8827,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     initSearch();
     initDashboard();
     initVisitorStats();
+    initStudyBookshelf();
 
     Object.keys(SANDBOX_REGISTRY).forEach(function (key) {
       var mount = document.getElementById("sandbox-" + key);
@@ -7882,6 +8861,10 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
                 shutil.copy2(img, assets_dst / img.name)
                 available_assets.add(img.name)
                 copied_assets += 1
+
+    # Load per-book configuration from book.json (volumes, sandboxes, entities)
+    book_cfg = load_book_config(book_dir)
+    book_entities = book_cfg.get("entities", [])
 
     # Load and convert episodes (gracefully handles partial or full 24-episode directories)
     episodes = load_episodes(episodes_dir)
@@ -7941,7 +8924,7 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
         render_dashboard_page(episodes), encoding="utf-8"
     )
     for idx, ep in enumerate(episodes):
-        ep_html = render_episode_page(ep, episodes, idx)
+        ep_html = render_episode_page(ep, episodes, idx, book_entities=book_entities)
         (out_dir / ep.out_filename).write_text(ep_html, encoding="utf-8")
 
     sandbox_hits = sum(1 for ep in episodes if ep.has_sandbox)

@@ -552,9 +552,19 @@
     var pop = document.getElementById("entityPopover");
     if (!body || !pop) return;
 
+    // Prefer per-book entities injected from `book.json`, fall back to built-in list
+    var profiles = ENTITY_PROFILES;
+    var dataEl = document.getElementById("bookEntitiesData");
+    if (dataEl && dataEl.textContent) {
+      try {
+        var parsed = JSON.parse(dataEl.textContent);
+        if (Array.isArray(parsed) && parsed.length) profiles = parsed;
+      } catch (e) {}
+    }
+
     var nameMap = {};
     var allNames = [];
-    ENTITY_PROFILES.forEach(function (prof, idx) {
+    profiles.forEach(function (prof, idx) {
       prof.names.forEach(function (n) {
         nameMap[n] = idx;
         allNames.push(n);
@@ -624,7 +634,7 @@
 
     function openPop(target) {
       var idx = Number(target.getAttribute("data-entity-idx"));
-      var prof = ENTITY_PROFILES[idx];
+      var prof = profiles[idx];
       if (!prof) return;
       nameEl.textContent = prof.title;
       roleEl.textContent = prof.role;
@@ -844,6 +854,7 @@
             dwellTimer = setTimeout(function () {
               autoMarked = true;
               setRead(currentEp, true);
+              window.dispatchEvent(new CustomEvent("mag-ep-finished", { detail: { epKey: currentEp } }));
             }, 900);
           }
         }
@@ -3014,6 +3025,19 @@
           pingWorker(false);
         }
       }, 45000);
+
+      // Report episode completion funnel (once per session when reaching 88%)
+      window.addEventListener("mag-ep-finished", function () {
+        var finKey = "mag-stat-fin-" + statKey;
+        var doneFin = false;
+        try { doneFin = sessionStorage.getItem(finKey) === "1"; } catch (e) {}
+        if (doneFin) return;
+        try { sessionStorage.setItem(finKey, "1"); } catch (e) {}
+        var sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
+        var q = apiUrl + sep + "page=" + encodeURIComponent(statKey) +
+          "&sid=" + encodeURIComponent(sid) + "&hit=0&finish=1";
+        fetch(q, { method: "GET", mode: "cors", cache: "no-store" }).catch(function () {});
+      });
       return;
     }
 
@@ -3050,6 +3074,255 @@
     document.head.appendChild(sc);
   }
 
+  /* =========================================================
+   * LUXURY SKEUOMORPHIC WALNUT BOOKSHELF & 60FPS SPRING PHYSICS
+   * ========================================================= */
+  function initStudyBookshelf() {
+    var page = document.getElementById("studyPage");
+    var cabinet = document.getElementById("studyCabinet");
+    if (!page || !cabinet) return;
+
+    var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var toastEl = document.getElementById("propToast");
+    function setDeskNote(msg) {
+      if (toastEl) toastEl.textContent = msg;
+    }
+
+    // 1. Mouse-tracked warm gallery spotlight
+    cabinet.addEventListener("mousemove", function (e) {
+      var rect = cabinet.getBoundingClientRect();
+      var x = ((e.clientX - rect.left) / rect.width) * 100;
+      var y = ((e.clientY - rect.top) / rect.height) * 100;
+      cabinet.style.setProperty("--spot-x", x.toFixed(1) + "%");
+      cabinet.style.setProperty("--spot-y", y.toFixed(1) + "%");
+    });
+
+    // 2. Hanging Brass Pull-Chain Lamp Switch (Night Warm Lamp <-> Afternoon Daylight)
+    var lampPull = document.getElementById("lampPull");
+    var lampTip = document.getElementById("lampTip");
+    function applyLamp(mode) {
+      page.setAttribute("data-lamp", mode);
+      if (lampTip) lampTip.textContent = mode === "warm" ? "拉绳切午后光" : "拉绳切暖灯";
+    }
+    try {
+      var savedLamp = localStorage.getItem("mag-study-lamp");
+      if (savedLamp === "warm" || savedLamp === "daylight") applyLamp(savedLamp);
+    } catch (e) {}
+    if (lampPull) {
+      lampPull.addEventListener("click", function () {
+        lampPull.classList.add("pulled");
+        setTimeout(function () { lampPull.classList.remove("pulled"); }, 180);
+        var next = page.getAttribute("data-lamp") === "warm" ? "daylight" : "warm";
+        applyLamp(next);
+        try { localStorage.setItem("mag-study-lamp", next); } catch (e) {}
+        setDeskNote(next === "warm" ? "💡 深夜暖灯已开：银座书房暗房光影。" : "☀️ 午后窗光已开：原木层板自然光影。");
+      });
+    }
+
+    // 3. Hooke's-Law Spring Physics for 3D Hardcover Books + Inspector Drawer
+    var books = Array.prototype.slice.call(cabinet.querySelectorAll(".sb3d-book"));
+    var insIssue = document.getElementById("insIssue");
+    var insTitle = document.getElementById("insTitle");
+    var insDesc = document.getElementById("insDesc");
+    var insNeuro = document.getElementById("insNeuro");
+    var insActions = document.getElementById("insActions");
+
+    var springStates = books.map(function (el) {
+      return {
+        el: el,
+        lift: 0, vLift: 0, tLift: 0,
+        rotY: 0, vRotY: 0, tRotY: 0,
+        rotX: 0, vRotX: 0, tRotX: 0,
+        shake: 0, vShake: 0
+      };
+    });
+
+    function selectBook(el) {
+      if (!insTitle) return;
+      var isLive = el.getAttribute("data-live") === "1";
+      var href = el.getAttribute("data-href") || "index.html";
+      insIssue.textContent = (el.getAttribute("data-issue") || "") + " · " + (el.getAttribute("data-protag") || "");
+      insTitle.textContent = el.getAttribute("data-title") || "";
+      insDesc.textContent = el.getAttribute("data-desc") || "";
+      insNeuro.innerHTML = "<strong>🧠 脑科学主线：</strong>" + escHtml(el.getAttribute("data-neuro") || "");
+      if (isLive) {
+        insActions.innerHTML =
+          '<a class="hero-cta" href="' + escHtml(href) + '">翻开阅读 →</a>' +
+          '<a class="sb-btn" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer">@goupenguin</a>';
+      } else {
+        insActions.innerHTML =
+          '<a class="hero-cta" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer">关注 @goupenguin 等启封 →</a>';
+      }
+    }
+
+    springStates.forEach(function (st) {
+      st.el.addEventListener("mouseenter", function () {
+        st.tLift = -14;
+        st.tRotY = -12;
+        st.tRotX = 4;
+        st.el.style.setProperty("--sheen-x", "120%");
+      });
+      st.el.addEventListener("mousemove", function (e) {
+        var r = st.el.getBoundingClientRect();
+        var nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+        var ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+        st.tRotY = -nx * 14;
+        st.tRotX = ny * 7;
+        st.el.style.setProperty("--sheen-x", Math.round(nx * 95) + "%");
+      });
+      st.el.addEventListener("mouseleave", function () {
+        st.tLift = 0;
+        st.tRotY = 0;
+        st.tRotX = 0;
+        st.el.style.setProperty("--sheen-x", "-120%");
+      });
+      st.el.addEventListener("click", function () {
+        selectBook(st.el);
+        var isLive = st.el.getAttribute("data-live") === "1";
+        if (isLive) {
+          var href = st.el.getAttribute("data-href");
+          if (href) window.location.href = href;
+        } else {
+          // Sealed wax recoil spring impulse
+          st.vShake = 280;
+          st.vLift = -180;
+          setDeskNote("🔒 " + (st.el.getAttribute("data-protag") || "神秘档案") + " 尚在封蜡保密中，关注 @goupenguin 第一时间启封。");
+        }
+      });
+    });
+
+    // 4. Interactive Clay Casino Chip Stack (Spring Scatter & Restack)
+    var chipsBtn = document.getElementById("propChips");
+    var chipNodes = chipsBtn ? Array.prototype.slice.call(chipsBtn.querySelectorAll(".chip")) : [];
+    var chipSprings = chipNodes.map(function (el) {
+      return { el: el, x: 0, vx: 0, y: 0, vy: 0, r: 0, vr: 0 };
+    });
+    var chipQuotes = [
+      "🎰 100M 筹码脱敏效应：塑料片抹掉了掏现金时大脑脑岛的疼痛警报。",
+      "🎰 桌面筹码只要还没离开赌场，在数学上只是庄家暂借给你的道具。",
+      "🎰 拨开这三枚筹码很容易，但在牌桌上把赢来的筹码收进兜里极难。"
+    ];
+    var chipClickCount = 0;
+    if (chipsBtn) {
+      chipsBtn.addEventListener("click", function () {
+        chipClickCount += 1;
+        chipSprings.forEach(function (cs, idx) {
+          var dir = idx === 0 ? -1 : (idx === 1 ? 1 : -0.4);
+          cs.vx += dir * (160 + Math.random() * 140);
+          cs.vy -= 140 + idx * 55;
+          cs.vr += dir * (140 + Math.random() * 110);
+        });
+        setDeskNote(chipQuotes[chipClickCount % chipQuotes.length]);
+      });
+    }
+
+    // 5. Physics-Thrown Ivory Die (Gravity + Bounce Restitution + Spin)
+    var dieBtn = document.getElementById("propDie");
+    var dieBody = document.getElementById("dieBody");
+    var diePhys = { y: 0, vy: 0, x: 0, vx: 0, rot: 0, vrot: 0, active: false };
+    var dieNotes = [
+      "独立随机事件，上一把的结果不会改变下一把的概率。",
+      "骰子没有记忆，但赌徒的大脑总爱在随机里脑补规律。",
+      "连出三次大，下一次出小的概率依然是 50%。"
+    ];
+    if (dieBtn && dieBody) {
+      dieBtn.addEventListener("click", function () {
+        diePhys.active = true;
+        diePhys.vy = -340;
+        diePhys.vx = (Math.random() - 0.5) * 90;
+        diePhys.vrot = (Math.random() > 0.5 ? 1 : -1) * (540 + Math.random() * 240);
+        var nextFace = Math.floor(Math.random() * 6) + 1;
+        setTimeout(function () {
+          dieBtn.setAttribute("data-face", String(nextFace));
+          setDeskNote("🎲 掷出 " + nextFace + " 点 · " + dieNotes[nextFace % dieNotes.length]);
+        }, 220);
+      });
+    }
+
+    // 6. Vintage Linen Playing Card Flip
+    var cardBtn = document.getElementById("propCard");
+    if (cardBtn) {
+      cardBtn.addEventListener("click", function () {
+        var flipped = cardBtn.classList.toggle("flipped");
+        setDeskNote(flipped
+          ? "🃏 翻出红桃 9 点（Natural 9）：百家乐里最容易触发“魔法时刻”错觉的一张牌。"
+          : "🃏 黑桃 A 盖回桌面：所有暴富幻觉，最后都要还给大数定律。");
+      });
+    }
+
+    // Unified 60fps spring & physics loop
+    if (!reducedMotion) {
+      var lastTs = performance.now();
+      function step(ts) {
+        var dt = Math.min(0.032, Math.max(0.004, (ts - lastTs) / 1000));
+        lastTs = ts;
+
+        // Books spring update
+        var k = 190, d = 17;
+        for (var i = 0; i < springStates.length; i++) {
+          var s = springStates[i];
+          s.vLift += ((s.tLift - s.lift) * k - s.vLift * d) * dt;
+          s.lift += s.vLift * dt;
+          s.vRotY += ((s.tRotY - s.rotY) * k - s.vRotY * d) * dt;
+          s.rotY += s.vRotY * dt;
+          s.vRotX += ((s.tRotX - s.rotX) * k - s.vRotX * d) * dt;
+          s.rotX += s.vRotX * dt;
+          s.vShake += (-s.shake * 420 - s.vShake * 18) * dt;
+          s.shake += s.vShake * dt;
+
+          if (Math.abs(s.lift) > 0.02 || Math.abs(s.rotY) > 0.02 || Math.abs(s.shake) > 0.02 || Math.abs(s.vLift) > 0.02) {
+            s.el.style.transform =
+              "translate3d(" + s.shake.toFixed(2) + "px," + s.lift.toFixed(2) + "px,0) " +
+              "rotateY(" + s.rotY.toFixed(2) + "deg) rotateX(" + s.rotX.toFixed(2) + "deg)";
+          }
+        }
+
+        // Clay chips spring scatter & return
+        for (var c = 0; c < chipSprings.length; c++) {
+          var cs = chipSprings[c];
+          cs.vx += (-cs.x * 110 - cs.vx * 9) * dt;
+          cs.vy += (-cs.y * 140 - cs.vy * 10) * dt;
+          cs.vr += (-cs.r * 95 - cs.vr * 8) * dt;
+          cs.x += cs.vx * dt;
+          cs.y += cs.vy * dt;
+          cs.r += cs.vr * dt;
+          if (Math.abs(cs.x) > 0.05 || Math.abs(cs.y) > 0.05 || Math.abs(cs.r) > 0.05) {
+            cs.el.style.transform = "translate3d(" + cs.x.toFixed(1) + "px," + cs.y.toFixed(1) + "px,0) rotate(" + cs.r.toFixed(1) + "deg)";
+          }
+        }
+
+        // Die bounce gravity physics
+        if (diePhys.active && dieBody) {
+          diePhys.vy += 1280 * dt;
+          diePhys.y += diePhys.vy * dt;
+          diePhys.x += diePhys.vx * dt;
+          diePhys.vx *= 0.94;
+          diePhys.rot += diePhys.vrot * dt;
+          diePhys.vrot *= 0.95;
+          if (diePhys.y > 0) {
+            diePhys.y = 0;
+            if (Math.abs(diePhys.vy) > 45) {
+              diePhys.vy = -diePhys.vy * 0.48;
+            } else {
+              diePhys.vy = 0;
+              diePhys.vrot = 0;
+              diePhys.rot = Math.round(diePhys.rot / 90) * 90;
+              diePhys.x *= 0.7;
+              if (Math.abs(diePhys.x) < 0.4) {
+                diePhys.x = 0;
+                diePhys.active = false;
+              }
+            }
+          }
+          dieBody.style.transform = "translate3d(" + diePhys.x.toFixed(1) + "px," + diePhys.y.toFixed(1) + "px,0) rotate(" + diePhys.rot.toFixed(1) + "deg)";
+        }
+
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+  }
+
   function boot() {
     initShell();
     initAaPanel();
@@ -3060,6 +3333,7 @@
     initSearch();
     initDashboard();
     initVisitorStats();
+    initStudyBookshelf();
 
     Object.keys(SANDBOX_REGISTRY).forEach(function (key) {
       var mount = document.getElementById("sandbox-" + key);
