@@ -37,6 +37,11 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parent.parent
+TOOLS_DIR = Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+from bookshelf_template import render_sanctuary_bookshelf_html  # noqa: E402
+
 DEFAULT_BOOK_DIR = ROOT / "examples" / "tokeru-daio-paper"
 DEFAULT_OUT_DIR = ROOT / "docs"
 REPO_URL = "https://github.com/goupenguin/deepread-studio"
@@ -933,12 +938,23 @@ def _render_shell(
         if (sc === '1' || (sc === null && '{page_kind}' === 'episode')) {{
           root.classList.add('sidebar-collapsed');
         }}
+        var amb = localStorage.getItem('mag-ambient');
+        if (amb === 'warm' || amb === 'rain' || amb === 'pure') {{
+          root.setAttribute('data-ambient', amb);
+        }}
+        if (sessionStorage.getItem('dr-from-book-open') === '1') {{
+          root.classList.add('from-book-open');
+          sessionStorage.removeItem('dr-from-book-open');
+        }}
       }} catch (e) {{}}
     }})();
   </script>
 </head>
 <body data-page="{html.escape(page_kind, quote=True)}" data-stat-key="{html.escape(active_key, quote=True)}" data-stats-api="{html.escape(STATS_API_URL, quote=True)}" data-total-eps="{total_eps}" data-ep-keys="{ep_keys_json}"{ep_attrs}>
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+  <canvas class="reader-ambient-rain" id="readerAmbientRain" aria-hidden="true"></canvas>
+  <div class="reader-ambient-glow" aria-hidden="true"></div>
+  <div class="page-turn-curtain" id="pageTurnCurtain" aria-hidden="true"></div>
 
   <!-- Slim Top Reader Utility Bar (Desktop) -->
   <header class="desktop-topbar" id="desktopTopbar">
@@ -953,6 +969,9 @@ def _render_shell(
     <div class="dt-right">
       <button type="button" class="dt-btn" data-cycle-currency title="一键切换正文主显示币种（日元/美元/人民币）">
         <span>💱</span><strong data-cur-label>JPY</strong>
+      </button>
+      <button type="button" class="dt-btn" data-cycle-ambient title="切换沉浸伴读光影：纯净纸面 / 书房暖光 / 东京冬雨（不干扰正文）">
+        <span data-amb-icon>🕯️</span><span data-amb-label>伴读</span>
       </button>
       <button type="button" class="dt-btn" data-open-aa title="字体、字号与护眼背景">
         <strong>Aa</strong><span>排版</span>
@@ -1204,189 +1223,17 @@ def _render_library_shelf() -> str:
 
 
 def render_bookshelf_page(episodes: list[EpisodeDoc], available_assets: set[str]) -> str:
-    published_count = sum(1 for b in BOOKS_CATALOG if b["status"] == "published")
-
-    # Build 3D physical hardcover books on walnut shelves
-    book_objs: list[str] = []
-    for idx, book in enumerate(BOOKS_CATALOG, start=1):
-        is_live = book["status"] == "published"
-        issue_esc = html.escape(book["issue"])
-        title_esc = html.escape(book["title"])
-        short_esc = html.escape(book["short_title"])
-        protag_esc = html.escape(book["protagonist"])
-        src_esc = html.escape(book["source_book"])
-        sub_esc = html.escape(book["subtitle"])
-        neuro_esc = html.escape(book["neuro_focus"])
-        status_esc = html.escape(book["status_label"])
-        theme_cls = html.escape(book.get("cover_theme", "cover-theme-1"))
-        has_img = bool(book.get("cover_image")) and (
-            Path(book["cover_image"]).name in available_assets
-        )
-
-        if is_live and has_img:
-            front_face = (
-                f'<img class="sb3d-art" src="{html.escape(book["cover_image"], quote=True)}" alt="{title_esc}" loading="eager">'
-                '<div class="sb3d-sheen" aria-hidden="true"></div>'
-                f'<span class="sb3d-pill live">已完结 · {len(episodes)} 集</span>'
-            )
-            action_attr = f' data-href="{html.escape(book["entry_url"], quote=True)}"'
-        else:
-            front_face = (
-                '<div class="sb3d-foil-frame">'
-                f'<div class="sb3d-foil-no">ARCHIVE NO. 0{idx}</div>'
-                f'<div class="sb3d-foil-title">{short_esc}</div>'
-                '<div class="sb3d-wax-seal" aria-hidden="true"><span>封</span></div>'
-                f'<div class="sb3d-foil-sub">{status_esc}</div>'
-                "</div>"
-                '<div class="sb3d-sheen" aria-hidden="true"></div>'
-            )
-            action_attr = ""
-
-        book_objs.append(
-            f'<div class="sb3d-slot">'
-            f'<button type="button" class="sb3d-book {theme_cls}{" is-live" if is_live else " is-sealed"}" '
-            f'data-book-idx="{idx - 1}" data-live="{"1" if is_live else "0"}"{action_attr} '
-            f'data-title="{title_esc}" data-issue="{issue_esc}" data-protag="{protag_esc}" '
-            f'data-source="{src_esc}" data-desc="{sub_esc}" data-neuro="{neuro_esc}" '
-            f'aria-label="{issue_esc}：{title_esc}">'
-            '<span class="sb3d-spine" aria-hidden="true"></span>'
-            f'<span class="sb3d-cover">{front_face}</span>'
-            '<span class="sb3d-pages" aria-hidden="true"></span>'
-            "</button>"
-            '<div class="sb3d-shadow" aria-hidden="true"></div>'
-            f'<div class="sb3d-label"><span class="sb3d-lbl-no">0{idx}</span>{short_esc}</div>'
-            "</div>"
-        )
-
-    top_shelf_books = "".join(book_objs[:2])
-    bottom_shelf_books = "".join(book_objs[2:])
-
-    # Interactive Casino Props (Clay Chip Stack + Physics Ivory Die + Vintage Natural-9 Card)
-    props_html = """
-      <div class="study-props" id="studyProps" aria-label="可互动桌面赌博小物">
-        <!-- Tactile Clay Casino Chip Stack -->
-        <button type="button" class="prop-chips" id="propChips" title="轻点拨动筹码堆">
-          <span class="chip chip-3" aria-hidden="true"><em>1M</em></span>
-          <span class="chip chip-2" aria-hidden="true"><em>10M</em></span>
-          <span class="chip chip-1" aria-hidden="true"><em>100M</em></span>
-          <span class="prop-shadow" aria-hidden="true"></span>
-        </button>
-
-        <!-- Physics Ivory Casino Die -->
-        <button type="button" class="prop-die" id="propDie" data-face="6" title="点击掷骰子（独立随机物理弹跳）" aria-label="点击掷骰子">
-          <span class="die-body" id="dieBody">
-            <span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span>
-            <span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span>
-            <span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span>
-          </span>
-          <span class="prop-shadow die-shadow" aria-hidden="true"></span>
-        </button>
-
-        <!-- Vintage Linen Playing Card (Click to flip between A♠ and Natural 9♥) -->
-        <button type="button" class="prop-card" id="propCard" title="点击翻牌" aria-label="翻开桌面扑克牌">
-          <span class="pcard-inner" id="pcardInner">
-            <span class="pcard-face pcard-front">
-              <span class="pc-corner">A<br>♠</span>
-              <span class="pc-center">♠</span>
-              <span class="pc-corner bot">A<br>♠</span>
-            </span>
-            <span class="pcard-face pcard-back">
-              <span class="pc-corner red">9<br>♥</span>
-              <span class="pc-center red">9</span>
-              <span class="pc-tag">NATURAL</span>
-            </span>
-          </span>
-          <span class="prop-shadow card-shadow" aria-hidden="true"></span>
-        </button>
-      </div>
-    """
-
-    main_html = f"""
-      <div class="study-page" id="studyPage" data-lamp="warm">
-        <div class="study-cabinet" id="studyCabinet">
-          <div class="study-noise" aria-hidden="true"></div>
-          <div class="study-spotlight" id="studySpotlight" aria-hidden="true"></div>
-
-          <!-- Hanging Brass Pull-Chain Lamp Switch -->
-          <button type="button" class="lamp-pull" id="lampPull" title="拉动黄铜灯绳：切换深夜暖灯 / 午后窗光" aria-label="切换书房光影">
-            <span class="lamp-cord" id="lampCord"></span>
-            <span class="lamp-handle"></span>
-            <span class="lamp-tip" id="lampTip">拉绳切光影</span>
-          </button>
-
-          <header class="study-header">
-            <div class="study-eyebrow">PRIVATE ARCHIVE · {AUTHOR_NAME} {AUTHOR_X_HANDLE}</div>
-            <h1 class="study-title">{html.escape(SERIES_TITLE)}</h1>
-            <p class="study-sub">
-              每一册拆解一部外文重磅原著或一手卷宗，用心理学与神经科学解剖极端博弈下的人类大脑。轻触书本可抽出预览，桌面筹码、骰子与扑克皆可拨动。
-            </p>
-            <div class="study-meta-row">
-              <span><strong>{published_count} 册</strong> 已启封可读</span>
-              <span>·</span>
-              <span><strong>其余档案</strong> 封蜡悬念待启</span>
-              <span class="meta-stat is-hidden" id="pageStatBadge"><span>·</span> 👁 <strong id="statPageViews">—</strong> 次到访<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在书房</span></span>
-            </div>
-          </header>
-
-          <!-- Shelf Tier 1: Flagship Published + Mystery 02 + Interactive Gambling Props -->
-          <section class="walnut-tier" aria-label="第一层胡桃木书架">
-            <div class="tier-stage">
-              <div class="tier-books">{top_shelf_books}</div>
-              {props_html}
-            </div>
-            <div class="walnut-plank" aria-hidden="true">
-              <div class="plank-top"></div>
-              <div class="plank-front"></div>
-            </div>
-          </section>
-
-          <!-- Shelf Tier 2: Sealed Mystery Dossiers 03-04 + Subtle Status Plaque -->
-          <section class="walnut-tier" aria-label="第二层胡桃木书架">
-            <div class="tier-stage">
-              <div class="tier-books">{bottom_shelf_books}</div>
-              <div class="brass-plaque">
-                <div class="plaque-kicker">DESK NOTE</div>
-                <p id="propToast">轻点桌面筹码或骰子试试手感，拉动右上角黄铜绳可切换书房光影。</p>
-                <a class="plaque-x" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_X_HANDLE} 追更启封 →</a>
-              </div>
-            </div>
-            <div class="walnut-plank" aria-hidden="true">
-              <div class="plank-top"></div>
-              <div class="plank-front"></div>
-            </div>
-          </section>
-
-          <!-- Interactive Book Inspection Drawer (Updates when clicking any book on shelf) -->
-          <section class="study-inspector" id="studyInspector" aria-live="polite">
-            <div class="ins-left">
-              <span class="ins-issue" id="insIssue">{html.escape(BOOKS_CATALOG[0]["issue"])} · {html.escape(BOOKS_CATALOG[0]["protagonist"])}</span>
-              <h2 class="ins-title" id="insTitle">{html.escape(BOOKS_CATALOG[0]["title"])}</h2>
-              <p class="ins-desc" id="insDesc">{html.escape(BOOKS_CATALOG[0]["subtitle"])}</p>
-              <div class="ins-neuro" id="insNeuro"><strong>🧠 脑科学主线：</strong>{html.escape(BOOKS_CATALOG[0]["neuro_focus"])}</div>
-            </div>
-            <div class="ins-right" id="insActions">
-              <a class="hero-cta" href="index.html">翻开阅读（{len(episodes)} 集）→</a>
-              <a class="sb-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} {AUTHOR_X_HANDLE}</a>
-            </div>
-          </section>
-        </div>
-      </div>
-    """
-
-    footer_nav = (
-        '<div class="footer-nav">'
-        '<a class="footer-btn primary" href="index.html">翻开创刊 01 号：《熔ける》→</a>'
-        f'<a class="footer-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_X_HANDLE} 追更新书</a>'
-        "</div>"
-    )
-
-    return _render_shell(
-        page_title=f"私人书房 · {SERIES_TITLE} · {AUTHOR_NAME}",
-        episodes=episodes,
-        active_key="bookshelf",
-        main_html=main_html,
-        footer_nav_html=footer_nav,
-        page_kind="bookshelf",
+    total_chars = sum(ep.char_count for ep in episodes)
+    sandbox_count = sum(1 for ep in episodes if ep.has_sandbox)
+    return render_sanctuary_bookshelf_html(
+        series_title=SERIES_TITLE,
+        author_name=AUTHOR_NAME,
+        author_x_handle=AUTHOR_X_HANDLE,
+        author_x_url=AUTHOR_X_URL,
+        stats_api_url=STATS_API_URL,
+        episode_count=len(episodes),
+        total_chars=total_chars,
+        sandbox_count=sandbox_count,
     )
 
 
@@ -1500,14 +1347,23 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
         footer_nav = '<div class="footer-nav"><a class="footer-btn primary" href="bookshelf.html">📚 进入私人书房</a></div>'
 
     shelf_html = _render_library_shelf()
-    has_book_cover = "book_cover_abyss.png" in available_assets
-    cover_media_html = (
-        '<div class="hero-cover-art">'
-        '<img src="./assets/book_cover_abyss.png" alt="熔ける：百亿深渊封面" loading="eager">'
-        "</div>"
-        if has_book_cover
-        else ""
-    )
+    has_real_book = "study/book01_tokeru_real.png" in available_assets
+    has_book_cover = has_real_book or ("book_cover_abyss.png" in available_assets)
+    if has_real_book:
+        cover_media_html = (
+            f'<a class="hero-cover-art is-physical-book" href="{first_href}" title="点击翻开阅读第 01 集">'
+            '<img src="./assets/study/book01_tokeru_real.png" alt="熔ける：百亿深渊实体精装书" loading="eager">'
+            '<span class="hero-book-shadow" aria-hidden="true"></span>'
+            "</a>"
+        )
+    elif has_book_cover:
+        cover_media_html = (
+            '<div class="hero-cover-art">'
+            '<img src="./assets/book_cover_abyss.png" alt="熔ける：百亿深渊封面" loading="eager">'
+            "</div>"
+        )
+    else:
+        cover_media_html = ""
     hero_cls = "cover-hero split-hero" if has_book_cover else "cover-hero"
 
     main_html = f"""
@@ -5489,6 +5345,122 @@ html { background: var(--bg); }
   .brass-plaque { width: 100%; margin-bottom: 8px; }
   .study-inspector { padding: 16px 16px; }
 }
+
+/* ---------- V6 TACTILE READING ROOM: FINE-ART PAPER + PHYSICAL HERO BOOK + AMBIENT COMPANION + PAGE-TURN ---------- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body::before,
+html[data-theme="oled"] body::before { opacity: 0.04; }
+
+.hero-cover-art.is-physical-book {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+  aspect-ratio: auto;
+  position: relative;
+  perspective: 1200px;
+  cursor: pointer;
+}
+.hero-cover-art.is-physical-book img {
+  width: 100%;
+  max-width: 278px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 26px 38px rgba(18, 12, 6, 0.34));
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
+}
+html[data-theme="dark"] .hero-cover-art.is-physical-book img,
+html[data-theme="oled"] .hero-cover-art.is-physical-book img {
+  filter: drop-shadow(0 28px 44px rgba(0, 0, 0, 0.78));
+}
+.hero-cover-art.is-physical-book:hover img {
+  transform: translateY(-8px) rotateY(-7deg) scale(1.025);
+  filter: drop-shadow(10px 34px 46px rgba(18, 12, 6, 0.42));
+}
+.hero-book-shadow {
+  width: 72%;
+  height: 16px;
+  margin-top: -18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(20, 14, 8, 0.34) 0%, transparent 72%);
+  filter: blur(5px);
+  pointer-events: none;
+}
+
+/* Peripheral Reading Room Ambient Companion (Strictly in outer margins, NEVER interfering with 660px reading text!) */
+.reader-ambient-rain {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+html[data-ambient="rain"] .reader-ambient-rain { opacity: 1; }
+
+.reader-ambient-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+  background:
+    radial-gradient(ellipse 68% 46% at 50% -4%, rgba(220, 162, 82, 0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 95% 95% at 50% 50%, transparent 56%, rgba(28, 17, 9, 0.16) 100%);
+}
+html[data-theme="dark"][data-ambient="warm"] .reader-ambient-glow,
+html[data-theme="oled"][data-ambient="warm"] .reader-ambient-glow {
+  background:
+    radial-gradient(ellipse 65% 42% at 50% -4%, rgba(226, 168, 86, 0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 95% 95% at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.42) 100%);
+}
+html[data-ambient="warm"] .reader-ambient-glow { opacity: 1; }
+
+/* Crisp 260ms Physical Page-Turn Micro-Curtain & Seamless Arrival from Bookshelf 3D Open */
+.page-turn-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, rgba(20, 15, 10, 0.14) 0%, var(--bg) 18%, var(--bg) 100%);
+  transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(0.32, 0.04, 0.2, 1), opacity 0.24s ease;
+}
+.page-turn-curtain.is-next {
+  opacity: 1;
+  transform: translateX(0);
+}
+.page-turn-curtain.is-prev {
+  background: linear-gradient(270deg, rgba(20, 15, 10, 0.14) 0%, var(--bg) 18%, var(--bg) 100%);
+  transform: translateX(-100%);
+}
+.page-turn-curtain.is-prev.is-go {
+  opacity: 1;
+  transform: translateX(0);
+}
+html.from-book-open .main {
+  animation: bookArriveReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes bookArriveReveal {
+  from { opacity: 0; transform: translateY(14px) scale(0.992); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
 """
 
 
@@ -8817,6 +8789,122 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     }
   }
 
+  function initReaderAtmosphereAndPageTurn() {
+    var root = document.documentElement;
+    var modes = ["pure", "warm", "rain"];
+    var labels = {
+      pure: { icon: "📄", text: "纯净" },
+      warm: { icon: "🕯️", text: "暖光" },
+      rain: { icon: "🌧️", text: "冬雨" }
+    };
+
+    var cur = root.getAttribute("data-ambient") || "pure";
+    if (modes.indexOf(cur) < 0) cur = "pure";
+
+    function syncAmbButtons() {
+      var info = labels[cur] || labels.pure;
+      document.querySelectorAll("[data-amb-icon]").forEach(function (el) { el.textContent = info.icon; });
+      document.querySelectorAll("[data-amb-label]").forEach(function (el) { el.textContent = info.text; });
+    }
+    syncAmbButtons();
+
+    var rCanvas = document.getElementById("readerAmbientRain");
+    var rCtx = rCanvas ? rCanvas.getContext("2d") : null;
+    var drops = [];
+    var rainRunning = false;
+
+    function resizeRain() {
+      if (!rCanvas) return;
+      rCanvas.width = window.innerWidth;
+      rCanvas.height = window.innerHeight;
+    }
+
+    function startPeripheralRain() {
+      if (rainRunning || !rCanvas || !rCtx) return;
+      rainRunning = true;
+      resizeRain();
+      window.addEventListener("resize", resizeRain, { passive: true });
+      drops = [];
+      for (var i = 0; i < 34; i++) {
+        drops.push({
+          side: i % 2 === 0 ? "L" : "R",
+          frac: Math.random(),
+          y: Math.random() * window.innerHeight,
+          vy: 0.45 + Math.random() * 1.15,
+          r: 1.5 + Math.random() * 2.2
+        });
+      }
+      function frame() {
+        if (root.getAttribute("data-ambient") !== "rain") {
+          rCtx.clearRect(0, 0, rCanvas.width, rCanvas.height);
+          rainRunning = false;
+          return;
+        }
+        var W = rCanvas.width, H = rCanvas.height;
+        rCtx.clearRect(0, 0, W, H);
+        // Strictly restrict rain droplets to outer margins outside the 720px center reading column!
+        var marginW = Math.max(0, (W - 760) / 2);
+        if (marginW > 36) {
+          var isDark = root.getAttribute("data-theme") === "dark" || root.getAttribute("data-theme") === "oled";
+          for (var i = 0; i < drops.length; i++) {
+            var d = drops[i];
+            d.y += d.vy;
+            if (d.y > H + 20) { d.y = -16; d.frac = Math.random(); }
+            var x = d.side === "L" ? (14 + d.frac * (marginW - 28)) : (W - marginW + 14 + d.frac * (marginW - 28));
+            rCtx.beginPath();
+            rCtx.moveTo(x, d.y - 26);
+            rCtx.lineTo(x, d.y);
+            rCtx.strokeStyle = isDark ? "rgba(175, 208, 244, 0.14)" : "rgba(110, 128, 152, 0.12)";
+            rCtx.lineWidth = 1;
+            rCtx.stroke();
+            rCtx.beginPath();
+            rCtx.arc(x, d.y, d.r, 0, Math.PI * 2);
+            rCtx.fillStyle = isDark ? "rgba(210, 232, 255, 0.22)" : "rgba(120, 138, 162, 0.18)";
+            rCtx.fill();
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    if (cur === "rain") startPeripheralRain();
+
+    document.querySelectorAll("[data-cycle-ambient]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = (modes.indexOf(cur) + 1) % modes.length;
+        cur = modes[idx];
+        root.setAttribute("data-ambient", cur);
+        try { localStorage.setItem("mag-ambient", cur); } catch (e) {}
+        syncAmbButtons();
+        if (cur === "rain") startPeripheralRain();
+      });
+    });
+
+    // Crisp 260ms Physical Page-Turn Micro-Transition between episode links!
+    var curtain = document.getElementById("pageTurnCurtain");
+    if (curtain) {
+      document.addEventListener("click", function (e) {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        var href = a.getAttribute("href") || "";
+        if (!/^ep\d{2}\.html$/.test(href) && href !== "index.html") return;
+        if (a.target === "_blank") return;
+        e.preventDefault();
+        var isPrev = (a.textContent || "").indexOf("上") >= 0;
+        if (isPrev) {
+          curtain.classList.add("is-prev");
+          void curtain.offsetWidth;
+          curtain.classList.add("is-go");
+        } else {
+          curtain.classList.add("is-next");
+        }
+        setTimeout(function () { window.location.href = href; }, 240);
+      });
+    }
+  }
+
   function boot() {
     initShell();
     initAaPanel();
@@ -8828,6 +8916,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     initDashboard();
     initVisitorStats();
     initStudyBookshelf();
+    initReaderAtmosphereAndPageTurn();
 
     Object.keys(SANDBOX_REGISTRY).forEach(function (key) {
       var mount = document.getElementById("sandbox-" + key);
@@ -8852,14 +8941,17 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     assets_dst.mkdir(parents=True, exist_ok=True)
 
-    # Copy all visual assets (.png / .jpg / .jpeg / .webp / .svg)
+    # Copy all visual assets (.png / .jpg / .jpeg / .webp / .svg), including nested `study/` directory!
     copied_assets = 0
     available_assets: set[str] = set()
     if assets_src.exists():
-        for img in sorted(assets_src.iterdir()):
+        for img in sorted(assets_src.rglob("*")):
             if img.is_file() and img.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".svg"}:
-                shutil.copy2(img, assets_dst / img.name)
-                available_assets.add(img.name)
+                rel = img.relative_to(assets_src)
+                target_file = assets_dst / rel
+                target_file.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(img, target_file)
+                available_assets.add(rel.as_posix())
                 copied_assets += 1
 
     # Load per-book configuration from book.json (volumes, sandboxes, entities)

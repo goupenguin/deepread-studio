@@ -3744,3 +3744,119 @@ html { background: var(--bg); }
   .brass-plaque { width: 100%; margin-bottom: 8px; }
   .study-inspector { padding: 16px 16px; }
 }
+
+/* ---------- V6 TACTILE READING ROOM: FINE-ART PAPER + PHYSICAL HERO BOOK + AMBIENT COMPANION + PAGE-TURN ---------- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body::before,
+html[data-theme="oled"] body::before { opacity: 0.04; }
+
+.hero-cover-art.is-physical-book {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+  aspect-ratio: auto;
+  position: relative;
+  perspective: 1200px;
+  cursor: pointer;
+}
+.hero-cover-art.is-physical-book img {
+  width: 100%;
+  max-width: 278px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 26px 38px rgba(18, 12, 6, 0.34));
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
+}
+html[data-theme="dark"] .hero-cover-art.is-physical-book img,
+html[data-theme="oled"] .hero-cover-art.is-physical-book img {
+  filter: drop-shadow(0 28px 44px rgba(0, 0, 0, 0.78));
+}
+.hero-cover-art.is-physical-book:hover img {
+  transform: translateY(-8px) rotateY(-7deg) scale(1.025);
+  filter: drop-shadow(10px 34px 46px rgba(18, 12, 6, 0.42));
+}
+.hero-book-shadow {
+  width: 72%;
+  height: 16px;
+  margin-top: -18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(20, 14, 8, 0.34) 0%, transparent 72%);
+  filter: blur(5px);
+  pointer-events: none;
+}
+
+/* Peripheral Reading Room Ambient Companion (Strictly in outer margins, NEVER interfering with 660px reading text!) */
+.reader-ambient-rain {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+html[data-ambient="rain"] .reader-ambient-rain { opacity: 1; }
+
+.reader-ambient-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+  background:
+    radial-gradient(ellipse 68% 46% at 50% -4%, rgba(220, 162, 82, 0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 95% 95% at 50% 50%, transparent 56%, rgba(28, 17, 9, 0.16) 100%);
+}
+html[data-theme="dark"][data-ambient="warm"] .reader-ambient-glow,
+html[data-theme="oled"][data-ambient="warm"] .reader-ambient-glow {
+  background:
+    radial-gradient(ellipse 65% 42% at 50% -4%, rgba(226, 168, 86, 0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 95% 95% at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.42) 100%);
+}
+html[data-ambient="warm"] .reader-ambient-glow { opacity: 1; }
+
+/* Crisp 260ms Physical Page-Turn Micro-Curtain & Seamless Arrival from Bookshelf 3D Open */
+.page-turn-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, rgba(20, 15, 10, 0.14) 0%, var(--bg) 18%, var(--bg) 100%);
+  transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(0.32, 0.04, 0.2, 1), opacity 0.24s ease;
+}
+.page-turn-curtain.is-next {
+  opacity: 1;
+  transform: translateX(0);
+}
+.page-turn-curtain.is-prev {
+  background: linear-gradient(270deg, rgba(20, 15, 10, 0.14) 0%, var(--bg) 18%, var(--bg) 100%);
+  transform: translateX(-100%);
+}
+.page-turn-curtain.is-prev.is-go {
+  opacity: 1;
+  transform: translateX(0);
+}
+html.from-book-open .main {
+  animation: bookArriveReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes bookArriveReveal {
+  from { opacity: 0; transform: translateY(14px) scale(0.992); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}

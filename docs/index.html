@@ -26,12 +26,23 @@
         if (sc === '1' || (sc === null && 'index' === 'episode')) {
           root.classList.add('sidebar-collapsed');
         }
+        var amb = localStorage.getItem('mag-ambient');
+        if (amb === 'warm' || amb === 'rain' || amb === 'pure') {
+          root.setAttribute('data-ambient', amb);
+        }
+        if (sessionStorage.getItem('dr-from-book-open') === '1') {
+          root.classList.add('from-book-open');
+          sessionStorage.removeItem('dr-from-book-open');
+        }
       } catch (e) {}
     })();
   </script>
 </head>
 <body data-page="index" data-stat-key="index" data-stats-api="https://deepread-stats.freshfeed.workers.dev/api/stats" data-total-eps="24" data-ep-keys="[&quot;ep01&quot;, &quot;ep02&quot;, &quot;ep03&quot;, &quot;ep04&quot;, &quot;ep05&quot;, &quot;ep06&quot;, &quot;ep07&quot;, &quot;ep08&quot;, &quot;ep09&quot;, &quot;ep10&quot;, &quot;ep11&quot;, &quot;ep12&quot;, &quot;ep13&quot;, &quot;ep14&quot;, &quot;ep15&quot;, &quot;ep16&quot;, &quot;ep17&quot;, &quot;ep18&quot;, &quot;ep19&quot;, &quot;ep20&quot;, &quot;ep21&quot;, &quot;ep22&quot;, &quot;ep23&quot;, &quot;ep24&quot;]">
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+  <canvas class="reader-ambient-rain" id="readerAmbientRain" aria-hidden="true"></canvas>
+  <div class="reader-ambient-glow" aria-hidden="true"></div>
+  <div class="page-turn-curtain" id="pageTurnCurtain" aria-hidden="true"></div>
 
   <!-- Slim Top Reader Utility Bar (Desktop) -->
   <header class="desktop-topbar" id="desktopTopbar">
@@ -46,6 +57,9 @@
     <div class="dt-right">
       <button type="button" class="dt-btn" data-cycle-currency title="一键切换正文主显示币种（日元/美元/人民币）">
         <span>💱</span><strong data-cur-label>JPY</strong>
+      </button>
+      <button type="button" class="dt-btn" data-cycle-ambient title="切换沉浸伴读光影：纯净纸面 / 书房暖光 / 东京冬雨（不干扰正文）">
+        <span data-amb-icon>🕯️</span><span data-amb-label>伴读</span>
       </button>
       <button type="button" class="dt-btn" data-open-aa title="字体、字号与护眼背景">
         <strong>Aa</strong><span>排版</span>
@@ -123,7 +137,7 @@
               <div class="sp-track"><div class="sp-fill" data-read-bar style="width:0%"></div></div>
             </div>
           </div>
-          <div class="hero-cover-art"><img src="./assets/book_cover_abyss.png" alt="熔ける：百亿深渊封面" loading="eager"></div>
+          <a class="hero-cover-art is-physical-book" href="ep01.html" title="点击翻开阅读第 01 集"><img src="./assets/study/book01_tokeru_real.png" alt="熔ける：百亿深渊实体精装书" loading="eager"><span class="hero-book-shadow" aria-hidden="true"></span></a>
         </header>
 
         <section class="toc-section" aria-label="四卷章节目录">
