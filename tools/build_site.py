@@ -705,7 +705,7 @@ def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
     total_eps = len(episodes) or 24
     items: list[str] = [
         f'<a class="nav-item{" active" if active_key == "index" else ""}" href="index.html">'
-        '<span class="nav-num">目录</span><span class="nav-label">全书封面与书架</span></a>',
+        '<span class="nav-num">目录</span><span class="nav-label">全书封面与目录</span></a>',
         f'<a class="nav-item{" active" if active_key == "dashboard" else ""}" href="dashboard.html">'
         '<span class="nav-num">作战室</span><span class="nav-label">人物图谱 × 15 年时间轴</span></a>',
     ]
@@ -730,12 +730,6 @@ def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
                 '<span class="nav-read-mark" aria-hidden="true"></span>'
                 f"{badge}</a>"
             )
-            if is_active and ep.sections:
-                sub_links = "".join(
-                    f'<a class="nav-sub-item" href="#{sec.anchor_id}">{html.escape(sec.title)}</a>'
-                    for sec in ep.sections
-                )
-                items.append(f'<div class="nav-sub-list">{sub_links}</div>')
 
     return (
         '<aside class="sidebar" id="sidebar" aria-label="章节目录">'
@@ -751,7 +745,7 @@ def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
         '<span>🔍 全站搜索</span><kbd>Ctrl+K</kbd>'
         "</button>"
         '<button type="button" class="tool-pill compact" data-open-bookmarks aria-label="我的书签与笔记">'
-        '<span>🔖 书签</span><span class="bm-badge" data-bm-count>0</span>'
+        '<span>🔖</span><span class="bm-badge" data-bm-count>0</span>'
         "</button>"
         "</div>"
         '<div class="sidebar-progress">'
@@ -761,8 +755,8 @@ def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
         "</div>"
         '<nav class="sidebar-nav">' + "".join(items) + "</nav>"
         '<div class="sidebar-foot">'
-        '<button type="button" class="theme-btn" data-theme-toggle aria-label="切换深浅阅读主题">'
-        '<span class="theme-icon">◐</span><span class="theme-text">切换暗房模式</span>'
+        '<button type="button" class="theme-btn" data-open-aa aria-label="打开阅读排版与护眼设置">'
+        '<span class="theme-icon">Aa</span><span class="theme-text">排版 · 护眼 · 币种</span>'
         "</button>"
         "</div>"
         "</aside>"
@@ -779,6 +773,8 @@ def _render_shell(
     footer_nav_html: str,
     page_kind: str = "article",
     ep_meta: dict[str, str] | None = None,
+    next_ep_url: str = "",
+    prev_ep_url: str = "",
 ) -> str:
     sidebar_html = _render_sidebar(episodes, active_key)
     total_eps = len(episodes)
@@ -791,19 +787,56 @@ def _render_shell(
         )
     ep_keys_json = html.escape(json.dumps([e.ep_key for e in episodes]), quote=True)
 
+    # Bottom mobile reading bar (episode & dashboard pages)
+    mobile_bottom_html = ""
+    if page_kind == "episode":
+        prev_btn = (
+            f'<a class="mb-btn" href="{html.escape(prev_ep_url, quote=True)}" aria-label="上一集">‹ 上集</a>'
+            if prev_ep_url
+            else '<a class="mb-btn" href="index.html" aria-label="目录">目录</a>'
+        )
+        next_btn = (
+            f'<a class="mb-btn primary" href="{html.escape(next_ep_url, quote=True)}" aria-label="下一集">下集 ›</a>'
+            if next_ep_url
+            else '<a class="mb-btn primary" href="index.html" aria-label="回目录">终章</a>'
+        )
+        mobile_bottom_html = f"""
+  <nav class="mobile-bottom-bar" id="mobileBottomBar" aria-label="阅读快捷工具栏">
+    <button type="button" class="mb-btn" id="mobileBottomMenu" aria-label="目录">☰ 目录</button>
+    <button type="button" class="mb-btn" data-open-aa aria-label="排版与护眼">Aa</button>
+    <button type="button" class="mb-btn" data-cycle-currency aria-label="切换主显示币种"><span data-cur-label>JPY</span></button>
+    <button type="button" class="mb-btn" data-open-bookmarks aria-label="书签">🔖 <span data-bm-count>0</span></button>
+    {prev_btn}
+    {next_btn}
+  </nav>"""
+
     return f"""<!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="light" data-font="editorial" data-size="17" data-lh="1.88" data-currency="JPY">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>{html.escape(page_title)}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap">
   <link rel="stylesheet" href="style.css">
   <script>
     (function() {{
       try {{
-        var saved = localStorage.getItem('mag-theme');
-        if (saved === 'dark' || saved === 'light') {{
-          document.documentElement.setAttribute('data-theme', saved);
+        var root = document.documentElement;
+        var t = localStorage.getItem('mag-theme');
+        if (t === 'light' || t === 'sepia' || t === 'dark' || t === 'oled') root.setAttribute('data-theme', t);
+        var f = localStorage.getItem('mag-font');
+        if (f === 'editorial' || f === 'serif' || f === 'sans') root.setAttribute('data-font', f);
+        var s = localStorage.getItem('mag-size');
+        if (s === '15' || s === '17' || s === '19' || s === '21') root.setAttribute('data-size', s);
+        var lh = localStorage.getItem('mag-lh');
+        if (lh === '1.72' || lh === '1.88' || lh === '2.05') root.setAttribute('data-lh', lh);
+        var cur = localStorage.getItem('mag-currency');
+        if (cur === 'JPY' || cur === 'USD' || cur === 'CNY') root.setAttribute('data-currency', cur);
+        var sc = localStorage.getItem('mag-sidebar-collapsed');
+        if (sc === '1' || (sc === null && '{page_kind}' === 'episode')) {{
+          root.classList.add('sidebar-collapsed');
         }}
       }} catch (e) {{}}
     }})();
@@ -812,13 +845,38 @@ def _render_shell(
 <body data-page="{html.escape(page_kind, quote=True)}" data-total-eps="{total_eps}" data-ep-keys="{ep_keys_json}"{ep_attrs}>
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
 
-  <header class="mobile-bar">
+  <!-- Slim Top Reader Utility Bar (Desktop) -->
+  <header class="desktop-topbar" id="desktopTopbar">
+    <div class="dt-left">
+      <button type="button" class="dt-btn" id="desktopSidebarToggle" aria-label="展开或收起目录栏">
+        <span class="dt-ico">☰</span><span class="dt-lbl" id="desktopSidebarLabel">目录</span>
+      </button>
+      <a class="dt-crumb" href="index.html">熔ける</a>
+      <span class="dt-pct" id="desktopPct" aria-hidden="true"></span>
+    </div>
+    <div class="dt-right">
+      <button type="button" class="dt-btn" data-cycle-currency title="一键切换正文主显示币种（日元/美元/人民币）">
+        <span>💱</span><strong data-cur-label>JPY</strong>
+      </button>
+      <button type="button" class="dt-btn" data-open-aa title="字体、字号与护眼背景">
+        <strong>Aa</strong><span>排版</span>
+      </button>
+      <button type="button" class="dt-btn" data-open-search title="全站搜索 (Ctrl+K)">
+        <span>🔍</span><kbd>Ctrl+K</kbd>
+      </button>
+      <button type="button" class="dt-btn" data-open-bookmarks title="我的书签与金句笔记">
+        <span>🔖</span><span class="bm-badge" data-bm-count>0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Top Header (Auto-hides while reading down) -->
+  <header class="mobile-bar" id="mobileBar">
     <button type="button" class="icon-btn" id="menuToggle" aria-label="打开章节目录">☰ 目录</button>
-    <a class="mobile-brand" href="index.html">熔ける · 百亿崩塌实录</a>
+    <a class="mobile-brand" href="index.html">熔ける · 百亿深渊</a>
     <div class="mobile-actions">
       <button type="button" class="icon-btn" data-open-search aria-label="全站搜索">🔍</button>
-      <button type="button" class="icon-btn" data-open-bookmarks aria-label="我的书签">🔖</button>
-      <button type="button" class="icon-btn" data-theme-toggle aria-label="切换深浅主题">◐</button>
+      <button type="button" class="icon-btn" data-open-aa aria-label="排版与护眼设置">Aa</button>
     </div>
   </header>
 
@@ -829,13 +887,84 @@ def _render_shell(
       <footer class="site-footer">
         {footer_nav_html}
         <div class="footer-meta">
-          <span>非虚构长文精读 · 井川意高《熔ける》双册深度档案（1 美元 = 80 日元 = 6.8 人民币）</span>
+          <span>非虚构长文精读 · 井川意高《熔ける》双册深度档案（基准：1 美元 = 80 日元 = 6.8 人民币）</span>
           <a class="gh-link" href="{REPO_URL}" target="_blank" rel="noopener noreferrer" aria-label="开源仓库" title="GitHub">
             {GITHUB_SVG}
           </a>
         </div>
       </footer>
     </main>
+  </div>
+  {mobile_bottom_html}
+
+  <!-- Aa Reading Comfort Panel (4 Eye-Care Themes, Font, Size, Line-Height, Currency) -->
+  <div class="aa-backdrop" id="aaBackdrop" aria-hidden="true"></div>
+  <div class="aa-panel" id="aaPanel" role="dialog" aria-modal="true" aria-hidden="true" aria-label="阅读排版与护眼设置">
+    <div class="aa-head">
+      <strong>Aa 阅读舒适度设置</strong>
+      <button type="button" class="modal-close" id="aaClose" aria-label="关闭设置">✕</button>
+    </div>
+    <div class="aa-group">
+      <span class="aa-label">护眼纸色</span>
+      <div class="aa-theme-grid">
+        <button type="button" class="aa-theme-chip" data-set-theme="light"><span class="swatch sw-light"></span>纯白纸墨</button>
+        <button type="button" class="aa-theme-chip" data-set-theme="sepia"><span class="swatch sw-sepia"></span>暖羊皮纸</button>
+        <button type="button" class="aa-theme-chip" data-set-theme="dark"><span class="swatch sw-dark"></span>暗房暖灰</button>
+        <button type="button" class="aa-theme-chip" data-set-theme="oled"><span class="swatch sw-oled"></span>深夜纯黑</button>
+      </div>
+    </div>
+    <div class="aa-group">
+      <span class="aa-label">排版字体</span>
+      <div class="aa-seg-row three">
+        <button type="button" class="aa-seg" data-set-font="editorial">杂志混排</button>
+        <button type="button" class="aa-seg" data-set-font="serif">精装宋体</button>
+        <button type="button" class="aa-seg" data-set-font="sans">极简黑体</button>
+      </div>
+    </div>
+    <div class="aa-group">
+      <span class="aa-label">字号大小</span>
+      <div class="aa-seg-row four">
+        <button type="button" class="aa-seg" data-set-size="15">小</button>
+        <button type="button" class="aa-seg" data-set-size="17">标准</button>
+        <button type="button" class="aa-seg" data-set-size="19">大号</button>
+        <button type="button" class="aa-seg" data-set-size="21">特大</button>
+      </div>
+    </div>
+    <div class="aa-group">
+      <span class="aa-label">行距松紧</span>
+      <div class="aa-seg-row three">
+        <button type="button" class="aa-seg" data-set-lh="1.72">紧凑</button>
+        <button type="button" class="aa-seg" data-set-lh="1.88">舒适</button>
+        <button type="button" class="aa-seg" data-set-lh="2.05">宽松</button>
+      </div>
+    </div>
+    <div class="aa-group">
+      <span class="aa-label">金额主显示币种（一键换算全文）</span>
+      <div class="aa-seg-row three">
+        <button type="button" class="aa-seg" data-set-currency="JPY">🇯🇵 日元优先</button>
+        <button type="button" class="aa-seg" data-set-currency="USD">🇺🇸 美元优先</button>
+        <button type="button" class="aa-seg" data-set-currency="CNY">🇨🇳 人民币优先</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inline Character / Entity Popover -->
+  <div class="entity-popover" id="entityPopover" role="dialog" aria-hidden="true">
+    <div class="epop-head">
+      <div>
+        <strong id="epopName"></strong>
+        <span id="epopRole"></span>
+      </div>
+      <button type="button" class="epop-close" id="epopClose" aria-label="关闭档案卡">✕</button>
+    </div>
+    <p class="epop-bio" id="epopBio"></p>
+    <div class="epop-foot" id="epopLinks"></div>
+  </div>
+
+  <!-- Seamless Resume Toast -->
+  <div class="resume-toast" id="resumeToast" role="status" aria-live="polite">
+    <span id="resumeToastMsg">已回到上次阅读位置</span>
+    <button type="button" class="resume-toast-btn" id="resumeToastTop">回顶部</button>
   </div>
 
   <!-- Image Lightbox -->
@@ -870,7 +999,7 @@ def _render_shell(
     <div class="drawer-head">
       <div>
         <h3>🔖 我的书签与摘录笔记</h3>
-        <p id="bookmarksSub">选中正文任意段落即可一键摘录，本地持久保存</p>
+        <p id="bookmarksSub">划选正文任意段落可摘录笔记或生成金句图卡</p>
       </div>
       <button type="button" class="modal-close" id="bookmarksClose" aria-label="关闭书签栏">✕</button>
     </div>
@@ -882,8 +1011,12 @@ def _render_shell(
     <div class="drawer-body" id="bookmarksList"></div>
   </aside>
 
-  <!-- Floating Text Selection Clipper -->
-  <button type="button" class="selection-pop" id="selectionPop" aria-hidden="true">＋ 摘录到笔记本</button>
+  <!-- Floating Text Selection Action Pill (Note + Share Card) -->
+  <div class="selection-pop" id="selectionPop" aria-hidden="true">
+    <button type="button" class="sel-pop-btn" id="selPopNote">＋ 摘录笔记</button>
+    <span class="sel-pop-sep" aria-hidden="true"></span>
+    <button type="button" class="sel-pop-btn accent" id="selPopCard">🖼️ 生成金句卡</button>
+  </div>
 
   <!-- Quick Note Modal -->
   <div class="modal-backdrop" id="noteModal" role="dialog" aria-modal="true" aria-hidden="true">
@@ -901,6 +1034,29 @@ def _render_shell(
       <div class="note-foot">
         <button type="button" class="sb-btn" id="noteCancel">取消</button>
         <button type="button" class="sb-btn primary" id="noteSave">保存到我的书签</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Magazine Quote Share Card Generator Modal -->
+  <div class="modal-backdrop" id="quoteCardModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="qcard-dialog">
+      <div class="note-head">
+        <h3>🖼️ 生成杂志金句分享卡</h3>
+        <button type="button" class="modal-close" id="qcardClose" aria-label="关闭">✕</button>
+      </div>
+      <div class="qcard-body">
+        <div class="qcard-controls">
+          <button type="button" class="sb-btn active" data-qcard-style="dark">暗金深夜版</button>
+          <button type="button" class="sb-btn" data-qcard-style="paper">纸墨杂志版</button>
+        </div>
+        <div class="qcard-preview-wrap">
+          <canvas id="qcardCanvas" width="1080" height="1350"></canvas>
+        </div>
+      </div>
+      <div class="note-foot">
+        <button type="button" class="sb-btn" id="qcardCopyText">复制纯文字</button>
+        <button type="button" class="sb-btn primary" id="qcardDownload">下载高清 PNG 分享卡</button>
       </div>
     </div>
   </div>
@@ -931,10 +1087,10 @@ def _render_library_shelf() -> str:
                 "</div>"
             )
     return (
-        '<section class="library-shelf" aria-label="深度阅读书架">'
+        '<section class="library-shelf compact-shelf" aria-label="深度阅读书架">'
         '<div class="shelf-head">'
-        '<span class="shelf-brand">📚 深度阅读书架</span>'
-        '<span class="shelf-hint">独立数字长文出版书系 · 持续上架非虚构深度档案</span>'
+        '<span class="shelf-brand">📚 深度阅读书系</span>'
+        '<span class="shelf-hint">独立数字长文出版 · 持续上架非虚构深度档案</span>'
         "</div>"
         '<div class="shelf-track">' + "".join(pills) + "</div>"
         "</section>"
@@ -977,7 +1133,6 @@ def _render_volume_banner(vol: dict[str, Any], ep_count: int, available_assets: 
 
 def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) -> str:
     total_chars = sum(ep.char_count for ep in episodes)
-    total_mins = sum(ep.reading_minutes for ep in episodes)
     sandbox_count = sum(1 for ep in episodes if ep.has_sandbox)
     total_eps = len(episodes)
 
@@ -1016,7 +1171,7 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
                     "</div>"
                     f'<h4 class="episode-card-title">{html.escape(ep.display_title)}</h4>'
                     f'<p class="episode-card-excerpt">{html.escape(ep.excerpt)}</p>'
-                    f'<div class="episode-card-foot">{sandbox_tag}<span class="read-more">开始阅读 →</span></div>'
+                    f'<div class="episode-card-foot">{sandbox_tag}<span class="read-more">阅读 →</span></div>'
                     "</a>"
                 )
 
@@ -1052,53 +1207,69 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
         footer_nav = '<div class="footer-nav"><a class="footer-btn primary" href="dashboard.html">🕸️ 进入全案作战室</a></div>'
 
     shelf_html = _render_library_shelf()
+    has_book_cover = "book_cover_abyss.png" in available_assets
+    cover_media_html = (
+        '<div class="hero-cover-art">'
+        '<img src="./assets/book_cover_abyss.png" alt="熔ける：百亿深渊封面" loading="eager">'
+        "</div>"
+        if has_book_cover
+        else ""
+    )
+    hero_cls = "cover-hero split-hero" if has_book_cover else "cover-hero"
 
     main_html = f"""
       <div class="cover-wrap">
-        {shelf_html}
+        <header class="{hero_cls}">
+          <div class="hero-copy">
+            <div class="cover-eyebrow">创刊 01 号 · 四卷 24 集非虚构深度精读</div>
+            <h1 class="cover-title">熔ける：百亿日元是如何融化在牌桌上的</h1>
+            <p class="cover-lead">
+              东大毕业的大王制纸三代目井川意高，曾在 4 个半小时把 1.88 万美元赌成 2750 万美元，
+              最终却挪用 7 家子公司 106.8 亿日元（=1.335 亿美元=9.08 亿人民币）入狱、复赌归零并彻底失去家族企业。
+              把原书、续集、商战卷宗与神经科学论文放进同一张台面，逐集拆解精英大脑失控的完整链条。
+            </p>
 
-        <header class="cover-hero">
-          <div class="cover-eyebrow">创刊 01 号重磅特辑 · 四卷 24 集非虚构纪实与卷宗档案</div>
-          <h1 class="cover-title">熔ける：百亿日元是如何融化在牌桌上的</h1>
-          <p class="cover-lead">
-            大王制纸前会长井川意高在 16 个月内从 7 家子公司违规拆借 106.8 亿日元（=1.335 亿美元=9.08 亿人民币），
-            随后入狱、复赌、彻底失去三代祖业。全书横跨 2010–2026 十五年，把回忆录放进特别调查报告、
-            东京地检起诉书、可转债商战档案与全球金融爆仓史的交叉视野里，逐章拆开一场精英失控的完整链条。
-          </p>
-
-          <div class="hero-actions">
-            <a class="hero-cta" href="{first_href}">{first_label}</a>
-            <a class="hero-cta secondary" href="dashboard.html">🕸️ 全案作战室（人物图谱 × 15 年时间轴）</a>
-            <button type="button" class="hero-cta ghost" data-open-search>🔍 全站搜索（Ctrl+K）</button>
-          </div>
-
-          <div class="cover-stats">
-            <div class="stat-box"><strong>{total_eps} 集</strong><span>四卷完整分集</span></div>
-            <div class="stat-box"><strong>{total_chars:,}</strong><span>中文精读字数</span></div>
-            <div class="stat-box"><strong>{sandbox_count} 个</strong><span>原生互动实验台</span></div>
-            <div class="stat-box"><strong>≈ {total_mins} 分钟</strong><span>全篇预计阅读</span></div>
-          </div>
-
-          <div class="hero-progress-box">
-            <div class="hp-top">
-              <span>🔖 个人阅读进度</span>
-              <strong data-read-summary>已读 0 / {total_eps or 24} 集</strong>
+            <div class="hero-meta-strip">
+              <span><strong>{total_eps} 集</strong> · 每集约 10 分钟</span>
+              <span>·</span>
+              <span><strong>{total_chars // 10000} 万字</strong> 原创精读</span>
+              <span>·</span>
+              <span><strong>{sandbox_count} 个</strong> 互动实验台</span>
             </div>
-            <div class="sp-track"><div class="sp-fill" data-read-bar style="width:0%"></div></div>
-            <div class="hp-foot">
-              <span>全篇金额统一换算基准：1 美元 = 80 日元 = 6.8 人民币</span>
-              <button type="button" class="text-link-btn" data-open-bookmarks>打开我的书签笔记（<span data-bm-count>0</span>）→</button>
+
+            <div class="hero-actions">
+              <a class="hero-cta" id="heroPrimaryCta" href="{first_href}">{first_label}</a>
+              <a class="hero-cta secondary" href="dashboard.html">🕸️ 全案作战室</a>
+            </div>
+
+            <div class="hero-sub-tools">
+              <button type="button" class="text-link-btn" data-open-aa>Aa 护眼 / 切换美元显示</button>
+              <span aria-hidden="true">·</span>
+              <button type="button" class="text-link-btn" data-open-search>🔍 全站搜索</button>
+              <span aria-hidden="true">·</span>
+              <button type="button" class="text-link-btn" data-open-bookmarks>🔖 我的书签（<span data-bm-count>0</span>）</button>
+            </div>
+
+            <div class="hero-progress-box is-hidden" id="heroProgressBox">
+              <div class="hp-top">
+                <span id="heroResumeHint">🔖 阅读进度</span>
+                <strong data-read-summary>已读 0 / {total_eps or 24} 集</strong>
+              </div>
+              <div class="sp-track"><div class="sp-fill" data-read-bar style="width:0%"></div></div>
             </div>
           </div>
+          {cover_media_html}
         </header>
 
         <section class="toc-section" aria-label="四卷章节目录">
           <div class="section-bar">
             <h2>四卷完整目录</h2>
-            <span>四卷 × 6 集递进结构 · 点击任意一集进入沉浸阅读</span>
+            <span>每集 10 分钟轻盈连载 · 划词可摘录笔记或生成金句图卡</span>
           </div>
           {catalog_html}
         </section>
+
+        {shelf_html}
       </div>
     """
 
@@ -1116,7 +1287,7 @@ def render_dashboard_page(episodes: list[EpisodeDoc]) -> str:
     first_href = episodes[0].out_filename if episodes else "index.html"
     footer_nav = (
         '<div class="footer-nav">'
-        '<a class="footer-btn" href="index.html">← 返回书架与目录</a>'
+        '<a class="footer-btn" href="index.html">← 返回封面目录</a>'
         f'<a class="footer-btn primary" href="{first_href}">开始阅读：第 01 集 →</a>'
         "</div>"
     )
@@ -1208,7 +1379,7 @@ def render_episode_page(ep: EpisodeDoc, episodes: list[EpisodeDoc], idx: int) ->
     prev_link = (
         f'<a class="footer-btn" href="{prev_ep.out_filename}">← 上一集：EP {prev_ep.ep_num:02d}</a>'
         if prev_ep
-        else '<a class="footer-btn" href="index.html">← 回到书架目录</a>'
+        else '<a class="footer-btn" href="index.html">← 回到目录</a>'
     )
     mid_link = '<a class="footer-btn subtle" href="dashboard.html">🕸️ 全案作战室</a>'
     next_link = (
@@ -1222,51 +1393,97 @@ def render_episode_page(ep: EpisodeDoc, episodes: list[EpisodeDoc], idx: int) ->
         '<span class="meta-pill accent">🎛️ 含互动实验台</span>' if ep.has_sandbox else ""
     )
 
-    main_html = f"""
-      <article class="article-wrap">
-        <header class="article-header">
-          <div class="article-breadcrumb">
-            <a href="index.html">目录</a>
-            <span>/</span>
-            <a href="index.html#{html.escape(ep.vol_id, quote=True)}">{html.escape(ep.vol_short_title)}</a>
-          </div>
-          <div class="article-meta">
-            <span class="meta-pill">EP {ep.ep_num:02d} / {len(episodes):02d}</span>
-            <span class="meta-text">约 {ep.reading_minutes} 分钟阅读 · {ep.char_count:,} 字</span>
-            {sandbox_pill}
-          </div>
-          <h1 class="article-title">{html.escape(ep.display_title)}</h1>
-          <div class="article-actions">
-            <button type="button" class="action-chip" data-toggle-read="{ep.ep_key}">
-              <span class="read-chip-icon">○</span><span class="read-chip-text">标记本集已读</span>
-            </button>
-            <button type="button" class="action-chip" data-quick-note>
-              <span>🔖 添加本集笔记</span>
-            </button>
-            <button type="button" class="action-chip" data-open-search>
-              <span>🔍 全站搜索</span>
-            </button>
-            <span class="action-tip">提示：划选任意正文文字可直接摘录金句</span>
-          </div>
-        </header>
+    # Ambient right-side section outline rail (desktop wide screens)
+    rail_html = ""
+    if ep.sections:
+        rail_items = "".join(
+            f'<a class="rail-link" href="#{sec.anchor_id}" data-rail-target="{sec.anchor_id}">{html.escape(sec.title)}</a>'
+            for sec in ep.sections
+        )
+        rail_html = (
+            '<aside class="article-rail" aria-label="本集小节导航">'
+            '<div class="rail-inner">'
+            '<div class="rail-title">本集小节</div>'
+            f'<nav class="rail-nav">{rail_items}</nav>'
+            "</div>"
+            "</aside>"
+        )
 
-        <div class="article-body" id="articleBody">
-          {ep.html_body}
-        </div>
-
-        <div class="ep-finish-card">
-          <div class="ep-finish-left">
-            <strong id="epFinishTitle">读完本集了吗？</strong>
-            <span id="epFinishSub">滚动至文末会自动打勾，也可以随时手动切换阅读状态。</span>
+    # Netflix-style Next Episode Teaser Card (replaces homework check card)
+    if next_ep:
+        next_sb_tag = (
+            f'<span class="next-sb-pill">🎛️ {html.escape(SANDBOX_CATALOG[next_ep.ep_key]["title"])}</span>'
+            if next_ep.has_sandbox
+            else ""
+        )
+        next_card_html = f"""
+        <section class="next-ep-card" aria-label="下一集预告">
+          <div class="next-ep-kicker">接下来读 · EP {next_ep.ep_num:02d} / {len(episodes):02d} · 约 {next_ep.reading_minutes} 分钟</div>
+          <h3 class="next-ep-title">{html.escape(next_ep.display_title)}</h3>
+          <p class="next-ep-excerpt">{html.escape(next_ep.excerpt)}</p>
+          <div class="next-ep-foot">
+            {next_sb_tag}
+            <a class="hero-cta" href="{next_ep.out_filename}">继续读第 {next_ep.ep_num:02d} 集 →</a>
           </div>
-          <div class="ep-finish-right">
-            <button type="button" class="sb-btn primary" data-toggle-read="{ep.ep_key}">
+          <div class="next-ep-subtle">
+            <button type="button" class="text-link-btn" data-toggle-read="{ep.ep_key}">
               <span class="read-chip-icon">○</span> <span class="read-chip-text">标记本集已读</span>
             </button>
-            <button type="button" class="sb-btn" data-open-bookmarks>查看我的书签</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="text-link-btn" data-quick-note>🔖 写一条本集笔记</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="text-link-btn" data-open-bookmarks>查看全部书签</button>
           </div>
-        </div>
-      </article>
+        </section>"""
+    else:
+        next_card_html = f"""
+        <section class="next-ep-card finale" aria-label="全书终章">
+          <div class="next-ep-kicker">全 4 卷 · 24 集阅读收官</div>
+          <h3 class="next-ep-title">你已读完《熔ける》十五年完整档案</h3>
+          <p class="next-ep-excerpt">可以回到全案作战室纵览人物关系与 15 年时间轴，或在右上角书签抽屉里一键导出你的个人阅读笔记。</p>
+          <div class="next-ep-foot">
+            <a class="hero-cta" href="dashboard.html">🕸️ 进入全案作战室 →</a>
+            <button type="button" class="hero-cta ghost" data-open-bookmarks>🔖 导出我的笔记</button>
+          </div>
+        </section>"""
+
+    main_html = f"""
+      <div class="article-stage">
+        <article class="article-wrap">
+          <header class="article-header">
+            <div class="article-breadcrumb">
+              <a href="index.html">目录</a>
+              <span>/</span>
+              <a href="index.html#{html.escape(ep.vol_id, quote=True)}">{html.escape(ep.vol_short_title)}</a>
+            </div>
+            <div class="article-meta">
+              <span class="meta-pill">EP {ep.ep_num:02d} / {len(episodes):02d}</span>
+              <span class="meta-text">约 {ep.reading_minutes} 分钟 · {ep.char_count:,} 字</span>
+              {sandbox_pill}
+            </div>
+            <h1 class="article-title">{html.escape(ep.display_title)}</h1>
+            <div class="article-actions">
+              <button type="button" class="action-chip" data-cycle-currency title="一键切换全文金额主币种">
+                <span>💱 主币种：</span><strong data-cur-label>JPY</strong>
+              </button>
+              <button type="button" class="action-chip" data-open-aa>
+                <span>Aa 护眼 / 字体</span>
+              </button>
+              <button type="button" class="action-chip" data-toggle-read="{ep.ep_key}">
+                <span class="read-chip-icon">○</span><span class="read-chip-text">标记已读</span>
+              </button>
+              <span class="action-tip">划选任意句子可摘录或生成金句图卡 · 点虚线人名可看档案</span>
+            </div>
+          </header>
+
+          <div class="article-body" id="articleBody">
+            {ep.html_body}
+          </div>
+
+          {next_card_html}
+        </article>
+        {rail_html}
+      </div>
     """
 
     return _render_shell(
@@ -1281,44 +1498,66 @@ def render_episode_page(ep: EpisodeDoc, episodes: list[EpisodeDoc], idx: int) ->
             "ep_label": f"EP {ep.ep_num:02d}｜{ep.display_title}",
             "ep_url": ep.out_filename,
         },
+        next_ep_url=next_ep.out_filename if next_ep else "",
+        prev_ep_url=prev_ep.out_filename if prev_ep else "",
     )
 
 
-STYLE_CSS = r"""/* Editorial Non-Fiction Longform Magazine Platform */
+STYLE_CSS = r"""/* Editorial Non-Fiction Longform Magazine Platform v5.0 */
 :root {
   --bg: #faf8f4;
   --surface: #ffffff;
   --surface-alt: #f3efe7;
-  --ink: #1f1c18;
-  --ink-soft: #433e37;
-  --muted: #6e675d;
-  --border: #e6dfd4;
-  --border-strong: #d4cab9;
+  --ink: #1c1917;
+  --ink-soft: #44403c;
+  --muted: #78716c;
+  --border: #e7e2d9;
+  --border-strong: #d6cec0;
   --accent: #b33a2b;
-  --accent-soft: rgba(179, 58, 43, 0.10);
+  --accent-soft: rgba(179, 58, 43, 0.09);
   --amber: #b45309;
   --emerald: #15803d;
   --emerald-soft: rgba(21, 128, 61, 0.12);
   --blue: #1d4ed8;
   --purple: #7e22ce;
-  --shadow-sm: 0 2px 10px rgba(31, 28, 24, 0.05);
-  --shadow-md: 0 12px 32px rgba(31, 28, 24, 0.08);
+  --shadow-sm: 0 2px 10px rgba(28, 25, 23, 0.045);
+  --shadow-md: 0 12px 32px rgba(28, 25, 23, 0.08);
   --shadow-lg: 0 24px 60px rgba(15, 17, 22, 0.22);
-  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
-  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
-  --sidebar-w: 296px;
+  --font-serif: "Newsreader", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STZhongsong", Georgia, serif;
+  --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "MiSans", "HarmonyOS Sans SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Inter", ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+  --sidebar-w: 288px;
+  --body-size: 17px;
+  --body-lh: 1.88;
+}
+
+html[data-theme="sepia"] {
+  --bg: #f4ecd8;
+  --surface: #fbf6e9;
+  --surface-alt: #ece2ca;
+  --ink: #2b2319;
+  --ink-soft: #4e4234;
+  --muted: #7a6c5a;
+  --border: #dfd3b8;
+  --border-strong: #cbbba0;
+  --accent: #9f2f22;
+  --accent-soft: rgba(159, 47, 34, 0.10);
+  --amber: #a16207;
+  --emerald: #166534;
+  --emerald-soft: rgba(22, 101, 52, 0.12);
+  --shadow-sm: 0 2px 10px rgba(43, 35, 25, 0.06);
+  --shadow-md: 0 14px 34px rgba(43, 35, 25, 0.10);
 }
 
 html[data-theme="dark"] {
-  --bg: #111318;
-  --surface: #171a21;
-  --surface-alt: #1e232d;
-  --ink: #ece8e1;
+  --bg: #13161d;
+  --surface: #191d26;
+  --surface-alt: #212633;
+  --ink: #ebe7df;
   --ink-soft: #cbc5bc;
-  --muted: #959ba8;
-  --border: #282e3a;
-  --border-strong: #394152;
+  --muted: #949ba8;
+  --border: #2a303e;
+  --border-strong: #3b4356;
   --accent: #e06c58;
   --accent-soft: rgba(224, 108, 88, 0.16);
   --amber: #f59e0b;
@@ -1329,6 +1568,27 @@ html[data-theme="dark"] {
   --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
   --shadow-md: 0 16px 38px rgba(0, 0, 0, 0.42);
   --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.65);
+}
+
+html[data-theme="oled"] {
+  --bg: #050608;
+  --surface: #0d1016;
+  --surface-alt: #141821;
+  --ink: #c9c4bb;
+  --ink-soft: #a5a096;
+  --muted: #757c8a;
+  --border: #1e232e;
+  --border-strong: #2e3646;
+  --accent: #d96b59;
+  --accent-soft: rgba(217, 107, 89, 0.15);
+  --amber: #d98e1b;
+  --emerald: #2cb685;
+  --emerald-soft: rgba(44, 182, 133, 0.14);
+  --blue: #5896e8;
+  --purple: #b177eb;
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 16px 38px rgba(0, 0, 0, 0.72);
+  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.85);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -3279,6 +3539,7 @@ a:hover { text-decoration: underline; }
 
 @media (max-width: 1024px) {
   .mobile-bar { display: flex; }
+  .desktop-topbar { display: none !important; }
   .sidebar {
     transform: translateX(-102%);
     transition: transform 0.22s ease;
@@ -3287,12 +3548,717 @@ a:hover { text-decoration: underline; }
   .sidebar.open { transform: translateX(0); }
   .sidebar-close { display: inline-block; }
   .sidebar-backdrop.open { display: block; }
-  .main { margin-left: 0; padding: 24px 16px 56px; }
+  .main { margin-left: 0 !important; padding: 22px 16px 88px !important; }
   .cover-hero, .dash-hero { padding: 24px 20px; }
   .cover-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .episode-grid, .shelf-track, .sb-case-meta { grid-template-columns: 1fr; }
   .war-section { padding: 20px 18px; }
   .action-tip { margin-left: 0; width: 100%; }
+  .split-hero { grid-template-columns: 1fr !important; gap: 22px !important; }
+  .hero-cover-art { max-width: 260px; margin: 0 auto; order: -1; }
+  .article-rail { display: none !important; }
+  .mobile-bottom-bar { display: flex; }
+}
+
+/* =========================================================
+ * v5.0 EDITORIAL READING UPGRADE (Typography, Immersion, Aa,
+ * Currency De-Noising, Entity Popovers, Next-Ep, Quote Card)
+ * ========================================================= */
+
+/* User Font Size & Line-Height Preferences */
+html[data-size="15"] { --body-size: 15.5px; }
+html[data-size="17"] { --body-size: 17px; }
+html[data-size="19"] { --body-size: 19px; }
+html[data-size="21"] { --body-size: 21px; }
+
+html[data-lh="1.72"] { --body-lh: 1.72; }
+html[data-lh="1.88"] { --body-lh: 1.88; }
+html[data-lh="2.05"] { --body-lh: 2.05; }
+
+/* 3 Luxury Font Modes: Editorial (Serif Display + Crisp Sans Body) / Book Serif / Clean Sans */
+html[data-font="serif"] .article-body,
+html[data-font="serif"] .cover-lead {
+  font-family: var(--font-serif);
+  letter-spacing: 0.02em;
+}
+html[data-font="sans"] .cover-title,
+html[data-font="sans"] .article-title,
+html[data-font="sans"] .article-body h2,
+html[data-font="sans"] .article-body h3,
+html[data-font="sans"] .episode-card-title,
+html[data-font="sans"] .next-ep-title {
+  font-family: var(--font-sans);
+  letter-spacing: -0.015em;
+}
+html[data-font="editorial"] .article-body blockquote {
+  font-family: var(--font-serif);
+}
+
+/* Luxury Editorial Typography Micro-Details */
+.cover-title, .article-title, .article-body h2, .article-body h3, .next-ep-title {
+  text-wrap: balance;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+.article-title {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.article-body {
+  font-size: var(--body-size);
+  line-height: var(--body-lh);
+  letter-spacing: 0.015em;
+  font-variant-numeric: tabular-nums;
+}
+.article-body p {
+  margin: 0 0 1.25em;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  hanging-punctuation: first allow-end;
+}
+.article-body strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+.article-body h2 {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  font-size: clamp(21px, 2.4vw, 25px);
+}
+.meta-pill, .episode-kicker, .nav-num, .stat-box strong, .sp-row strong, .amt-main, .amt-sub {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Slim Desktop Reader Topbar & Collapsible Sidebar */
+.desktop-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 85;
+  height: 50px;
+  padding: 0 20px;
+  margin-left: var(--sidebar-w);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: margin-left 0.22s ease, background-color 0.2s ease;
+}
+.dt-left, .dt-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dt-crumb {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--ink);
+  margin-left: 4px;
+}
+.dt-crumb:hover { text-decoration: none; color: var(--accent); }
+.dt-pct {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.dt-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.dt-btn:hover { border-color: var(--accent); color: var(--ink); }
+.dt-btn kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.sidebar {
+  transition: transform 0.22s ease;
+}
+.main {
+  transition: margin-left 0.22s ease;
+  padding-top: 30px;
+}
+
+@media (min-width: 1025px) {
+  html.sidebar-collapsed .sidebar {
+    transform: translateX(-100%);
+  }
+  html.sidebar-collapsed .main,
+  html.sidebar-collapsed .desktop-topbar {
+    margin-left: 0;
+  }
+}
+
+/* Cinematic Split Homepage Hero */
+.split-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 310px);
+  gap: 34px;
+  align-items: center;
+  padding: 36px 38px;
+}
+.hero-copy { min-width: 0; }
+.hero-cover-art {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  background: #0d1016;
+  aspect-ratio: 4 / 5;
+}
+.hero-cover-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+.hero-meta-strip strong { color: var(--ink); font-weight: 700; }
+.hero-sub-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: -6px;
+}
+.hero-progress-box { margin-top: 18px; }
+.is-hidden { display: none !important; }
+.compact-shelf {
+  margin-top: 40px;
+  margin-bottom: 0;
+  opacity: 0.92;
+}
+
+/* Golden Chinese Reading Column (660px = ~34-36 CJK chars/line) + Ambient Right Rail */
+.article-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 36px;
+  max-width: 1020px;
+  margin: 0 auto;
+}
+.article-wrap {
+  width: 100%;
+  max-width: 660px;
+  min-width: 0;
+  margin: 0 auto;
+}
+.site-footer { max-width: 660px; }
+
+.article-rail {
+  width: 210px;
+  flex: 0 0 210px;
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 104px);
+  overflow-y: auto;
+  display: none;
+}
+@media (min-width: 1220px) {
+  .article-rail { display: block; }
+  .article-stage { justify-content: center; }
+  .article-wrap { margin: 0; }
+}
+.rail-inner {
+  border-left: 1px solid var(--border);
+  padding-left: 14px;
+}
+.rail-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.rail-link {
+  font-size: 12.2px;
+  line-height: 1.45;
+  color: var(--muted);
+  padding: 2px 0;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+.rail-link:hover { color: var(--ink); text-decoration: none; }
+.rail-link.active {
+  color: var(--accent);
+  font-weight: 700;
+  transform: translateX(2px);
+}
+
+/* Visual De-Noising for Tri-Currency Amounts */
+.tri-amt {
+  display: inline;
+}
+.tri-amt .amt-main {
+  font-weight: 700;
+  color: var(--ink);
+}
+.tri-amt .amt-sub {
+  font-size: 0.82em;
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 2px;
+  letter-spacing: 0;
+}
+
+/* Inline Character / Entity Dotted Highlight & Floating Mini Dossier */
+.entity-ref {
+  border-bottom: 1.5px dotted color-mix(in srgb, var(--accent) 55%, var(--muted));
+  cursor: pointer;
+  padding-bottom: 1px;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+.entity-ref:hover {
+  background: var(--accent-soft);
+  border-bottom-color: var(--accent);
+}
+.entity-popover {
+  position: fixed;
+  z-index: 210;
+  width: min(330px, calc(100vw - 24px));
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--accent);
+  border-radius: 13px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.entity-popover.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.epop-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.epop-head strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--ink);
+}
+.epop-head span {
+  display: block;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 600;
+  margin-top: 2px;
+}
+.epop-close {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 15px;
+  padding: 0 4px;
+}
+.epop-bio {
+  font-size: 13.4px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  margin: 0 0 10px;
+}
+.epop-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.epop-link {
+  font-size: 11.8px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+.epop-link:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+/* Netflix-Style Next Episode Teaser Card */
+.next-ep-card {
+  margin-top: 48px;
+  padding: 26px 28px 22px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+.next-ep-kicker {
+  font-family: var(--font-mono);
+  font-size: 11.8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.next-ep-title {
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 2.5vw, 24px);
+  line-height: 1.35;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+.next-ep-excerpt {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  margin: 0 0 18px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.next-ep-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.next-sb-pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--amber);
+  background: rgba(180, 83, 9, 0.10);
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+.next-ep-subtle {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Mobile Auto-Hide Top Bar & Floating Bottom Reader Bar */
+.mobile-bar {
+  transition: transform 0.24s ease;
+}
+.mobile-bar.nav-hidden {
+  transform: translateY(-105%);
+}
+.mobile-bottom-bar {
+  display: none;
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 92;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  transition: transform 0.24s ease, opacity 0.2s ease;
+}
+.mobile-bottom-bar.nav-hidden {
+  transform: translateY(130%);
+  opacity: 0;
+  pointer-events: none;
+}
+.mb-btn {
+  appearance: none;
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 4px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.2px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mb-btn:hover { text-decoration: none; background: var(--surface-alt); }
+.mb-btn.primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* Aa Reading Comfort Panel */
+.aa-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 215;
+  background: rgba(0, 0, 0, 0.35);
+}
+.aa-backdrop.open { display: block; }
+.aa-panel {
+  display: none;
+  position: fixed;
+  top: 60px;
+  right: 20px;
+  z-index: 220;
+  width: min(360px, calc(100vw - 24px));
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 18px 18px 16px;
+  box-shadow: var(--shadow-lg);
+}
+.aa-panel.open { display: block; }
+@media (max-width: 1024px) {
+  .aa-panel {
+    top: auto;
+    right: 10px;
+    left: 10px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: auto;
+  }
+}
+.aa-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  font-size: 14.5px;
+}
+.aa-group { margin-bottom: 13px; }
+.aa-group:last-child { margin-bottom: 0; }
+.aa-label {
+  display: block;
+  font-size: 11.8px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+.aa-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.aa-theme-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 12.6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.aa-theme-chip.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  flex: 0 0 auto;
+}
+.sw-light { background: #faf8f4; }
+.sw-sepia { background: #f4ecd8; }
+.sw-dark { background: #191d26; }
+.sw-oled { background: #050608; }
+
+.aa-seg-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.aa-seg-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.aa-seg-row.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.aa-seg {
+  padding: 7px 6px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink-soft);
+  font-size: 12.2px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.aa-seg.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Resume Toast */
+.resume-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  z-index: 205;
+  transform: translate(-50%, 24px);
+  opacity: 0;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12.8px;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.resume-toast.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+.resume-toast-btn {
+  background: transparent;
+  border: 1px solid currentColor;
+  color: inherit;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Upgraded Dual-Action Floating Selection Pill & Quote Share Card Modal */
+html { background: var(--bg); }
+
+@media (max-width: 640px) {
+  .volume-banner.has-image {
+    aspect-ratio: 4 / 3;
+    min-height: 224px;
+  }
+  .volume-banner.has-image .volume-content {
+    padding: 18px 18px;
+  }
+  .volume-title { font-size: 20px; }
+  .volume-sub { font-size: 13px; line-height: 1.55; }
+}
+
+.selection-pop {
+  display: none;
+  align-items: center;
+  gap: 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: #171a21;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: var(--shadow-lg);
+}
+.selection-pop.visible {
+  display: inline-flex;
+}
+.sel-pop-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: #f8fafc;
+  font-size: 12.2px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sel-pop-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.sel-pop-btn.accent { color: #fbbf24; }
+.sel-pop-sep {
+  width: 1px;
+  height: 15px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.qcard-dialog {
+  width: min(460px, calc(100vw - 24px));
+  max-height: 92vh;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.qcard-body {
+  padding: 14px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.qcard-controls {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.qcard-preview-wrap {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+}
+#qcardCanvas {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
 }
 """
 
@@ -3305,6 +4271,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
   var FX_CNY_PER_JPY = 6.8 / 80;
   var STORAGE_READ = "mag-read-eps-v1";
   var STORAGE_BM = "mag-bookmarks-v1";
+  var STORAGE_LAST = "mag-last-read-v2";
 
   function fmt(n, digits) {
     var d = digits === undefined ? 2 : digits;
@@ -3359,12 +4326,13 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
   }
 
   function themeColors() {
-    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    var t = document.documentElement.getAttribute("data-theme") || "light";
+    var isDark = t === "dark" || t === "oled";
     return {
       grid: isDark ? "rgba(255,255,255,0.10)" : "rgba(31,28,24,0.10)",
       zero: isDark ? "rgba(255,255,255,0.30)" : "rgba(31,28,24,0.32)",
-      text: isDark ? "#b8becb" : "#5e574e",
-      accent: isDark ? "#e06c58" : "#b33a2b",
+      text: isDark ? "#b8becb" : (t === "sepia" ? "#6d5f4d" : "#5e574e"),
+      accent: isDark ? "#e06c58" : (t === "sepia" ? "#9f2f22" : "#b33a2b"),
       amber: isDark ? "#f59e0b" : "#b45309",
       emerald: isDark ? "#34d399" : "#15803d",
       blue: isDark ? "#60a5fa" : "#1d4ed8",
@@ -3393,50 +4361,110 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
   });
 
   /* =========================================================
-   * GLOBAL SHELL: Theme, Sidebar, Scroll Progress, Lightbox
+   * GLOBAL SHELL: Collapsible Sidebar, Mobile Auto-Hide Bars,
+   * Right Section Rail Scrollspy, Scroll Progress, Lightbox
    * ========================================================= */
   function initShell() {
     var root = document.documentElement;
     var bar = document.getElementById("progressBar");
+    var pctEl = document.getElementById("desktopPct");
     var sidebar = document.getElementById("sidebar");
     var backdrop = document.getElementById("sidebarBackdrop");
+    var deskToggle = document.getElementById("desktopSidebarToggle");
+    var deskLbl = document.getElementById("desktopSidebarLabel");
 
-    function syncThemeLabels() {
-      var isDark = root.getAttribute("data-theme") === "dark";
-      document.querySelectorAll(".theme-text").forEach(function (el) {
-        el.textContent = isDark ? "切换纸墨浅色" : "切换暗房模式";
+    function syncDesktopSidebarLabel() {
+      var collapsed = root.classList.contains("sidebar-collapsed");
+      if (deskLbl) deskLbl.textContent = collapsed ? "展开目录" : "收起目录";
+    }
+    if (deskToggle) {
+      deskToggle.addEventListener("click", function () {
+        var nowCollapsed = root.classList.toggle("sidebar-collapsed");
+        try { localStorage.setItem("mag-sidebar-collapsed", nowCollapsed ? "1" : "0"); } catch (e) {}
+        syncDesktopSidebarLabel();
+        setTimeout(function () {
+          redrawCallbacks.forEach(function (fn) { fn(); });
+        }, 250);
       });
     }
+    syncDesktopSidebarLabel();
 
-    function toggleTheme() {
-      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try { localStorage.setItem("mag-theme", next); } catch (e) {}
-      syncThemeLabels();
-      window.dispatchEvent(new CustomEvent("mag-theme-change", { detail: { theme: next } }));
+    function openMobileSidebar() {
+      if (sidebar) sidebar.classList.add("open");
+      if (backdrop) backdrop.classList.add("open");
     }
-
-    document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
-      btn.addEventListener("click", toggleTheme);
-    });
-    syncThemeLabels();
-
     function closeSidebar() {
       if (sidebar) sidebar.classList.remove("open");
       if (backdrop) backdrop.classList.remove("open");
     }
     var menuBtn = document.getElementById("menuToggle");
+    var mbMenuBtn = document.getElementById("mobileBottomMenu");
     var closeBtn = document.getElementById("sidebarClose");
-    if (menuBtn) menuBtn.addEventListener("click", function () {
-      if (sidebar) sidebar.classList.add("open");
-      if (backdrop) backdrop.classList.add("open");
-    });
+    if (menuBtn) menuBtn.addEventListener("click", openMobileSidebar);
+    if (mbMenuBtn) mbMenuBtn.addEventListener("click", openMobileSidebar);
     if (closeBtn) closeBtn.addEventListener("click", closeSidebar);
     if (backdrop) backdrop.addEventListener("click", closeSidebar);
     if (sidebar) {
       sidebar.querySelectorAll("a").forEach(function (a) {
         a.addEventListener("click", closeSidebar);
       });
+    }
+
+    // Mobile auto-hide top & bottom bars when reading downward
+    var mobileBar = document.getElementById("mobileBar");
+    var mobileBottom = document.getElementById("mobileBottomBar");
+    var lastY = window.scrollY || 0;
+    var navHidden = false;
+    function setMobileBarsHidden(hide) {
+      navHidden = hide;
+      if (mobileBar) mobileBar.classList.toggle("nav-hidden", hide);
+      if (mobileBottom) mobileBottom.classList.toggle("nav-hidden", hide);
+    }
+    window.addEventListener("scroll", function () {
+      if (window.innerWidth > 1024) return;
+      var y = window.scrollY || 0;
+      var delta = y - lastY;
+      if (y < 64) {
+        if (navHidden) setMobileBarsHidden(false);
+      } else if (delta > 14 && !navHidden) {
+        setMobileBarsHidden(true);
+      } else if (delta < -14 && navHidden) {
+        setMobileBarsHidden(false);
+      }
+      lastY = y;
+    }, { passive: true });
+
+    // Tap article body on mobile to toggle reading bars like Kindle/WeRead
+    var articleBody = document.getElementById("articleBody");
+    if (articleBody) {
+      articleBody.addEventListener("click", function (e) {
+        if (window.innerWidth > 1024) return;
+        if (e.target.closest("a, button, input, select, .entity-ref, .sandbox-card, figure")) return;
+        var sel = window.getSelection ? window.getSelection().toString() : "";
+        if (sel && sel.trim().length > 0) return;
+        setMobileBarsHidden(!navHidden);
+      });
+    }
+
+    // Ambient Right Section Rail Scrollspy
+    var railLinks = Array.prototype.slice.call(document.querySelectorAll(".rail-link[data-rail-target]"));
+    if (railLinks.length) {
+      var headings = railLinks.map(function (a) {
+        return document.getElementById(a.getAttribute("data-rail-target"));
+      }).filter(Boolean);
+
+      function updateRail() {
+        var curId = headings[0] ? headings[0].id : "";
+        var y = (window.scrollY || 0) + 120;
+        for (var i = 0; i < headings.length; i++) {
+          if (headings[i].offsetTop <= y) curId = headings[i].id;
+        }
+        railLinks.forEach(function (a) {
+          a.classList.toggle("active", a.getAttribute("data-rail-target") === curId);
+        });
+      }
+      window.addEventListener("scroll", updateRail, { passive: true });
+      updateRail();
     }
 
     // Lightbox
@@ -3476,6 +4504,9 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       var maxScroll = doc.scrollHeight - doc.clientHeight;
       var pct = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100)) : 0;
       if (bar) bar.style.width = pct.toFixed(2) + "%";
+      if (pctEl && document.body.getAttribute("data-page") === "episode") {
+        pctEl.textContent = Math.round(pct) + "%";
+      }
       return pct;
     }
     window.addEventListener("scroll", updateProgress, { passive: true });
@@ -3487,6 +4518,414 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         closeLightbox();
         closeSidebar();
       }
+    });
+  }
+
+  /* =========================================================
+   * Aa READING COMFORT PANEL (Theme, Font, Size, Line-Height, Currency)
+   * ========================================================= */
+  var onCurrencyUpdated = null;
+
+  function initAaPanel() {
+    var root = document.documentElement;
+    var panel = document.getElementById("aaPanel");
+    var backdrop = document.getElementById("aaBackdrop");
+    var closeBtn = document.getElementById("aaClose");
+    var CUR_ORDER = ["JPY", "USD", "CNY"];
+
+    function syncActiveStates() {
+      var curTheme = root.getAttribute("data-theme") || "light";
+      var curFont = root.getAttribute("data-font") || "editorial";
+      var curSize = root.getAttribute("data-size") || "17";
+      var curLh = root.getAttribute("data-lh") || "1.88";
+      var curCurrency = root.getAttribute("data-currency") || "JPY";
+
+      document.querySelectorAll("[data-set-theme]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-theme") === curTheme);
+      });
+      document.querySelectorAll("[data-set-font]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-font") === curFont);
+      });
+      document.querySelectorAll("[data-set-size]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-size") === curSize);
+      });
+      document.querySelectorAll("[data-set-lh]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-lh") === curLh);
+      });
+      document.querySelectorAll("[data-set-currency]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-currency") === curCurrency);
+      });
+      document.querySelectorAll("[data-cur-label]").forEach(function (el) {
+        el.textContent = curCurrency;
+      });
+    }
+
+    function setCurrency(nextCur) {
+      root.setAttribute("data-currency", nextCur);
+      try { localStorage.setItem("mag-currency", nextCur); } catch (e) {}
+      syncActiveStates();
+      if (onCurrencyUpdated) onCurrencyUpdated(nextCur);
+    }
+
+    function openAa() {
+      syncActiveStates();
+      if (panel) { panel.classList.add("open"); panel.setAttribute("aria-hidden", "false"); }
+      if (backdrop) { backdrop.classList.add("open"); backdrop.setAttribute("aria-hidden", "false"); }
+    }
+    function closeAa() {
+      if (panel) { panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true"); }
+      if (backdrop) { backdrop.classList.remove("open"); backdrop.setAttribute("aria-hidden", "true"); }
+    }
+
+    document.querySelectorAll("[data-open-aa]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (panel && panel.classList.contains("open")) closeAa(); else openAa();
+      });
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closeAa);
+    if (backdrop) backdrop.addEventListener("click", closeAa);
+
+    document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-set-theme");
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("mag-theme", next); } catch (e) {}
+        syncActiveStates();
+        window.dispatchEvent(new CustomEvent("mag-theme-change", { detail: { theme: next } }));
+      });
+    });
+
+    document.querySelectorAll("[data-set-font]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-set-font");
+        root.setAttribute("data-font", next);
+        try { localStorage.setItem("mag-font", next); } catch (e) {}
+        syncActiveStates();
+      });
+    });
+
+    document.querySelectorAll("[data-set-size]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-set-size");
+        root.setAttribute("data-size", next);
+        try { localStorage.setItem("mag-size", next); } catch (e) {}
+        syncActiveStates();
+      });
+    });
+
+    document.querySelectorAll("[data-set-lh]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-set-lh");
+        root.setAttribute("data-lh", next);
+        try { localStorage.setItem("mag-lh", next); } catch (e) {}
+        syncActiveStates();
+      });
+    });
+
+    document.querySelectorAll("[data-set-currency]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setCurrency(btn.getAttribute("data-set-currency"));
+      });
+    });
+
+    document.querySelectorAll("[data-cycle-currency]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cur = root.getAttribute("data-currency") || "JPY";
+        var idx = CUR_ORDER.indexOf(cur);
+        setCurrency(CUR_ORDER[(idx + 1) % CUR_ORDER.length]);
+      });
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeAa();
+    });
+
+    syncActiveStates();
+  }
+
+  /* =========================================================
+   * TRI-CURRENCY VISUAL DE-NOISING & ONE-CLICK SWITCHER (JPY/USD/CNY)
+   * ========================================================= */
+  function initTriCurrencySwitcher() {
+    var body = document.getElementById("articleBody");
+    if (!body) return;
+
+    // Matches e.g. "106.8 亿日元（=1.335 亿美元=9.08 亿人民币）" or "约 780 万日元，=9.75 万美元=66.3 万人民币"
+    var TRI_RE = /((?:约\s*)?[\d.,]+(?:\s*[万亿])?\s*日元)\s*[（(]\s*=\s*([^=）)]+?美元)\s*=\s*([^）)]+?人民币)\s*[）)]/g;
+
+    var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    var node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || node.nodeValue.indexOf("美元") === -1) continue;
+      var p = node.parentNode;
+      if (!p || p.closest("code, pre, script, style, .sandbox-card, .tri-amt")) continue;
+      nodes.push(node);
+    }
+
+    var amtSpans = [];
+    nodes.forEach(function (textNode) {
+      var val = textNode.nodeValue;
+      TRI_RE.lastIndex = 0;
+      if (!TRI_RE.test(val)) return;
+      TRI_RE.lastIndex = 0;
+      var frag = document.createDocumentFragment();
+      var lastIdx = 0;
+      var m;
+      while ((m = TRI_RE.exec(val)) !== null) {
+        if (m.index > lastIdx) {
+          frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "tri-amt";
+        span.setAttribute("data-jpy", m[1].trim());
+        span.setAttribute("data-usd", m[2].trim());
+        span.setAttribute("data-cny", m[3].trim());
+        var mainEl = document.createElement("span");
+        mainEl.className = "amt-main";
+        var subEl = document.createElement("span");
+        subEl.className = "amt-sub";
+        span.appendChild(mainEl);
+        span.appendChild(subEl);
+        frag.appendChild(span);
+        amtSpans.push(span);
+        lastIdx = m.index + m[0].length;
+      }
+      if (lastIdx < val.length) {
+        frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+      }
+      textNode.parentNode.replaceChild(frag, textNode);
+    });
+
+    function applyCurrency(mode) {
+      amtSpans.forEach(function (span) {
+        var jpy = span.getAttribute("data-jpy");
+        var usd = span.getAttribute("data-usd");
+        var cny = span.getAttribute("data-cny");
+        var mainEl = span.querySelector(".amt-main");
+        var subEl = span.querySelector(".amt-sub");
+        if (!mainEl || !subEl) return;
+        if (mode === "USD") {
+          mainEl.textContent = usd;
+          subEl.textContent = "（" + jpy + " · " + cny + "）";
+        } else if (mode === "CNY") {
+          mainEl.textContent = cny;
+          subEl.textContent = "（" + usd + " · " + jpy + "）";
+        } else {
+          mainEl.textContent = jpy;
+          subEl.textContent = "（" + usd + " · " + cny + "）";
+        }
+      });
+    }
+
+    onCurrencyUpdated = applyCurrency;
+    applyCurrency(document.documentElement.getAttribute("data-currency") || "JPY");
+  }
+
+  /* =========================================================
+   * INLINE CHARACTER & ENTITY MINI-DOSSIER POPOVERS
+   * ========================================================= */
+  var ENTITY_PROFILES = [
+    {
+      names: ["井川髙雄", "井川高雄"],
+      title: "井川髙雄（通用写作井川高雄）",
+      role: "大王制纸二代掌门 · 井川意高之父",
+      bio: "铁腕家长与造纸实业家。2011 年 3 月最早察觉儿子借出 20 亿日元；2019 年 9 月离世，三回忌后书房现绝笔字条，痛斥继任管理层夺走家族基业。",
+      links: [{ label: "EP 03 爱媛家风", href: "ep03.html" }, { label: "EP 17 老父绝笔", href: "ep17.html" }]
+    },
+    {
+      names: ["井川俊高"],
+      title: "井川俊高",
+      role: "老父井川高雄亲弟 · 意高亲叔父",
+      bio: "大王制纸家族内部倒戈的关键人物。事发后与职业经理人佐光正义结盟，成为家族失去控股权的内部裂口。",
+      links: [{ label: "EP 15 股权暗战", href: "ep15.html" }, { label: "全案作战室", href: "dashboard.html" }]
+    },
+    {
+      names: ["佐光正义"],
+      title: "佐光正义",
+      role: "继任大王制纸社长 · 职业经理人派核心",
+      bio: "井川意高离任后掌舵公司。2015 年 9 月主导突袭发行 300 亿日元可转债，一举稀释对手持股，彻底改写大王制纸权力版图。",
+      links: [{ label: "EP 15–16 政变暗战", href: "ep16.html" }, { label: "全案作战室", href: "dashboard.html" }]
+    },
+    {
+      names: ["北越纪州", "北越制纸"],
+      title: "北越纪州制纸（现北越集团）",
+      role: "同业劲敌 · 21% 持股大股东",
+      bio: "2012 年联合井川家族吃进大王制纸逾 20% 股份并跻身权益法适用公司；2015 年遭 300 亿可转债突袭后，起诉大王 13 名董事索赔 88 亿日元，2018 年一审败诉。",
+      links: [{ label: "EP 15 上篇", href: "ep15.html" }, { label: "EP 16 可转债战", href: "ep16.html" }]
+    },
+    {
+      names: ["叠码仔 K 氏", "K 氏"],
+      title: "叠码仔 K 氏（澳门贵宾厅中介）",
+      role: "澳门银河顶层套房操盘人",
+      bio: "以 800 万港币预存门槛、1% 洗码返点与无息复写纸借条为井川提供超高额度赊账，甚至无视他填写的空银行账户，打造零痛感信用陷阱。",
+      links: [{ label: "EP 02 叠码江湖", href: "ep02.html" }]
+    },
+    {
+      names: ["堀江贵文"],
+      title: "堀江贵文（Livedoor 前社长）",
+      role: "昔日狱友兼商业红人 · 2025 公开决裂",
+      bio: "井川入狱时第一时间寄去东京拘置所厚坐垫；出狱后合写《东大から刑务所へ》并一起打剃光头麻将。2025 年 10 月因线上言论冲突与井川公开断交。",
+      links: [{ label: "EP 12 出狱夜", href: "ep12.html" }, { label: "EP 22 公开决裂", href: "ep22.html" }]
+    },
+    {
+      names: ["佐野真一"],
+      title: "佐野真一",
+      role: "日本著名非虚构作家",
+      bio: "在丑闻爆发后抢先出版追踪报道书，却被井川意高在《熔ける》中逐条抓出“水蒸气烟囱”“写错父亲正字”“智利谣言”等多处硬伤。",
+      links: [{ label: "EP 10 打假实录", href: "ep10.html" }]
+    },
+    {
+      names: ["水原一平"],
+      title: "水原一平",
+      role: "大谷翔平前贴身翻译 · 跨案对照①",
+      bio: "非法体育博彩累计下注约 19,000 次、净亏约 4,070 万美元，盗转近 1,700 万美元。2025 年 2 月被判 57 个月联邦实刑，与井川形成跨越十三年的镜像。",
+      links: [{ label: "EP 19 跨案对照", href: "ep19.html" }, { label: "EP 20 四大案", href: "ep20.html" }]
+    },
+    {
+      names: ["尼克·里森", "巴林银行"],
+      title: "尼克·里森 × 巴林银行",
+      role: "1995 年金融爆仓经典样本",
+      bio: "借 88888 错误账户隐藏亏损、不断加仓翻本，1995 年阪神大地震后亏空 8.27 亿英镑（约 13 亿美元），击垮 233 年老牌投行。",
+      links: [{ label: "EP 20 华尔街对照", href: "ep20.html" }]
+    },
+    {
+      names: ["比尔·黄", "Archegos"],
+      title: "比尔·黄 × Archegos",
+      role: "2021 年百亿美元家族基金爆仓案",
+      bio: "通过总收益互换（TRS）暗堆约 1,600 亿美元超高杠杆头寸，连胜时不停加仓，2021 年爆仓导致多家华尔街投行坏账超 90–100 亿美元，2024 年被判 18 年重刑。",
+      links: [{ label: "EP 20 华尔街对照", href: "ep20.html" }]
+    },
+    {
+      names: ["德勤"],
+      title: "德勤审计法人（Deloitte Tohmatsu）",
+      role: "大王制纸外部法定审计机构",
+      bio: "2010–2011 年间三次对涉案财报与季报出具放行意见，未能穿透 7 家子公司的短期借贷资金流向，后成为日本公司治理改革的经典反面教材。",
+      links: [{ label: "EP 08 审计失守", href: "ep08.html" }]
+    },
+    {
+      names: ["大椿裕子"],
+      title: "大椿裕子",
+      role: "日本社民党参议员 · 2025 名誉侵权案原告",
+      bio: "因井川意高在 X 平台的过激言论提起民事诉讼；2025 年 6 月法院判井川败诉并赔偿 55 万日元，成为流量时代“炎上失控”的标志节点。",
+      links: [{ label: "EP 22 炎上代价", href: "ep22.html" }]
+    }
+  ];
+
+  function initInlineEntities() {
+    var body = document.getElementById("articleBody");
+    var pop = document.getElementById("entityPopover");
+    if (!body || !pop) return;
+
+    var nameMap = {};
+    var allNames = [];
+    ENTITY_PROFILES.forEach(function (prof, idx) {
+      prof.names.forEach(function (n) {
+        nameMap[n] = idx;
+        allNames.push(n);
+      });
+    });
+    allNames.sort(function (a, b) { return b.length - a.length; });
+    var pat = new RegExp("(" + allNames.map(function (s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }).join("|") + ")", "g");
+
+    var seenCounts = {};
+    var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    var node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || node.nodeValue.trim().length < 2) continue;
+      var p = node.parentNode;
+      if (!p || p.closest("h1, h2, h3, h4, a, button, code, pre, figcaption, .sandbox-card, .tri-amt, .entity-ref")) continue;
+      nodes.push(node);
+    }
+
+    nodes.forEach(function (textNode) {
+      var val = textNode.nodeValue;
+      pat.lastIndex = 0;
+      if (!pat.test(val)) return;
+      pat.lastIndex = 0;
+      var frag = document.createDocumentFragment();
+      var lastIdx = 0;
+      var matchedAny = false;
+      var m;
+      while ((m = pat.exec(val)) !== null) {
+        var term = m[1];
+        var pidx = nameMap[term];
+        var count = seenCounts[pidx] || 0;
+        if (count >= 2) continue; // Keep reading clean: annotate first 2 mentions per episode
+        seenCounts[pidx] = count + 1;
+        matchedAny = true;
+        if (m.index > lastIdx) {
+          frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+        }
+        var sp = document.createElement("span");
+        sp.className = "entity-ref";
+        sp.setAttribute("tabindex", "0");
+        sp.setAttribute("role", "button");
+        sp.setAttribute("data-entity-idx", String(pidx));
+        sp.textContent = term;
+        frag.appendChild(sp);
+        lastIdx = m.index + term.length;
+      }
+      if (!matchedAny) return;
+      if (lastIdx < val.length) {
+        frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+      }
+      textNode.parentNode.replaceChild(frag, textNode);
+    });
+
+    var nameEl = document.getElementById("epopName");
+    var roleEl = document.getElementById("epopRole");
+    var bioEl = document.getElementById("epopBio");
+    var linksEl = document.getElementById("epopLinks");
+    var closeBtn = document.getElementById("epopClose");
+
+    function closePop() {
+      pop.classList.remove("open");
+      pop.setAttribute("aria-hidden", "true");
+    }
+
+    function openPop(target) {
+      var idx = Number(target.getAttribute("data-entity-idx"));
+      var prof = ENTITY_PROFILES[idx];
+      if (!prof) return;
+      nameEl.textContent = prof.title;
+      roleEl.textContent = prof.role;
+      bioEl.textContent = prof.bio;
+      linksEl.innerHTML = prof.links.map(function (lk) {
+        return '<a class="epop-link" href="' + escHtml(lk.href) + '">' + escHtml(lk.label) + " →</a>";
+      }).join("");
+
+      pop.classList.add("open");
+      pop.setAttribute("aria-hidden", "false");
+      var rect = target.getBoundingClientRect();
+      var pw = Math.min(330, window.innerWidth - 24);
+      var ph = pop.offsetHeight || 190;
+      var left = Math.min(window.innerWidth - pw - 12, Math.max(12, rect.left + rect.width / 2 - pw / 2));
+      var top = rect.bottom + 10;
+      if (top + ph > window.innerHeight - 16) {
+        top = Math.max(12, rect.top - ph - 10);
+      }
+      pop.style.left = left + "px";
+      pop.style.top = top + "px";
+    }
+
+    body.addEventListener("click", function (e) {
+      var ref = e.target.closest(".entity-ref");
+      if (ref) {
+        e.stopPropagation();
+        openPop(ref);
+      }
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closePop);
+    document.addEventListener("click", function (e) {
+      if (!pop.contains(e.target) && !e.target.closest(".entity-ref")) closePop();
+    });
+    window.addEventListener("scroll", closePop, { passive: true });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closePop();
     });
   }
 
@@ -3574,11 +5013,92 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       });
     });
 
-    // Auto-mark episode as read after scrolling near the end
+    // Auto-mark episode as read & save paragraph-level seamless resume position
+    var pageKind = body.getAttribute("data-page") || "";
+
+    function loadLastRead() {
+      try {
+        var raw = localStorage.getItem(STORAGE_LAST);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    if (pageKind === "index") {
+      var last = loadLastRead();
+      var heroCta = document.getElementById("heroPrimaryCta");
+      var heroBox = document.getElementById("heroProgressBox");
+      var heroHint = document.getElementById("heroResumeHint");
+      var readCount = loadReadSet().length;
+      if (heroBox && (readCount > 0 || (last && last.epUrl))) {
+        heroBox.classList.remove("is-hidden");
+      }
+      if (last && last.epUrl && heroCta) {
+        var shortNum = (last.epKey || "").toUpperCase().replace("EP", "第 ") + " 集";
+        var pctBadge = last.pct && last.pct > 5 && last.pct < 95 ? " · 读至 " + last.pct + "%" : "";
+        heroCta.href = last.epUrl + "?resume=1";
+        heroCta.textContent = "继续阅读：" + shortNum + pctBadge + " →";
+        if (heroHint) heroHint.textContent = "🔖 上次读到：" + (last.epLabel || shortNum);
+      }
+    }
+
     if (currentEp) {
+      var epLabel = body.getAttribute("data-ep-label") || currentEp;
+      var epUrl = body.getAttribute("data-ep-url") || (currentEp + ".html");
       var autoMarked = false;
       var dwellTimer = null;
+      var savePosTimer = null;
+
+      function saveScrollPos() {
+        var doc = document.documentElement;
+        var scrollTop = doc.scrollTop || document.body.scrollTop;
+        var maxScroll = doc.scrollHeight - doc.clientHeight;
+        if (maxScroll <= 120) return;
+        var pct = Math.min(100, Math.max(0, Math.round((scrollTop / maxScroll) * 100)));
+        var payload = {
+          epKey: currentEp,
+          epUrl: epUrl,
+          epLabel: epLabel,
+          pct: pct,
+          scrollTop: Math.round(scrollTop),
+          updatedAt: Date.now()
+        };
+        try {
+          localStorage.setItem(STORAGE_LAST, JSON.stringify(payload));
+          localStorage.setItem("mag-pos-" + currentEp, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      // Restore exact scroll position when returning to an in-progress episode
+      if (!window.location.hash) {
+        try {
+          var savedRaw = localStorage.getItem("mag-pos-" + currentEp);
+          var savedPos = savedRaw ? JSON.parse(savedRaw) : null;
+          if (savedPos && savedPos.pct >= 6 && savedPos.pct <= 92 && savedPos.scrollTop > 220) {
+            setTimeout(function () {
+              window.scrollTo({ top: savedPos.scrollTop, behavior: "auto" });
+              var toast = document.getElementById("resumeToast");
+              var msg = document.getElementById("resumeToastMsg");
+              var topBtn = document.getElementById("resumeToastTop");
+              if (toast && msg) {
+                msg.textContent = "已回到上次阅读位置（" + savedPos.pct + "%）";
+                toast.classList.add("show");
+                if (topBtn) {
+                  topBtn.onclick = function () {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    toast.classList.remove("show");
+                  };
+                }
+                setTimeout(function () { toast.classList.remove("show"); }, 4200);
+              }
+            }, 120);
+          }
+        } catch (e) {}
+      }
+
       window.addEventListener("scroll", function () {
+        clearTimeout(savePosTimer);
+        savePosTimer = setTimeout(saveScrollPos, 320);
+
         if (autoMarked || isRead(currentEp)) return;
         var doc = document.documentElement;
         var maxScroll = doc.scrollHeight - doc.clientHeight;
@@ -3778,12 +5298,168 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       });
     }
 
-    // Add quick-clip button to every blockquote in article
+    // Magazine Quote Share Card Generator (Pure Canvas 2x PNG)
+    var qModal = document.getElementById("quoteCardModal");
+    var qCanvas = document.getElementById("qcardCanvas");
+    var qClose = document.getElementById("qcardClose");
+    var qDl = document.getElementById("qcardDownload");
+    var qCopy = document.getElementById("qcardCopyText");
+    var qStyle = "dark";
+    var qText = "";
+
+    function wrapCjkLines(ctx, text, maxW, maxLines) {
+      var paras = String(text || "").replace(/\r/g, "").split(/\n+/);
+      var lines = [];
+      for (var p = 0; p < paras.length; p++) {
+        var chars = Array.from(paras[p].trim());
+        var line = "";
+        for (var i = 0; i < chars.length; i++) {
+          var test = line + chars[i];
+          if (ctx.measureText(test).width > maxW && line.length > 0) {
+            lines.push(line);
+            line = chars[i];
+            if (lines.length >= maxLines) break;
+          } else {
+            line = test;
+          }
+        }
+        if (line && lines.length < maxLines) lines.push(line);
+        if (lines.length >= maxLines) break;
+      }
+      if (lines.length === maxLines) {
+        var last = lines[maxLines - 1];
+        if (last.length > 2) lines[maxLines - 1] = last.slice(0, -1) + "…";
+      }
+      return lines;
+    }
+
+    function drawQuoteCard() {
+      if (!qCanvas) return;
+      var ctx = qCanvas.getContext("2d");
+      var W = 1080;
+      var H = 1350;
+      qCanvas.width = W;
+      qCanvas.height = H;
+      var isDark = qStyle === "dark";
+
+      // Background
+      ctx.fillStyle = isDark ? "#0d1016" : "#f7f3ea";
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle atmospheric glow / paper border
+      if (isDark) {
+        var grd = ctx.createRadialGradient(W * 0.82, H * 0.14, 40, W * 0.82, H * 0.14, 560);
+        grd.addColorStop(0, "rgba(224, 108, 88, 0.18)");
+        grd.addColorStop(1, "rgba(13, 16, 22, 0)");
+        ctx.fillStyle = grd;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Editorial inner frame
+      ctx.strokeStyle = isDark ? "rgba(235, 225, 210, 0.16)" : "rgba(43, 35, 25, 0.16)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(56, 56, W - 112, H - 112);
+
+      // Top red accent bar & kicker
+      ctx.fillStyle = isDark ? "#e06c58" : "#b33a2b";
+      ctx.fillRect(108, 120, 64, 5);
+      ctx.font = '600 26px "Inter", "PingFang SC", sans-serif';
+      ctx.fillStyle = isDark ? "#d9a05b" : "#9f2f22";
+      ctx.fillText("非虚构深度精读 · 书摘卡片", 108, 174);
+
+      // Oversized quotation mark
+      ctx.font = '700 132px Georgia, serif';
+      ctx.fillStyle = isDark ? "rgba(224, 108, 88, 0.28)" : "rgba(179, 58, 43, 0.22)";
+      ctx.fillText("“", 96, 326);
+
+      // Quote body text (adaptive sizing for length)
+      var len = qText.length;
+      var fSize = len > 160 ? 36 : (len > 90 ? 42 : 48);
+      var lineH = Math.round(fSize * 1.66);
+      ctx.font = '500 ' + fSize + 'px "Noto Serif SC", "Songti SC", "PingFang SC", serif';
+      ctx.fillStyle = isDark ? "#f2ede4" : "#1f1c18";
+      var lines = wrapCjkLines(ctx, qText, W - 216, 11);
+      var startY = 382;
+      lines.forEach(function (ln, idx) {
+        ctx.fillText(ln, 108, startY + idx * lineH);
+      });
+
+      // Bottom hairline & metadata
+      ctx.strokeStyle = isDark ? "rgba(235, 225, 210, 0.18)" : "rgba(43, 35, 25, 0.18)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(108, H - 252);
+      ctx.lineTo(W - 108, H - 252);
+      ctx.stroke();
+
+      ctx.font = '700 32px "Noto Serif SC", "Songti SC", serif';
+      ctx.fillStyle = isDark ? "#f2ede4" : "#1c1917";
+      ctx.fillText("《熔ける：百亿日元是如何融化在牌桌上的》", 108, H - 194);
+
+      ctx.font = '500 24px "Inter", "PingFang SC", sans-serif';
+      ctx.fillStyle = isDark ? "#9aa2b1" : "#6b6359";
+      var epTxt = currentEpLabel.length > 34 ? currentEpLabel.slice(0, 34) + "…" : currentEpLabel;
+      ctx.fillText(epTxt, 108, H - 148);
+
+      ctx.font = '600 22px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = isDark ? "#e06c58" : "#b33a2b";
+      ctx.fillText("goupenguin.github.io/deepread-studio", 108, H - 104);
+    }
+
+    function openQuoteCard(text) {
+      if (!qModal) return;
+      qText = (text || "").trim().slice(0, 260);
+      if (!qText) return;
+      drawQuoteCard();
+      qModal.classList.add("open");
+      qModal.setAttribute("aria-hidden", "false");
+    }
+    function closeQuoteCard() {
+      if (!qModal) return;
+      qModal.classList.remove("open");
+      qModal.setAttribute("aria-hidden", "true");
+    }
+    if (qClose) qClose.addEventListener("click", closeQuoteCard);
+    if (qModal) qModal.addEventListener("click", function (e) {
+      if (e.target === qModal) closeQuoteCard();
+    });
+    document.querySelectorAll("[data-qcard-style]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        qStyle = btn.getAttribute("data-qcard-style") || "dark";
+        document.querySelectorAll("[data-qcard-style]").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        drawQuoteCard();
+      });
+    });
+    if (qDl) {
+      qDl.addEventListener("click", function () {
+        if (!qCanvas) return;
+        var a = document.createElement("a");
+        a.href = qCanvas.toDataURL("image/png");
+        a.download = "tokeru-quote-card.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+    }
+    if (qCopy) {
+      qCopy.addEventListener("click", function () {
+        var str = "“" + qText + "”\n——《熔ける：百亿日元是如何融化在牌桌上的》（" + currentEpLabel + "）\nhttps://goupenguin.github.io/deepread-studio/";
+        copyText(str, function () {
+          var old = qCopy.textContent;
+          qCopy.textContent = "✓ 已复制";
+          setTimeout(function () { qCopy.textContent = old; }, 1800);
+        });
+      });
+    }
+
+    // Add quick-clip & card buttons to every blockquote in article
     var articleBody = document.getElementById("articleBody");
     if (articleBody) {
       articleBody.querySelectorAll("blockquote").forEach(function (bq) {
         var txt = (bq.textContent || "").trim();
-        if (txt.length < 10) return;
+        if (txt.length < 14 || txt.indexOf("汇率说明") !== -1) return;
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "bq-clip-btn";
@@ -3792,9 +5468,22 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
           openNoteModal(txt);
         });
         bq.appendChild(btn);
+
+        var cbtn = document.createElement("button");
+        cbtn.type = "button";
+        cbtn.className = "bq-clip-btn";
+        cbtn.style.marginLeft = "6px";
+        cbtn.textContent = "🖼️ 生成分享卡";
+        cbtn.addEventListener("click", function () {
+          openQuoteCard(txt);
+        });
+        bq.appendChild(cbtn);
       });
 
-      // Floating text-selection clipper
+      // Floating dual-action text-selection pill (Note + Share Card)
+      var selNoteBtn = document.getElementById("selPopNote");
+      var selCardBtn = document.getElementById("selPopCard");
+
       function hideSelectionPop() {
         if (selPop) {
           selPop.classList.remove("visible");
@@ -3802,10 +5491,10 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         }
       }
 
-      document.addEventListener("mouseup", function () {
+      function checkSelection() {
         if (!selPop) return;
         var sel = window.getSelection ? window.getSelection() : null;
-        if (!sel || sel.isCollapsed) {
+        if (!sel || sel.isCollapsed || !sel.rangeCount) {
           hideSelectionPop();
           return;
         }
@@ -3816,19 +5505,32 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         }
         pendingQuote = txt.slice(0, 600);
         var rect = sel.getRangeAt(0).getBoundingClientRect();
-        var top = Math.max(12, rect.top - 42);
-        var left = Math.min(window.innerWidth - 150, Math.max(12, rect.left + rect.width / 2 - 64));
+        var top = Math.max(12, rect.top - 48);
+        var left = Math.min(window.innerWidth - 230, Math.max(12, rect.left + rect.width / 2 - 108));
         selPop.style.top = top + "px";
         selPop.style.left = left + "px";
         selPop.classList.add("visible");
         selPop.setAttribute("aria-hidden", "false");
+      }
+
+      document.addEventListener("mouseup", checkSelection);
+      document.addEventListener("touchend", function () {
+        setTimeout(checkSelection, 120);
       });
 
       if (selPop) {
         selPop.addEventListener("mousedown", function (e) { e.preventDefault(); });
-        selPop.addEventListener("click", function () {
+      }
+      if (selNoteBtn) {
+        selNoteBtn.addEventListener("click", function () {
           hideSelectionPop();
           if (pendingQuote) openNoteModal(pendingQuote);
+        });
+      }
+      if (selCardBtn) {
+        selCardBtn.addEventListener("click", function () {
+          hideSelectionPop();
+          if (pendingQuote) openQuoteCard(pendingQuote);
         });
       }
       window.addEventListener("scroll", hideSelectionPop, { passive: true });
@@ -3873,6 +5575,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       if (e.key === "Escape") {
         closeDrawer();
         closeNoteModal();
+        closeQuoteCard();
       }
     });
 
@@ -5495,6 +7198,9 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
 
   function boot() {
     initShell();
+    initAaPanel();
+    initTriCurrencySwitcher();
+    initInlineEntities();
     initReadingProgress();
     initBookmarks();
     initSearch();

@@ -1,16 +1,30 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="light" data-font="editorial" data-size="17" data-lh="1.88" data-currency="JPY">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>EP 15｜十年股权暗战（上）：北越纪州吃下 21% 股份，与叔父井川俊高的倒戈 · 熔ける</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap">
   <link rel="stylesheet" href="style.css">
   <script>
     (function() {
       try {
-        var saved = localStorage.getItem('mag-theme');
-        if (saved === 'dark' || saved === 'light') {
-          document.documentElement.setAttribute('data-theme', saved);
+        var root = document.documentElement;
+        var t = localStorage.getItem('mag-theme');
+        if (t === 'light' || t === 'sepia' || t === 'dark' || t === 'oled') root.setAttribute('data-theme', t);
+        var f = localStorage.getItem('mag-font');
+        if (f === 'editorial' || f === 'serif' || f === 'sans') root.setAttribute('data-font', f);
+        var s = localStorage.getItem('mag-size');
+        if (s === '15' || s === '17' || s === '19' || s === '21') root.setAttribute('data-size', s);
+        var lh = localStorage.getItem('mag-lh');
+        if (lh === '1.72' || lh === '1.88' || lh === '2.05') root.setAttribute('data-lh', lh);
+        var cur = localStorage.getItem('mag-currency');
+        if (cur === 'JPY' || cur === 'USD' || cur === 'CNY') root.setAttribute('data-currency', cur);
+        var sc = localStorage.getItem('mag-sidebar-collapsed');
+        if (sc === '1' || (sc === null && 'episode' === 'episode')) {
+          root.classList.add('sidebar-collapsed');
         }
       } catch (e) {}
     })();
@@ -19,49 +33,75 @@
 <body data-page="episode" data-total-eps="24" data-ep-keys="[&quot;ep01&quot;, &quot;ep02&quot;, &quot;ep03&quot;, &quot;ep04&quot;, &quot;ep05&quot;, &quot;ep06&quot;, &quot;ep07&quot;, &quot;ep08&quot;, &quot;ep09&quot;, &quot;ep10&quot;, &quot;ep11&quot;, &quot;ep12&quot;, &quot;ep13&quot;, &quot;ep14&quot;, &quot;ep15&quot;, &quot;ep16&quot;, &quot;ep17&quot;, &quot;ep18&quot;, &quot;ep19&quot;, &quot;ep20&quot;, &quot;ep21&quot;, &quot;ep22&quot;, &quot;ep23&quot;, &quot;ep24&quot;]" data-ep-key="ep15" data-ep-label="EP 15｜十年股权暗战（上）：北越纪州吃下 21% 股份，与叔父井川俊高的倒戈" data-ep-url="ep15.html">
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
 
-  <header class="mobile-bar">
+  <!-- Slim Top Reader Utility Bar (Desktop) -->
+  <header class="desktop-topbar" id="desktopTopbar">
+    <div class="dt-left">
+      <button type="button" class="dt-btn" id="desktopSidebarToggle" aria-label="展开或收起目录栏">
+        <span class="dt-ico">☰</span><span class="dt-lbl" id="desktopSidebarLabel">目录</span>
+      </button>
+      <a class="dt-crumb" href="index.html">熔ける</a>
+      <span class="dt-pct" id="desktopPct" aria-hidden="true"></span>
+    </div>
+    <div class="dt-right">
+      <button type="button" class="dt-btn" data-cycle-currency title="一键切换正文主显示币种（日元/美元/人民币）">
+        <span>💱</span><strong data-cur-label>JPY</strong>
+      </button>
+      <button type="button" class="dt-btn" data-open-aa title="字体、字号与护眼背景">
+        <strong>Aa</strong><span>排版</span>
+      </button>
+      <button type="button" class="dt-btn" data-open-search title="全站搜索 (Ctrl+K)">
+        <span>🔍</span><kbd>Ctrl+K</kbd>
+      </button>
+      <button type="button" class="dt-btn" data-open-bookmarks title="我的书签与金句笔记">
+        <span>🔖</span><span class="bm-badge" data-bm-count>0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Top Header (Auto-hides while reading down) -->
+  <header class="mobile-bar" id="mobileBar">
     <button type="button" class="icon-btn" id="menuToggle" aria-label="打开章节目录">☰ 目录</button>
-    <a class="mobile-brand" href="index.html">熔ける · 百亿崩塌实录</a>
+    <a class="mobile-brand" href="index.html">熔ける · 百亿深渊</a>
     <div class="mobile-actions">
       <button type="button" class="icon-btn" data-open-search aria-label="全站搜索">🔍</button>
-      <button type="button" class="icon-btn" data-open-bookmarks aria-label="我的书签">🔖</button>
-      <button type="button" class="icon-btn" data-theme-toggle aria-label="切换深浅主题">◐</button>
+      <button type="button" class="icon-btn" data-open-aa aria-label="排版与护眼设置">Aa</button>
     </div>
   </header>
 
   <div class="layout">
-    <aside class="sidebar" id="sidebar" aria-label="章节目录"><div class="sidebar-head"><a class="brand" href="index.html"><span class="brand-kicker">创刊 01 号 · 非虚构深度连载</span><span class="brand-title">熔ける · 大王制纸百亿崩塌实录</span></a><button type="button" class="sidebar-close" id="sidebarClose" aria-label="关闭目录">✕</button></div><div class="sidebar-tools"><button type="button" class="tool-pill" data-open-search aria-label="全站搜索"><span>🔍 全站搜索</span><kbd>Ctrl+K</kbd></button><button type="button" class="tool-pill compact" data-open-bookmarks aria-label="我的书签与笔记"><span>🔖 书签</span><span class="bm-badge" data-bm-count>0</span></button></div><div class="sidebar-progress"><div class="sp-row"><span>阅读进度</span><strong data-read-summary>已读 0 / 24 集</strong></div><div class="sp-track"><div class="sp-fill" data-read-bar style="width:0%"></div></div></div><nav class="sidebar-nav"><a class="nav-item" href="index.html"><span class="nav-num">目录</span><span class="nav-label">全书封面与书架</span></a><a class="nav-item" href="dashboard.html"><span class="nav-num">作战室</span><span class="nav-label">人物图谱 × 15 年时间轴</span></a><div class="nav-vol-head">第一卷｜熔炉与前半生</div><a class="nav-item" href="ep01.html" data-ep-nav="ep01"><span class="nav-num">EP 01</span><span class="nav-label">新加坡 48 小时：筹码是怎么把 20 亿变成塑料片的</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep02.html" data-ep-nav="ep02"><span class="nav-num">EP 02</span><span class="nav-label">澳门叠码仔与“魔法时刻”：没有借条的借条，如何吞掉 3300 万港币</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep03.html" data-ep-nav="ep03"><span class="nav-num">EP 03</span><span class="nav-label">爱媛老宅与暴君父亲：高尔夫球杆抽出的东大少爷</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep04.html" data-ep-nav="ep04"><span class="nav-num">EP 04</span><span class="nav-label">27 岁救火与“黑加班”：他曾经真的能把死公司拉回来</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep05.html" data-ep-nav="ep05"><span class="nav-num">EP 05</span><span class="nav-label">42 岁登顶与全能幻觉：阻击王子制纸，以及埋下的政变伏笔</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep06.html" data-ep-nav="ep06"><span class="nav-num">EP 06</span><span class="nav-label">银座、满钻劳力士与多巴胺：从家族麻将到 10 块金表四五折典当</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><div class="nav-vol-head">第二卷｜雪崩、特搜部与铁窗</div><a class="nav-item" href="ep07.html" data-ep-nav="ep07"><span class="nav-num">EP 07</span><span class="nav-label">106.8 亿全账单：7 家法定子公司、3·11 当天的 2 亿，与演砸的 FX 谎言</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep08.html" data-ep-nav="ep08"><span class="nav-num">EP 08</span><span class="nav-label">谁在替百亿抽血放行？德勤审计、监事会与“一通电话”失守解剖</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep09.html" data-ep-nav="ep09"><span class="nav-num">EP 09</span><span class="nav-label">特搜部与“人质司法”：酒店地库密谈、拒录口供，与 3 亿现金保释</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep10.html" data-ep-nav="ep10"><span class="nav-num">EP 10</span><span class="nav-label">灰烬与最残酷的自白：4 年实刑、打假佐野真一，与“大王 20 年只有痛苦”</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep11.html" data-ep-nav="ep11"><span class="nav-num">EP 11</span><span class="nav-label">喜连川 2815 番：日本 PFI 民企监狱实验、图书工厂冻疮与暴瘦 14 公斤</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep12.html" data-ep-nav="ep12"><span class="nav-num">EP 12</span><span class="nav-label">2016.12.14 出狱夜：水晶香槟、国会赌场法案、日本博彩抽水与“绝不再犯”的毒誓</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><div class="nav-vol-head">第三卷｜复赌、十年商战与股权清洗</div><a class="nav-item" href="ep13.html" data-ep-nav="ep13"><span class="nav-num">EP 13</span><span class="nav-label">毒誓碎裂的 18 个月：3000 万冲进首尔华克山庄，四天狂翻 9 亿</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep14.html" data-ep-nav="ep14"><span class="nav-num">EP 14</span><span class="nav-label">连打一月归零与“饱和消退”：为什么普通人绝学不来“赌腻戒赌”</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item active" href="ep15.html" data-ep-nav="ep15"><span class="nav-num">EP 15</span><span class="nav-label">十年股权暗战（上）：北越纪州吃下 21% 股份，与叔父井川俊高的倒戈</span><span class="nav-read-mark" aria-hidden="true"></span></a><div class="nav-sub-list"><a class="nav-sub-item" href="#sec-1">🗡️ 一、“善用美辞丽句”的继任者：特别调查报告里的尚方宝剑</a><a class="nav-sub-item" href="#sec-2">🧹 二、铁腕“脱创业家”清洗：中兴之祖被架空，亲弟井川高博净身出局</a><a class="nav-sub-item" href="#sec-3">💔 三、最诛心的家族裂变：亲叔父井川俊高的倒戈</a><a class="nav-sub-item" href="#sec-4">🦈 四、惊天回旋镖：2006 年救过的北越纪州，2012 年吃下 21% 股权成老大</a><a class="nav-sub-item" href="#sec-5">⚔️ 五、双头鹰的三年冷战：2012–2015 大王制纸的诡异僵局</a><a class="nav-sub-item" href="#sec-6">📌 本集复盘与下集预告</a></div><a class="nav-item" href="ep16.html" data-ep-nav="ep16"><span class="nav-num">EP 16</span><span class="nav-label">十年股权暗战（下）：300 亿可转债突袭、88 亿诉讼与日本《公司法》判例</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep17.html" data-ep-nav="ep17"><span class="nav-num">EP 17</span><span class="nav-label">2019 老父绝笔与《熔ける日本の会社》：创业家族退场后的日本大企业病</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep18.html" data-ep-nav="ep18"><span class="nav-num">EP 18</span><span class="nav-label">大脑三区、双激素与数学死局：聪明人为什么会在牌桌上彻底断电</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><div class="nav-vol-head">第四卷｜全球对照、流量下半场与普通人护身符</div><a class="nav-item" href="ep19.html" data-ep-nav="ep19"><span class="nav-num">EP 19</span><span class="nav-label">跨案对照①：井川意高 × 水原一平——两代日语赌徒如何走进同一条死胡同</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep20.html" data-ep-nav="ep20"><span class="nav-num">EP 20</span><span class="nav-label">跨案对照②：澳门 VIP 厅 × 华尔街爆仓——巴林银行里森与 Archegos 比尔·黄</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep21.html" data-ep-nav="ep21"><span class="nav-num">EP 21</span><span class="nav-label">2022–2026 下半场：从造纸财阀三代到 30 万订阅网红与《井川塾》</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep22.html" data-ep-nav="ep22"><span class="nav-num">EP 22</span><span class="nav-label">口无遮拦的代价：2025 大椿裕子 55 万败诉案，与昔日狱友堀江贵文公开决裂</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep23.html" data-ep-nav="ep23"><span class="nav-num">EP 23</span><span class="nav-label">零本金的多巴胺老虎机：从澳门牌桌、手机炒股到 X 平台的炎上成瘾</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep24.html" data-ep-nav="ep24"><span class="nav-num">EP 24</span><span class="nav-label">收官工作坊：把赌场 6 套顺滑收割术倒过来用，留给普通人的 6 道“笨规矩”</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a></nav><div class="sidebar-foot"><button type="button" class="theme-btn" data-theme-toggle aria-label="切换深浅阅读主题"><span class="theme-icon">◐</span><span class="theme-text">切换暗房模式</span></button></div></aside><div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar" id="sidebar" aria-label="章节目录"><div class="sidebar-head"><a class="brand" href="index.html"><span class="brand-kicker">创刊 01 号 · 非虚构深度连载</span><span class="brand-title">熔ける · 大王制纸百亿崩塌实录</span></a><button type="button" class="sidebar-close" id="sidebarClose" aria-label="关闭目录">✕</button></div><div class="sidebar-tools"><button type="button" class="tool-pill" data-open-search aria-label="全站搜索"><span>🔍 全站搜索</span><kbd>Ctrl+K</kbd></button><button type="button" class="tool-pill compact" data-open-bookmarks aria-label="我的书签与笔记"><span>🔖</span><span class="bm-badge" data-bm-count>0</span></button></div><div class="sidebar-progress"><div class="sp-row"><span>阅读进度</span><strong data-read-summary>已读 0 / 24 集</strong></div><div class="sp-track"><div class="sp-fill" data-read-bar style="width:0%"></div></div></div><nav class="sidebar-nav"><a class="nav-item" href="index.html"><span class="nav-num">目录</span><span class="nav-label">全书封面与目录</span></a><a class="nav-item" href="dashboard.html"><span class="nav-num">作战室</span><span class="nav-label">人物图谱 × 15 年时间轴</span></a><div class="nav-vol-head">第一卷｜熔炉与前半生</div><a class="nav-item" href="ep01.html" data-ep-nav="ep01"><span class="nav-num">EP 01</span><span class="nav-label">新加坡 48 小时：筹码是怎么把 20 亿变成塑料片的</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep02.html" data-ep-nav="ep02"><span class="nav-num">EP 02</span><span class="nav-label">澳门叠码仔与“魔法时刻”：没有借条的借条，如何吞掉 3300 万港币</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep03.html" data-ep-nav="ep03"><span class="nav-num">EP 03</span><span class="nav-label">爱媛老宅与暴君父亲：高尔夫球杆抽出的东大少爷</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep04.html" data-ep-nav="ep04"><span class="nav-num">EP 04</span><span class="nav-label">27 岁救火与“黑加班”：他曾经真的能把死公司拉回来</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep05.html" data-ep-nav="ep05"><span class="nav-num">EP 05</span><span class="nav-label">42 岁登顶与全能幻觉：阻击王子制纸，以及埋下的政变伏笔</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep06.html" data-ep-nav="ep06"><span class="nav-num">EP 06</span><span class="nav-label">银座、满钻劳力士与多巴胺：从家族麻将到 10 块金表四五折典当</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><div class="nav-vol-head">第二卷｜雪崩、特搜部与铁窗</div><a class="nav-item" href="ep07.html" data-ep-nav="ep07"><span class="nav-num">EP 07</span><span class="nav-label">106.8 亿全账单：7 家法定子公司、3·11 当天的 2 亿，与演砸的 FX 谎言</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep08.html" data-ep-nav="ep08"><span class="nav-num">EP 08</span><span class="nav-label">谁在替百亿抽血放行？德勤审计、监事会与“一通电话”失守解剖</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep09.html" data-ep-nav="ep09"><span class="nav-num">EP 09</span><span class="nav-label">特搜部与“人质司法”：酒店地库密谈、拒录口供，与 3 亿现金保释</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep10.html" data-ep-nav="ep10"><span class="nav-num">EP 10</span><span class="nav-label">灰烬与最残酷的自白：4 年实刑、打假佐野真一，与“大王 20 年只有痛苦”</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep11.html" data-ep-nav="ep11"><span class="nav-num">EP 11</span><span class="nav-label">喜连川 2815 番：日本 PFI 民企监狱实验、图书工厂冻疮与暴瘦 14 公斤</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep12.html" data-ep-nav="ep12"><span class="nav-num">EP 12</span><span class="nav-label">2016.12.14 出狱夜：水晶香槟、国会赌场法案、日本博彩抽水与“绝不再犯”的毒誓</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><div class="nav-vol-head">第三卷｜复赌、十年商战与股权清洗</div><a class="nav-item" href="ep13.html" data-ep-nav="ep13"><span class="nav-num">EP 13</span><span class="nav-label">毒誓碎裂的 18 个月：3000 万冲进首尔华克山庄，四天狂翻 9 亿</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep14.html" data-ep-nav="ep14"><span class="nav-num">EP 14</span><span class="nav-label">连打一月归零与“饱和消退”：为什么普通人绝学不来“赌腻戒赌”</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item active" href="ep15.html" data-ep-nav="ep15"><span class="nav-num">EP 15</span><span class="nav-label">十年股权暗战（上）：北越纪州吃下 21% 股份，与叔父井川俊高的倒戈</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep16.html" data-ep-nav="ep16"><span class="nav-num">EP 16</span><span class="nav-label">十年股权暗战（下）：300 亿可转债突袭、88 亿诉讼与日本《公司法》判例</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep17.html" data-ep-nav="ep17"><span class="nav-num">EP 17</span><span class="nav-label">2019 老父绝笔与《熔ける日本の会社》：创业家族退场后的日本大企业病</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep18.html" data-ep-nav="ep18"><span class="nav-num">EP 18</span><span class="nav-label">大脑三区、双激素与数学死局：聪明人为什么会在牌桌上彻底断电</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><div class="nav-vol-head">第四卷｜全球对照、流量下半场与普通人护身符</div><a class="nav-item" href="ep19.html" data-ep-nav="ep19"><span class="nav-num">EP 19</span><span class="nav-label">跨案对照①：井川意高 × 水原一平——两代日语赌徒如何走进同一条死胡同</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep20.html" data-ep-nav="ep20"><span class="nav-num">EP 20</span><span class="nav-label">跨案对照②：澳门 VIP 厅 × 华尔街爆仓——巴林银行里森与 Archegos 比尔·黄</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a><a class="nav-item" href="ep21.html" data-ep-nav="ep21"><span class="nav-num">EP 21</span><span class="nav-label">2022–2026 下半场：从造纸财阀三代到 30 万订阅网红与《井川塾》</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep22.html" data-ep-nav="ep22"><span class="nav-num">EP 22</span><span class="nav-label">口无遮拦的代价：2025 大椿裕子 55 万败诉案，与昔日狱友堀江贵文公开决裂</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep23.html" data-ep-nav="ep23"><span class="nav-num">EP 23</span><span class="nav-label">零本金的多巴胺老虎机：从澳门牌桌、手机炒股到 X 平台的炎上成瘾</span><span class="nav-read-mark" aria-hidden="true"></span></a><a class="nav-item" href="ep24.html" data-ep-nav="ep24"><span class="nav-num">EP 24</span><span class="nav-label">收官工作坊：把赌场 6 套顺滑收割术倒过来用，留给普通人的 6 道“笨规矩”</span><span class="nav-read-mark" aria-hidden="true"></span><span class="nav-dot" title="含互动实验台"></span></a></nav><div class="sidebar-foot"><button type="button" class="theme-btn" data-open-aa aria-label="打开阅读排版与护眼设置"><span class="theme-icon">Aa</span><span class="theme-text">排版 · 护眼 · 币种</span></button></div></aside><div class="sidebar-backdrop" id="sidebarBackdrop"></div>
     <main class="main">
       
-      <article class="article-wrap">
-        <header class="article-header">
-          <div class="article-breadcrumb">
-            <a href="index.html">目录</a>
-            <span>/</span>
-            <a href="index.html#vol3">第三卷｜复赌、十年商战与股权清洗</a>
-          </div>
-          <div class="article-meta">
-            <span class="meta-pill">EP 15 / 24</span>
-            <span class="meta-text">约 12 分钟阅读 · 5,468 字</span>
-            
-          </div>
-          <h1 class="article-title">十年股权暗战（上）：北越纪州吃下 21% 股份，与叔父井川俊高的倒戈</h1>
-          <div class="article-actions">
-            <button type="button" class="action-chip" data-toggle-read="ep15">
-              <span class="read-chip-icon">○</span><span class="read-chip-text">标记本集已读</span>
-            </button>
-            <button type="button" class="action-chip" data-quick-note>
-              <span>🔖 添加本集笔记</span>
-            </button>
-            <button type="button" class="action-chip" data-open-search>
-              <span>🔍 全站搜索</span>
-            </button>
-            <span class="action-tip">提示：划选任意正文文字可直接摘录金句</span>
-          </div>
-        </header>
+      <div class="article-stage">
+        <article class="article-wrap">
+          <header class="article-header">
+            <div class="article-breadcrumb">
+              <a href="index.html">目录</a>
+              <span>/</span>
+              <a href="index.html#vol3">第三卷｜复赌、十年商战与股权清洗</a>
+            </div>
+            <div class="article-meta">
+              <span class="meta-pill">EP 15 / 24</span>
+              <span class="meta-text">约 12 分钟 · 5,468 字</span>
+              
+            </div>
+            <h1 class="article-title">十年股权暗战（上）：北越纪州吃下 21% 股份，与叔父井川俊高的倒戈</h1>
+            <div class="article-actions">
+              <button type="button" class="action-chip" data-cycle-currency title="一键切换全文金额主币种">
+                <span>💱 主币种：</span><strong data-cur-label>JPY</strong>
+              </button>
+              <button type="button" class="action-chip" data-open-aa>
+                <span>Aa 护眼 / 字体</span>
+              </button>
+              <button type="button" class="action-chip" data-toggle-read="ep15">
+                <span class="read-chip-icon">○</span><span class="read-chip-text">标记已读</span>
+              </button>
+              <span class="action-tip">划选任意句子可摘录或生成金句图卡 · 点虚线人名可看档案</span>
+            </div>
+          </header>
 
-        <div class="article-body" id="articleBody">
-          <blockquote><p>💱 <strong>汇率说明</strong>：本文涉及金额统一按 2011 年前后基准 <code>1 美元 = 80 日元 = 6.8 人民币</code> 换算。</p></blockquote>
+          <div class="article-body" id="articleBody">
+            <blockquote><p>💱 <strong>汇率说明</strong>：本文涉及金额统一按 2011 年前后基准 <code>1 美元 = 80 日元 = 6.8 人民币</code> 换算。</p></blockquote>
 <hr class="editorial-rule">
 <h2 id="sec-1">🗡️ 一、“善用美辞丽句”的继任者：特别调查报告里的尚方宝剑</h2>
 <p>2011 年 9 月 16 日，井川意高因挪用 7 家连结子公司巨额资金的丑闻黯然辞去大王制纸会长职务。</p>
@@ -132,32 +172,120 @@
 <ol><li><strong>一纸调查报告吹响清洗号角</strong>：2011 年 10 月特别调查委员会把百亿丑闻归咎于“创业家独裁风土”，昔日被意高看轻、评为“善用美辞丽句”的佐光正义顺势扛起“脱创业家”大旗，解任老父<strong>井川髙雄（通用写作井川高雄）</strong>顾问职务，逼走亲弟<strong>井川高博</strong>。</li><li><strong>亲叔父倒戈击穿家族防线</strong>：老父的亲弟弟、意高的亲叔父<strong>井川俊高</strong>彻底倒向佐光管理层阵营，创业家族内部裂变，井川髙雄父子在公司内部彻底孤立无援。</li><li><strong>六年回旋镖改写股东版图</strong>：为赶在刑事一审前还清 <strong>55.3 亿日元（=6912.5 万美元=4.70 亿人民币）</strong> 起诉借款，井川家族于 2012 年 6 月将核心股权卖给 2006 年曾救过的<strong>北越纪州制纸</strong>；北越借势吃下约 <strong>20%～21%</strong> 股份跃居第一大股东并纳入权益法关联公司，埋下了长达三年的冷战伏笔。</li></ol>
 <p>手握日常经营权的佐光管理层，究竟怎么绕过拥有两成表决权的第一大股东北越，在 2015 年 9 月打出一记石破天惊的 <strong>300 亿日元可转债</strong> 精准稀释突袭？暴怒的北越一纸诉状向 13 名大王董事索赔 <strong>88 亿日元</strong>，为什么历经东京地裁、高裁直到最高裁，大王管理层竟然大获全胜？</p>
 <p>下一集，我们打开日本现代商法史上最硬核的经典判例——“大王 CB 诉讼”，看懂现代公司法是怎么用冰冷的金融工程，把创业家族和第一大股东彻底清出牌桌的。</p>
-        </div>
-
-        <div class="ep-finish-card">
-          <div class="ep-finish-left">
-            <strong id="epFinishTitle">读完本集了吗？</strong>
-            <span id="epFinishSub">滚动至文末会自动打勾，也可以随时手动切换阅读状态。</span>
           </div>
-          <div class="ep-finish-right">
-            <button type="button" class="sb-btn primary" data-toggle-read="ep15">
+
+          
+        <section class="next-ep-card" aria-label="下一集预告">
+          <div class="next-ep-kicker">接下来读 · EP 16 / 24 · 约 12 分钟</div>
+          <h3 class="next-ep-title">十年股权暗战（下）：300 亿可转债突袭、88 亿诉讼与日本《公司法》判例</h3>
+          <p class="next-ep-excerpt">2015 年 9 月，东京资本市场收盘钟声刚落，大王制纸突然发布了一纸令整个造纸行业与法务界瞬间炸锅的董事会决议公告。</p>
+          <div class="next-ep-foot">
+            <span class="next-sb-pill">🎛️ 300 亿可转债股权稀释模拟器</span>
+            <a class="hero-cta" href="ep16.html">继续读第 16 集 →</a>
+          </div>
+          <div class="next-ep-subtle">
+            <button type="button" class="text-link-btn" data-toggle-read="ep15">
               <span class="read-chip-icon">○</span> <span class="read-chip-text">标记本集已读</span>
             </button>
-            <button type="button" class="sb-btn" data-open-bookmarks>查看我的书签</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="text-link-btn" data-quick-note>🔖 写一条本集笔记</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="text-link-btn" data-open-bookmarks>查看全部书签</button>
           </div>
-        </div>
-      </article>
+        </section>
+        </article>
+        <aside class="article-rail" aria-label="本集小节导航"><div class="rail-inner"><div class="rail-title">本集小节</div><nav class="rail-nav"><a class="rail-link" href="#sec-1" data-rail-target="sec-1">🗡️ 一、“善用美辞丽句”的继任者：特别调查报告里的尚方宝剑</a><a class="rail-link" href="#sec-2" data-rail-target="sec-2">🧹 二、铁腕“脱创业家”清洗：中兴之祖被架空，亲弟井川高博净身出局</a><a class="rail-link" href="#sec-3" data-rail-target="sec-3">💔 三、最诛心的家族裂变：亲叔父井川俊高的倒戈</a><a class="rail-link" href="#sec-4" data-rail-target="sec-4">🦈 四、惊天回旋镖：2006 年救过的北越纪州，2012 年吃下 21% 股权成老大</a><a class="rail-link" href="#sec-5" data-rail-target="sec-5">⚔️ 五、双头鹰的三年冷战：2012–2015 大王制纸的诡异僵局</a><a class="rail-link" href="#sec-6" data-rail-target="sec-6">📌 本集复盘与下集预告</a></nav></div></aside>
+      </div>
     
       <footer class="site-footer">
         <div class="footer-nav"><a class="footer-btn" href="ep14.html">← 上一集：EP 14</a><a class="footer-btn subtle" href="dashboard.html">🕸️ 全案作战室</a><a class="footer-btn primary" href="ep16.html">下一集：EP 16 →</a></div>
         <div class="footer-meta">
-          <span>非虚构长文精读 · 井川意高《熔ける》双册深度档案（1 美元 = 80 日元 = 6.8 人民币）</span>
+          <span>非虚构长文精读 · 井川意高《熔ける》双册深度档案（基准：1 美元 = 80 日元 = 6.8 人民币）</span>
           <a class="gh-link" href="https://github.com/goupenguin/deepread-studio" target="_blank" rel="noopener noreferrer" aria-label="开源仓库" title="GitHub">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1-.02-1.96-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.07.79 2.16 0 1.56-.01 2.82-.01 3.2 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
           </a>
         </div>
       </footer>
     </main>
+  </div>
+  
+  <nav class="mobile-bottom-bar" id="mobileBottomBar" aria-label="阅读快捷工具栏">
+    <button type="button" class="mb-btn" id="mobileBottomMenu" aria-label="目录">☰ 目录</button>
+    <button type="button" class="mb-btn" data-open-aa aria-label="排版与护眼">Aa</button>
+    <button type="button" class="mb-btn" data-cycle-currency aria-label="切换主显示币种"><span data-cur-label>JPY</span></button>
+    <button type="button" class="mb-btn" data-open-bookmarks aria-label="书签">🔖 <span data-bm-count>0</span></button>
+    <a class="mb-btn" href="ep14.html" aria-label="上一集">‹ 上集</a>
+    <a class="mb-btn primary" href="ep16.html" aria-label="下一集">下集 ›</a>
+  </nav>
+
+  <!-- Aa Reading Comfort Panel (4 Eye-Care Themes, Font, Size, Line-Height, Currency) -->
+  <div class="aa-backdrop" id="aaBackdrop" aria-hidden="true"></div>
+  <div class="aa-panel" id="aaPanel" role="dialog" aria-modal="true" aria-hidden="true" aria-label="阅读排版与护眼设置">
+    <div class="aa-head">
+      <strong>Aa 阅读舒适度设置</strong>
+      <button type="button" class="modal-close" id="aaClose" aria-label="关闭设置">✕</button>
+    </div>
+    <div class="aa-group">
+      <span class="aa-label">护眼纸色</span>
+      <div class="aa-theme-grid">
+        <button type="button" class="aa-theme-chip" data-set-theme="light"><span class="swatch sw-light"></span>纯白纸墨</button>
+        <button type="button" class="aa-theme-chip" data-set-theme="sepia"><span class="swatch sw-sepia"></span>暖羊皮纸</button>
+        <button type="button" class="aa-theme-chip" data-set-theme="dark"><span class="swatch sw-dark"></span>暗房暖灰</button>
+        <button type="button" class="aa-theme-chip" data-set-theme="oled"><span class="swatch sw-oled"></span>深夜纯黑</button>
+      </div>
+    </div>
+    <div class="aa-group">
+      <span class="aa-label">排版字体</span>
+      <div class="aa-seg-row three">
+        <button type="button" class="aa-seg" data-set-font="editorial">杂志混排</button>
+        <button type="button" class="aa-seg" data-set-font="serif">精装宋体</button>
+        <button type="button" class="aa-seg" data-set-font="sans">极简黑体</button>
+      </div>
+    </div>
+    <div class="aa-group">
+      <span class="aa-label">字号大小</span>
+      <div class="aa-seg-row four">
+        <button type="button" class="aa-seg" data-set-size="15">小</button>
+        <button type="button" class="aa-seg" data-set-size="17">标准</button>
+        <button type="button" class="aa-seg" data-set-size="19">大号</button>
+        <button type="button" class="aa-seg" data-set-size="21">特大</button>
+      </div>
+    </div>
+    <div class="aa-group">
+      <span class="aa-label">行距松紧</span>
+      <div class="aa-seg-row three">
+        <button type="button" class="aa-seg" data-set-lh="1.72">紧凑</button>
+        <button type="button" class="aa-seg" data-set-lh="1.88">舒适</button>
+        <button type="button" class="aa-seg" data-set-lh="2.05">宽松</button>
+      </div>
+    </div>
+    <div class="aa-group">
+      <span class="aa-label">金额主显示币种（一键换算全文）</span>
+      <div class="aa-seg-row three">
+        <button type="button" class="aa-seg" data-set-currency="JPY">🇯🇵 日元优先</button>
+        <button type="button" class="aa-seg" data-set-currency="USD">🇺🇸 美元优先</button>
+        <button type="button" class="aa-seg" data-set-currency="CNY">🇨🇳 人民币优先</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inline Character / Entity Popover -->
+  <div class="entity-popover" id="entityPopover" role="dialog" aria-hidden="true">
+    <div class="epop-head">
+      <div>
+        <strong id="epopName"></strong>
+        <span id="epopRole"></span>
+      </div>
+      <button type="button" class="epop-close" id="epopClose" aria-label="关闭档案卡">✕</button>
+    </div>
+    <p class="epop-bio" id="epopBio"></p>
+    <div class="epop-foot" id="epopLinks"></div>
+  </div>
+
+  <!-- Seamless Resume Toast -->
+  <div class="resume-toast" id="resumeToast" role="status" aria-live="polite">
+    <span id="resumeToastMsg">已回到上次阅读位置</span>
+    <button type="button" class="resume-toast-btn" id="resumeToastTop">回顶部</button>
   </div>
 
   <!-- Image Lightbox -->
@@ -192,7 +320,7 @@
     <div class="drawer-head">
       <div>
         <h3>🔖 我的书签与摘录笔记</h3>
-        <p id="bookmarksSub">选中正文任意段落即可一键摘录，本地持久保存</p>
+        <p id="bookmarksSub">划选正文任意段落可摘录笔记或生成金句图卡</p>
       </div>
       <button type="button" class="modal-close" id="bookmarksClose" aria-label="关闭书签栏">✕</button>
     </div>
@@ -204,8 +332,12 @@
     <div class="drawer-body" id="bookmarksList"></div>
   </aside>
 
-  <!-- Floating Text Selection Clipper -->
-  <button type="button" class="selection-pop" id="selectionPop" aria-hidden="true">＋ 摘录到笔记本</button>
+  <!-- Floating Text Selection Action Pill (Note + Share Card) -->
+  <div class="selection-pop" id="selectionPop" aria-hidden="true">
+    <button type="button" class="sel-pop-btn" id="selPopNote">＋ 摘录笔记</button>
+    <span class="sel-pop-sep" aria-hidden="true"></span>
+    <button type="button" class="sel-pop-btn accent" id="selPopCard">🖼️ 生成金句卡</button>
+  </div>
 
   <!-- Quick Note Modal -->
   <div class="modal-backdrop" id="noteModal" role="dialog" aria-modal="true" aria-hidden="true">
@@ -223,6 +355,29 @@
       <div class="note-foot">
         <button type="button" class="sb-btn" id="noteCancel">取消</button>
         <button type="button" class="sb-btn primary" id="noteSave">保存到我的书签</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Magazine Quote Share Card Generator Modal -->
+  <div class="modal-backdrop" id="quoteCardModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="qcard-dialog">
+      <div class="note-head">
+        <h3>🖼️ 生成杂志金句分享卡</h3>
+        <button type="button" class="modal-close" id="qcardClose" aria-label="关闭">✕</button>
+      </div>
+      <div class="qcard-body">
+        <div class="qcard-controls">
+          <button type="button" class="sb-btn active" data-qcard-style="dark">暗金深夜版</button>
+          <button type="button" class="sb-btn" data-qcard-style="paper">纸墨杂志版</button>
+        </div>
+        <div class="qcard-preview-wrap">
+          <canvas id="qcardCanvas" width="1080" height="1350"></canvas>
+        </div>
+      </div>
+      <div class="note-foot">
+        <button type="button" class="sb-btn" id="qcardCopyText">复制纯文字</button>
+        <button type="button" class="sb-btn primary" id="qcardDownload">下载高清 PNG 分享卡</button>
       </div>
     </div>
   </div>

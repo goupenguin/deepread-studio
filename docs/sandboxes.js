@@ -6,6 +6,7 @@
   var FX_CNY_PER_JPY = 6.8 / 80;
   var STORAGE_READ = "mag-read-eps-v1";
   var STORAGE_BM = "mag-bookmarks-v1";
+  var STORAGE_LAST = "mag-last-read-v2";
 
   function fmt(n, digits) {
     var d = digits === undefined ? 2 : digits;
@@ -60,12 +61,13 @@
   }
 
   function themeColors() {
-    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    var t = document.documentElement.getAttribute("data-theme") || "light";
+    var isDark = t === "dark" || t === "oled";
     return {
       grid: isDark ? "rgba(255,255,255,0.10)" : "rgba(31,28,24,0.10)",
       zero: isDark ? "rgba(255,255,255,0.30)" : "rgba(31,28,24,0.32)",
-      text: isDark ? "#b8becb" : "#5e574e",
-      accent: isDark ? "#e06c58" : "#b33a2b",
+      text: isDark ? "#b8becb" : (t === "sepia" ? "#6d5f4d" : "#5e574e"),
+      accent: isDark ? "#e06c58" : (t === "sepia" ? "#9f2f22" : "#b33a2b"),
       amber: isDark ? "#f59e0b" : "#b45309",
       emerald: isDark ? "#34d399" : "#15803d",
       blue: isDark ? "#60a5fa" : "#1d4ed8",
@@ -94,50 +96,110 @@
   });
 
   /* =========================================================
-   * GLOBAL SHELL: Theme, Sidebar, Scroll Progress, Lightbox
+   * GLOBAL SHELL: Collapsible Sidebar, Mobile Auto-Hide Bars,
+   * Right Section Rail Scrollspy, Scroll Progress, Lightbox
    * ========================================================= */
   function initShell() {
     var root = document.documentElement;
     var bar = document.getElementById("progressBar");
+    var pctEl = document.getElementById("desktopPct");
     var sidebar = document.getElementById("sidebar");
     var backdrop = document.getElementById("sidebarBackdrop");
+    var deskToggle = document.getElementById("desktopSidebarToggle");
+    var deskLbl = document.getElementById("desktopSidebarLabel");
 
-    function syncThemeLabels() {
-      var isDark = root.getAttribute("data-theme") === "dark";
-      document.querySelectorAll(".theme-text").forEach(function (el) {
-        el.textContent = isDark ? "切换纸墨浅色" : "切换暗房模式";
+    function syncDesktopSidebarLabel() {
+      var collapsed = root.classList.contains("sidebar-collapsed");
+      if (deskLbl) deskLbl.textContent = collapsed ? "展开目录" : "收起目录";
+    }
+    if (deskToggle) {
+      deskToggle.addEventListener("click", function () {
+        var nowCollapsed = root.classList.toggle("sidebar-collapsed");
+        try { localStorage.setItem("mag-sidebar-collapsed", nowCollapsed ? "1" : "0"); } catch (e) {}
+        syncDesktopSidebarLabel();
+        setTimeout(function () {
+          redrawCallbacks.forEach(function (fn) { fn(); });
+        }, 250);
       });
     }
+    syncDesktopSidebarLabel();
 
-    function toggleTheme() {
-      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try { localStorage.setItem("mag-theme", next); } catch (e) {}
-      syncThemeLabels();
-      window.dispatchEvent(new CustomEvent("mag-theme-change", { detail: { theme: next } }));
+    function openMobileSidebar() {
+      if (sidebar) sidebar.classList.add("open");
+      if (backdrop) backdrop.classList.add("open");
     }
-
-    document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
-      btn.addEventListener("click", toggleTheme);
-    });
-    syncThemeLabels();
-
     function closeSidebar() {
       if (sidebar) sidebar.classList.remove("open");
       if (backdrop) backdrop.classList.remove("open");
     }
     var menuBtn = document.getElementById("menuToggle");
+    var mbMenuBtn = document.getElementById("mobileBottomMenu");
     var closeBtn = document.getElementById("sidebarClose");
-    if (menuBtn) menuBtn.addEventListener("click", function () {
-      if (sidebar) sidebar.classList.add("open");
-      if (backdrop) backdrop.classList.add("open");
-    });
+    if (menuBtn) menuBtn.addEventListener("click", openMobileSidebar);
+    if (mbMenuBtn) mbMenuBtn.addEventListener("click", openMobileSidebar);
     if (closeBtn) closeBtn.addEventListener("click", closeSidebar);
     if (backdrop) backdrop.addEventListener("click", closeSidebar);
     if (sidebar) {
       sidebar.querySelectorAll("a").forEach(function (a) {
         a.addEventListener("click", closeSidebar);
       });
+    }
+
+    // Mobile auto-hide top & bottom bars when reading downward
+    var mobileBar = document.getElementById("mobileBar");
+    var mobileBottom = document.getElementById("mobileBottomBar");
+    var lastY = window.scrollY || 0;
+    var navHidden = false;
+    function setMobileBarsHidden(hide) {
+      navHidden = hide;
+      if (mobileBar) mobileBar.classList.toggle("nav-hidden", hide);
+      if (mobileBottom) mobileBottom.classList.toggle("nav-hidden", hide);
+    }
+    window.addEventListener("scroll", function () {
+      if (window.innerWidth > 1024) return;
+      var y = window.scrollY || 0;
+      var delta = y - lastY;
+      if (y < 64) {
+        if (navHidden) setMobileBarsHidden(false);
+      } else if (delta > 14 && !navHidden) {
+        setMobileBarsHidden(true);
+      } else if (delta < -14 && navHidden) {
+        setMobileBarsHidden(false);
+      }
+      lastY = y;
+    }, { passive: true });
+
+    // Tap article body on mobile to toggle reading bars like Kindle/WeRead
+    var articleBody = document.getElementById("articleBody");
+    if (articleBody) {
+      articleBody.addEventListener("click", function (e) {
+        if (window.innerWidth > 1024) return;
+        if (e.target.closest("a, button, input, select, .entity-ref, .sandbox-card, figure")) return;
+        var sel = window.getSelection ? window.getSelection().toString() : "";
+        if (sel && sel.trim().length > 0) return;
+        setMobileBarsHidden(!navHidden);
+      });
+    }
+
+    // Ambient Right Section Rail Scrollspy
+    var railLinks = Array.prototype.slice.call(document.querySelectorAll(".rail-link[data-rail-target]"));
+    if (railLinks.length) {
+      var headings = railLinks.map(function (a) {
+        return document.getElementById(a.getAttribute("data-rail-target"));
+      }).filter(Boolean);
+
+      function updateRail() {
+        var curId = headings[0] ? headings[0].id : "";
+        var y = (window.scrollY || 0) + 120;
+        for (var i = 0; i < headings.length; i++) {
+          if (headings[i].offsetTop <= y) curId = headings[i].id;
+        }
+        railLinks.forEach(function (a) {
+          a.classList.toggle("active", a.getAttribute("data-rail-target") === curId);
+        });
+      }
+      window.addEventListener("scroll", updateRail, { passive: true });
+      updateRail();
     }
 
     // Lightbox
@@ -177,6 +239,9 @@
       var maxScroll = doc.scrollHeight - doc.clientHeight;
       var pct = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100)) : 0;
       if (bar) bar.style.width = pct.toFixed(2) + "%";
+      if (pctEl && document.body.getAttribute("data-page") === "episode") {
+        pctEl.textContent = Math.round(pct) + "%";
+      }
       return pct;
     }
     window.addEventListener("scroll", updateProgress, { passive: true });
@@ -188,6 +253,414 @@
         closeLightbox();
         closeSidebar();
       }
+    });
+  }
+
+  /* =========================================================
+   * Aa READING COMFORT PANEL (Theme, Font, Size, Line-Height, Currency)
+   * ========================================================= */
+  var onCurrencyUpdated = null;
+
+  function initAaPanel() {
+    var root = document.documentElement;
+    var panel = document.getElementById("aaPanel");
+    var backdrop = document.getElementById("aaBackdrop");
+    var closeBtn = document.getElementById("aaClose");
+    var CUR_ORDER = ["JPY", "USD", "CNY"];
+
+    function syncActiveStates() {
+      var curTheme = root.getAttribute("data-theme") || "light";
+      var curFont = root.getAttribute("data-font") || "editorial";
+      var curSize = root.getAttribute("data-size") || "17";
+      var curLh = root.getAttribute("data-lh") || "1.88";
+      var curCurrency = root.getAttribute("data-currency") || "JPY";
+
+      document.querySelectorAll("[data-set-theme]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-theme") === curTheme);
+      });
+      document.querySelectorAll("[data-set-font]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-font") === curFont);
+      });
+      document.querySelectorAll("[data-set-size]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-size") === curSize);
+      });
+      document.querySelectorAll("[data-set-lh]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-lh") === curLh);
+      });
+      document.querySelectorAll("[data-set-currency]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-currency") === curCurrency);
+      });
+      document.querySelectorAll("[data-cur-label]").forEach(function (el) {
+        el.textContent = curCurrency;
+      });
+    }
+
+    function setCurrency(nextCur) {
+      root.setAttribute("data-currency", nextCur);
+      try { localStorage.setItem("mag-currency", nextCur); } catch (e) {}
+      syncActiveStates();
+      if (onCurrencyUpdated) onCurrencyUpdated(nextCur);
+    }
+
+    function openAa() {
+      syncActiveStates();
+      if (panel) { panel.classList.add("open"); panel.setAttribute("aria-hidden", "false"); }
+      if (backdrop) { backdrop.classList.add("open"); backdrop.setAttribute("aria-hidden", "false"); }
+    }
+    function closeAa() {
+      if (panel) { panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true"); }
+      if (backdrop) { backdrop.classList.remove("open"); backdrop.setAttribute("aria-hidden", "true"); }
+    }
+
+    document.querySelectorAll("[data-open-aa]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (panel && panel.classList.contains("open")) closeAa(); else openAa();
+      });
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closeAa);
+    if (backdrop) backdrop.addEventListener("click", closeAa);
+
+    document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-set-theme");
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("mag-theme", next); } catch (e) {}
+        syncActiveStates();
+        window.dispatchEvent(new CustomEvent("mag-theme-change", { detail: { theme: next } }));
+      });
+    });
+
+    document.querySelectorAll("[data-set-font]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-set-font");
+        root.setAttribute("data-font", next);
+        try { localStorage.setItem("mag-font", next); } catch (e) {}
+        syncActiveStates();
+      });
+    });
+
+    document.querySelectorAll("[data-set-size]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-set-size");
+        root.setAttribute("data-size", next);
+        try { localStorage.setItem("mag-size", next); } catch (e) {}
+        syncActiveStates();
+      });
+    });
+
+    document.querySelectorAll("[data-set-lh]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-set-lh");
+        root.setAttribute("data-lh", next);
+        try { localStorage.setItem("mag-lh", next); } catch (e) {}
+        syncActiveStates();
+      });
+    });
+
+    document.querySelectorAll("[data-set-currency]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setCurrency(btn.getAttribute("data-set-currency"));
+      });
+    });
+
+    document.querySelectorAll("[data-cycle-currency]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cur = root.getAttribute("data-currency") || "JPY";
+        var idx = CUR_ORDER.indexOf(cur);
+        setCurrency(CUR_ORDER[(idx + 1) % CUR_ORDER.length]);
+      });
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeAa();
+    });
+
+    syncActiveStates();
+  }
+
+  /* =========================================================
+   * TRI-CURRENCY VISUAL DE-NOISING & ONE-CLICK SWITCHER (JPY/USD/CNY)
+   * ========================================================= */
+  function initTriCurrencySwitcher() {
+    var body = document.getElementById("articleBody");
+    if (!body) return;
+
+    // Matches e.g. "106.8 亿日元（=1.335 亿美元=9.08 亿人民币）" or "约 780 万日元，=9.75 万美元=66.3 万人民币"
+    var TRI_RE = /((?:约\s*)?[\d.,]+(?:\s*[万亿])?\s*日元)\s*[（(]\s*=\s*([^=）)]+?美元)\s*=\s*([^）)]+?人民币)\s*[）)]/g;
+
+    var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    var node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || node.nodeValue.indexOf("美元") === -1) continue;
+      var p = node.parentNode;
+      if (!p || p.closest("code, pre, script, style, .sandbox-card, .tri-amt")) continue;
+      nodes.push(node);
+    }
+
+    var amtSpans = [];
+    nodes.forEach(function (textNode) {
+      var val = textNode.nodeValue;
+      TRI_RE.lastIndex = 0;
+      if (!TRI_RE.test(val)) return;
+      TRI_RE.lastIndex = 0;
+      var frag = document.createDocumentFragment();
+      var lastIdx = 0;
+      var m;
+      while ((m = TRI_RE.exec(val)) !== null) {
+        if (m.index > lastIdx) {
+          frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "tri-amt";
+        span.setAttribute("data-jpy", m[1].trim());
+        span.setAttribute("data-usd", m[2].trim());
+        span.setAttribute("data-cny", m[3].trim());
+        var mainEl = document.createElement("span");
+        mainEl.className = "amt-main";
+        var subEl = document.createElement("span");
+        subEl.className = "amt-sub";
+        span.appendChild(mainEl);
+        span.appendChild(subEl);
+        frag.appendChild(span);
+        amtSpans.push(span);
+        lastIdx = m.index + m[0].length;
+      }
+      if (lastIdx < val.length) {
+        frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+      }
+      textNode.parentNode.replaceChild(frag, textNode);
+    });
+
+    function applyCurrency(mode) {
+      amtSpans.forEach(function (span) {
+        var jpy = span.getAttribute("data-jpy");
+        var usd = span.getAttribute("data-usd");
+        var cny = span.getAttribute("data-cny");
+        var mainEl = span.querySelector(".amt-main");
+        var subEl = span.querySelector(".amt-sub");
+        if (!mainEl || !subEl) return;
+        if (mode === "USD") {
+          mainEl.textContent = usd;
+          subEl.textContent = "（" + jpy + " · " + cny + "）";
+        } else if (mode === "CNY") {
+          mainEl.textContent = cny;
+          subEl.textContent = "（" + usd + " · " + jpy + "）";
+        } else {
+          mainEl.textContent = jpy;
+          subEl.textContent = "（" + usd + " · " + cny + "）";
+        }
+      });
+    }
+
+    onCurrencyUpdated = applyCurrency;
+    applyCurrency(document.documentElement.getAttribute("data-currency") || "JPY");
+  }
+
+  /* =========================================================
+   * INLINE CHARACTER & ENTITY MINI-DOSSIER POPOVERS
+   * ========================================================= */
+  var ENTITY_PROFILES = [
+    {
+      names: ["井川髙雄", "井川高雄"],
+      title: "井川髙雄（通用写作井川高雄）",
+      role: "大王制纸二代掌门 · 井川意高之父",
+      bio: "铁腕家长与造纸实业家。2011 年 3 月最早察觉儿子借出 20 亿日元；2019 年 9 月离世，三回忌后书房现绝笔字条，痛斥继任管理层夺走家族基业。",
+      links: [{ label: "EP 03 爱媛家风", href: "ep03.html" }, { label: "EP 17 老父绝笔", href: "ep17.html" }]
+    },
+    {
+      names: ["井川俊高"],
+      title: "井川俊高",
+      role: "老父井川高雄亲弟 · 意高亲叔父",
+      bio: "大王制纸家族内部倒戈的关键人物。事发后与职业经理人佐光正义结盟，成为家族失去控股权的内部裂口。",
+      links: [{ label: "EP 15 股权暗战", href: "ep15.html" }, { label: "全案作战室", href: "dashboard.html" }]
+    },
+    {
+      names: ["佐光正义"],
+      title: "佐光正义",
+      role: "继任大王制纸社长 · 职业经理人派核心",
+      bio: "井川意高离任后掌舵公司。2015 年 9 月主导突袭发行 300 亿日元可转债，一举稀释对手持股，彻底改写大王制纸权力版图。",
+      links: [{ label: "EP 15–16 政变暗战", href: "ep16.html" }, { label: "全案作战室", href: "dashboard.html" }]
+    },
+    {
+      names: ["北越纪州", "北越制纸"],
+      title: "北越纪州制纸（现北越集团）",
+      role: "同业劲敌 · 21% 持股大股东",
+      bio: "2012 年联合井川家族吃进大王制纸逾 20% 股份并跻身权益法适用公司；2015 年遭 300 亿可转债突袭后，起诉大王 13 名董事索赔 88 亿日元，2018 年一审败诉。",
+      links: [{ label: "EP 15 上篇", href: "ep15.html" }, { label: "EP 16 可转债战", href: "ep16.html" }]
+    },
+    {
+      names: ["叠码仔 K 氏", "K 氏"],
+      title: "叠码仔 K 氏（澳门贵宾厅中介）",
+      role: "澳门银河顶层套房操盘人",
+      bio: "以 800 万港币预存门槛、1% 洗码返点与无息复写纸借条为井川提供超高额度赊账，甚至无视他填写的空银行账户，打造零痛感信用陷阱。",
+      links: [{ label: "EP 02 叠码江湖", href: "ep02.html" }]
+    },
+    {
+      names: ["堀江贵文"],
+      title: "堀江贵文（Livedoor 前社长）",
+      role: "昔日狱友兼商业红人 · 2025 公开决裂",
+      bio: "井川入狱时第一时间寄去东京拘置所厚坐垫；出狱后合写《东大から刑务所へ》并一起打剃光头麻将。2025 年 10 月因线上言论冲突与井川公开断交。",
+      links: [{ label: "EP 12 出狱夜", href: "ep12.html" }, { label: "EP 22 公开决裂", href: "ep22.html" }]
+    },
+    {
+      names: ["佐野真一"],
+      title: "佐野真一",
+      role: "日本著名非虚构作家",
+      bio: "在丑闻爆发后抢先出版追踪报道书，却被井川意高在《熔ける》中逐条抓出“水蒸气烟囱”“写错父亲正字”“智利谣言”等多处硬伤。",
+      links: [{ label: "EP 10 打假实录", href: "ep10.html" }]
+    },
+    {
+      names: ["水原一平"],
+      title: "水原一平",
+      role: "大谷翔平前贴身翻译 · 跨案对照①",
+      bio: "非法体育博彩累计下注约 19,000 次、净亏约 4,070 万美元，盗转近 1,700 万美元。2025 年 2 月被判 57 个月联邦实刑，与井川形成跨越十三年的镜像。",
+      links: [{ label: "EP 19 跨案对照", href: "ep19.html" }, { label: "EP 20 四大案", href: "ep20.html" }]
+    },
+    {
+      names: ["尼克·里森", "巴林银行"],
+      title: "尼克·里森 × 巴林银行",
+      role: "1995 年金融爆仓经典样本",
+      bio: "借 88888 错误账户隐藏亏损、不断加仓翻本，1995 年阪神大地震后亏空 8.27 亿英镑（约 13 亿美元），击垮 233 年老牌投行。",
+      links: [{ label: "EP 20 华尔街对照", href: "ep20.html" }]
+    },
+    {
+      names: ["比尔·黄", "Archegos"],
+      title: "比尔·黄 × Archegos",
+      role: "2021 年百亿美元家族基金爆仓案",
+      bio: "通过总收益互换（TRS）暗堆约 1,600 亿美元超高杠杆头寸，连胜时不停加仓，2021 年爆仓导致多家华尔街投行坏账超 90–100 亿美元，2024 年被判 18 年重刑。",
+      links: [{ label: "EP 20 华尔街对照", href: "ep20.html" }]
+    },
+    {
+      names: ["德勤"],
+      title: "德勤审计法人（Deloitte Tohmatsu）",
+      role: "大王制纸外部法定审计机构",
+      bio: "2010–2011 年间三次对涉案财报与季报出具放行意见，未能穿透 7 家子公司的短期借贷资金流向，后成为日本公司治理改革的经典反面教材。",
+      links: [{ label: "EP 08 审计失守", href: "ep08.html" }]
+    },
+    {
+      names: ["大椿裕子"],
+      title: "大椿裕子",
+      role: "日本社民党参议员 · 2025 名誉侵权案原告",
+      bio: "因井川意高在 X 平台的过激言论提起民事诉讼；2025 年 6 月法院判井川败诉并赔偿 55 万日元，成为流量时代“炎上失控”的标志节点。",
+      links: [{ label: "EP 22 炎上代价", href: "ep22.html" }]
+    }
+  ];
+
+  function initInlineEntities() {
+    var body = document.getElementById("articleBody");
+    var pop = document.getElementById("entityPopover");
+    if (!body || !pop) return;
+
+    var nameMap = {};
+    var allNames = [];
+    ENTITY_PROFILES.forEach(function (prof, idx) {
+      prof.names.forEach(function (n) {
+        nameMap[n] = idx;
+        allNames.push(n);
+      });
+    });
+    allNames.sort(function (a, b) { return b.length - a.length; });
+    var pat = new RegExp("(" + allNames.map(function (s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }).join("|") + ")", "g");
+
+    var seenCounts = {};
+    var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    var node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || node.nodeValue.trim().length < 2) continue;
+      var p = node.parentNode;
+      if (!p || p.closest("h1, h2, h3, h4, a, button, code, pre, figcaption, .sandbox-card, .tri-amt, .entity-ref")) continue;
+      nodes.push(node);
+    }
+
+    nodes.forEach(function (textNode) {
+      var val = textNode.nodeValue;
+      pat.lastIndex = 0;
+      if (!pat.test(val)) return;
+      pat.lastIndex = 0;
+      var frag = document.createDocumentFragment();
+      var lastIdx = 0;
+      var matchedAny = false;
+      var m;
+      while ((m = pat.exec(val)) !== null) {
+        var term = m[1];
+        var pidx = nameMap[term];
+        var count = seenCounts[pidx] || 0;
+        if (count >= 2) continue; // Keep reading clean: annotate first 2 mentions per episode
+        seenCounts[pidx] = count + 1;
+        matchedAny = true;
+        if (m.index > lastIdx) {
+          frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+        }
+        var sp = document.createElement("span");
+        sp.className = "entity-ref";
+        sp.setAttribute("tabindex", "0");
+        sp.setAttribute("role", "button");
+        sp.setAttribute("data-entity-idx", String(pidx));
+        sp.textContent = term;
+        frag.appendChild(sp);
+        lastIdx = m.index + term.length;
+      }
+      if (!matchedAny) return;
+      if (lastIdx < val.length) {
+        frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+      }
+      textNode.parentNode.replaceChild(frag, textNode);
+    });
+
+    var nameEl = document.getElementById("epopName");
+    var roleEl = document.getElementById("epopRole");
+    var bioEl = document.getElementById("epopBio");
+    var linksEl = document.getElementById("epopLinks");
+    var closeBtn = document.getElementById("epopClose");
+
+    function closePop() {
+      pop.classList.remove("open");
+      pop.setAttribute("aria-hidden", "true");
+    }
+
+    function openPop(target) {
+      var idx = Number(target.getAttribute("data-entity-idx"));
+      var prof = ENTITY_PROFILES[idx];
+      if (!prof) return;
+      nameEl.textContent = prof.title;
+      roleEl.textContent = prof.role;
+      bioEl.textContent = prof.bio;
+      linksEl.innerHTML = prof.links.map(function (lk) {
+        return '<a class="epop-link" href="' + escHtml(lk.href) + '">' + escHtml(lk.label) + " →</a>";
+      }).join("");
+
+      pop.classList.add("open");
+      pop.setAttribute("aria-hidden", "false");
+      var rect = target.getBoundingClientRect();
+      var pw = Math.min(330, window.innerWidth - 24);
+      var ph = pop.offsetHeight || 190;
+      var left = Math.min(window.innerWidth - pw - 12, Math.max(12, rect.left + rect.width / 2 - pw / 2));
+      var top = rect.bottom + 10;
+      if (top + ph > window.innerHeight - 16) {
+        top = Math.max(12, rect.top - ph - 10);
+      }
+      pop.style.left = left + "px";
+      pop.style.top = top + "px";
+    }
+
+    body.addEventListener("click", function (e) {
+      var ref = e.target.closest(".entity-ref");
+      if (ref) {
+        e.stopPropagation();
+        openPop(ref);
+      }
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closePop);
+    document.addEventListener("click", function (e) {
+      if (!pop.contains(e.target) && !e.target.closest(".entity-ref")) closePop();
+    });
+    window.addEventListener("scroll", closePop, { passive: true });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closePop();
     });
   }
 
@@ -275,11 +748,92 @@
       });
     });
 
-    // Auto-mark episode as read after scrolling near the end
+    // Auto-mark episode as read & save paragraph-level seamless resume position
+    var pageKind = body.getAttribute("data-page") || "";
+
+    function loadLastRead() {
+      try {
+        var raw = localStorage.getItem(STORAGE_LAST);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    if (pageKind === "index") {
+      var last = loadLastRead();
+      var heroCta = document.getElementById("heroPrimaryCta");
+      var heroBox = document.getElementById("heroProgressBox");
+      var heroHint = document.getElementById("heroResumeHint");
+      var readCount = loadReadSet().length;
+      if (heroBox && (readCount > 0 || (last && last.epUrl))) {
+        heroBox.classList.remove("is-hidden");
+      }
+      if (last && last.epUrl && heroCta) {
+        var shortNum = (last.epKey || "").toUpperCase().replace("EP", "第 ") + " 集";
+        var pctBadge = last.pct && last.pct > 5 && last.pct < 95 ? " · 读至 " + last.pct + "%" : "";
+        heroCta.href = last.epUrl + "?resume=1";
+        heroCta.textContent = "继续阅读：" + shortNum + pctBadge + " →";
+        if (heroHint) heroHint.textContent = "🔖 上次读到：" + (last.epLabel || shortNum);
+      }
+    }
+
     if (currentEp) {
+      var epLabel = body.getAttribute("data-ep-label") || currentEp;
+      var epUrl = body.getAttribute("data-ep-url") || (currentEp + ".html");
       var autoMarked = false;
       var dwellTimer = null;
+      var savePosTimer = null;
+
+      function saveScrollPos() {
+        var doc = document.documentElement;
+        var scrollTop = doc.scrollTop || document.body.scrollTop;
+        var maxScroll = doc.scrollHeight - doc.clientHeight;
+        if (maxScroll <= 120) return;
+        var pct = Math.min(100, Math.max(0, Math.round((scrollTop / maxScroll) * 100)));
+        var payload = {
+          epKey: currentEp,
+          epUrl: epUrl,
+          epLabel: epLabel,
+          pct: pct,
+          scrollTop: Math.round(scrollTop),
+          updatedAt: Date.now()
+        };
+        try {
+          localStorage.setItem(STORAGE_LAST, JSON.stringify(payload));
+          localStorage.setItem("mag-pos-" + currentEp, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      // Restore exact scroll position when returning to an in-progress episode
+      if (!window.location.hash) {
+        try {
+          var savedRaw = localStorage.getItem("mag-pos-" + currentEp);
+          var savedPos = savedRaw ? JSON.parse(savedRaw) : null;
+          if (savedPos && savedPos.pct >= 6 && savedPos.pct <= 92 && savedPos.scrollTop > 220) {
+            setTimeout(function () {
+              window.scrollTo({ top: savedPos.scrollTop, behavior: "auto" });
+              var toast = document.getElementById("resumeToast");
+              var msg = document.getElementById("resumeToastMsg");
+              var topBtn = document.getElementById("resumeToastTop");
+              if (toast && msg) {
+                msg.textContent = "已回到上次阅读位置（" + savedPos.pct + "%）";
+                toast.classList.add("show");
+                if (topBtn) {
+                  topBtn.onclick = function () {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    toast.classList.remove("show");
+                  };
+                }
+                setTimeout(function () { toast.classList.remove("show"); }, 4200);
+              }
+            }, 120);
+          }
+        } catch (e) {}
+      }
+
       window.addEventListener("scroll", function () {
+        clearTimeout(savePosTimer);
+        savePosTimer = setTimeout(saveScrollPos, 320);
+
         if (autoMarked || isRead(currentEp)) return;
         var doc = document.documentElement;
         var maxScroll = doc.scrollHeight - doc.clientHeight;
@@ -479,12 +1033,168 @@
       });
     }
 
-    // Add quick-clip button to every blockquote in article
+    // Magazine Quote Share Card Generator (Pure Canvas 2x PNG)
+    var qModal = document.getElementById("quoteCardModal");
+    var qCanvas = document.getElementById("qcardCanvas");
+    var qClose = document.getElementById("qcardClose");
+    var qDl = document.getElementById("qcardDownload");
+    var qCopy = document.getElementById("qcardCopyText");
+    var qStyle = "dark";
+    var qText = "";
+
+    function wrapCjkLines(ctx, text, maxW, maxLines) {
+      var paras = String(text || "").replace(/\r/g, "").split(/\n+/);
+      var lines = [];
+      for (var p = 0; p < paras.length; p++) {
+        var chars = Array.from(paras[p].trim());
+        var line = "";
+        for (var i = 0; i < chars.length; i++) {
+          var test = line + chars[i];
+          if (ctx.measureText(test).width > maxW && line.length > 0) {
+            lines.push(line);
+            line = chars[i];
+            if (lines.length >= maxLines) break;
+          } else {
+            line = test;
+          }
+        }
+        if (line && lines.length < maxLines) lines.push(line);
+        if (lines.length >= maxLines) break;
+      }
+      if (lines.length === maxLines) {
+        var last = lines[maxLines - 1];
+        if (last.length > 2) lines[maxLines - 1] = last.slice(0, -1) + "…";
+      }
+      return lines;
+    }
+
+    function drawQuoteCard() {
+      if (!qCanvas) return;
+      var ctx = qCanvas.getContext("2d");
+      var W = 1080;
+      var H = 1350;
+      qCanvas.width = W;
+      qCanvas.height = H;
+      var isDark = qStyle === "dark";
+
+      // Background
+      ctx.fillStyle = isDark ? "#0d1016" : "#f7f3ea";
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle atmospheric glow / paper border
+      if (isDark) {
+        var grd = ctx.createRadialGradient(W * 0.82, H * 0.14, 40, W * 0.82, H * 0.14, 560);
+        grd.addColorStop(0, "rgba(224, 108, 88, 0.18)");
+        grd.addColorStop(1, "rgba(13, 16, 22, 0)");
+        ctx.fillStyle = grd;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Editorial inner frame
+      ctx.strokeStyle = isDark ? "rgba(235, 225, 210, 0.16)" : "rgba(43, 35, 25, 0.16)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(56, 56, W - 112, H - 112);
+
+      // Top red accent bar & kicker
+      ctx.fillStyle = isDark ? "#e06c58" : "#b33a2b";
+      ctx.fillRect(108, 120, 64, 5);
+      ctx.font = '600 26px "Inter", "PingFang SC", sans-serif';
+      ctx.fillStyle = isDark ? "#d9a05b" : "#9f2f22";
+      ctx.fillText("非虚构深度精读 · 书摘卡片", 108, 174);
+
+      // Oversized quotation mark
+      ctx.font = '700 132px Georgia, serif';
+      ctx.fillStyle = isDark ? "rgba(224, 108, 88, 0.28)" : "rgba(179, 58, 43, 0.22)";
+      ctx.fillText("“", 96, 326);
+
+      // Quote body text (adaptive sizing for length)
+      var len = qText.length;
+      var fSize = len > 160 ? 36 : (len > 90 ? 42 : 48);
+      var lineH = Math.round(fSize * 1.66);
+      ctx.font = '500 ' + fSize + 'px "Noto Serif SC", "Songti SC", "PingFang SC", serif';
+      ctx.fillStyle = isDark ? "#f2ede4" : "#1f1c18";
+      var lines = wrapCjkLines(ctx, qText, W - 216, 11);
+      var startY = 382;
+      lines.forEach(function (ln, idx) {
+        ctx.fillText(ln, 108, startY + idx * lineH);
+      });
+
+      // Bottom hairline & metadata
+      ctx.strokeStyle = isDark ? "rgba(235, 225, 210, 0.18)" : "rgba(43, 35, 25, 0.18)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(108, H - 252);
+      ctx.lineTo(W - 108, H - 252);
+      ctx.stroke();
+
+      ctx.font = '700 32px "Noto Serif SC", "Songti SC", serif';
+      ctx.fillStyle = isDark ? "#f2ede4" : "#1c1917";
+      ctx.fillText("《熔ける：百亿日元是如何融化在牌桌上的》", 108, H - 194);
+
+      ctx.font = '500 24px "Inter", "PingFang SC", sans-serif';
+      ctx.fillStyle = isDark ? "#9aa2b1" : "#6b6359";
+      var epTxt = currentEpLabel.length > 34 ? currentEpLabel.slice(0, 34) + "…" : currentEpLabel;
+      ctx.fillText(epTxt, 108, H - 148);
+
+      ctx.font = '600 22px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = isDark ? "#e06c58" : "#b33a2b";
+      ctx.fillText("goupenguin.github.io/deepread-studio", 108, H - 104);
+    }
+
+    function openQuoteCard(text) {
+      if (!qModal) return;
+      qText = (text || "").trim().slice(0, 260);
+      if (!qText) return;
+      drawQuoteCard();
+      qModal.classList.add("open");
+      qModal.setAttribute("aria-hidden", "false");
+    }
+    function closeQuoteCard() {
+      if (!qModal) return;
+      qModal.classList.remove("open");
+      qModal.setAttribute("aria-hidden", "true");
+    }
+    if (qClose) qClose.addEventListener("click", closeQuoteCard);
+    if (qModal) qModal.addEventListener("click", function (e) {
+      if (e.target === qModal) closeQuoteCard();
+    });
+    document.querySelectorAll("[data-qcard-style]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        qStyle = btn.getAttribute("data-qcard-style") || "dark";
+        document.querySelectorAll("[data-qcard-style]").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        drawQuoteCard();
+      });
+    });
+    if (qDl) {
+      qDl.addEventListener("click", function () {
+        if (!qCanvas) return;
+        var a = document.createElement("a");
+        a.href = qCanvas.toDataURL("image/png");
+        a.download = "tokeru-quote-card.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+    }
+    if (qCopy) {
+      qCopy.addEventListener("click", function () {
+        var str = "“" + qText + "”\n——《熔ける：百亿日元是如何融化在牌桌上的》（" + currentEpLabel + "）\nhttps://goupenguin.github.io/deepread-studio/";
+        copyText(str, function () {
+          var old = qCopy.textContent;
+          qCopy.textContent = "✓ 已复制";
+          setTimeout(function () { qCopy.textContent = old; }, 1800);
+        });
+      });
+    }
+
+    // Add quick-clip & card buttons to every blockquote in article
     var articleBody = document.getElementById("articleBody");
     if (articleBody) {
       articleBody.querySelectorAll("blockquote").forEach(function (bq) {
         var txt = (bq.textContent || "").trim();
-        if (txt.length < 10) return;
+        if (txt.length < 14 || txt.indexOf("汇率说明") !== -1) return;
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "bq-clip-btn";
@@ -493,9 +1203,22 @@
           openNoteModal(txt);
         });
         bq.appendChild(btn);
+
+        var cbtn = document.createElement("button");
+        cbtn.type = "button";
+        cbtn.className = "bq-clip-btn";
+        cbtn.style.marginLeft = "6px";
+        cbtn.textContent = "🖼️ 生成分享卡";
+        cbtn.addEventListener("click", function () {
+          openQuoteCard(txt);
+        });
+        bq.appendChild(cbtn);
       });
 
-      // Floating text-selection clipper
+      // Floating dual-action text-selection pill (Note + Share Card)
+      var selNoteBtn = document.getElementById("selPopNote");
+      var selCardBtn = document.getElementById("selPopCard");
+
       function hideSelectionPop() {
         if (selPop) {
           selPop.classList.remove("visible");
@@ -503,10 +1226,10 @@
         }
       }
 
-      document.addEventListener("mouseup", function () {
+      function checkSelection() {
         if (!selPop) return;
         var sel = window.getSelection ? window.getSelection() : null;
-        if (!sel || sel.isCollapsed) {
+        if (!sel || sel.isCollapsed || !sel.rangeCount) {
           hideSelectionPop();
           return;
         }
@@ -517,19 +1240,32 @@
         }
         pendingQuote = txt.slice(0, 600);
         var rect = sel.getRangeAt(0).getBoundingClientRect();
-        var top = Math.max(12, rect.top - 42);
-        var left = Math.min(window.innerWidth - 150, Math.max(12, rect.left + rect.width / 2 - 64));
+        var top = Math.max(12, rect.top - 48);
+        var left = Math.min(window.innerWidth - 230, Math.max(12, rect.left + rect.width / 2 - 108));
         selPop.style.top = top + "px";
         selPop.style.left = left + "px";
         selPop.classList.add("visible");
         selPop.setAttribute("aria-hidden", "false");
+      }
+
+      document.addEventListener("mouseup", checkSelection);
+      document.addEventListener("touchend", function () {
+        setTimeout(checkSelection, 120);
       });
 
       if (selPop) {
         selPop.addEventListener("mousedown", function (e) { e.preventDefault(); });
-        selPop.addEventListener("click", function () {
+      }
+      if (selNoteBtn) {
+        selNoteBtn.addEventListener("click", function () {
           hideSelectionPop();
           if (pendingQuote) openNoteModal(pendingQuote);
+        });
+      }
+      if (selCardBtn) {
+        selCardBtn.addEventListener("click", function () {
+          hideSelectionPop();
+          if (pendingQuote) openQuoteCard(pendingQuote);
         });
       }
       window.addEventListener("scroll", hideSelectionPop, { passive: true });
@@ -574,6 +1310,7 @@
       if (e.key === "Escape") {
         closeDrawer();
         closeNoteModal();
+        closeQuoteCard();
       }
     });
 
@@ -2196,6 +2933,9 @@
 
   function boot() {
     initShell();
+    initAaPanel();
+    initTriCurrencySwitcher();
+    initInlineEntities();
     initReadingProgress();
     initBookmarks();
     initSearch();
