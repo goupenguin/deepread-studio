@@ -117,21 +117,44 @@ def render_sanctuary_bookshelf_html(
   .stage-world {{
     position: absolute;
     left: 50%;
-    top: 50%;
-    width: 100%;
-    height: 100%;
+    /* CSS follows the viewport even before a folding device fires resize. */
+    --vh-full:100vh;
+    --stage-w:min(clamp(100vw, calc(var(--vh-full) * .545), 106.8vw), calc(var(--vh-full) * 1.9));
+    --stage-h:calc(var(--stage-w) * .5625);
+    --ground:min(calc(var(--vh-full) * .825), calc(var(--vh-full) * .48 + 25.5vw), calc(var(--stage-w) * .98 + 108px));
+    --stage-top:min(calc((var(--vh-full) - var(--stage-h)) * .5), calc(var(--vh-full) - var(--stage-h) * .94 - var(--footer-gap, 0px)));
+    --title-center:max(var(--title-min, 94px), calc(var(--vh-full) * var(--title-ratio, .205)));
+    --title-y:calc(var(--title-center) - var(--stage-top));
+    top:calc(var(--stage-top) + var(--stage-h) * .5);
+    width:var(--stage-w);
+    height:var(--stage-h);
     transform: translate(-50%, -50%);
     opacity: 0;
     filter: brightness(0.75);
     transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), filter 1.1s ease-out;
     will-change: transform, opacity;
   }}
+  @supports (height:100dvh) {{
+    .stage-world {{ --vh-full:100dvh; }}
+  }}
+  @media (max-aspect-ratio:8/5) {{
+    .stage-world {{ --stage-top:calc(var(--ground) - var(--stage-h) * .85); }}
+  }}
+  @media (max-width:820px) and (orientation:portrait) {{
+    .stage-world {{ --title-min:135px; }}
+  }}
+  @media (max-aspect-ratio:7/10) {{
+    .stage-world {{ --title-ratio:.246; }}
+  }}
+  @media (max-height:520px) {{
+    .stage-world {{ --title-min:69px; --title-ratio:.23; --footer-gap:22px; }}
+  }}
   body.is-developed .stage-world {{
     opacity: 1;
     filter: none;
   }}
 
-  /* 4 Pixel-Locked Real Photographed Lighting Plates */
+  /* Scene lighting plates */
   .scene-bg {{
     position: absolute;
     inset: 0;
@@ -139,10 +162,10 @@ def render_sanctuary_bookshelf_html(
     height: 100%;
     object-fit: fill;
     opacity: 0;
-    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     pointer-events: none;
   }}
-  .scene-bg.is-shown {{ opacity:1; }}
+  .scene-bg.is-under {{ opacity:1; }}
+  .scene-bg.is-shown {{ opacity:1; z-index:1; }}
 
   /* Distant winter storm ambient sky flash layer (Tokyo Rain only, ultra-subtle!) */
   .storm-flash {{
@@ -805,15 +828,15 @@ def render_sanctuary_bookshelf_html(
   .viewport {{ background:#0d0b09; }}
   .study-toast {{ width:max-content; }}
   .brand strong, .stat-pill, .ctrl-btn, .x-link {{ white-space:nowrap; }}
-  body[data-format="tall"] .room-art {{
+  .room-art[data-plate="tall"] {{
     top:-89.0625%;
     height:266.66667%;
     bottom:auto;
   }}
-  body[data-format="tall"] .scene-bg[class*="bg-ginza"] {{ top:-2.28%; }}
-  body[data-format="tall"] .tower-beacon {{ left:63.92%; top:34.1%; }}
-  body[data-format="tall"] .storm-flash {{ height:56.2%; }}
-  body[data-format="tall"] .room-art::after {{
+  .room-art[data-plate="tall"] .scene-bg[class*="bg-ginza"] {{ top:-2.28%; }}
+  .room-art[data-plate="tall"] .tower-beacon {{ left:63.92%; top:34.1%; }}
+  .room-art[data-plate="tall"] .storm-flash {{ height:56.2%; }}
+  .room-art[data-plate="tall"]::after {{
     content:""; position:absolute; inset:-3% 0;
     background:linear-gradient(to bottom, #0d0b09 2.9%,transparent 9%,transparent 90%,#0d0b09 97%);
     z-index:8;
@@ -1127,6 +1150,10 @@ def render_sanctuary_bookshelf_html(
   let tall = false;
   let activeImage;
   let activePath = "";
+  const roomArt = document.querySelector(".room-art");
+  const unavailable = new Set();
+  // Keep the covers usable even if the backdrop takes several seconds to load.
+  const revealTimer = setTimeout(() => body.classList.add("is-developed"), 650);
 
   try {{
     const theme = localStorage.getItem("mag-theme");
@@ -1140,55 +1167,69 @@ def render_sanctuary_bookshelf_html(
   function hydrateActiveRoom() {{
     const scene = body.dataset.scene;
     const plate = document.getElementById(plates[scene][body.dataset.light]);
-    const path = plate.dataset.src.replace(".jpg", tall ? "_tall.webp" : ".jpg");
+    const portrait = tall && !unavailable.has(plate.id);
+    const path = plate.dataset.src.replace(".jpg", portrait ? "_tall.webp" : ".jpg");
     const key = ++stamp;
-    if (scene !== "tokyo" || activePath !== path) rain?.configure(null);
-    if (activeImage === plate && activePath === path && plate.getAttribute("src") === path) {{
-      if (scene === "tokyo") rain?.configure(plate, tall);
+    if (scene !== "tokyo") rain?.configure(null);
+    if (activeImage === plate && activePath === path) {{
+      if (scene === "tokyo") rain?.configure(plate, portrait);
       return;
     }}
-    // Keep the previous exposure in place until the requested one has decoded.
+
+    // Keep the old frame and water in their original aspect ratio until the
+    // replacement has decoded. A stale response must never win a fast refold.
+    function show(photo) {{
+      if (key !== stamp) return;
+      const format = portrait ? "tall" : "wide";
+      const fade = activeImage && activeImage !== plate &&
+        roomArt.dataset.plate === format && !prefersReduced;
+      roomArt.querySelectorAll(".scene-bg").forEach(img => {{
+        img.getAnimations?.().forEach(animation => animation.cancel());
+        img.classList.remove("is-shown", "is-under");
+      }});
+      if (photo !== plate) {{
+        photo.id = plate.id;
+        photo.className = plate.className;
+        photo.dataset.src = plate.dataset.src;
+        photo.alt = "";
+        plate.replaceWith(photo);
+      }}
+      roomArt.dataset.plate = format;
+      photo.classList.add("is-shown");
+      if (fade && photo.animate) {{
+        const previous = activeImage;
+        previous.classList.add("is-under");
+        const mix = photo.animate([{{opacity:0}},{{opacity:1}}], {{
+          duration:720, easing:"cubic-bezier(.22,1,.36,1)"
+        }});
+        mix.onfinish = () => previous.classList.remove("is-under");
+      }}
+      activeImage = photo;
+      activePath = path;
+      clearTimeout(revealTimer);
+      body.classList.add("is-developed");
+      if (scene === "tokyo") rain?.configure(photo, portrait);
+    }}
+    if (plate.getAttribute("src") === path && plate.complete && plate.naturalWidth) {{
+      show(plate);
+      return;
+    }}
     const preload = new Image();
     preload.fetchPriority = "high";
     preload.src = path;
-    preload.decode().then(() => {{
+    preload.decode().then(() => show(preload), () => {{
       if (key !== stamp) return;
-      plate.src = path;
-      return plate.decode().then(() => {{
-        if (key !== stamp) return;
-        if (activeImage) activeImage.classList.remove("is-shown");
-        plate.classList.add("is-shown");
-        activeImage = plate;
-        activePath = path;
-        body.classList.add("is-developed");
-        if (scene === "tokyo") rain?.configure(plate, tall);
-      }});
-    }}).catch(() => {{
-      if (key !== stamp) return;
-      body.classList.add("is-developed");
-      if (!tall) return;
-      // Loss of an optional portrait must never remove the books or controls.
-      body.dataset.format = "wide";
-      tall = false;
-      hydrateActiveRoom();
+      if (portrait) {{
+        unavailable.add(plate.id);
+        hydrateActiveRoom();
+      }}
     }});
   }}
 
   function resizeStageWorld() {{
-    const w = window.innerWidth, h = window.innerHeight;
-    const aspect = w / h;
-    tall = aspect <= 1.6;
+    tall = matchMedia("(max-aspect-ratio:8/5)").matches;
     body.dataset.format = tall ? "tall" : "wide";
-    const width = Math.min(w * Math.max(1, Math.min(1.068, .545 / aspect)), h * 1.90);
-    const height = width * 9 / 16;
-    const ground = Math.min(.825, .48 + .255 * aspect, (width * .98 + 108) / h);
-    const top = tall ? h * ground - .85 * height : Math.min((h - height) / 2, h - height * .94 - (h <= 520 ? 22 : 0));
-    const title = h <= 520 ? Math.max(69, h * .23)
-      : Math.max(w <= 820 && aspect < 1 ? 135 : 94, h * (aspect < .7 ? .246 : .205));
-    stageWorld.style.width = width + "px";
-    stageWorld.style.height = height + "px";
-    stageWorld.style.top = (top + height * .5) + "px";
-    stageWorld.style.setProperty("--title-y", (title - top) + "px");
+    if (!activeImage) roomArt.dataset.plate = body.dataset.format;
     stageWorld.style.transform = "";
     hydrateActiveRoom();
   }}

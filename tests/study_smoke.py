@@ -70,6 +70,19 @@ def shelf(browser):
         assert abs(check["edge"] - (863/1536 if tall else 457/756)) < .002, check
         assert check["area"] < 632000, check
         assert "03" in p.inner_text("#capTitle")
+    # Hold the next image decode, not the entire page, while changing shape.
+    p.evaluate("""()=>{window.decodeImage=Image.prototype.decode;
+      Image.prototype.decode=function(){return new Promise(resolve=>{
+        window.finishExposure=()=>window.decodeImage.call(this).then(resolve);
+      })}}""")
+    p.set_viewport_size({"width":1180,"height":682})
+    p.wait_for_function("!!window.finishExposure")
+    assert p.evaluate("""()=>{const bg=document.querySelector('.is-shown');
+      return Math.abs(bg.naturalWidth/bg.naturalHeight-bg.clientWidth/bg.clientHeight)<.01}""")
+    p.evaluate("()=>{Image.prototype.decode=window.decodeImage;window.finishExposure()}")
+    p.wait_for_function("document.querySelector('.room-art').dataset.plate==='wide'")
+    p.set_viewport_size({"width":632,"height":828})
+    p.wait_for_function("document.querySelector('.room-art').dataset.plate==='tall'")
     p.evaluate("""()=>{for(let i=0;i<8;i++){
         document.querySelector('[data-set-scene="ginza"]').click();
         document.querySelector('[data-set-light="on"]').click();
@@ -106,7 +119,7 @@ def shelf(browser):
     p.wait_for_url("**/index.html")
     assert p.evaluate("localStorage.getItem('dr-study-light')") == "off"
     p.close()
-    print("PASS fold x10, four exposures, rapid switching, pause/resume, reduced motion, reading")
+    print("PASS fold x10, delayed decode, four exposures, rapid switching, pause/resume, reduced motion, reading")
 
 
 def fallbacks(browser):
