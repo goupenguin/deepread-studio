@@ -210,19 +210,50 @@ def play(browser):
         assert not p.evaluate("chipHits")
         cards=p.locator("#deskCards")
         cards.click()
-        first = cards.get_attribute("aria-label")
-        p.wait_for_timeout(600)
-        assert cards.get_attribute("aria-expanded")=="true"
+        p.wait_for_selector("#squeezeTable[open]")
+        assert p.locator(".covered").count()==2
+        p.wait_for_timeout(550)
+        one=p.locator(".covered").first
+        box=one.bounding_box()
+        x,y=box["x"]+.2*box["width"],box["y"]+.84*box["height"]
+        start=one.locator("canvas").evaluate("c=>c.toDataURL()")
+        p.mouse.move(x,y)
+        p.mouse.down()
+        p.mouse.move(x,y-box["height"]*.18,steps=6)
+        p.mouse.up()
+        half=one.locator("canvas").evaluate("c=>c.toDataURL()")
+        assert start!=half and not p.locator(".turned").count()
+        p.keyboard.press("Escape")
+        assert cards.get_attribute("aria-expanded")=="false"
+        cards.click()
+        assert half==one.locator("canvas").evaluate("c=>c.toDataURL()")
+        p.locator(".again").click()
+        p.wait_for_function("document.querySelectorAll('.turned').length===2")
+        assert p.locator(".collect").is_hidden()
+        p.emulate_media(reduced_motion="reduce")
+        p.evaluate("for(let i=0;i<50;i++)document.querySelector('.again').click()")
+        assert "52/52" in p.locator(".collect").inner_text()
+        p.locator(".collect").click()
+        labels=p.locator(".plates button:enabled").evaluate_all("els=>els.map(el=>el.getAttribute('aria-label'))")
+        assert len(set(labels))==52
+        p.locator(".plates button").first.click()
+        p.wait_for_selector(".enlarged canvas")
+        for _ in range(3):
+            p.keyboard.press("Escape")
+        p.wait_for_selector("#squeezeTable",state="hidden")
+        p.emulate_media(reduced_motion="no-preference")
+        p.evaluate("localStorage.setItem('dr-tokeru-plates-v1',JSON.stringify(Array.from({length:51},(_,i)=>i)))")
+        p.reload()
+        cards.click()
+        p.locator(".again").click()
+        p.wait_for_function("document.querySelectorAll('.turned').length===2")
+        assert len(set(p.locator(".turned").evaluate_all("els=>els.map(el=>el.getAttribute('aria-label'))")))==2
+        assert "52/52" in p.locator(".collect").inner_text()
+        p.keyboard.press("Escape")
         assert p.locator(".hero-book").evaluate("""el=>{
             const b=el.getBoundingClientRect();
             return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
         }""")
-        p.keyboard.press("Escape")
-        assert cards.get_attribute("aria-expanded")=="false"
-        assert p.evaluate("""first=>{const names=new Set([first]);
-            for(let i=0;i<51;i++){
-              deskCards.click(); names.add(deskCards.getAttribute('aria-label'));deskCards.click();
-            }return names.size===52}""",first)
         wheel=p.locator("#deskWheel")
         r=wheel.bounding_box()
         x,y=r["x"]+.5*r["width"],r["y"]+.25*r["height"]

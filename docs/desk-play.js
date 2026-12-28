@@ -22,7 +22,7 @@
   }
 
   // A shuffled pack, dealt without replacement. The bottom card stays on the desk.
-  const cards=toy("deskCards","翻一张牌");
+  const cards=toy("deskCards","发两张牌");
   cards.innerHTML='<span class="pack"></span><span class="leaf"></span>';
   const leaf=cards.lastElementChild;
   // Draw the print in 300 × 420 units at double resolution. Reuse the
@@ -100,114 +100,225 @@
   // only occupies a few dozen vertical pixels on a phone.
   const underside=canvas(200,280,cards.firstElementChild);
   const topCard=canvas(200,280,leaf);
-  const face=print();
-  const front=canvas(300,420,leaf);
-  front.canvas.className="face";
   function transfer(from,to) {
     to.imageSmoothingQuality="high";
     to.drawImage(from.canvas,0,0,to.canvas.width,to.canvas.height);
   }
   transfer(back,underside);
   transfer(back,topCard);
-  // Engraved, double-ended court figures with a different headdress for each rank.
-  function court(rank,mark,colour) {
-    const gold="#b48b4f", dark="#192832", red="#812a2f", cream="#ecdbbb";
-    function shape(path,fill,stroke=dark,w=1.8){
-      const p=new Path2D(path);
-      face.fillStyle=fill;face.fill(p);
-      face.strokeStyle=stroke;face.lineWidth=w;face.stroke(p);
-    }
-    face.save();
-    face.strokeStyle=gold;face.lineWidth=2;face.strokeRect(62,43,176,334);
-    for(let i=0;i<2;i++){
-      face.save();if(i){face.translate(300,420);face.rotate(Math.PI)}
-      face.beginPath();face.rect(64,45,172,165);face.clip();
-      face.fillStyle=dark;face.fillRect(65,46,170,164);
-      for(let j=0;j<17;j++){
-        face.beginPath();face.moveTo(150,178);face.lineTo(60+j*11,44);face.lineWidth=1;face.strokeStyle="#846b43";face.stroke();
-      }
-      shape("M74 218L76 176Q92 155 128 150L164 151Q201 156 226 189L230 216Z",colour===red?red:"#344350",gold);
-      shape("M91 158Q95 67 157 80Q208 81 200 168L174 156L120 177Z",gold);
-      shape("M121 93L181 98L180 116L190 130L178 133L174 151L155 156L155 168L123 151L140 126Z",cream);
-      shape("M145 109L172 113L157 116ZM165 139L177 138L168 141Z",dark,dark,1);
-      shape("M136 94Q145 130 112 154L98 146Q124 127 111 100Z",dark);
-      if(rank===12)shape("M136 122Q163 147 180 132L177 161L157 178L139 154Z",dark,gold);
-      if(rank===10)shape("M100 105Q80 70 150 62Q220 54 190 94L120 99Z",red,gold,3);
-      else shape(rank===11?"M104 95L113 67L138 80L151 52L166 81L188 67L183 98Z":"M101 95L90 56L121 77L147 49L169 77L197 56L188 99Z",gold);
-      shape("M103 91L191 92L186 102L106 101Z",red,gold);
-      shape("M85 169L104 158L197 216L154 218Z",gold);
-      shape("M183 157L211 171L153 217L122 210Z",dark,gold,3);
-      face.fillStyle=cream;face.font="29px Georgia,serif";face.fillText(mark,205,190);
-      face.restore();
-    }
-    face.restore();
-  }
-  const pack=[];
-  function deal() {
-    if(!pack.length) {
-      for(let i=0;i<52;i++){
-        const j=Math.floor(Math.random()*(i+1));
-        pack[i]=pack[j];pack[j]=i;
-      }
-    }
-    const id=pack.pop(), suit=id%4, rank=Math.floor(id/4);
-    const mark="♠♥♣♦"[suit], value="A23456789TJQK"[rank].replace("T","10");
+  const suits=["东京夜色","贵宾牌桌","造纸家业","铁窗岁月"];
+  function illustration(id) {
+    const suit=id%4,rank=Math.floor(id/4);
+    const face=print();
     paper(face);
-    face.textAlign="center";face.textBaseline="middle";
-    const colour=suit%2?"#812a2f":"#192832";
-    face.fillStyle=colour;
-    for(let i=0;i<2;i++) {
+    const title=window.archiveArt(face,suit,rank);
+    const mark="♠♥♣♦"[suit],value="A23456789TJQK"[rank].replace("T","10");
+    face.fillStyle=suit%2?"#812a2f":"#192832";
+    for(let i=0;i<2;i++){
       face.save();
       if(i){face.translate(300,420);face.rotate(Math.PI)}
-      face.font="bold 47px Georgia,serif";face.fillText(value,36,39);
-      face.font="44px Georgia,serif";face.fillText(mark,36,85);
+      face.font="bold 40px Georgia,serif";face.fillText(value,32,37,38);
+      face.font="37px Georgia,serif";face.fillText(mark,32,78);
       face.restore();
     }
-    if(rank>=10 || !rank) {
-      if(rank) court(rank,mark,colour);
-      else {
-        face.save();face.translate(150,210);face.strokeStyle="#b89960";
-        for(let i=0;i<72;i++){
-          face.rotate(Math.PI/36);
-          face.beginPath();face.moveTo(0,65);face.lineTo(0,i%3?80:90);face.stroke();
-        }
-        face.font="130px Georgia,serif";face.fillText(mark,0,6);face.restore();
-      }
-    } else {
-      const count=rank+1;
-      const rows=count<=3 ? count : count<=5 ? 2 : count<=8 ? 3 : 4;
-      function pip(x,y) {
-        face.save();face.translate(x,y);if(y>210)face.rotate(Math.PI);
-        face.font="52px Georgia,serif";face.fillText(mark,0,0);face.restore();
-      }
-      for(let i=0;i<rows;i++){
-        const y=78+i*264/(rows-1);
-        if(count<=3)pip(150,y);else {pip(93,y);pip(207,y)}
-      }
-      if([5,9].includes(count))pip(150,210);
-      if([7,8,10].includes(count))pip(150,count===10?122:144);
-      if([8,10].includes(count))pip(150,count===10?298:276);
+    return {id,title,name:mark+value+" · "+title,image:face.canvas,points:rank>=9?0:rank+1};
+  }
+
+  // Reflect the part below a moving crease. The corner opens first, then
+  // the crease levels out and the remainder of the card rolls onto its face.
+  function squeeze(c,image,p) {
+    c.setTransform(2,0,0,2,140,60);
+    c.clearRect(-70,-30,440,480);
+    const angle=.48*Math.max(0,1-p*2.35)**2;
+    const nx=Math.sin(angle),ny=-Math.cos(angle);
+    const k=p*420, x=nx*k,y=420+ny*k;
+    c.save();
+    c.translate(0,Math.max(0,2*k-420));
+    c.beginPath();
+    c.moveTo(x+ny*900,y-nx*900);
+    c.lineTo(x-ny*900,y+nx*900);
+    c.lineTo(x-ny*900+nx*900,y+nx*900+ny*900);
+    c.lineTo(x+ny*900+nx*900,y-nx*900+ny*900);
+    c.clip();
+    function surface(source) {
+      c.beginPath();c.roundRect(0,0,300,420,16);c.clip();
+      c.drawImage(source,0,0,300,420);
     }
-    transfer(face,front);
-    return ["黑桃","红桃","梅花","方块"][suit]+value;
+    c.save();surface(back.canvas);c.restore();
+    if(p>0){
+      c.translate(x,y);
+      c.transform(1-2*nx*nx,-2*nx*ny,-2*nx*ny,1-2*ny*ny,0,0);
+      c.translate(-x,420-y);c.scale(1,-1);
+      c.shadowColor="#140900b0";c.shadowBlur=18;c.shadowOffsetY=-7;
+      c.beginPath();c.roundRect(0,0,300,420,16);c.fillStyle="#d8bc94";c.fill();
+      c.shadowColor="transparent";
+      surface(image);
+      const curl=c.createLinearGradient(x,420-y,x-nx*46,420-y+ny*46);
+      curl.addColorStop(0,"#46250890");curl.addColorStop(.18,"#fff9d86b");
+      curl.addColorStop(.55,"#97623626");curl.addColorStop(1,"#53320e00");
+      c.globalAlpha=Math.min(1,(1-p)*8);c.fillStyle=curl;c.fillRect(0,0,300,420);
+    }
+    c.restore();
   }
-  function closeCard() {
-    const open=cards.classList.contains("open");
-    cards.classList.remove("open");
-    cards.setAttribute("aria-label","翻一张牌");
+
+  const table=document.createElement("dialog");
+  table.id="squeezeTable";
+  table.setAttribute("aria-label","熔ける · 两张牌");
+  table.innerHTML='<div class="hand"><div class="pair"></div><output aria-live="polite"></output></div>'+
+    '<section class="folio" hidden><h2>熔ける · 藏牌册</h2><div class="plates"></div></section>'+
+    '<section class="enlarged" hidden></section><nav><button class="collect" hidden></button>'+
+    '<button class="again">一起翻开</button><button class="putaway">收牌</button></nav>';
+  document.body.append(table);
+  const find=sel=>table.querySelector(sel);
+  const pair=find(".pair"), status=find("output"),again=find(".again"),collect=find(".collect");
+  const folio=find(".folio"),zoom=find(".enlarged"),hand=find(".hand");
+  const key="dr-tokeru-plates-v1";
+  let seen=new Set(),pending=[],round=[],showing=false;
+  try {
+    const saved=JSON.parse(localStorage.getItem(key));
+    if(Array.isArray(saved))seen=new Set(saved.filter(n=>Number.isInteger(n)&&n>=0&&n<52));
+  } catch(_){}
+  function nextId(exclude){
+    if(!pending.length){
+      pending=Array.from({length:52},(_,i)=>i).filter(i=>seen.size===52||!seen.has(i));
+      // A reload can leave just one unseen plate. Complete that hand
+      // from a fresh pack, without dealing the same card twice.
+      if(pending.length===1&&pending[0]===exclude){
+        pending=Array.from({length:52},(_,i)=>i).filter(i=>i!==exclude);
+      }
+      for(let i=pending.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [pending[i],pending[j]]=[pending[j],pending[i]];
+      }
+    }
+    return pending.pop();
+  }
+  function update(){
+    showing=round.every(card=>card.p===1);
+    const total=round.reduce((s,a)=>s+a.points,0)%10;
+    status.textContent=showing?round.map(a=>a.name).join("　")+"　·　"+total+" 点":
+      round.some(a=>a.p===1)?"再搓开另一张":"按住牌角向上搓，松手可停";
+    again.textContent=showing?"再发两张":"一起翻开";
+    collect.hidden=seen.size<6;
+    collect.textContent=seen.size===52?"全套藏牌 · 52/52":"藏牌册 · "+seen.size+"/52";
+  }
+  function reveal(card,p){
+    if(card.p===1)return;
+    card.p=Math.max(0,Math.min(1,p));
+    squeeze(card.c,card.image,card.p);
+    if(card.p===1){
+      seen.add(card.id);
+      try{localStorage.setItem(key,JSON.stringify([...seen]))}catch(_){}
+      card.el.setAttribute("aria-label",card.name+"，查看大图");
+      card.el.classList.add("turned");
+      sound({type:"card",gain:.7,rate:1.07});
+      update();
+    }
+  }
+  function finish(card){
+    if(card.p===1||card.anim)return;
+    const from=card.p,start=performance.now();
+    function turn(now){
+      const t=reduced.matches?1:Math.max(0,Math.min(1,(now-start)/440));
+      reveal(card,from+(1-from)*(1-(1-t)**2));
+      card.anim=t<1?requestAnimationFrame(turn):0;
+    }
+    turn(start);
+  }
+  function makeCard(id,index){
+    const card=illustration(id);
+    const el=document.createElement("button");
+    el.type="button";el.className="covered";
+    el.setAttribute("aria-label","第"+(index+1)+"张，向上搓牌");
+    pair.append(el);
+    Object.assign(card,{el,c:canvas(880,960,el),p:0,anim:0});
+    squeeze(card.c,card.image,0);
+    let drag,wasOpen;
+    el.onpointerdown=e=>{
+      wasOpen=card.p===1;
+      if(card.anim||card.p===1||e.button!==0||!e.isPrimary)return;
+      el.setPointerCapture(e.pointerId);
+      drag={y:e.clientY,start:card.p,id:e.pointerId,moved:false};
+    };
+    el.onpointermove=e=>{
+      if(!drag||drag.id!==e.pointerId||card.anim)return;
+      const delta=drag.y-e.clientY;
+      if(!drag.moved&&Math.abs(delta)<3)return;
+      if(!drag.moved)sound({type:"card",rate:.75,gain:.42});
+      drag.moved=true;
+      const distance=delta/el.clientHeight;
+      reveal(card,Math.min(.99,drag.start+distance*.87));
+      if(card.p>.52){drag=null;finish(card)}
+    };
+    el.onpointerup=e=>{
+      if(!drag||drag.id!==e.pointerId)return;
+      if(!drag.moved)finish(card);
+      drag=null;
+    };
+    el.onpointercancel=()=>{drag=null};
+    el.onclick=e=>{
+      if(card.p===1&&(wasOpen||!e.detail))enlarge(card);
+      else if(!e.detail)finish(card);
+    };
+    return card;
+  }
+  function deal(){
+    pair.replaceChildren();
+    const first=nextId();
+    round=[makeCard(first,0),makeCard(nextId(first),1)];
+    sound({type:"card",gain:.9,rate:1.04});update();
+  }
+  function enlarge(card){
+    zoom.replaceChildren(card.image);
+    const title=document.createElement("p");title.textContent=card.name;zoom.append(title);
+    hand.hidden=folio.hidden=again.hidden=collect.hidden=true;
+    zoom.hidden=false;find(".putaway").textContent="返回";
+  }
+  function album(){
+    hand.hidden=again.hidden=collect.hidden=true;
+    folio.hidden=false;find(".putaway").textContent="返回";
+    const plates=find(".plates");plates.replaceChildren();
+    for(let suit=0;suit<4;suit++){
+      const heading=document.createElement("h3");
+      heading.textContent="♠♥♣♦"[suit]+"　"+suits[suit];plates.append(heading);
+      for(let i=0;i<13;i++){
+        const id=i*4+suit,el=document.createElement("button");
+        el.type="button";el.disabled=!seen.has(id);
+        const thumb=canvas(180,252,el);
+        if(el.disabled){transfer(back,thumb);el.setAttribute("aria-label","尚未翻开")}
+        else {
+          const art=illustration(id);
+          thumb.drawImage(art.image,0,0,180,252);
+          el.setAttribute("aria-label",art.name);
+          el.onclick=()=>enlarge(illustration(id));
+        }
+        plates.append(el);
+      }
+    }
+  }
+  function resume(){
+    zoom.hidden=folio.hidden=true;
+    hand.hidden=again.hidden=false;find(".putaway").textContent="收牌";update();
+  }
+  function leave(){
+    if(!zoom.hidden){zoom.hidden=true;if(table.dataset.album){folio.hidden=false;return}resume();return}
+    if(!folio.hidden){delete table.dataset.album;resume();return}
+    table.close();
     cards.setAttribute("aria-expanded","false");
-    if(open)sound({type:"card",gain:.66,rate:.89});
+    sound({type:"card",gain:.66,rate:.89});
   }
-  closeCard();
+  collect.onclick=()=>{table.dataset.album="1";album()};
+  again.onclick=()=>{if(showing)deal();else round.forEach(finish)};
+  find(".putaway").onclick=leave;
+  table.oncancel=e=>{e.preventDefault();leave()};
+  table.onclick=e=>{if(e.target===table)leave()};
+  zoom.onclick=leave;
+  cards.setAttribute("aria-expanded","false");
   cards.onclick=()=>{
-    if(cards.classList.contains("open")) return closeCard();
-    sound({type:"card",gain:.9,rate:1.04});
-    cards.setAttribute("aria-label",deal()+"，点击收牌");
-    cards.setAttribute("aria-expanded","true");
-    cards.classList.add("open");
+    if(table.open)return;
+    if(!round.length||showing)deal();
+    resume();table.showModal();cards.setAttribute("aria-expanded","true");
   };
-  document.addEventListener("pointerdown",e=>{if(!cards.contains(e.target))closeCard()});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCard()});
 
   // Fixed mahogany bowl, moving single-zero rotor, and an independent ball.
   const wheel=toy("deskWheel","轻拨轮盘");

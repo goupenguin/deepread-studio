@@ -38,11 +38,6 @@ body[data-scene="ginza"] #deskWheel {left:9.6%;top:81.3%;width:9.1%}
 }
 #deskCards .leaf canvas {position:absolute;inset:0;backface-visibility:hidden;border-radius:5%}
 #deskCards .leaf canvas:first-child {box-shadow:2px 1px 3px #0d0905a6}
-#deskCards .leaf .face {width:250%;height:250%;left:-75%;top:-75%;transform:rotateY(180deg) scale(.4);box-shadow:0 10px 22px #0a0504a1}
-#deskCards.open {z-index:26}
-#deskCards.open .leaf {
-  transform:translate(-32%,-153%) rotateX(6deg) rotateZ(-5deg) rotateY(180deg) scale(1.78);
-}
 body[data-light="off"] #deskCards canvas {filter:brightness(.69) saturate(.8)}
 body[data-light="off"] #deskWheel canvas {filter:brightness(.54) saturate(.58) blur(min(.38px,.028vw))}
 .desk-toy::after {
@@ -60,7 +55,52 @@ body[data-light="off"] #deskWheel canvas {filter:brightness(.54) saturate(.58) b
   body[data-scene="ginza"] #deskWheel {left:12.5%;width:13.5%;top:84.3%}
   #deskCards {left:42%;top:86.2%;width:11.2%;--tilt:75deg}
   #deskCards::before {content:"";position:absolute;inset:-7px -4px}
-  #deskCards.open .leaf {transform:translate(15%,-193%) rotateZ(-5deg) rotateY(180deg) scale(2.54)}
   #deskWheel::after {left:68%}
 }
 @media (prefers-reduced-motion:reduce) {#deskCards .leaf {transition:none}}
+#squeezeTable {
+  --cw:min(36vw,38vh,238px);
+  box-sizing:border-box;margin:auto;padding:0;border:0;background:transparent;
+  color:#f2dfbb;width:min(96vw,920px);max-width:100vw;max-height:97dvh;
+  overflow:visible;font:15px/1.5 Georgia,"Songti SC",serif;text-align:center;
+}
+#squeezeTable::backdrop {background:rgba(9,7,5,.72);backdrop-filter:blur(7px)}
+#squeezeTable [hidden] {display:none!important}
+#squeezeTable button {cursor:pointer;padding:0;background:none;border:none;color:inherit;font:inherit}
+#squeezeTable button:focus-visible {outline:1px solid #e9c58b;outline-offset:4px}
+#squeezeTable .pair {display:flex;align-items:center;justify-content:center;gap:calc(var(--cw)*.15);padding:18px 0 24px}
+#squeezeTable .covered {
+  width:var(--cw);aspect-ratio:5/7;position:relative;touch-action:none;cursor:grab;
+  transform:rotate(-4deg);user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;animation:cutDeck .38s cubic-bezier(.2,.8,.3,1) both;
+}
+#squeezeTable .covered::after {content:"";position:absolute;inset:-8px}
+#squeezeTable .covered:nth-child(2){transform:rotate(4deg);animation-delay:.12s}
+#squeezeTable .covered:active{cursor:grabbing}
+#squeezeTable .covered.turned {cursor:zoom-in}
+#squeezeTable .covered canvas {
+  position:absolute;left:-23.33333%;top:-7.14286%;width:146.66667%;height:114.28571%;
+  pointer-events:none;filter:drop-shadow(1px 10px 12px #090400a8)
+}
+@keyframes cutDeck {from {transform:translate(-15%,32%) rotate(-12deg) scale(.67);opacity:0}}
+#squeezeTable output {display:block;min-height:26px;letter-spacing:.06em;text-shadow:0 2px 5px black;font-size:clamp(12px,2.6vw,16px)}
+#squeezeTable nav {display:flex;justify-content:center;gap:10px;margin-top:16px}
+#squeezeTable nav button {min-height:42px;border:1px solid #be9d6266;padding:6px clamp(9px,2.5vw,22px);border-radius:24px;background:#19130ddd;font-size:clamp(12px,3vw,15px)}
+#squeezeTable nav button:hover {border-color:#e9cb98;background:#372918}
+#squeezeTable .collect {color:#f9cc80}
+#squeezeTable .folio {background:#181511eb;padding:14px 20px 24px;border:1px solid #98733c75;border-radius:12px}
+#squeezeTable h2 {font:normal 22px Georgia,serif;letter-spacing:.1em;margin:0 0 8px}
+#squeezeTable .plates {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15vw,96px),1fr));gap:10px;max-height:62dvh;overflow-y:auto;scrollbar-color:#826340 transparent;padding:5px}
+#squeezeTable h3 {grid-column:1/-1;text-align:left;font:normal 15px Georgia,serif;color:#d7b47e;margin:12px 0 2px}
+#squeezeTable .plates canvas {display:block;width:100%;border-radius:5%}
+#squeezeTable .plates button:disabled {opacity:.32;cursor:default}
+#squeezeTable .enlarged canvas {width:min(83vw,49vh,420px);border-radius:5%;cursor:zoom-out}
+#squeezeTable .enlarged p {margin:6px 0}
+@media(max-height:440px){
+  #squeezeTable {--cw:min(31vw,37vh)}
+  #squeezeTable .pair {padding:5px 0 10px}
+  #squeezeTable nav {margin-top:5px}
+  #squeezeTable .plates {max-height:49dvh}
+  #squeezeTable .enlarged canvas {width:42vh}
+}
+@media(prefers-reduced-motion:reduce){#squeezeTable .covered{animation:none}}

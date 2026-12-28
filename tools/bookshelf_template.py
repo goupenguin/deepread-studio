@@ -1609,6 +1609,7 @@ def render_sanctuary_bookshelf_html(
 <script src="desk-whisky.js"></script>
 <script src="study-detail.js"></script>
 <script src="desk-dice.js"></script>
+<script src="archive-art.js"></script>
 <script src="desk-play.js"></script>
 </body>
 </html>
