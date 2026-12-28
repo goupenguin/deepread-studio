@@ -27,6 +27,15 @@ def open_page(browser, **options):
     page.route("**/*", serve)
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.add_init_script("""window.draws=0;
+      const buffer=WebGLRenderingContext.prototype.bufferData;
+      WebGLRenderingContext.prototype.bufferData=function(target,data,...rest){
+        if(this.canvas.parentElement?.id==='rainGlCanvas'){
+          let widest=0;
+          for(let i=0;i<data.length;i+=8) if(data[i+7]===0) widest=Math.max(widest,2*data[i+2]);
+          window.beadWidth=widest;
+        }
+        return buffer.call(this,target,data,...rest);
+      };
       const draw=WebGLRenderingContext.prototype.drawArrays;
       WebGLRenderingContext.prototype.drawArrays=function(...args){
         if(this.canvas.parentElement?.id==='rainGlCanvas'||this.canvas.parentElement?.id==='readerAmbientRain') draws++;
@@ -55,18 +64,24 @@ def shelf(browser):
           let rect=s=>document.querySelector(s).getBoundingClientRect();
           let c=document.querySelector('#rainGlCanvas canvas'), b=rect('.scene-bg.is-shown');
           let a=c.getBoundingClientRect(), title=rect('.editorial-head h1');
+          const gl=c.getContext('webgl'), prog=gl.getParameter(gl.CURRENT_PROGRAM);
+          const sim=gl.getUniform(prog,gl.getUniformLocation(prog,'viewport'));
+          const die=b.width*(document.body.dataset.format==='tall'?28/1024:36/1344);
+          const beacon=rect('.tower-beacon');
           const books=[...document.querySelectorAll('.book-slot')].map(el=>{
             const r=el.getBoundingClientRect();
             return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
               &&r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight;
           });
           return {books,sameWidth:Math.abs(a.width-b.width)<1,
+            beadRatio:window.beadWidth*a.width/sim[0]/die,beaconRatio:beacon.width/die,
             edge:(a.bottom-b.top)/b.height, area:c.width*c.height,
             title:title.top>=rect('.controls-center').bottom-1 && title.bottom<rect('.hero-book').top,
             bottom:rect('.bottom-bar').bottom<=innerHeight+1,
             body:document.documentElement.scrollWidth<=innerWidth+1};
         }""")
         assert all(check["books"]) and all(check[k] for k in ("title","bottom","body","sameWidth")), (w,h,check)
+        assert .06 < check["beadRatio"] < .23 and .23 < check["beaconRatio"] < .32, (w,h,check)
         assert abs(check["edge"] - (863/1536 if tall else 457/756)) < .002, check
         assert check["area"] < 632000, check
         assert "03" in p.inner_text("#capTitle")

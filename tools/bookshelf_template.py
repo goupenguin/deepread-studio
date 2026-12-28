@@ -186,22 +186,21 @@ def render_sanctuary_bookshelf_html(
   /* Subtle Tokyo Tower red aviation beacon pulse */
   .tower-beacon {{
     position: absolute;
-    left: 63.75%;
-    top: 2.35%;
-    width: 11px;
-    height: 11px;
+    left: 63.8%;
+    top: 1.92%;
+    width: .76%;
+    aspect-ratio: 1;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 84, 54, 0.95) 0%, rgba(255, 68, 42, 0.32) 45%, transparent 72%);
-    z-index: 7;
+    background: radial-gradient(circle, rgba(255, 97, 67, 0.92), rgba(255, 73, 45, 0.24) 37%, transparent 70%);
+    z-index: 5;
     pointer-events: none;
     opacity: 0;
-    animation: beaconPulse 3.8s ease-in-out infinite;
   }}
-  body[data-scene="tokyo"] .tower-beacon {{ opacity: 1; }}
+  body[data-scene="tokyo"] .tower-beacon {{ animation: beaconPulse 3.8s ease-in-out infinite; }}
   @keyframes beaconPulse {{
-    0%, 100% {{ transform: translate(-50%, -50%) scale(0.65); filter: brightness(0.45); }}
-    50% {{ transform: translate(-50%, -50%) scale(1.25); filter: brightness(1.35); }}
+    0%, 100% {{ opacity:.12; }}
+    50% {{ opacity:.96; }}
   }}
 
   /* Subtle Warm Desk-Lamp Dust Motes (Ginza desktop only) */

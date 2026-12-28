@@ -25,6 +25,48 @@ test('stationary beads merge across a cell boundary, conserving mass and momentu
   assert.ok(b.dead);
 });
 
+test('two heavy beads must actually touch before joining, even after a splash', () => {
+  const { RaindropSimulator } = model();
+  const sim = new RaindropSimulator(550, 464, true);
+  sim.drops.length = 0;
+  const a = sim.add(13, 100, 5), b = sim.add(21, 100, 5);
+  assert.ok(a.rx + b.rx < 8);
+  sim.collisionUpdate();
+  assert.equal(sim.drops.length, 2);
+  b.x = a.x + a.rx + b.rx - .1;
+  sim.collisionUpdate();
+  assert.equal(sim.drops.length, 1);
+  assert.equal(sim.drops[0].mass, 50);
+  assert.ok(2 * sim.drops[0].rx <= 8);
+});
+
+test('rain stays in scale with the desk in both photos through a minute of impacts', () => {
+  const { RaindropSimulator, glass, ROOM_WIDTH } = model(42);
+  for (const [photo, diePixels, lite] of [[glass.tall,28,true],[glass.wide,36,false]]) {
+    const die = diePixels * ROOM_WIDTH / photo.width;
+    const sim = new RaindropSimulator(ROOM_WIDTH, Math.round(ROOM_WIDTH * photo.bottom / photo.width), lite);
+    let widest = 0, longest = 0, fastest = 0;
+    const sample = [];
+    for (let i = 0; i < 1800; i++) {
+      sim.advance(1 / 30);
+      for (const d of sim.drops) {
+        widest = Math.max(widest, 2 * d.rx);
+        longest = Math.max(longest, 2 * d.ry);
+        fastest = Math.max(fastest, d.vy);
+        if (i % 60 === 0) sample.push(2 * d.rx / die);
+      }
+    }
+    sample.sort((a,b) => a-b);
+    const median = sample[Math.floor(sample.length / 2)];
+    assert.ok(median > .025 && median < .09, 'typical width / die: ' + median);
+    assert.ok(widest > .12 * die && widest < .23 * die, 'peak width: ' + widest);
+    assert.ok(longest < .32 * die, 'peak length: ' + longest);
+    assert.ok(fastest > 80 && fastest < 190, 'speed: ' + fastest);
+    assert.ok(sim.trails.some(t => t.rx > 0));
+    assert.ok(sim.trails.every(t => !t.rx || t.rx * 2 < .10 * die));
+  }
+});
+
 test('same motion and wake at 30, 60, 90 and 120 Hz', () => {
   function run(hz) {
     const { RaindropSimulator } = model();

@@ -34,6 +34,9 @@
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(x, hi));
   const STEP = 1 / 60;
   const CELL = 18;  // Broad-phase collision search only. Never used to place drops.
+  // Both photographs frame the same desk. The near die is ~36 units wide
+  // at this scale (28 in the 1024px portrait). A distant bead is much smaller.
+  const ROOM_WIDTH = 1344;
 
   class RainDrop {
     constructor(x, y, radius, parent, initial) {
@@ -46,12 +49,23 @@
       this.parent = parent;
       this.spread = initial ? 0 : range(.18, .5);
       this.nextTrailDistance = range(5, 26);
+      this.traceX = this.traceY = 0;
       this.resistance = range(6, 20);
       this.motionIn = range(.02, .75);
       this.shifting = range(-.07, .07);
       this.phase = range(-3.14, 3.14);
       this.next = null;
       this.dead = false;
+      this.shape();
+    }
+
+    shape() {
+      // Keep mass in the simulator's original units for friction and gravity.
+      // A growing drop bulges off the glass and elongates before it gets wide.
+      const r = this.radius / (1 + .14 * this.radius);
+      const stretch = this.vy / (110 + this.vy);
+      this.rx = Math.min(3.8, r * (1 + .36 * this.spread - .19 * stretch));
+      this.ry = Math.min(5.5, r * (1 + .28 * this.spread + .9 * stretch));
     }
 
     merge(other) {
@@ -65,6 +79,7 @@
       this.radius = Math.sqrt(sum);
       this.spread = Math.min(.38, this.spread + ratio * .45);
       this.resistance *= .85;
+      this.shape();
       other.dead = true;
     }
 
@@ -83,11 +98,19 @@
       this.radius = Math.sqrt(this.mass);
       this.spread *= Math.exp(-dt * 9);
       const force = 690 * (this.mass - this.resistance);
-      this.vy = clamp(this.vy + (force / this.mass - this.vy * 2.15) * dt, 0, 280);
-      if (this.vy === 0) { this.vx = 0; return; }
+      this.vy = clamp(this.vy + (force / this.mass - this.vy * 2.75) * dt, 0, 182);
+      this.shape();
+      if (this.vy === 0) { this.vx = this.traceX = this.traceY = 0; return; }
       this.vx += (this.vy * this.shifting - this.vx) * .23;
       const dx = this.vx * dt, dy = this.vy * dt;
-      if (dy > .24) sim.wake(this, dx, dy);
+      // Join nearby steps into one wet segment. Slow runners no longer fill
+      // the entire trail pool with overlapping marks before they can fade.
+      this.traceX += dx;
+      this.traceY += dy;
+      if (this.traceY >= 3) {
+        sim.wake(this, dx, dy);
+        this.traceX = this.traceY = 0;
+      }
       this.x += dx;
       this.y += dy;
       if (this.y > sim.h + 12 || this.x < -10 || this.x > sim.w + 10) {
@@ -97,7 +120,7 @@
       this.nextTrailDistance -= dy;
       if (this.nextTrailDistance <= 0 && this.mass > 4 && sim.drops.length < sim.limit * .95) {
         const r = Math.min(1.9, this.radius * range(.12, .39));
-        const child = sim.add(this.x + range(-1.2, 1.2), this.y - this.radius * 1.6, r, this);
+        const child = sim.add(this.x + range(-.55, .55), this.y - this.ry - r, r, this);
         if (child) this.mass -= child.mass;
         this.nextTrailDistance = 4 + 35 * random() ** 1.7;
       }
@@ -116,14 +139,14 @@
       this.nextWind = 0;
       this.nextSpawn = 0;
       this.carry = 0;
-      this.limit = clamp(Math.ceil(w * h / (lite ? 560 : 435)), 230, lite ? 730 : 1780);
+      this.limit = clamp(Math.ceil(w * h / (lite ? 560 : 435)), 230, lite ? 980 : 1780);
       this.trails = Array.from({ length: lite ? 650 : 1650 }, () => ({}));
       this.cursor = 0;
       // Rain beyond the window is out of focus. Individual exposure lengths,
       // speeds and directions vary, independently of beads adhering to glass.
       this.far = Array.from({ length: Math.ceil(this.limit * .115) }, () => ({
         x: random()*w, y: random()*h, speed: range(235,740),
-        tilt: range(-.23, -.025), alpha: range(.024, .104), length: range(3,14)
+        tilt: range(-.23, -.025), alpha: range(.025, .085), length: range(3,12)
       }));
       // Uneven damp areas, random point impacts and a few mature drops already sliding.
       for (let i = 0; i < this.limit * .52; i++) {
@@ -146,11 +169,11 @@
     wake(d, dx, dy) {
       const t = this.trails[this.cursor];
       this.cursor = (this.cursor + 1) % this.trails.length;
-      t.x = d.x + dx * .5;
-      t.y = d.y + dy * .5;
-      t.rx = Math.min(3.4, d.radius * range(.39, .62));
-      t.ry = .75 * dy + 1.35;
-      t.tilt = dx / dy;
+      t.x = d.x + dx - d.traceX * .5;
+      t.y = d.y + dy - d.traceY * .5;
+      t.rx = d.rx * range(.29, .45);
+      t.ry = .82 * d.traceY;
+      t.tilt = d.traceX / d.traceY;
       t.born = this.time;
       t.life = 1.4 + .6 * Math.cos(d.phase);
     }
@@ -192,8 +215,9 @@
             for (let o = this.grid[row * cols + col]; o && !d.dead; o = o.next) {
               if (o.dead || d.parent === o || o.parent === d || (d.parent && d.parent === o.parent)) continue;
               const dx = d.x - o.x, dy = d.y - o.y;
-              const reach = (d.radius + o.radius) * .93;
-              if (dx * dx + dy * dy < reach * reach) {
+              // Test their visible footprints, not their much larger mass radii.
+              const sx = d.rx + o.rx, sy = d.ry + o.ry;
+              if (Math.abs(dx) < sx && dx * dx / (sx * sx) + dy * dy / (sy * sy) < 1) {
                 if (d.mass > o.mass) d.merge(o);
                 else o.merge(d);
               }
@@ -301,21 +325,25 @@
     void main() {
       vec2 pixel = vec2(gl_FragCoord.x, resolution.y - gl_FragCoord.y) / resolution * viewport;
       vec2 delta = pixel - bead.xy;
-      vec2 p = vec2(delta.x - info.x * delta.y, delta.y) / bead.zw;
+      // A narrow trace may cover only a fraction of a raster pixel. Spread
+      // its coverage over that pixel without making it brighter or wider.
+      vec2 footprint = max(bead.zw, .92 * viewport / resolution);
+      float coverage = (bead.z * bead.w) / (footprint.x * footprint.y);
+      vec2 p = vec2(delta.x - info.x * delta.y, delta.y) / footprint;
       vec2 uv = pixel / viewport * vec2(1.,paneHeight);
       vec2 texel = vec2(1., paneHeight) / viewport;
       if (info.w > 1.5) {
-        float a = max(0.,1.-dot(p,p)) * info.z;
+        float a = max(0.,1.-dot(p,p)) * info.z * coverage;
         gl_FragColor = vec4(vec3(.75,.84,.91)*a,a);
         return;
       }
       if (info.w > .5) {
         // The trace of a sliding bead is a soft, short-lived clear channel.
-        float edge = dot(p,p);
+        float edge = p.x*p.x + p.y*p.y*p.y*p.y;
         if (edge > 1.) discard;
-        float a = info.z * (1.-edge);
-        vec3 trail = texture2D(picture, uv - vec2(p.x*2.7, .8) * texel).rgb;
-        trail += vec3(.072,.084,.102) * (.42 + 1.7*p.x);
+        float a = info.z * (1.-edge) * coverage;
+        vec3 trail = texture2D(picture, uv - vec2(p.x*1.65, .55) * bead.z * texel).rgb;
+        trail += vec3(.09,.105,.12) * (.68 + 1.55*p.x);
         gl_FragColor = vec4(trail * a,a);
         return;
       }
@@ -325,20 +353,20 @@
       p.x *= 1. - .135*p.y + .054*sin(phase + p.y*4.);
       p.y += .038*sin(phase - p.x*4.);
       float rr = dot(p,p);
-      float aa = clamp(viewport.x / resolution.x / bead.z, .045, .78);
-      if (rr > 1. + aa) discard;
+      float aa = .58 * viewport.x / resolution.x / footprint.x;
+      if (rr > (1.+aa)*(1.+aa)) discard;
       float z = sqrt(max(.001, 1.-rr));
       vec3 n = normalize(vec3(p.x, p.y * bead.z / bead.w, z + .12));
       // An inverted view of the skyline through a convex water cap. Sampling
       // farther along the normal at grazing angles gives a curved dark rim.
-      float bend = min(84., 8. + bead.z * 6.8) * (1.42 - z*.6);
-      vec2 offset = n.xy * bend + vec2(0., -2.4 * bead.z);
+      float bend = bead.z * 4.8 * (1.42 - z*.6);
+      vec2 offset = n.xy * bend + vec2(0., -1.65 * bead.z);
       vec3 back = texture2D(picture, uv).rgb;
       vec3 lens = texture2D(picture, uv - offset*texel).rgb;
       vec3 ambient = mix(vec3(.37,.46,.56),vec3(.86,.89,.94),max(0.,n.y));
       float lower = smoothstep(.05, .94, n.y);
       float rim = smoothstep(.47, .98, rr);
-      float glint = pow(max(0.,dot(n,vec3(-.32,.71,.626))),20.);
+      float glint = pow(max(0.,dot(n,vec3(-.32,.71,.626))),13.);
       float pin = pow(max(0.,dot(n,vec3(.25,-.68,.689))),35.);
       vec3 light = mix(back, lens, .78) * (.72 + .36*lower);
       light *= 1. - rim * (.62 - .43*lower);
@@ -346,9 +374,9 @@
       float horizon = paneHeight < .58 ? .485 : .419;
       vec2 reflection = vec2(uv.x - n.x*.092, horizon - n.y*.115);
       vec3 city = texture2D(picture, reflection).rgb;
-      light += city * (.42 - .21*rim) * (.76 + .24*sin(phase));
-      light += ambient * (lower*.18 + .53*glint + .19*pin + lower*rim*.23);
-      float a = info.z * (1. - smoothstep(1.-aa,1.+aa,rr));
+      light += city * (.37 - .18*rim) * (.76 + .24*sin(phase));
+      light += ambient * (lower*.21 + .48*glint + .13*pin + lower*rim*.2);
+      float a = info.z * coverage * (1. - smoothstep(1.-aa,1.+aa,sqrt(rr)));
       gl_FragColor = vec4(light*a,a);
     }`;
 
@@ -432,11 +460,15 @@
     s.beginPath(); s.ellipse(24,24,23,23,0,0,Math.PI*2); s.fill();
     s.fillStyle = "rgba(250,253,255,.87)";
     s.beginPath(); s.ellipse(17,40,5,2,.38,0,Math.PI*2); s.fill();
+    let width, height;
     return {
       type: "canvas",
-      configure(photo, sim) { ctx.setTransform(canvas.width / sim.w,0,0,canvas.height / sim.h,0,0); },
+      configure(photo, sim) {
+        width = sim.w; height = sim.h;
+        ctx.setTransform(canvas.width / width,0,0,canvas.height / height,0,0);
+      },
       paint(data, used) {
-        ctx.clearRect(0, 0, canvas.width * 4, canvas.height * 4);
+        ctx.clearRect(0, 0, width, height);
         for (let i = 0; i < used; i += 8) {
           const rx = data[i+2], ry = data[i+3];
           ctx.globalAlpha = data[i+6] * (data[i+7] ? .31 : .86);
@@ -509,12 +541,12 @@
         if (fallback) { configure(image, tall); return; }
       }
       if (!renderer) return;
-      // Use the visible size of the glass, not device pixels, as the simulation
-      // scale. Keep droplets at least a couple pixels across on small screens.
-      const width = Math.round(clamp(vw, 550, nextLite ? 1150 : 1680));
+      // Only the raster resolution follows the device. Keep a resize in the
+      // same framing from reseeding the rain or changing its apparent scale.
       const aspect = next.bottom / next.width;
-      if (!sim || Math.abs(sim.h/sim.w - aspect) > .01 || lite !== nextLite || Math.abs(sim.w - width) > 64) {
-        sim = new RaindropSimulator(width, Math.round(width * aspect), nextLite);
+      const height = Math.round(ROOM_WIDTH * aspect);
+      if (!sim || sim.h !== height || lite !== nextLite) {
+        sim = new RaindropSimulator(ROOM_WIDTH, height, nextLite);
         points = new Float32Array((sim.limit + sim.trails.length + sim.far.length) * 8);
         for (let i = 0; i < 14; i++) sim.advance(STEP);
       }
@@ -551,7 +583,7 @@
       let used = 0;
       if (!reading && !fallback) for (const f of sim.far) {
         points[used++] = f.x; points[used++] = f.y;
-        points[used++] = .83; points[used++] = f.length;
+        points[used++] = .67; points[used++] = f.length;
         points[used++] = f.tilt + sim.wind; points[used++] = 0;
         points[used++] = f.alpha; points[used++] = 2;
       }
@@ -561,17 +593,14 @@
         points[used++] = t.x; points[used++] = t.y;
         points[used++] = t.rx; points[used++] = t.ry;
         points[used++] = t.tilt; points[used++] = 0;
-        points[used++] = .43 * (1-age / t.life); points[used++] = 1;
+        points[used++] = .46 * (1-age / t.life); points[used++] = 1;
       }
       for (const d of sim.drops) {
-        const r = Math.min(8.5, d.radius);
-        const stretch = Math.atan(d.vy * .008) * .7;
         points[used++] = d.x; points[used++] = d.y;
-        points[used++] = r * (1 + d.spread - stretch * .22);
-        points[used++] = r * (1 + d.spread + stretch);
+        points[used++] = d.rx; points[used++] = d.ry;
         points[used++] = d.vx / (18 + d.vy);
         points[used++] = d.phase;
-        points[used++] = Math.min(.94, .24 + .22 * r); points[used++] = 0;
+        points[used++] = Math.min(.86, .38 + .18 * d.rx); points[used++] = 0;
       }
       renderer.paint(points, used);
     }
@@ -588,6 +617,6 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { RainDrop, RaindropSimulator, glass };
+    module.exports = { RainDrop, RaindropSimulator, glass, ROOM_WIDTH };
   } else scope.StudyRain = { makeSurface };
 })(globalThis);
