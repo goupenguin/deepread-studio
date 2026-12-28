@@ -32,31 +32,41 @@ with sync_playwright() as pw:
       document.addEventListener("desk-sound", e => sounds.push(e.detail));
       let seed = 123;
       Math.random = () => (seed = 16807*seed%2147483647)/2147483647;
-      // The most camera-facing plane has the largest projected pip area.
-      const proto = CanvasRenderingContext2D.prototype;
-      for (const name of ["clearRect","transform","arc"]) {
-        const original = proto[name];
-        proto[name] = function(...args) {
-          if (this.canvas.closest("#hsDice")) {
-            if (name === "clearRect") window.faces = [];
-            if (name === "transform") {
-              const [a,b,c,d] = args;
-              faces.push({area:Math.abs(a*d-b*c), dots:0});
-            }
-            if (name === "arc") faces.at(-1).dots++;
-          }
-          return original.apply(this,args);
-        };
-      }
-      window.front = () => [0,3].map(i =>
-        faces.slice(i,i+3).sort((a,b) => b.area-a.area)[0].dots);
+      // Count dark pixels at the nine candidate pip centres on the most
+      // camera-facing plane. Read the actual tile before the next die reuses it.
+      window.faces = [];
+      window.tiles = new Set();
+      Object.defineProperty(navigator,"hardwareConcurrency",{value:8,configurable:true});
+      Object.defineProperty(navigator,"deviceMemory",{value:8,configurable:true});
+      window.inspectDie = (basis,canvas) => {
+        const size = canvas.width;
+        tiles.add(size);
+        if (size !== 132) return;
+        const pixels = canvas.getContext("2d").getImageData(0,0,size,size).data;
+        const normal = basis.reduce((a,b) => Math.abs(a[2])>Math.abs(b[2]) ? a : b);
+        const [u,v] = basis.filter(axis => axis !== normal);
+        let dots = 0;
+        for (const a of [-5.8,0,5.8]) for (const b of [-5.8,0,5.8]) {
+          const coord = j => Math.floor(size*(.5+(
+            14.5*Math.sign(normal[2])*normal[j]+a*u[j]+b*v[j])/44));
+          const k = 4*(coord(1)*size+coord(0));
+          if (!pixels[k+3]) throw Error("Missing die face");
+          if (pixels[k]<75) dots++;
+        }
+        faces.push(dots);
+      };
     }""", photo_url(ROOMS[0], False))
-    page.add_script_tag(path=str(SOURCE))
+    script = SOURCE.read_text(encoding="utf8").replace(
+        "ctx.putImageData(pixels,0,0);", "ctx.putImageData(pixels,0,0); inspectDie(basis,canvas);")
+    page.add_script_tag(content=script)
     button = page.locator("#hsDice")
     button.focus()
     seen, numbers = set(), set()
     last = None
     for i in range(32):
+        if i == 16:
+            page.set_viewport_size({"width":632,"height":828})
+        page.evaluate("tiles.clear()")
         page.keyboard.press("Enter" if i % 2 else "Space")
         motion = button.get_attribute("data-motion")
         assert motion and motion != last
@@ -73,9 +83,10 @@ with sync_playwright() as pw:
         assert not page.evaluate("sounds.length")
         page.clock.run_for(1000)
         label = button.get_attribute("aria-label")
-        dots = page.evaluate("front()")
+        dots = page.evaluate("faces.splice(0)")
         assert re.search(r"[1-6] 和 [1-6]", label) and dots == list(map(int, re.findall("[1-6]", label))), (dots,label)
         numbers.update(dots)
+        assert set(page.evaluate("[...tiles]")) == {132, 66 if i<16 else 44}
         hits = page.evaluate("sounds.splice(0)")
         assert len(hits) >= 4
         for hit in hits:
@@ -87,10 +98,16 @@ with sync_playwright() as pw:
     page.evaluate("hsDice.click(); window.dispatchEvent(new Event('pagehide'))")
     page.clock.run_for(1200)
     assert not page.evaluate("sounds.length")
+    page.set_viewport_size({"width":1440,"height":810})
+    page.evaluate("Object.defineProperty(navigator,'hardwareConcurrency',{value:2,configurable:true}); tiles.clear(); hsDice.click()")
+    page.clock.run_for(1000)
+    assert set(page.evaluate("[...tiles]")) == {44,132}
+    page.evaluate("sounds.length=0; tiles.clear()")
     page.emulate_media(reduced_motion="reduce")
     page.evaluate("hsDice.click()")
     assert re.search(r"[1-6] 和 [1-6]", button.get_attribute("aria-label"))
     assert page.evaluate("sounds.length") == 1
+    assert page.evaluate("[...tiles]") == [132]
     assert not errors, errors
     browser.close()
     print("Passed 32 throws, all motions and values, pagehide and reduced motion")

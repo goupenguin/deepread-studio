@@ -25,8 +25,8 @@
     tokyo: [[[1183,633],[1223.5,623.5]], [[907,996],[938,989]]]
   };
   const ivory = {
-    bgGinzaWarm:[255,224,186], bgGinzaDim:[222,199,170],
-    bgTokyoWarm:[247,196,139], bgTokyoNeon:[176,156,137]
+    bgGinzaWarm:[249,227,194], bgGinzaDim:[222,199,170],
+    bgTokyoWarm:[235,175,112], bgTokyoNeon:[176,156,137]
   };
   let photo, points, tint, patch, start, rolling = false;
   let values, flights, raf;
@@ -49,8 +49,8 @@
     });
     layer.style.width = 160/13.44/7.15*100+"%";
     layer.style.height = "auto";
-    layer.style.filter = "blur(min(.36px,.027vw))";
-    // Sample the wood below the dice. Feather each edge without covering the chips.
+    layer.style.filter = "blur(min(.32px,.023vw))";
+    // Sample neighbouring wood. Feather each edge without covering the chips.
     patch = document.createElement("canvas");
     patch.width = patch.height = 320;
     const p = patch.getContext("2d");
@@ -58,22 +58,36 @@
     for (const [a,b] of points) {
       p.save();
       p.translate(a,b);
-      p.scale(27,24);
-      const mask = p.createRadialGradient(0,0,.79,0,0,1);
-      mask.addColorStop(0,"black");
-      mask.addColorStop(1,"transparent");
-      p.fillStyle = mask;
-      p.fillRect(-1,-1,2,2);
+      // Keep the entire silhouette opaque, including its upper corners.
+      const pad = tokyo ? 0 : 2;
+      for (let r=0; r<6; r++) {
+        p.fillStyle = r ? "rgba(0,0,0,.25)" : "black";
+        p.beginPath();
+        const half = 20+pad+r;
+        p.roundRect(-half,2-half,2*half,2*half-4,11+r);
+        p.fill();
+      }
       p.restore();
     }
     p.globalCompositeOperation = "source-in";
-    p.drawImage(photo,x-80/scale,y+33/scale,160/scale,23/scale,-80,-40,160,80);
+    if (tokyo) {
+      p.drawImage(photo,x+52/scale,y-30/scale,64/scale,65/scale,-54,-30,108,65);
+    } else {
+      p.drawImage(photo,x-80/scale,y+43/scale,160/scale,20/scale,-80,-40,160,80);
+    }
     p.globalCompositeOperation = "source-atop";
     const ambient = p.createLinearGradient(0,-24,0,24);
     ambient.addColorStop(0,tokyo ? "rgba(12,7,6,.12)" : "rgba(15,7,3,.54)");
     ambient.addColorStop(1,tokyo ? "rgba(12,7,6,.27)" : "rgba(15,7,3,.18)");
     p.fillStyle = ambient;
     p.fillRect(-80,-40,160,80);
+    if (tokyo) {
+      const reflection = p.createLinearGradient(0,0,0,23);
+      reflection.addColorStop(0,"transparent");
+      reflection.addColorStop(1,photo.id === "bgTokyoWarm" ? "rgba(52,23,8,.85)" : "rgba(26,16,14,.79)");
+      p.fillStyle = reflection;
+      p.fillRect(-54,0,108,28);
+    }
     if (values) paint(rolling ? performance.now()-start : Infinity);
   }
   new MutationObserver(align).observe(room,{subtree:true,attributes:true,attributeFilter:["class","data-plate"]});
@@ -93,69 +107,77 @@
     const basis = axes.map(rotate);
     return basis;
   }
-  function die(basis) {
-    // Tilt the camera down towards the desk.
-    for (const v of basis) {
-      const [,y,z] = v;
-      v[1] = y*Math.cos(.34)+z*Math.sin(.34);
-      v[2] = z*Math.cos(.34)-y*Math.sin(.34);
+  // Ray march only a small tile around each die. Reuse the two buffers across frames.
+  function tile(size) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    return {canvas,ctx,size,pixels:ctx.createImageData(size,size)};
+  }
+  const fine = tile(132), fast = tile(44), medium = tile(66);
+  let movingTile;
+  const square = x => x*x;
+  const outside = x => x-Math.max(-7.5,Math.min(7.5,x));
+  // Distance to the nearest recessed pip on this face.
+  function pit(n,u,v) {
+    const a = Math.abs(u)-5.8, b = Math.abs(v)-5.8;
+    let d = n%2 ? u*u+v*v : Infinity;
+    if (n>=4 || (n>=2 && u*v>0)) d = Math.min(d,a*a+b*b);
+    if (n===6) d = Math.min(d,a*a+v*v);
+    return d;
+  }
+  function die(basis,buffer) {
+    for (const axis of basis) {
+      const [,y,z] = axis;
+      axis[1] = y*Math.cos(.34)+z*Math.sin(.34);
+      axis[2] = z*Math.cos(.34)-y*Math.sin(.34);
     }
-    const color = f => "rgb("+tint.map(n => Math.round(n*Math.max(.22,f))).join(",")+")";
-    const faces = basis.map((v,i) => ({
-      n:v[2]>0 ? [3,5,1][i] : [4,2,6][i],
-      normal:v.map(x => x*Math.sign(v[2])), u:basis[(i+1)%3], v:basis[(i+2)%3]
-    })).sort((a,b) => a.normal[2]-b.normal[2]);
-    // Rounded edges are a constant radius in screen space, including edge-on views.
-    c.lineJoin = "round";
-    c.lineWidth = 9;
-    for (const {normal:[x,y,z],u,v} of faces) {
-      const light = .47+.37*z-.35*x-.57*y;
-      c.beginPath();
-      for (const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
-        c.lineTo(10*(x+a*u[0]+b*v[0]),10*(y+a*u[1]+b*v[1]));
+    const [a,b,d] = basis;
+    const {canvas,ctx,size,pixels} = buffer;
+    const data = pixels.data;
+    data.fill(0);
+    for (let j=0; j<size; j++) {
+      const y = (j+.5)*44/size-22;
+      for (let i=0; i<size; i++) {
+        const x = (i+.5)*44/size-22;
+        if (x*x+y*y>405) continue;
+        const ax = a[0]*x+a[1]*y, bx = b[0]*x+b[1]*y, dx = d[0]*x+d[1]*y;
+        let z=20, u,v,w, l,m,h, distance;
+        // A box expanded by a sphere. The offset from the inner box gives the normal.
+        for (let step=0; step<18; step++) {
+          u=ax+a[2]*z; v=bx+b[2]*z; w=dx+d[2]*z;
+          l=outside(u); m=outside(v); h=outside(w);
+          distance = Math.sqrt(l*l+m*m+h*h)-7;
+          if (distance<.035 || z< -10) break;
+          z-=distance;
+        }
+        if (distance>=.035) continue;
+        const nx=(a[0]*l+b[0]*m+d[0]*h)/7;
+        const ny=(a[1]*l+b[1]*m+d[1]*h)/7;
+        const nz=(a[2]*l+b[2]*m+d[2]*h)/7;
+        const r2 = Math.abs(u)>14 ? pit(u>0?3:4,v,w) :
+          Math.abs(v)>14 ? pit(v>0?5:2,w,u) : pit(w>0?1:6,u,v);
+        const lamp = Math.max(0,-.57*nx-.49*ny+.59*nz);
+        let light = .285+.73*lamp-.004*x-.001*y;
+        // Mild surface variation fixed in object space, so it turns with the die.
+        const seed = 83*Math.round(u*2)+137*Math.round(v*2)+41*Math.round(w*2);
+        const grain = Math.sin(seed*seed);
+        light += .035*grain;
+        let shine = 12*Math.max(0,-.33*nx-.46*ny+.824*nz)**32;
+        if (r2<6.25) {
+          const rim = clamp((r2-4.1)/2.15);
+          light *= .135+.5*rim;
+          shine = 2+47*Math.max(0,1-square(r2-2.1)/2)*lamp;
+        }
+        const k = 4*(j*size+i);
+        data[k] = tint[0]*light+shine;
+        data[k+1] = tint[1]*light+shine-9*(1-light);
+        data[k+2] = tint[2]*light+shine-17*(1-light);
+        data[k+3] = 255;
       }
-      c.closePath();
-      c.strokeStyle = c.fillStyle = color(light*.89);
-      c.stroke();
-      c.fill();
     }
-    for (const {n,normal:[x,y,z],u,v} of faces) {
-      if (z < .015) continue;
-      c.save();
-      c.transform(u[0],u[1],v[0],v[1],14.5*x,14.5*y);
-      const light = .47+.37*z-.35*x-.57*y;
-      // Keep the reflected light aligned with the room.
-      const du = 12*(u[0]+u[1]), dv = 12*(v[0]+v[1]);
-      const shade = c.createLinearGradient(-du,-dv,du,dv);
-      shade.addColorStop(0,color(light*1.08));
-      shade.addColorStop(1,color(light*.86));
-      c.fillStyle = shade;
-      c.beginPath();
-      c.roundRect(-13,-13,26,26,5);
-      c.fill();
-      const gloss = Math.max(0,.88*z-.32*x-.35*y)**12;
-      c.strokeStyle = "rgba(255,241,210,"+(.04+.48*gloss)+")";
-      c.lineWidth = .85;
-      c.stroke();
-      const dots = n%2 ? [[0,0]] : [];
-      if (n>=2) dots.push([-6,-6],[6,6]);
-      if (n>=4) dots.push([6,-6],[-6,6]);
-      if (n===6) dots.push([-6,0],[6,0]);
-      for (const [a,b] of dots) {
-        c.beginPath();
-        c.arc(a,b,2.35,0,Math.PI*2);
-        const pit = c.createLinearGradient(a-du*.14,b-dv*.14,a+du*.14,b+dv*.14);
-        pit.addColorStop(0,"#100b09");
-        pit.addColorStop(.72,"#261911");
-        pit.addColorStop(1,color(.47));
-        c.fillStyle = pit;
-        c.fill();
-        c.strokeStyle = "rgba(70,42,23,.4)";
-        c.lineWidth = .6;
-        c.stroke();
-      }
-      c.restore();
-    }
+    ctx.putImageData(pixels,0,0);
+    c.drawImage(canvas,-22,-22,44,44);
   }
 
   const motions = {
@@ -202,8 +224,8 @@
     }
     const rock = .19*Math.sin(3*Math.PI*t)*(1-t);
     const basis = orientation(turn(0)+rock,turn(1),mix("angle")+f.spin*travel);
-    // Rounded cube = half-size 10 plus a radius 4.5 bevel.
-    const extent = j => 4.5+basis.reduce((r,v) => r+10*Math.abs(v[j]),0);
+    // Rounded cube = half-size 7.5 plus a radius 7 bevel.
+    const extent = j => 7+basis.reduce((r,v) => r+7.5*Math.abs(v[j]),0);
     const [x,y] = points[i];
     return {basis,x:x+mix("x"),y:y+mix("y"),width:extent(0),
       lift:height+(extent(1)-14.5)*Math.cos(.34),height};
@@ -222,7 +244,7 @@
     for (const {x,y,height,lift} of pair) {
       c.save();
       c.translate(x+3+lift*.16,y+14);
-      c.scale(26+height*.19,9+height*.13);
+      c.scale(23+height*.19,6+height*.13);
       const shadow = c.createRadialGradient(0,0,0,0,0,1);
       shadow.addColorStop(0,"rgba(8,3,1,"+(.94/(1+height*.11))+")");
       shadow.addColorStop(.46,"rgba(9,4,1,"+(.71/(1+lift*.15))+")");
@@ -230,11 +252,23 @@
       c.fillStyle = shadow;
       c.fillRect(-1,-1,2,2);
       c.restore();
+      if (lift<6) {
+        c.save();
+        c.translate(x,y+15);
+        c.scale(15,3.4);
+        const contact = c.createRadialGradient(0,0,0,0,0,1);
+        contact.addColorStop(0,"rgba(8,3,1,"+(.93*(1-lift/6))+")");
+        contact.addColorStop(1,"transparent");
+        c.fillStyle = contact;
+        c.fillRect(-1,-1,2,2);
+        c.restore();
+      }
     }
+    const buffer = rolling ? movingTile : fine;
     for (const {basis,x,y,lift} of pair) {
       c.save();
       c.translate(x,y-lift);
-      die(basis);
+      die(basis,buffer);
       c.restore();
     }
   }
@@ -278,6 +312,8 @@
     const lead = Math.floor(Math.random()*2);
     values = [1,2].map(() => 1+Math.floor(Math.random()*6));
     flights = poses.map((p,i) => plan(p,i,kind,lead));
+    const constrained = navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4;
+    movingTile = constrained || button.clientWidth<80 ? fast : medium;
     rolling = true;
     button.setAttribute("aria-label","正在掷两颗骰子");
     if (reduced.matches) {
