@@ -136,10 +136,54 @@ def fallbacks(browser):
     print("PASS save-data, reduced motion, no WebGL, context loss, CTA")
 
 
+def reader(browser):
+    p = open_page(browser, viewport={"width":390, "height":844}, device_scale_factor=2)
+    p.add_init_script("""localStorage.setItem('dr-study-scene','ginza');
+      localStorage.setItem('mag-ambient','rain');
+      localStorage.setItem('mag-ambient-gen','warm-default')""")
+    assets.clear()
+    p.goto(BASE + "ep01.html")
+    p.wait_for_timeout(350)
+    assert not any(name.startswith('bg_') or name == 'rain-glass.js' for name in assets), assets
+    assert p.locator("#readerAmbientRain canvas").count() == 0
+    p.set_viewport_size({"width":1440, "height":900})
+    p.wait_for_function("draws > 4")
+    assert 'bg_tokyo_neon.jpg' in assets and 'bg_ginza_dim.jpg' not in assets, assets
+    p.evaluate("window.scrollTo(0,document.body.scrollHeight*.51)")
+    p.wait_for_timeout(400)
+    assert p.evaluate("""()=>{const frame=document.querySelector('.room-view').getBoundingClientRect();
+      const rain=document.querySelector('#readerAmbientRain canvas').getBoundingClientRect();
+      return Math.abs(frame.top-rain.top)<1 && Math.abs(frame.width-rain.width)<1
+      && Math.abs(rain.height/frame.height-457/756)<.002
+      && document.getElementById('roomPlate').style.getPropertyValue('--room-y').endsWith('%')
+      && getComputedStyle(document.querySelector('.room-view')).backgroundImage.includes('neon')
+      && document.elementFromPoint(innerWidth*.5,innerHeight*.5).closest('#articleBody')!==null}""")
+    p.evaluate("window.scrollTo(0,0)")
+    p.wait_for_timeout(350)
+    p.locator("[data-cycle-ambient]").first.click()
+    p.wait_for_selector("#readerAmbientRain", state="hidden")
+    assert p.locator("html").get_attribute("data-ambient") == "pure"
+    p.locator("[data-cycle-ambient]").first.click()
+    assert p.locator("html").get_attribute("data-ambient") == "warm"
+    assert p.evaluate("getComputedStyle(document.querySelector('.room-view')).backgroundImage.includes('ginza')")
+    p.locator("[data-cycle-ambient]").first.click()
+    p.wait_for_selector("#readerAmbientRain canvas")
+    p.set_viewport_size({"width":632, "height":828})
+    p.wait_for_function("document.getElementById('readerAmbientRain').hidden")
+    count=p.evaluate("draws")
+    p.wait_for_timeout(240)
+    assert count == p.evaluate("draws")
+    p.set_viewport_size({"width":1280, "height":720})
+    p.wait_for_function("n=>draws > n+2",arg=count)
+    p.close()
+    print("PASS reader no mobile assets, scroll, themes, folding and resuming")
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True, args=["--enable-unsafe-swiftshader"])
         shelf(browser)
         fallbacks(browser)
+        reader(browser)
         browser.close()
     assert not errors, errors

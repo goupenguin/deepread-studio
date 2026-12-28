@@ -992,7 +992,7 @@ def _render_shell(
         var ambNow = root.getAttribute('data-ambient') || 'warm';
         if (wideRoom && !saveRoom && ambNow !== 'pure' && (themeNow === 'dark' || themeNow === 'oled')) {{
           var plate = 'bg_tokyo_warm.jpg';
-          if (ambNow === 'rain') plate = roomScene === 'ginza' ? 'bg_ginza_dim.jpg' : 'bg_tokyo_neon.jpg';
+          if (ambNow === 'rain') plate = 'bg_tokyo_neon.jpg';
           else if (roomScene === 'ginza') plate = roomLight === 'off' ? 'bg_ginza_dim.jpg' : 'bg_ginza_warm.jpg';
           else plate = roomLight === 'off' ? 'bg_tokyo_neon.jpg' : 'bg_tokyo_warm.jpg';
           root.style.setProperty('--room-plate', "url('./assets/study/" + plate + "')");
@@ -1003,9 +1003,12 @@ def _render_shell(
   </script>
 </head>
 <body data-page="{html.escape(page_kind, quote=True)}"{vol_attr} data-stat-key="{html.escape(active_key, quote=True)}" data-stats-api="{html.escape(STATS_API_URL, quote=True)}" data-total-eps="{total_eps}" data-ep-keys="{ep_keys_json}"{ep_attrs}>
-  <div class="room-plate" id="roomPlate" aria-hidden="true"></div>
+  <div class="room-plate" id="roomPlate" aria-hidden="true">
+    <div class="room-view">
+      <div class="reader-ambient-rain" id="readerAmbientRain" hidden></div>
+    </div>
+  </div>
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
-  <canvas class="reader-ambient-rain" id="readerAmbientRain" aria-hidden="true"></canvas>
   <div class="reader-ambient-glow" aria-hidden="true"></div>
   <div class="page-turn-curtain" id="pageTurnCurtain" aria-hidden="true"></div>
 
@@ -5483,17 +5486,11 @@ html[data-theme="oled"] .hero-cover-art.is-physical-book img {
 
 /* Peripheral Reading Room Ambient Companion (Strictly in outer margins, NEVER interfering with 660px reading text!) */
 .reader-ambient-rain {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
   pointer-events: none;
-  z-index: 1;
-  opacity: 0;
-  transition: opacity 0.65s ease;
+  opacity: .88;
 }
-html[data-ambient="rain"] .reader-ambient-rain { opacity: 1; }
-
 .reader-ambient-glow {
   position: fixed;
   inset: 0;
@@ -5904,11 +5901,23 @@ html[data-room-photo="1"] .room-plate {
   inset: -3%;
   z-index: 0;
   pointer-events: none;
-  background-image: var(--room-plate);
-  background-size: cover;
-  background-position: center 40%;
+  overflow: hidden;
   filter: saturate(0.84) brightness(0.5);
   transform: scale(1.04);
+}
+/* Cover the 106% plate once. The photo and the glass travel together as the
+   reader scrolls. All of this remains below the paper and the navigation. */
+html[data-room-photo="1"] .room-view {
+  position: absolute;
+  width: max(100%, calc(106vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  left: 50%;
+  top: var(--room-y, 40%);
+  transform: translate(-50%, calc(-1 * var(--room-y, 40%)));
+  background: var(--room-plate) center / 100% 100% no-repeat;
+}
+html[data-room-photo="1"]:is([data-theme="light"],[data-theme="sepia"]) .room-plate {
+  opacity: .13;
 }
 html[data-room-photo="1"] .room-plate::after {
   content: "";
@@ -9397,6 +9406,40 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       var txt = labels[cur] || "纯净";
       document.querySelectorAll("[data-amb-label]").forEach(function (el) { el.textContent = txt; });
     }
+    // Only a wide window in winter-rain mode needs a renderer. A late decode
+    // after a theme change, a fold or a slow connection cannot reopen the pane.
+    const glassHost = document.getElementById("readerAmbientRain");
+    const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
+    let rendererLoad, rainSurface, rainImage, generation = 0;
+    function loadGlass() {
+      if (window.StudyRain) return Promise.resolve(window.StudyRain);
+      if (!rendererLoad) rendererLoad = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "rain-glass.js";
+        script.onload = () => resolve(window.StudyRain);
+        script.onerror = () => { script.remove(); rendererLoad = null; reject(); };
+        document.head.appendChild(script);
+      });
+      return rendererLoad;
+    }
+    function syncGlass(active) {
+      const key = ++generation;
+      if (!active || !glassHost || motionQuery.matches) {
+        rainSurface?.configure(null);
+        return;
+      }
+      if (!rainImage) {
+        rainImage = new Image();
+        rainImage.src = "./assets/study/bg_tokyo_neon.jpg";
+      }
+      Promise.all([loadGlass(), rainImage.decode()]).then(([api]) => {
+        if (key !== generation || !api) return;
+        rainSurface ||= api.makeSurface(glassHost, true);
+        rainSurface.configure(rainImage, false);
+      }).catch(() => {
+        if (key === generation) { rainImage = null; rainSurface?.configure(null); }
+      });
+    }
     function syncRoomPlate() {
       var theme = root.getAttribute("data-theme");
       var scene = root.getAttribute("data-room") || "tokyo";
@@ -9404,32 +9447,44 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       var amb = root.getAttribute("data-ambient") || "warm";
       var wide = window.innerWidth > 960;
       var save = navigator.connection && navigator.connection.saveData;
-      if (!wide || save || amb === "pure" || (theme !== "dark" && theme !== "oled")) {
+      if (!wide || save || amb === "pure" || (amb !== "rain" && theme !== "dark" && theme !== "oled")) {
+        syncGlass(false);
         root.removeAttribute("data-room-photo");
         return;
       }
       var file = "bg_tokyo_warm.jpg";
-      if (amb === "rain") file = scene === "ginza" ? "bg_ginza_dim.jpg" : "bg_tokyo_neon.jpg";
+      if (amb === "rain") file = "bg_tokyo_neon.jpg";
       else if (scene === "ginza") file = light === "off" ? "bg_ginza_dim.jpg" : "bg_ginza_warm.jpg";
       else file = light === "off" ? "bg_tokyo_neon.jpg" : "bg_tokyo_warm.jpg";
       root.style.setProperty("--room-plate", "url('./assets/study/" + file + "')");
       root.setAttribute("data-room-photo", "1");
+      syncGlass(amb === "rain");
     }
     syncAmbButtons();
     syncRoomPlate();
     window.addEventListener("mag-theme-change", syncRoomPlate);
-    if (!prefersReduced && window.innerWidth > 960) {
+    let resizeFrame = 0;
+    window.addEventListener("resize", () => {
+      if (resizeFrame) return;
+      resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; syncRoomPlate(); });
+    }, {passive:true});
+    navigator.connection?.addEventListener?.("change", syncRoomPlate);
+    motionQuery.addEventListener?.("change", () => {
+      prefersReduced = motionQuery.matches;
+      syncRoomPlate();
+    });
+    {
       var roomPlate = document.getElementById("roomPlate");
       var roomTick = false;
       window.addEventListener("scroll", function () {
-        if (!roomPlate || root.getAttribute("data-room-photo") !== "1" || roomTick) return;
+        if (prefersReduced || !roomPlate || root.getAttribute("data-room-photo") !== "1" || roomTick) return;
         roomTick = true;
         requestAnimationFrame(function () {
           roomTick = false;
           if (document.hidden) return;
           var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
           var p = Math.max(0, Math.min(1, (window.scrollY || 0) / max));
-          roomPlate.style.backgroundPosition = "center " + (36 + p * 10).toFixed(2) + "%";
+          roomPlate.style.setProperty("--room-y", (36 + p * 10).toFixed(2) + "%");
         });
       }, { passive: true });
     }
@@ -9504,70 +9559,6 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       });
     }
 
-    // Peripheral rain canvas — strictly desktop (> 960px) and auto-paused when tab hidden (0 mobile battery burn!)
-    var rCanvas = document.getElementById("readerAmbientRain");
-    var rCtx = rCanvas ? rCanvas.getContext("2d") : null;
-    var drops = [];
-    var rainRunning = false;
-
-    function resizeRain() {
-      if (!rCanvas) return;
-      rCanvas.width = window.innerWidth;
-      rCanvas.height = window.innerHeight;
-    }
-
-    function startPeripheralRain() {
-      if (rainRunning || !rCanvas || !rCtx || prefersReduced || window.innerWidth <= 960) return;
-      rainRunning = true;
-      resizeRain();
-      window.addEventListener("resize", resizeRain, { passive: true });
-      drops = [];
-      for (var i = 0; i < 28; i++) {
-        drops.push({
-          side: i % 2 === 0 ? "L" : "R",
-          frac: Math.random(),
-          y: Math.random() * window.innerHeight,
-          vy: 0.45 + Math.random() * 1.1,
-          r: 1.4 + Math.random() * 2.0
-        });
-      }
-      function frame() {
-        if (root.getAttribute("data-ambient") !== "rain" || window.innerWidth <= 960) {
-          rCtx.clearRect(0, 0, rCanvas.width, rCanvas.height);
-          rainRunning = false;
-          return;
-        }
-        if (!document.hidden) {
-          var W = rCanvas.width, H = rCanvas.height;
-          rCtx.clearRect(0, 0, W, H);
-          var marginW = Math.max(0, (W - 760) / 2);
-          if (marginW > 36) {
-            var isDark = root.getAttribute("data-theme") === "dark" || root.getAttribute("data-theme") === "oled";
-            for (var i = 0; i < drops.length; i++) {
-              var d = drops[i];
-              d.y += d.vy;
-              if (d.y > H + 20) { d.y = -16; d.frac = Math.random(); }
-              var x = d.side === "L" ? (14 + d.frac * (marginW - 28)) : (W - marginW + 14 + d.frac * (marginW - 28));
-              rCtx.beginPath();
-              rCtx.moveTo(x, d.y - 24);
-              rCtx.lineTo(x, d.y);
-              rCtx.strokeStyle = isDark ? "rgba(175, 208, 244, 0.14)" : "rgba(110, 128, 152, 0.12)";
-              rCtx.lineWidth = 1;
-              rCtx.stroke();
-              rCtx.beginPath();
-              rCtx.arc(x, d.y, d.r, 0, Math.PI * 2);
-              rCtx.fillStyle = isDark ? "rgba(210, 232, 255, 0.22)" : "rgba(120, 138, 162, 0.18)";
-              rCtx.fill();
-            }
-          }
-        }
-        requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
-    }
-
-    if (cur === "rain") startPeripheralRain();
-
     document.querySelectorAll("[data-cycle-ambient]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var idx = (modes.indexOf(cur) + 1) % modes.length;
@@ -9577,7 +9568,6 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         syncAmbButtons();
         syncRoomPlate();
         syncReaderRainAudio();
-        if (cur === "rain") startPeripheralRain();
       });
     });
 

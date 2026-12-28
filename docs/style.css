@@ -3802,17 +3802,11 @@ html[data-theme="oled"] .hero-cover-art.is-physical-book img {
 
 /* Peripheral Reading Room Ambient Companion (Strictly in outer margins, NEVER interfering with 660px reading text!) */
 .reader-ambient-rain {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
   pointer-events: none;
-  z-index: 1;
-  opacity: 0;
-  transition: opacity 0.65s ease;
+  opacity: .88;
 }
-html[data-ambient="rain"] .reader-ambient-rain { opacity: 1; }
-
 .reader-ambient-glow {
   position: fixed;
   inset: 0;
@@ -4223,11 +4217,23 @@ html[data-room-photo="1"] .room-plate {
   inset: -3%;
   z-index: 0;
   pointer-events: none;
-  background-image: var(--room-plate);
-  background-size: cover;
-  background-position: center 40%;
+  overflow: hidden;
   filter: saturate(0.84) brightness(0.5);
   transform: scale(1.04);
+}
+/* Cover the 106% plate once. The photo and the glass travel together as the
+   reader scrolls. All of this remains below the paper and the navigation. */
+html[data-room-photo="1"] .room-view {
+  position: absolute;
+  width: max(100%, calc(106vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  left: 50%;
+  top: var(--room-y, 40%);
+  transform: translate(-50%, calc(-1 * var(--room-y, 40%)));
+  background: var(--room-plate) center / 100% 100% no-repeat;
+}
+html[data-room-photo="1"]:is([data-theme="light"],[data-theme="sepia"]) .room-plate {
+  opacity: .13;
 }
 html[data-room-photo="1"] .room-plate::after {
   content: "";
