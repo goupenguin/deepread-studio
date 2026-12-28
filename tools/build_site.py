@@ -9732,6 +9732,7 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
     search_payload = _build_search_index(episodes)
 
     # Write static assets & data JSON
+    shutil.copy2(Path(__file__).with_name("rain-glass.js"), out_dir / "rain-glass.js")
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     (out_dir / "style.css").write_text(STYLE_CSS.strip() + "\n", encoding="utf-8")
     (out_dir / "sandboxes.js").write_text(SANDBOXES_JS.strip() + "\n", encoding="utf-8")

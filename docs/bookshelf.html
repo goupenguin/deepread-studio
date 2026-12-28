@@ -7,9 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@500;600;700;900&display=swap">
-<!-- Preload ONLY initial hero room + Book 01 (~640KB total for fast mobile 4G first-paint!) -->
-<link rel="preload" as="image" href="./assets/study/bg_tokyo_warm.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="./assets/study/book01_tokeru_real.png" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/study/book01_tokeru_real.webp" fetchpriority="high">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -54,7 +52,7 @@
   }
   body.is-developed .stage-world {
     opacity: 1;
-    filter: brightness(1);
+    filter: none;
   }
 
   /* 4 Pixel-Locked Real Photographed Lighting Plates */
@@ -63,15 +61,12 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: fill;
     opacity: 0;
     transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     pointer-events: none;
   }
-  body[data-scene="ginza"][data-light="on"]  .bg-ginza-warm { opacity: 1; }
-  body[data-scene="ginza"][data-light="off"] .bg-ginza-dim  { opacity: 1; }
-  body[data-scene="tokyo"][data-light="on"]  .bg-tokyo-warm { opacity: 1; }
-  body[data-scene="tokyo"][data-light="off"] .bg-tokyo-neon { opacity: 1; }
+  .scene-bg.is-shown { opacity:1; }
 
   /* Distant winter storm ambient sky flash layer (Tokyo Rain only, ultra-subtle!) */
   .storm-flash {
@@ -107,20 +102,6 @@
     0%, 100% { transform: translate(-50%, -50%) scale(0.65); filter: brightness(0.45); }
     50% { transform: translate(-50%, -50%) scale(1.25); filter: brightness(1.35); }
   }
-
-  /* Live WebGL GLSL Rain-on-Glass Condensation & Refraction Layer (Strictly over 45F glass & BEHIND books!) */
-  canvas#rainGlCanvas {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 61.2%;
-    z-index: 6;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.9s ease;
-  }
-  body[data-scene="tokyo"] canvas#rainGlCanvas { opacity: 1; }
 
   /* Subtle Warm Desk-Lamp Dust Motes (Ginza desktop only) */
   canvas#dustCanvas {
@@ -207,12 +188,13 @@
 
   /* ---------- CURATED BOOKS STAGE ON THE HAND-STITCHED ITALIAN SADDLE-LEATHER BLOTTER ---------- */
   .books-stage {
+    pointer-events:none;
     position: absolute;
     left: 22.6%;
     bottom: 15.3%;
     width: 44.2%;
     height: 32%;
-    z-index: 15;
+    z-index: 19;
     display: flex;
     align-items: flex-end;
     justify-content: flex-start;
@@ -221,6 +203,7 @@
   }
 
   .book-slot {
+    pointer-events:auto;
     position: relative;
     cursor: pointer;
     transform-origin: bottom center;
@@ -731,147 +714,182 @@
   body[data-paper-veil="dark"] .page-veil { background: #141210; }
   .page-veil.is-show { opacity: 1; }
 
-  /* ---------- DEDICATED LIGHTWEIGHT LUXURY MOBILE LAYOUT (<= 820px) ---------- */
-  .mobile-shelf { display: none; }
-  @media (max-width: 820px) {
-    html, body { overflow-y: auto; overflow-x: hidden; height: auto; min-height: 100%; }
-    .viewport { position: fixed; inset: 0; height: 100%; }
-    .stage-world { width: 100%; height: 100%; transform: translate(-50%, -50%); }
-    .scene-bg { object-position: 64% center; }
-    .books-stage, .editorial-head, .room-hotspot, .bottom-bar, .caustic-pulse, .jst-clock { display: none !important; }
-    canvas#rainGlCanvas { height: 100%; }
-
-    .topbar {
-      position: fixed;
-      padding: 8px 12px;
-      height: auto;
-      flex-wrap: wrap;
-      gap: 6px;
-      background: linear-gradient(180deg, rgba(6,5,4,0.88) 0%, rgba(6,5,4,0.42) 78%, transparent 100%);
-    }
-    .brand { font-size: 10px; gap: 6px; }
-    .topbar-right { font-size: 10px; gap: 8px; }
-    .controls-center {
-      order: 3;
-      width: 100%;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-    .pill-group { padding: 2px; }
-    .ctrl-btn { padding: 4px 8px; font-size: 10.2px; letter-spacing: 0.02em; gap: 4px; }
-    .ui-ico { width: 11.5px; height: 11.5px; }
-
-    .mobile-shelf {
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      z-index: 32;
-      min-height: 780px;
-      padding: 112px 16px calc(28px + env(safe-area-inset-bottom, 0px));
-      justify-content: space-between;
-    }
-    .mob-head { text-align: center; margin-bottom: 14px; }
-    .mob-head .kicker { font-size: 9.5px; margin-bottom: 6px; }
-    .mob-head h1 {
-      font-size: 25px; font-weight: 700; line-height: 1.28;
-      color: #f6f0e6; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
-      margin-bottom: 6px;
-    }
-    .mob-head h1 .mob-sub {
-      display: block;
-      font-size: 15px; font-weight: 600; letter-spacing: 0.2em;
-      color: rgba(244, 234, 218, 0.86); margin-top: 2px;
-    }
-    .mob-head p {
-      font-family: "PingFang SC", sans-serif;
-      font-size: 11.8px; color: rgba(244, 237, 226, 0.72);
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-    }
-
-    .mob-carousel {
-      display: flex;
-      gap: 16px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      padding: 12px 14vw 24px;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-    .mob-carousel::-webkit-scrollbar { display: none; }
-    .mob-book-card {
-      flex: 0 0 68vw;
-      max-width: 250px;
-      scroll-snap-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      background: rgba(10, 9, 8, 0.60);
-      border: 1px solid rgba(226, 192, 134, 0.18);
-      border-radius: 18px;
-      padding: 18px 16px 16px;
-      backdrop-filter: blur(12px);
-      text-align: center;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56);
-    }
-    .mob-book-card img {
-      height: 224px;
-      width: auto;
-      max-width: 100%;
-      object-fit: contain;
-      filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.72));
-      margin-bottom: 14px;
-    }
-    .mob-book-no {
-      font-family: ui-monospace, monospace;
-      font-size: 10px; letter-spacing: 0.22em; color: #d8ac62; margin-bottom: 4px;
-    }
-    .mob-book-title {
-      font-size: 15.5px; font-weight: 700; color: #f6efe4; margin-bottom: 6px; line-height: 1.35;
-    }
-    .mob-book-sub {
-      font-family: "PingFang SC", sans-serif;
-      font-size: 11.5px; color: rgba(244, 237, 226, 0.62); margin-bottom: 14px; line-height: 1.5;
-    }
-    .mob-cta {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 9px 22px; border-radius: 999px;
-      font-family: "Inter", "PingFang SC", sans-serif;
-      font-size: 12.5px; font-weight: 600;
-      border: none; cursor: pointer; text-decoration: none;
-    }
-    .mob-cta.primary {
-      background: linear-gradient(135deg, #d8ab61, #b98334);
-      color: #16110a;
-      box-shadow: 0 8px 22px rgba(216, 171, 97, 0.34);
-    }
-    .mob-cta.sealed {
-      background: rgba(255, 255, 255, 0.08);
-      color: rgba(244, 237, 226, 0.74);
-      border: 1px solid rgba(226, 192, 134, 0.20);
-    }
-    .mob-foot {
-      text-align: center;
-      font-family: "Inter", "PingFang SC", sans-serif;
-      font-size: 11px; color: rgba(244, 237, 226, 0.56);
-    }
+  /* The desk is always framed in the original 16:9 coordinate system.
+     The tall plates add ceiling and floor beyond it, without enlarging the desk. */
+  .room-art { position:absolute; inset:0; pointer-events:none; }
+  @media (min-aspect-ratio:19/10) {
+    .room-art { mask-image:linear-gradient(to right,transparent,black 6%,black 94%,transparent); }
   }
+  .rain-window { position:absolute; inset:0; z-index:6; pointer-events:none; }
+  .shelf-action { display:none; }
+  .book-slot:focus-visible { outline:1px solid #e1c38d; outline-offset:5px; }
+  .book-slot .book-img { max-width:100%; }
+  .book-slot.hero-book { flex-shrink:0; }
+  .topbar { gap:10px; }
+  .viewport { background:#0d0b09; }
+  .study-toast { width:max-content; }
+  .brand strong, .stat-pill, .ctrl-btn, .x-link { white-space:nowrap; }
+  body[data-format="tall"] .room-art {
+    top:-89.0625%;
+    height:266.66667%;
+    bottom:auto;
+  }
+  body[data-format="tall"] .scene-bg[class*="bg-ginza"] { top:-2.28%; }
+  body[data-format="tall"] .tower-beacon { left:63.92%; top:34.1%; }
+  body[data-format="tall"] .storm-flash { height:56.2%; }
+  body[data-format="tall"] .room-art::after {
+    content:""; position:absolute; inset:-3% 0;
+    background:linear-gradient(to bottom, #0d0b09 2.9%,transparent 9%,transparent 90%,#0d0b09 97%);
+    z-index:8;
+  }
+  body[data-format="tall"] .books-stage { gap:2.1%; }
+  body[data-format="tall"] .book-slot.hero-book { width:27.5%; margin-bottom:-4%; }
+  body[data-format="tall"] .books-stage .sealed-book { height:74%; }
+  body[data-format="tall"] .editorial-head {
+    top:var(--title-y); text-align:center; width:64%; left:50%;
+    transform:translate(-50%, -50%); transition:none;
+  }
+  body[data-format="tall"] .editorial-head h1 {
+    font-size:clamp(25px,4.6vw,42px); letter-spacing:.13em;
+    text-shadow:0 2px 6px #080f1a8c, 0 5px 28px #050507a8;
+  }
+  body[data-format="tall"] .editorial-head h1 .sub-title {
+    font-size:clamp(14px,2.4vw,20px); letter-spacing:.24em; margin-top:6px;
+  }
+  body[data-format="tall"] .editorial-head .kicker { font-size:clamp(9px,1.3vw,11px); }
+  body[data-format="tall"] .editorial-head p { display:none; }
+  @media (max-width:1250px) {
+    .topbar { padding:0 20px; }
+    .brand span, .hint-pill { display:none; }
+    .jst-clock { display:none; }
+    .bottom-bar { left:20px; right:20px; }
+  }
+  @media (max-width:960px), (max-aspect-ratio: 6/5) {
+    .topbar {
+      padding:max(12px,env(safe-area-inset-top)) 4% 14px; height:auto;
+      flex-wrap:wrap; align-items:center; row-gap:10px;
+      background:linear-gradient(#080808a6,transparent);
+    }
+    .brand { font-size:10px; gap:6px; }
+    .topbar-right { font-size:10px; gap:10px; }
+    .stat-pill { font-size:10px; }
+    .controls-center { gap:6px; justify-content:center; }
+    .pill-group { padding:3px; }
+    .ctrl-btn { min-height:32px; padding:6px 10px; font-size:12px; gap:5px; letter-spacing:.01em; }
+    .ctrl-btn.icon-only { width:34px; height:32px; }
+    .book-slot, .room-hotspot, .ctrl-btn, .shelf-action { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+    .room-hotspot .hotspot-tip, .hint-pill, .jst-clock, .brand span, .caustic-pulse { display:none; }
+    .study-toast { bottom:max(20px,env(safe-area-inset-bottom)); border-radius:12px; }
+    .book-reflection, .book-foil-sheen { display:none; }
+    .book-cast { height:10px; filter:blur(3px); }
+    .book-slot.hero-book .book-cast { height:12px; }
+    .book-slot.hero-book .book-ao,.book-slot.sealed-book .book-ao { height:6px; filter:blur(1.5px); }
+    .books-stage { touch-action:pan-y; pointer-events:auto; }
+    .book-caption { justify-content:center; gap:6px 12px; text-align:center; }
+    .cap-title { font-size:14px; }
+    .bottom-bar { justify-content:center; bottom:max(10px,env(safe-area-inset-bottom)); }
+  }
+  @media (max-width:820px) and (min-height:520px) {
+    .controls-center { order:3; width:100%; }
+    .topbar { padding-inline:3%; }
+  }
+  @media (max-aspect-ratio: 6/5) {
+    .bottom-bar {
+      left:0; right:0; bottom:max(3.5vh,env(safe-area-inset-bottom)); padding:0 12px;
+      flex-direction:column; justify-content:center; align-items:center;
+      gap:clamp(9px,1.9vh,22px); text-shadow:0 1px 5px #000;
+    }
+    .book-caption { flex-direction:column; align-items:center; gap:6px; }
+    .cap-title { font-size:clamp(15px,2.5vw,21px); letter-spacing:.04em; }
+    .cap-no { font-size:10px; }
+    .cap-meta { font-size:clamp(11px,1.7vw,14px); color:#f1e8d7bf; }
+    .shelf-action {
+      display:inline-flex; gap:19px; align-items:center; justify-content:center;
+      min-height:44px; min-width:154px; padding:8px 23px; border:1px solid #dfc18caa;
+      border-radius:3px; color:#f6e1b9; background:#271c10a8; cursor:pointer;
+      font:600 14px/1.5 "Noto Serif SC","Songti SC",serif; letter-spacing:.14em;
+      pointer-events:auto; text-decoration:none; text-shadow:none;
+    }
+    .shelf-action:active { background:#47321f; }
+    .shelf-action::after { content:"→"; font:18px/1 Georgia,serif; }
+    .cinema-vignette {
+      background:linear-gradient(to bottom,#08080763,transparent 22%,transparent 69%,#060503b5 100%);
+    }
+    .bottom-bar .hint-pill { display:none; }
+    body[data-format="tall"] .books-stage { left:22%; width:45.6%; gap:2%; }
+    body[data-format="tall"] .books-stage .hero-book { width:29.5%; margin-right:1%; }
+    body[data-format="tall"] .books-stage .sealed-book { height:auto; width:21%; flex:none; }
+    body[data-format="tall"] .sealed-book .book-img { width:100%; height:auto; }
+    body[data-format="tall"] .book-slot.is-picked { transform:translateY(-4px) scale(1.055); z-index:8; }
+  }
+  @media (max-aspect-ratio: 2/3) {
+    body[data-format="tall"] .books-stage { left:19%; width:50%; }
+    body[data-format="tall"] .books-stage .hero-book { width:33%; margin-right:1%; }
+    body[data-format="tall"] .books-stage .sealed-book { width:20%; }
+    body[data-format="tall"] .editorial-head { width:90%; }
+    body[data-format="tall"] .editorial-head h1 { font-size:clamp(25px,6.8vw,34px); }
+    body[data-format="tall"] .editorial-head .kicker { letter-spacing:.22em; }
+    .bottom-bar { bottom:max(6vh,env(safe-area-inset-bottom)); }
+  }
+  @media (max-width:480px) {
+    .topbar { padding-inline:12px; }
+    .brand { font-size:9px; }
+    .ctrl-btn { padding-inline:8px; font-size:11.5px; gap:4px; }
+    .controls-center { gap:5px; }
+    .ui-ico { width:12px; height:12px; }
+    .cap-title { font-size:14.5px; }
+  }
+  @media (max-width:365px) {
+    .ctrl-btn { padding-inline:7px; }
+    .ctrl-btn:not(.icon-only) .ui-ico, .stat-pill { display:none; }
+    .cap-title { font-size:13px; }
+  }
+  @media (min-aspect-ratio: 1/1) and (max-aspect-ratio:6/5), (max-height:680px) {
+    .bottom-bar { gap:8px; bottom:max(12px,env(safe-area-inset-bottom)); }
+    .cap-no, .cap-meta { display:none; }
+    .book-caption { gap:5px; }
+    .cap-title { font-size:14px; }
+    .shelf-action { min-height:38px; font-size:13px; }
+  }
+  @media (min-aspect-ratio: 6/5) and (max-aspect-ratio: 8/5) {
+    body[data-format="tall"] .editorial-head { width:41%; left:49%; }
+    body[data-format="tall"] .editorial-head h1 { font-size:clamp(22px,2.8vw,36px); }
+    body[data-format="tall"] .editorial-head .kicker { font-size:10px; }
+  }
+  @media (max-height:520px), (max-width:820px) and (orientation:landscape) {
+    .topbar { padding:5px 10px; justify-content:center; }
+    .topbar-right, .brand, .editorial-head p, .editorial-head .kicker, .cap-meta, .hint-pill { display:none; }
+    .ctrl-btn { min-height:28px; padding:4px 8px; font-size:11px; }
+    .ctrl-btn.icon-only { width:30px; height:28px; }
+    .bottom-bar { bottom:6px; }
+    body[data-format] .editorial-head { top:var(--title-y); width:70%; left:50%; transform:translate(-50%,-50%); text-align:center; }
+    body[data-format] .editorial-head h1 { font-size:20px; margin:0; }
+    body[data-format] .editorial-head h1 .sub-title { font-size:12px; margin-top:2px; }
+    .cap-title { font-size:12px; text-shadow:0 1px 4px black; }
+    .bottom-bar { flex-direction:row; }
+    .shelf-action { min-width:0; padding:4px 8px; gap:4px; font-size:11px; white-space:nowrap; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+  }
+
 </style>
 </head>
 <body data-scene="tokyo" data-light="on" data-stats-api="https://deepread-stats.freshfeed.workers.dev/api/stats">
 
 <div class="viewport">
   <div class="stage-world" id="stageWorld">
-    <!-- 4 Pixel-Locked Architectural Lighting Plates (Lazy-load non-active rooms to save 78% mobile 4G payload!) -->
+    <div class="room-art">
     <img class="scene-bg bg-ginza-warm" id="bgGinzaWarm" data-src="./assets/study/bg_ginza_warm.jpg" alt="" decoding="async">
     <img class="scene-bg bg-ginza-dim"  id="bgGinzaDim"  data-src="./assets/study/bg_ginza_dim.jpg"  alt="" decoding="async">
-    <img class="scene-bg bg-tokyo-warm" id="bgTokyoWarm" src="./assets/study/bg_tokyo_warm.jpg" alt="" fetchpriority="high" decoding="async">
+    <img class="scene-bg bg-tokyo-warm" id="bgTokyoWarm" data-src="./assets/study/bg_tokyo_warm.jpg" alt="" fetchpriority="high" decoding="async">
     <img class="scene-bg bg-tokyo-neon" id="bgTokyoNeon" data-src="./assets/study/bg_tokyo_neon.jpg" alt="" decoding="async">
 
     <!-- Real-Time Optical Layers -->
     <div class="storm-flash" id="stormFlash" aria-hidden="true"></div>
-    <canvas id="rainGlCanvas" aria-hidden="true"></canvas>
+    <div class="rain-window" id="rainGlCanvas" aria-hidden="true" hidden></div>
     <div class="tower-beacon" aria-hidden="true"></div>
+    </div>
     <canvas id="dustCanvas" width="1440" height="810" aria-hidden="true"></canvas>
     <div class="caustic-pulse" id="causticPulse" aria-hidden="true"></div>
 
@@ -884,35 +902,35 @@
 
     <!-- 4 Independent Studio-Photographed Hardcover Books on the Saddle-Leather Desk Blotter -->
     <main class="books-stage" aria-label="书房藏书">
-      <button type="button" class="book-slot hero-book" data-idx="0" style="--book-mask: url('./assets/study/book01_tokeru_real.png');" aria-label="翻开阅读《熔ける：百亿日元是如何融化在牌桌上的》">
+      <button type="button" class="book-slot hero-book" data-idx="0" style="--book-mask: url('./assets/study/book01_tokeru_real.webp');" aria-label="翻开阅读《熔ける：百亿日元是如何融化在牌桌上的》">
         <span class="book-cast" aria-hidden="true"></span>
         <span class="book-ao" aria-hidden="true"></span>
-        <img class="book-reflection" src="./assets/study/book01_tokeru_real.png" alt="" aria-hidden="true">
-        <img class="book-img" src="./assets/study/book01_tokeru_real.png" alt="熔ける：百亿深渊" fetchpriority="high">
+        <img class="book-reflection" src="./assets/study/book01_tokeru_real.webp" alt="" aria-hidden="true">
+        <img class="book-img" src="./assets/study/book01_tokeru_real.webp" alt="熔ける：百亿深渊" fetchpriority="high">
         <span class="book-foil-sheen" aria-hidden="true"></span>
       </button>
 
-      <button type="button" class="book-slot sealed-book" data-idx="1" style="--book-mask: url('./assets/study/book02_navy_real.png');" aria-label="未启封档案 02">
+      <button type="button" class="book-slot sealed-book" data-idx="1" style="--book-mask: url('./assets/study/book02_navy_real.webp');" aria-label="未启封档案 02">
         <span class="book-cast" aria-hidden="true"></span>
         <span class="book-ao" aria-hidden="true"></span>
-        <img class="book-reflection" src="./assets/study/book02_navy_real.png" alt="" loading="lazy" aria-hidden="true">
-        <img class="book-img" src="./assets/study/book02_navy_real.png" alt="未启封档案 02" loading="lazy">
+        <img class="book-reflection" src="./assets/study/book02_navy_real.webp" alt="" loading="lazy" aria-hidden="true">
+        <img class="book-img" src="./assets/study/book02_navy_real.webp" alt="未启封档案 02" loading="lazy">
         <span class="book-foil-sheen" aria-hidden="true"></span>
       </button>
 
-      <button type="button" class="book-slot sealed-book" data-idx="2" style="--book-mask: url('./assets/study/book03_emerald_real.png');" aria-label="未启封档案 03">
+      <button type="button" class="book-slot sealed-book" data-idx="2" style="--book-mask: url('./assets/study/book03_emerald_real.webp');" aria-label="未启封档案 03">
         <span class="book-cast" aria-hidden="true"></span>
         <span class="book-ao" aria-hidden="true"></span>
-        <img class="book-reflection" src="./assets/study/book03_emerald_real.png" alt="" loading="lazy" aria-hidden="true">
-        <img class="book-img" src="./assets/study/book03_emerald_real.png" alt="未启封档案 03" loading="lazy">
+        <img class="book-reflection" src="./assets/study/book03_emerald_real.webp" alt="" loading="lazy" aria-hidden="true">
+        <img class="book-img" src="./assets/study/book03_emerald_real.webp" alt="未启封档案 03" loading="lazy">
         <span class="book-foil-sheen" aria-hidden="true"></span>
       </button>
 
-      <button type="button" class="book-slot sealed-book" data-idx="3" style="--book-mask: url('./assets/study/book04_oxblood_real.png');" aria-label="未启封档案 04">
+      <button type="button" class="book-slot sealed-book" data-idx="3" style="--book-mask: url('./assets/study/book04_oxblood_real.webp');" aria-label="未启封档案 04">
         <span class="book-cast" aria-hidden="true"></span>
         <span class="book-ao" aria-hidden="true"></span>
-        <img class="book-reflection" src="./assets/study/book04_oxblood_real.png" alt="" loading="lazy" aria-hidden="true">
-        <img class="book-img" src="./assets/study/book04_oxblood_real.png" alt="未启封档案 04" loading="lazy">
+        <img class="book-reflection" src="./assets/study/book04_oxblood_real.webp" alt="" loading="lazy" aria-hidden="true">
+        <img class="book-img" src="./assets/study/book04_oxblood_real.webp" alt="未启封档案 04" loading="lazy">
         <span class="book-foil-sheen" aria-hidden="true"></span>
       </button>
     </main>
@@ -955,7 +973,7 @@
   </div>
 
   <div class="topbar-right">
-    <span class="jst-clock" id="jstClock">TOKYO --:-- JST · 4°C</span>
+    <span class="jst-clock" id="jstClock">TOKYO --:-- JST · WINTER RAIN</span>
     <span class="stat-pill" id="studyStatPill"><i class="stat-dot" aria-hidden="true"></i><span id="studyStatText">书房在读</span></span>
     <a class="x-link" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer">𝕏 @goupenguin</a>
   </div>
@@ -968,53 +986,9 @@
     <span class="cap-title" id="capTitle">熔ける：百亿日元是如何融化在牌桌上的</span>
     <span class="cap-meta" id="capMeta">24 集 · 12.7 万字 · 12 互动实验 · 点击翻开阅读</span>
   </div>
+  <a class="shelf-action" id="shelfAction" href="index.html" rel="noopener noreferrer">翻开阅读</a>
   <div class="hint-pill">点击台灯切光 · 悬停微倾抽书 · 点击《百亿深渊》立体翻页入书</div>
 </footer>
-
-<!-- Dedicated Mobile Vertical Sanctuary Experience -->
-<section class="mobile-shelf" aria-label="移动版私人书房">
-  <div class="mob-head">
-    <div class="kicker">PRIVATE ARCHIVE · SERIES 01</div>
-    <h1>失控的大脑<span class="mob-sub">全球超级赌徒档案</span></h1>
-    <p>左右滑动挑选藏书 · 顶部切换双书房与光影</p>
-  </div>
-
-  <div class="mob-carousel">
-    <article class="mob-book-card">
-      <img src="./assets/study/book01_tokeru_real.png" alt="熔ける：百亿深渊" fetchpriority="high">
-      <div class="mob-book-no">PLATE 01 · 已启封</div>
-      <div class="mob-book-title">熔ける：百亿日元是如何融化在牌桌上的</div>
-      <div class="mob-book-sub">24 集 · 12.7 万字 · 12 个交互实验</div>
-      <button type="button" class="mob-cta primary" data-open-hero>翻开阅读 →</button>
-    </article>
-
-    <article class="mob-book-card">
-      <img src="./assets/study/book02_navy_real.png" alt="未启封档案 02" loading="lazy">
-      <div class="mob-book-no">ARCHIVE NO. 02</div>
-      <div class="mob-book-title">未启封档案 · 02</div>
-      <div class="mob-book-sub">午夜蓝比利时亚麻火漆精装 · 即将启封</div>
-      <a class="mob-cta sealed" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer">关注 @goupenguin 追更</a>
-    </article>
-
-    <article class="mob-book-card">
-      <img src="./assets/study/book03_emerald_real.png" alt="未启封档案 03" loading="lazy">
-      <div class="mob-book-no">ARCHIVE NO. 03</div>
-      <div class="mob-book-title">未启封档案 · 03</div>
-      <div class="mob-book-sub">英伦墨绿亚麻 · 罗盘火漆精装 · 筹备中</div>
-      <a class="mob-cta sealed" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer">关注 @goupenguin 追更</a>
-    </article>
-
-    <article class="mob-book-card">
-      <img src="./assets/study/book04_oxblood_real.png" alt="未启封档案 04" loading="lazy">
-      <div class="mob-book-no">ARCHIVE NO. 04</div>
-      <div class="mob-book-title">未启封档案 · 04</div>
-      <div class="mob-book-sub">酒褐小牛皮 · 双环丝绳火漆 · 筹备中</div>
-      <a class="mob-cta sealed" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer">关注 @goupenguin 追更</a>
-    </article>
-  </div>
-
-  <div class="mob-foot">小企鹅 @goupenguin · 顶部可开启冬夜窗外细雨白噪音</div>
-</section>
 
 <!-- Whisper Toast -->
 <div class="study-toast" id="studyToast" role="status" aria-live="polite"></div>
@@ -1028,12 +1002,13 @@
       <div class="flyleaf-sub">百亿日元是如何融化在牌桌上的</div>
     </div>
     <div class="open-book-cover-leaf">
-      <img src="./assets/study/book01_tokeru_real.png" alt="">
+      <img src="./assets/study/book01_tokeru_real.webp" alt="">
     </div>
   </div>
 </div>
 <div class="page-veil" id="pageVeil" aria-hidden="true"></div>
 
+<script src="rain-glass.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1064,75 +1039,92 @@
 
   var isFinePointer = window.matchMedia ? window.matchMedia("(pointer: fine)").matches : true;
   var prefersReduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
-  var isMobileView = function () { return (window.innerWidth || 1440) <= 820; };
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const isMobileView = () => window.innerWidth <= 960 || matchMedia("(pointer: coarse)").matches;
+  const rainHost = document.getElementById("rainGlCanvas");
+  const rain = window.StudyRain?.makeSurface(rainHost, false);
+  const plates = {
+    tokyo: { on: "bgTokyoWarm", off: "bgTokyoNeon" },
+    ginza: { on: "bgGinzaWarm", off: "bgGinzaDim" }
+  };
+  let stamp = 0;
+  let tall = false;
+  let activeImage;
+  let activePath = "";
 
-  // Lazy-load secondary room lighting plates ONLY when needed (saves ~78% mobile 4G initial bandwidth!)
-  function hydrateImage(img) {
-    if (!img) return;
-    if (!img.getAttribute("src") && img.getAttribute("data-src")) {
-      img.setAttribute("src", img.getAttribute("data-src"));
-    }
-  }
-  function hydrateActiveRoom() {
-    var sc = body.getAttribute("data-scene");
-    var lt = body.getAttribute("data-light");
-    if (sc === "tokyo" && lt === "on") hydrateImage(document.getElementById("bgTokyoWarm"));
-    if (sc === "tokyo" && lt === "off") hydrateImage(document.getElementById("bgTokyoNeon"));
-    if (sc === "ginza" && lt === "on") hydrateImage(document.getElementById("bgGinzaWarm"));
-    if (sc === "ginza" && lt === "off") hydrateImage(document.getElementById("bgGinzaDim"));
-  }
-
-  // Restore user's saved room, light & reader paper veil before first paint
   try {
-    var savedTheme = localStorage.getItem("mag-theme");
-    if (savedTheme !== "light" && savedTheme !== "sepia") body.setAttribute("data-paper-veil", "dark");
-    var savedScene = localStorage.getItem("dr-study-scene");
-    var savedLight = localStorage.getItem("dr-study-light");
-    if (savedScene === "ginza" || savedScene === "tokyo") body.setAttribute("data-scene", savedScene);
-    if (savedLight === "on" || savedLight === "off") body.setAttribute("data-light", savedLight);
-  } catch (e) {}
-  hydrateActiveRoom();
+    const theme = localStorage.getItem("mag-theme");
+    if (theme !== "light" && theme !== "sepia") body.dataset.paperVeil = "dark";
+    const scene = localStorage.getItem("dr-study-scene");
+    const light = localStorage.getItem("dr-study-light");
+    if (scene === "ginza" || scene === "tokyo") body.dataset.scene = scene;
+    if (light === "on" || light === "off") body.dataset.light = light;
+  } catch (_) {}
 
-  // Darkroom film-developing reveal once primary hero image decodes (with fast 180ms max fallback)
-  function markDeveloped() { body.classList.add("is-developed"); }
-  var initImg = document.getElementById(body.getAttribute("data-scene") === "ginza" ? "bgGinzaWarm" : "bgTokyoWarm");
-  if (initImg && initImg.complete) {
-    requestAnimationFrame(markDeveloped);
-  } else if (initImg) {
-    initImg.addEventListener("load", markDeveloped, { once: true });
-    setTimeout(markDeveloped, 420);
-  } else {
-    markDeveloped();
-  }
-
-  // On desktop idle, quietly warm the alternate lighting pair in background for instant 0ms switch
-  if (!isMobileView()) {
-    setTimeout(function () {
-      hydrateImage(document.getElementById("bgTokyoNeon"));
-      hydrateImage(document.getElementById("bgGinzaWarm"));
-      hydrateImage(document.getElementById("bgGinzaDim"));
-    }, 1600);
-  }
-
-  // Aspect-locked 16:9 stage world on desktop (zero iOS Safari vh jump!)
-  function resizeStageWorld() {
-    if (!stageWorld) return;
-    var vw = window.innerWidth || 1440;
-    var vh = window.innerHeight || 810;
-    if (vw <= 820) {
-      stageWorld.style.width = vw + "px";
-      stageWorld.style.height = Math.max(vh, 760) + "px";
-    } else {
-      var targetW = Math.max(vw, vh * (16 / 9));
-      var targetH = targetW * (9 / 16);
-      stageWorld.style.width = Math.ceil(targetW) + "px";
-      stageWorld.style.height = Math.ceil(targetH) + "px";
+  function hydrateActiveRoom() {
+    const scene = body.dataset.scene;
+    const plate = document.getElementById(plates[scene][body.dataset.light]);
+    const path = plate.dataset.src.replace(".jpg", tall ? "_tall.webp" : ".jpg");
+    const key = ++stamp;
+    if (scene !== "tokyo" || activePath !== path) rain?.configure(null);
+    if (activeImage === plate && activePath === path && plate.getAttribute("src") === path) {
+      if (scene === "tokyo") rain?.configure(plate, tall);
+      return;
     }
+    // Keep the previous exposure in place until the requested one has decoded.
+    const preload = new Image();
+    preload.fetchPriority = "high";
+    preload.src = path;
+    preload.decode().then(() => {
+      if (key !== stamp) return;
+      plate.src = path;
+      return plate.decode().then(() => {
+        if (key !== stamp) return;
+        if (activeImage) activeImage.classList.remove("is-shown");
+        plate.classList.add("is-shown");
+        activeImage = plate;
+        activePath = path;
+        body.classList.add("is-developed");
+        if (scene === "tokyo") rain?.configure(plate, tall);
+      });
+    }).catch(() => {
+      if (key !== stamp) return;
+      body.classList.add("is-developed");
+      if (!tall) return;
+      // Loss of an optional portrait must never remove the books or controls.
+      body.dataset.format = "wide";
+      tall = false;
+      hydrateActiveRoom();
+    });
   }
-  resizeStageWorld();
-  window.addEventListener("resize", resizeStageWorld, { passive: true });
 
-  // Live Tokyo JST Clock & Scene Atmospheric Metadata
+  function resizeStageWorld() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const aspect = w / h;
+    tall = aspect <= 1.6;
+    body.dataset.format = tall ? "tall" : "wide";
+    const width = Math.min(w * Math.max(1, Math.min(1.068, .545 / aspect)), h * 1.90);
+    const height = width * 9 / 16;
+    const ground = Math.min(.825, .48 + .255 * aspect, (width * .98 + 108) / h);
+    const top = tall ? h * ground - .85 * height : Math.min((h - height) / 2, h - height * .94 - (h <= 520 ? 22 : 0));
+    const title = h <= 520 ? Math.max(69, h * .23)
+      : Math.max(w <= 820 && aspect < 1 ? 135 : 94, h * (aspect < .7 ? .246 : .205));
+    stageWorld.style.width = width + "px";
+    stageWorld.style.height = height + "px";
+    stageWorld.style.top = (top + height * .5) + "px";
+    stageWorld.style.setProperty("--title-y", (title - top) + "px");
+    stageWorld.style.transform = "";
+    hydrateActiveRoom();
+  }
+  let resizePending = false;
+  window.addEventListener("resize", () => {
+    if (resizePending) return;
+    resizePending = true;
+    requestAnimationFrame(() => { resizePending = false; resizeStageWorld(); chooseBook(picked); });
+  }, { passive: true });
+  resizeStageWorld();
+
+  // Tokyo time. The weather is a scene, not a live temperature reading.
   function updateJstClock() {
     if (!jstClock) return;
     var now = new Date();
@@ -1142,7 +1134,7 @@
     var mm = String(jst.getMinutes()).padStart(2, "0");
     var isTokyo = body.getAttribute("data-scene") === "tokyo";
     jstClock.textContent = isTokyo
-      ? ("TOKYO " + hh + ":" + mm + " JST · 4°C RAIN")
+      ? ("TOKYO " + hh + ":" + mm + " JST · WINTER RAIN")
       : ("GINZA " + hh + ":" + mm + " JST · PRIVATE SALON");
   }
   updateJstClock();
@@ -1153,9 +1145,11 @@
     var lt = body.getAttribute("data-light");
     document.querySelectorAll("[data-set-scene]").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-set-scene") === sc);
+      b.setAttribute("aria-pressed", b.getAttribute("data-set-scene") === sc);
     });
     document.querySelectorAll("[data-set-light]").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-set-light") === lt);
+      b.setAttribute("aria-pressed", b.getAttribute("data-set-light") === lt);
     });
     updateJstClock();
   }
@@ -1301,9 +1295,6 @@
   }
 
   // ---------- SCENE & LIGHTING SWITCHES ----------
-  var targetLightMix = body.getAttribute("data-light") === "on" ? 0.0 : 1.0;
-  var curLightMix = targetLightMix;
-
   function setScene(sc) {
     body.setAttribute("data-scene", sc);
     try { localStorage.setItem("dr-study-scene", sc); } catch (e) {}
@@ -1313,7 +1304,6 @@
   }
   function setLight(lt) {
     body.setAttribute("data-light", lt);
-    targetLightMix = lt === "on" ? 0.0 : 1.0;
     try { localStorage.setItem("dr-study-light", lt); } catch (e) {}
     hydrateActiveRoom();
     syncButtons();
@@ -1391,6 +1381,7 @@
     var isHero = slot.classList.contains("hero-book");
 
     function updatePlaque() {
+      if (window.innerWidth / window.innerHeight <= 1.2) { chooseBook(idx); return; }
       if (capNo) capNo.textContent = meta.no;
       if (capTitle) capTitle.textContent = meta.title;
       if (capMeta) capMeta.textContent = meta.meta;
@@ -1401,6 +1392,7 @@
 
     if (isFinePointer && !prefersReduced) {
       slot.addEventListener("mousemove", function (e) {
+        if (isMobileView()) return;
         var r = slot.getBoundingClientRect();
         if (!r.width || !r.height) return;
         var ux = (e.clientX - r.left) / r.width;
@@ -1422,6 +1414,7 @@
     }
 
     slot.addEventListener("click", function () {
+      chooseBook(idx);
       if (meta.live && meta.href) {
         launchBookOpen(meta.href);
       } else {
@@ -1437,8 +1430,48 @@
     });
   });
 
-  document.querySelectorAll("[data-open-hero]").forEach(function (btn) {
-    btn.addEventListener("click", function () { launchBookOpen("index.html"); });
+  // A fold keeps the same four books, selected volume and working controls.
+  const action = document.getElementById("shelfAction");
+  let picked = 0;
+  function chooseBook(index) {
+    picked = (index + bookSlots.length) % bookSlots.length;
+    const meta = BOOKS_META[picked];
+    bookSlots.forEach((book, i) => book.classList.toggle("is-picked", i === picked && picked > 0));
+    capNo.textContent = meta.no;
+    capTitle.textContent = meta.title.split("（")[0];
+    capMeta.textContent = meta.live ? meta.meta.split(" · 点击")[0] : "火漆封存中";
+    action.textContent = meta.live ? "翻开阅读" : "关注新书";
+    action.href = meta.live ? meta.href : X_URL;
+    action.target = meta.live ? "_self" : "_blank";
+  }
+  chooseBook(0);
+  action.addEventListener("click", event => {
+    if (!BOOKS_META[picked].live) return;
+    event.preventDefault();
+    launchBookOpen(BOOKS_META[picked].href);
+  });
+  let dragStart;
+  const shelf = document.querySelector(".books-stage");
+  shelf.addEventListener("touchstart", event => {
+    dragStart = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive:true });
+  shelf.addEventListener("touchend", event => {
+    if (!dragStart) return;
+    const dx = event.changedTouches[0].clientX - dragStart.clientX;
+    const dy = event.changedTouches[0].clientY - dragStart.clientY;
+    if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      event.preventDefault();
+      chooseBook(picked + (dx < 0 ? 1 : -1));
+    }
+    dragStart = null;
+  }, { passive:false });
+  window.addEventListener("pageshow", function (event) {
+    if (!event.persisted) return;
+    isOpening = false;
+    openLean = openLeanTarget = 1;
+    document.getElementById("bookOpenTheater").classList.remove("is-active", "is-swing", "is-enter");
+    document.getElementById("pageVeil").classList.remove("is-show");
+    resizeStageWorld();
   });
 
   // ---------- DESKTOP-ONLY 2.5D PARALLAX ----------
@@ -1452,229 +1485,8 @@
     }, { passive: true });
   }
 
-  // ---------- WEBGL GLSL RAIN-ON-GLASS CONDENSATION & OPTICAL REFRACTION SHADER (WITH MOBILE BUDGETING + 2D FALLBACK!) ----------
-  var rainCanvas = document.getElementById("rainGlCanvas");
   var dustCanvas = document.getElementById("dustCanvas");
   var stormFlash = document.getElementById("stormFlash");
-  var bgTokyoWarm = document.getElementById("bgTokyoWarm");
-  var bgTokyoNeon = document.getElementById("bgTokyoNeon");
-
-  var gl = null;
-  var glProg = null;
-  var glLocs = null;
-  var texWarm = null;
-  var texNeon = null;
-  var warmUploaded = false;
-  var neonUploaded = false;
-  var fallback2d = null;
-
-  var VS_SRC = [
-    "attribute vec2 aPos;",
-    "varying vec2 vUv;",
-    "void main() {",
-    "  vUv = aPos * 0.5 + 0.5;",
-    "  vUv.y = 1.0 - vUv.y;",
-    "  gl_Position = vec4(aPos, 0.0, 1.0);",
-    "}"
-  ].join("\n");
-
-  // Physical Rain-on-Glass GLSL Fragment Shader:
-  // - Condensation fog along cold winter glass
-  // - Multi-layer gravity-sliding raindrops + fine static beads
-  // - Sliding droplets physically WIPE CLEAR a crystal-sharp trail through the mist!
-  // - Real optical normal-offset refraction sampling the ACTUAL Tokyo skyline photograph!
-  // - Automatically masks out the two matte-black steel window mullions!
-  var FS_SRC = [
-    "precision mediump float;",
-    "varying vec2 vUv;",
-    "uniform sampler2D uTexWarm;",
-    "uniform sampler2D uTexNeon;",
-    "uniform float uLightMix;",
-    "uniform float uTime;",
-    "uniform float uIsMobile;",
-    "uniform float uAspect;",
-    "",
-    "float N21(vec2 p) {",
-    "  p = fract(p * vec2(123.34, 345.45));",
-    "  p += dot(p, p + 34.345);",
-    "  return fract(p.x * p.y);",
-    "}",
-    "",
-    "vec3 rainLayer(vec2 uv, float t, vec2 gridScale) {",
-    "  vec2 aspect = vec2(gridScale.x, gridScale.y);",
-    "  vec2 st = uv * aspect;",
-    "  float colShift = N21(vec2(floor(st.x), 17.3));",
-    "  st.y += t * 0.24;",
-    "  vec2 id = floor(st);",
-    "  float n = N21(id + colShift * 13.7);",
-    "  t += n * 6.2831;",
-    "  float w = uv.y * 10.0;",
-    "  float x = (n - 0.5) * 0.72;",
-    "  x += (0.36 - abs(x)) * sin(3.0 * w) * pow(sin(w), 6.0) * 0.42;",
-    "  float y = -sin(t + sin(t + sin(t) * 0.5)) * 0.40;",
-    "  y -= (fract(st.x) - 0.5 - x) * (fract(st.x) - 0.5 - x);",
-    "  vec2 gv = fract(st) - 0.5;",
-    "  vec2 dropPos = (gv - vec2(x, y)) / vec2(1.0, 1.9);",
-    "  float drop = smoothstep(0.044, 0.018, length(dropPos));",
-    "  vec2 trailPos = (gv - vec2(x, t * 0.24)) / vec2(1.0, 1.9);",
-    "  trailPos.y = (fract(trailPos.y * 8.0) - 0.5) / 8.0;",
-    "  float trail = smoothstep(0.025, 0.010, length(trailPos));",
-    "  float fogTrail = smoothstep(-0.04, 0.04, dropPos.y);",
-    "  fogTrail *= smoothstep(0.5, y, gv.y);",
-    "  trail *= fogTrail;",
-    "  fogTrail *= smoothstep(0.042, 0.018, abs(dropPos.x));",
-    "  vec2 offs = drop * dropPos + trail * trailPos * 0.45;",
-    "  return vec3(offs, fogTrail);",
-    "}",
-    "",
-    "float staticBeads(vec2 uv, float t) {",
-    "  vec2 st = uv * vec2(36.0, 20.0);",
-    "  vec2 id = floor(st);",
-    "  vec2 gv = fract(st) - 0.5;",
-    "  float n = N21(id);",
-    "  vec2 p = (vec2(n, fract(n * 34.0)) - 0.5) * 0.65;",
-    "  float d = length(gv - p);",
-    "  float fade = smoothstep(0.02, 0.35, fract(t * 0.025 + n)) * smoothstep(1.0, 0.7, fract(t * 0.025 + n));",
-    "  return smoothstep(0.16, 0.04, d) * fade * step(0.45, n);",
-    "}",
-    "",
-    "vec3 sampleScene(vec2 fullUv) {",
-    "  vec3 cW = texture2D(uTexWarm, fullUv).rgb;",
-    "  vec3 cN = texture2D(uTexNeon, fullUv).rgb;",
-    "  return mix(cW, cN, uLightMix);",
-    "}",
-    "",
-    "void main() {",
-    "  // Exclude the two black anodized-steel structural mullions on desktop (keep glass-only refraction!)",
-    "  if (uIsMobile < 0.5) {",
-    "    if ((vUv.x > 0.241 && vUv.x < 0.291) || (vUv.x > 0.708 && vUv.x < 0.758)) {",
-    "      gl_FragColor = vec4(0.0);",
-    "      return;",
-    "    }",
-    "  }",
-    "",
-    "  // Map canvas UV (top 61.2% of scene) into full 16:9 image UV",
-    "  float ySpan = uIsMobile > 0.5 ? 1.0 : 0.612;",
-    "  vec2 fullUv = vec2(vUv.x, vUv.y * ySpan);",
-    "  vec2 rainUv = vec2(vUv.x * uAspect, vUv.y);",
-    "",
-    "  vec2 g1 = uIsMobile > 0.5 ? vec2(4.2, 5.2) : vec2(7.0, 3.0);",
-    "  vec3 l1 = rainLayer(rainUv, uTime * 0.48, g1);",
-    "  vec3 l2 = uIsMobile > 0.5 ? vec3(0.0) : rainLayer(rainUv + vec2(2.17, 0.43), uTime * 0.34, vec2(12.0, 4.8));",
-    "  float sb = uIsMobile > 0.5 ? 0.0 : staticBeads(rainUv, uTime);",
-    "",
-    "  vec2 offs = l1.xy * 1.25 + l2.xy * 0.85;",
-    "  float dropMask = clamp(length(offs) * 26.0 + sb * 0.58, 0.0, 1.0);",
-    "  float trailClear = clamp(l1.z * 0.88 + l2.z * 0.60, 0.0, 1.0);",
-    "",
-    "  // Subtle winter condensation mist strongest near lower glass edge, WIPED CLEAR behind sliding drops!",
-    "  float bottomFrost = smoothstep(0.60, 0.99, vUv.y) * 0.18 + 0.03;",
-    "  float mistAmt = bottomFrost * (1.0 - trailClear * 0.88);",
-    "",
-    "  // Crisp 5-tap frosted bokeh sample vs razor-sharp refracted droplet sample",
-    "  vec2 refrUv = clamp(fullUv - offs * vec2(0.40, 0.34), 0.002, 0.998);",
-    "  vec3 sharpCol = sampleScene(refrUv);",
-    "  vec3 mistCol = (",
-    "    sampleScene(clamp(fullUv + vec2(0.004, 0.004), 0.002, 0.998)) +",
-    "    sampleScene(clamp(fullUv + vec2(-0.004, 0.004), 0.002, 0.998)) +",
-    "    sampleScene(clamp(fullUv + vec2(0.004, -0.004), 0.002, 0.998)) +",
-    "    sampleScene(clamp(fullUv + vec2(-0.004, -0.004), 0.002, 0.998))",
-    "  ) * 0.25;",
-    "",
-    "  // Delicate specular glint on upper-left of each water bead",
-    "  float glint = smoothstep(0.014, 0.038, -offs.x * 0.7 - offs.y * 0.9) * 0.44 + sb * 0.18;",
-    "  vec3 finalCol = mix(mistCol * vec3(0.96, 0.99, 1.05), sharpCol * 1.09, clamp(dropMask + trailClear * 0.82, 0.0, 1.0));",
-    "  finalCol += vec3(0.88, 0.94, 1.0) * glint;",
-    "",
-    "  // Composite cleanly over original photograph",
-    "  float alpha = clamp(mistAmt * 0.80 + dropMask * 0.84 + trailClear * 0.26 + glint * 0.36, 0.0, 0.88);",
-    "  gl_FragColor = vec4(finalCol, alpha);",
-    "}"
-  ].join("\n");
-
-  function compileShader(g, type, src) {
-    var s = g.createShader(type);
-    g.shaderSource(s, src);
-    g.compileShader(s);
-    if (!g.getShaderParameter(s, g.COMPILE_STATUS)) return null;
-    return s;
-  }
-
-  function createTex(g) {
-    var t = g.createTexture();
-    g.bindTexture(g.TEXTURE_2D, t);
-    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
-    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
-    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
-    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
-    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 1, 1, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array([10, 14, 22, 255]));
-    return t;
-  }
-
-  function uploadImgToTex(g, tex, img) {
-    if (!g || !tex || !img || !img.complete || !img.naturalWidth) return false;
-    g.bindTexture(g.TEXTURE_2D, tex);
-    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img);
-    return true;
-  }
-
-  function initRainWebGL() {
-    if (!rainCanvas || prefersReduced) return false;
-    var mob = isMobileView();
-    // Strict GPU budget: desktop capped cleanly at 1280x440, mobile capped at 360x420!
-    rainCanvas.width = mob ? 360 : 1280;
-    rainCanvas.height = mob ? 420 : 440;
-    try {
-      gl = rainCanvas.getContext("webgl", { alpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: true });
-    } catch (e) {
-      gl = null;
-    }
-    if (!gl) return false;
-    var vs = compileShader(gl, gl.VERTEX_SHADER, VS_SRC);
-    var fs = compileShader(gl, gl.FRAGMENT_SHADER, FS_SRC);
-    if (!vs || !fs) { gl = null; return false; }
-    glProg = gl.createProgram();
-    gl.attachShader(glProg, vs);
-    gl.attachShader(glProg, fs);
-    gl.linkProgram(glProg);
-    if (!gl.getProgramParameter(glProg, gl.LINK_STATUS)) { gl = null; return false; }
-
-    var buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    var aPos = gl.getAttribLocation(glProg, "aPos");
-    gl.enableVertexAttribArray(aPos);
-    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-    glLocs = {
-      uTexWarm: gl.getUniformLocation(glProg, "uTexWarm"),
-      uTexNeon: gl.getUniformLocation(glProg, "uTexNeon"),
-      uLightMix: gl.getUniformLocation(glProg, "uLightMix"),
-      uTime: gl.getUniformLocation(glProg, "uTime"),
-      uIsMobile: gl.getUniformLocation(glProg, "uIsMobile"),
-      uAspect: gl.getUniformLocation(glProg, "uAspect")
-    };
-    texWarm = createTex(gl);
-    texNeon = createTex(gl);
-    gl.viewport(0, 0, rainCanvas.width, rainCanvas.height);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    return true;
-  }
-
-  var hasWebGL = initRainWebGL();
-
-  // Lightweight 2D Fallback only if WebGL is unavailable on device
-  var fbDrops = [];
-  if (!hasWebGL && rainCanvas && !prefersReduced) {
-    rainCanvas.width = isMobileView() ? 390 : 1280;
-    rainCanvas.height = isMobileView() ? 520 : 440;
-    fallback2d = rainCanvas.getContext("2d");
-    for (var fi = 0; fi < (isMobileView() ? 16 : 36); fi++) {
-      fbDrops.push({ x: Math.random() * rainCanvas.width, y: Math.random() * rainCanvas.height, vy: 0.6 + Math.random() * 1.1, r: 1.8 + Math.random() * 2.2 });
-    }
-  }
-
   var dCtx = dustCanvas ? dustCanvas.getContext("2d") : null;
   var dustMotes = [];
   for (var k = 0; k < 18; k++) {
@@ -1691,22 +1503,30 @@
 
   var nextStormAt = performance.now() + 20000 + Math.random() * 14000;
   var lastFrameMs = 0;
-  var isPageHidden = false;
-  document.addEventListener("visibilitychange", function () {
-    isPageHidden = !!document.hidden;
+  var effectFrame = 0;
+  function scheduleEffects() {
+    if (effectFrame) cancelAnimationFrame(effectFrame);
+    effectFrame = 0;
+    if (document.hidden || isMobileView() || prefersReduced || navigator.connection?.saveData) {
+      dCtx?.clearRect(0,0,1440,810);
+      return;
+    }
+    effectFrame = requestAnimationFrame(tick);
+  }
+  document.addEventListener("visibilitychange", scheduleEffects);
+  window.addEventListener("resize", scheduleEffects, {passive:true});
+  navigator.connection?.addEventListener?.("change", scheduleEffects);
+  reduceMotion.addEventListener?.("change", function () {
+    prefersReduced = reduceMotion.matches;
+    scheduleEffects();
   });
-
   function tick(now) {
-    requestAnimationFrame(tick);
-    if (isPageHidden) return;
+    effectFrame = requestAnimationFrame(tick);
+    if ((now - lastFrameMs) < 16) return;
 
-    var mob = isMobileView();
-    // Battery governance: throttle mobile to ~30fps (33ms), desktop runs smooth 60fps
-    if (mob && (now - lastFrameMs) < 33) return;
-    lastFrameMs = now;
 
     // Smooth 2.5D desktop parallax (disabled on touch mobile!)
-    if (!mob && isFinePointer && !prefersReduced && stageWorld) {
+    if (isFinePointer && !prefersReduced && stageWorld) {
       curPx += (targetPx - curPx) * 0.05;
       curPy += (targetPy - curPy) * 0.05;
       openLean += (openLeanTarget - openLean) * 0.07;
@@ -1716,55 +1536,10 @@
       stageWorld.style.transform = "translate(calc(-50% + " + tx + "px), calc(-50% + " + ty + "px)) scale(" + zoom + ")";
     }
 
-    curLightMix += (targetLightMix - curLightMix) * 0.08;
     var sc = body.getAttribute("data-scene");
-
     if (sc === "tokyo" && !prefersReduced) {
-      if (hasWebGL && gl) {
-        if (!warmUploaded && bgTokyoWarm && bgTokyoWarm.complete && bgTokyoWarm.naturalWidth) {
-          warmUploaded = uploadImgToTex(gl, texWarm, bgTokyoWarm);
-        }
-        if (!neonUploaded && bgTokyoNeon && bgTokyoNeon.complete && bgTokyoNeon.naturalWidth) {
-          neonUploaded = uploadImgToTex(gl, texNeon, bgTokyoNeon);
-        }
-        if (warmUploaded) {
-          gl.clearColor(0, 0, 0, 0);
-          gl.clear(gl.COLOR_BUFFER_BIT);
-          gl.useProgram(glProg);
-          gl.activeTexture(gl.TEXTURE0);
-          gl.bindTexture(gl.TEXTURE_2D, texWarm);
-          gl.uniform1i(glLocs.uTexWarm, 0);
-          gl.activeTexture(gl.TEXTURE1);
-          gl.bindTexture(gl.TEXTURE_2D, neonUploaded ? texNeon : texWarm);
-          gl.uniform1i(glLocs.uTexNeon, 1);
-          gl.uniform1f(glLocs.uLightMix, neonUploaded ? curLightMix : 0.0);
-          gl.uniform1f(glLocs.uTime, now * 0.001 + 12.5);
-          gl.uniform1f(glLocs.uIsMobile, mob ? 1.0 : 0.0);
-          gl.uniform1f(glLocs.uAspect, mob ? 0.85 : 2.35);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        }
-      } else if (fallback2d) {
-        var W = rainCanvas.width, H = rainCanvas.height;
-        fallback2d.clearRect(0, 0, W, H);
-        for (var i = 0; i < fbDrops.length; i++) {
-          var d = fbDrops[i];
-          d.y += d.vy;
-          if (d.y > H + 10) { d.y = -12; d.x = Math.random() * W; }
-          fallback2d.beginPath();
-          fallback2d.moveTo(d.x, d.y - 24);
-          fallback2d.lineTo(d.x, d.y);
-          fallback2d.strokeStyle = "rgba(215, 232, 250, 0.16)";
-          fallback2d.lineWidth = 1;
-          fallback2d.stroke();
-          fallback2d.beginPath();
-          fallback2d.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          fallback2d.fillStyle = "rgba(240, 248, 255, 0.45)";
-          fallback2d.fill();
-        }
-      }
-
       // Ultra-subtle distant winter storm flash (~every 22-36s)
-      if (!mob && stormFlash && now > nextStormAt) {
+      if (stormFlash && now > nextStormAt) {
         nextStormAt = now + 22000 + Math.random() * 14000;
         stormFlash.classList.add("is-flash");
         setTimeout(function () { stormFlash.classList.remove("is-flash"); }, 140);
@@ -1775,7 +1550,9 @@
       }
     }
 
-    if ((sc === "ginza" || (sc === "tokyo" && body.getAttribute("data-light") === "on")) && !mob && !prefersReduced && dCtx) {
+    if (now - lastFrameMs < 40) return;
+    lastFrameMs = now;
+    if ((sc === "ginza" || (sc === "tokyo" && body.getAttribute("data-light") === "on")) && !prefersReduced && dCtx) {
       dCtx.clearRect(0, 0, 1440, 810);
       var lt = body.getAttribute("data-light");
       for (var m = 0; m < dustMotes.length; m++) {
@@ -1796,7 +1573,7 @@
       }
     }
   }
-  requestAnimationFrame(tick);
+  scheduleEffects();
 
   // ---------- CLOUDFLARE WORKER LIVE VISITOR STATS ----------
   var apiBase = (body.getAttribute("data-stats-api") || "").replace(/\/+$/, "");

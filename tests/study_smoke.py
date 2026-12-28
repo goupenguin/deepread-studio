@@ -1,0 +1,145 @@
+"""Run after build_site.py with Playwright + Chromium. No site or analytics requests."""
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+from playwright.sync_api import sync_playwright
+
+DOCS = Path(__file__).resolve().parents[1] / "docs"
+BASE = "https://study.test/"
+errors = []
+assets = []
+
+
+def serve(route):
+    url = urlsplit(route.request.url)
+    if url.netloc != "study.test":
+        return route.abort()
+    path = DOCS / unquote(url.path).lstrip("/")
+    if path.is_file() and path.resolve().is_relative_to(DOCS):
+        assets.append(path.name)
+        return route.fulfill(path=path)
+    errors.append("missing: " + url.path)
+    return route.fulfill(status=404, body="")
+
+
+def open_page(browser, **options):
+    page = browser.new_page(**options)
+    page.set_default_timeout(5500)
+    page.route("**/*", serve)
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.add_init_script("""window.draws=0;
+      const draw=WebGLRenderingContext.prototype.drawArrays;
+      WebGLRenderingContext.prototype.drawArrays=function(...args){
+        if(this.canvas.parentElement?.id==='rainGlCanvas'||this.canvas.parentElement?.id==='readerAmbientRain') draws++;
+        return draw.apply(this,args);
+      };""")
+    return page
+
+
+def shelf(browser):
+    p = open_page(browser, viewport={"width": 632, "height": 828}, device_scale_factor=2,
+                  is_mobile=True, has_touch=True)
+    p.goto(BASE + "bookshelf.html")
+    p.wait_for_function("draws > 3")
+    assert {name for name in assets if name.startswith("bg_")} == {"bg_tokyo_warm_tall.webp"}, assets
+    assert p.locator(".book-slot").count() == 4
+    p.locator("[data-idx='2']").tap()
+    assert "03" in p.inner_text("#capTitle")
+    for w, h in [(390,844),(632,828),(820,920),(1024,850),(844,390),(1440,810),
+                 (320,700),(360,740),(680,680),(632,828)]:
+        p.set_viewport_size({"width": w, "height": h})
+        tall = w / h <= 1.6
+        p.wait_for_function("""tall=>document.querySelector('.scene-bg.is-shown')?.src.includes('_tall')===tall
+            &&document.body.dataset.format===(tall?'tall':'wide')""", arg=tall)
+        p.wait_for_timeout(190)
+        check = p.evaluate("""()=> {
+          let rect=s=>document.querySelector(s).getBoundingClientRect();
+          let c=document.querySelector('#rainGlCanvas canvas'), b=rect('.scene-bg.is-shown');
+          let a=c.getBoundingClientRect(), title=rect('.editorial-head h1');
+          const books=[...document.querySelectorAll('.book-slot')].map(el=>{
+            const r=el.getBoundingClientRect();
+            return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+              &&r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight;
+          });
+          return {books,sameWidth:Math.abs(a.width-b.width)<1,
+            edge:(a.bottom-b.top)/b.height, area:c.width*c.height,
+            title:title.top>=rect('.controls-center').bottom-1 && title.bottom<rect('.hero-book').top,
+            bottom:rect('.bottom-bar').bottom<=innerHeight+1,
+            body:document.documentElement.scrollWidth<=innerWidth+1};
+        }""")
+        assert all(check["books"]) and all(check[k] for k in ("title","bottom","body","sameWidth")), (w,h,check)
+        assert abs(check["edge"] - (863/1536 if tall else 457/756)) < .002, check
+        assert check["area"] < 632000, check
+        assert "03" in p.inner_text("#capTitle")
+    p.evaluate("""()=>{for(let i=0;i<8;i++){
+        document.querySelector('[data-set-scene="ginza"]').click();
+        document.querySelector('[data-set-light="on"]').click();
+        document.querySelector('[data-set-scene="tokyo"]').click();
+        document.querySelector('[data-set-light="off"]').click();
+    }}""")
+    p.wait_for_selector("#bgTokyoNeon.is-shown")
+    p.wait_for_function("!document.getElementById('rainGlCanvas').hidden")
+    p.locator("#hsLamp").tap()
+    p.wait_for_selector("#bgTokyoWarm.is-shown")
+    p.locator("[data-set-scene='ginza']").tap()
+    p.wait_for_selector("#bgGinzaWarm.is-shown")
+    assert p.locator("#rainGlCanvas").is_hidden()
+    count = p.evaluate("draws")
+    p.wait_for_timeout(300)
+    assert count == p.evaluate("draws")
+    p.locator("[data-set-light='off']").tap()
+    p.wait_for_selector("#bgGinzaDim.is-shown")
+    p.locator("[data-set-scene='tokyo']").tap()
+    p.wait_for_selector("#bgTokyoNeon.is-shown")
+    p.wait_for_function("n=>draws>n+2", arg=count)
+    p.evaluate("""()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});
+      document.dispatchEvent(new Event('visibilitychange'));}""")
+    count = p.evaluate("draws")
+    p.wait_for_timeout(290)
+    assert count == p.evaluate("draws")
+    p.evaluate("()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))}")
+    p.wait_for_function("n=>draws>n+2", arg=count)
+    p.emulate_media(reduced_motion="reduce")
+    p.wait_for_selector("#rainGlCanvas", state="hidden")
+    p.emulate_media(reduced_motion="no-preference")
+    p.wait_for_selector("#rainGlCanvas canvas", state="visible")
+    p.locator(".hero-book").tap()
+    p.wait_for_url("**/index.html")
+    assert p.evaluate("localStorage.getItem('dr-study-light')") == "off"
+    p.close()
+    print("PASS fold x10, four exposures, rapid switching, pause/resume, reduced motion, reading")
+
+
+def fallbacks(browser):
+    for mode in ["reduce", "save", "canvas", "loss"]:
+        p = open_page(browser, viewport={"width":390,"height":844})
+        if mode == "reduce":
+            p.emulate_media(reduced_motion="reduce")
+        if mode == "save":
+            p.add_init_script("Object.defineProperty(navigator.connection,'saveData',{value:true})")
+        if mode == "canvas":
+            p.add_init_script("""const get=HTMLCanvasElement.prototype.getContext;
+            HTMLCanvasElement.prototype.getContext=function(t,...args){
+              return t.startsWith('webgl')?null:get.call(this,t,...args)};""")
+        p.goto(BASE + "bookshelf.html")
+        p.wait_for_selector("body.is-developed")
+        if mode == "loss":
+            p.wait_for_function("draws > 2")
+            p.evaluate("""()=>document.querySelector('#rainGlCanvas canvas').getContext('webgl')
+                .getExtension('WEBGL_lose_context').loseContext()""")
+        if mode in ("loss","canvas"):
+            p.wait_for_selector('#rainGlCanvas[data-renderer="canvas"] canvas')
+        else:
+            assert p.locator("#rainGlCanvas canvas").count() == 0
+        p.locator("#shelfAction").click()
+        p.wait_for_url("**/index.html")
+        p.close()
+    print("PASS save-data, reduced motion, no WebGL, context loss, CTA")
+
+
+if __name__ == "__main__":
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True, args=["--enable-unsafe-swiftshader"])
+        shelf(browser)
+        fallbacks(browser)
+        browser.close()
+    assert not errors, errors
