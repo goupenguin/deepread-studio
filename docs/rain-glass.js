@@ -520,7 +520,7 @@
       }
       lite = nextLite;
       photo = next;
-      const pixels = fallback ? 280000 : reading ? 520000 : lite ? 630000 : 1700000;
+      const pixels = fallback ? 280000 : reading ? 520000 : lite ? 630000 : 3200000;
       const cw = Math.round(Math.min(vw * Math.min(window.devicePixelRatio || 1, lite ? 1.65 : 2),
         Math.sqrt(pixels / aspect)));
       const ch = Math.round(cw * aspect);
