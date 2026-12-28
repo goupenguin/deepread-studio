@@ -2891,7 +2891,7 @@ html { background: var(--bg); }
   font-variant-numeric: tabular-nums;
 }
 
-/* Dedicated Multi-Book Hardcover Bookshelf Page (bookshelf.html) */
+/* Dedicated Multi-Book Hardcover Bookshelf Page (index.html) */
 .dt-shelf-btn {
   color: var(--ink);
   text-decoration: none;
@@ -3849,14 +3849,6 @@ html[data-ambient="warm"] .reader-ambient-glow { opacity: 1; }
   opacity: 1;
   transform: translateX(0);
 }
-html.from-book-open .main {
-  animation: bookArriveReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes bookArriveReveal {
-  from { opacity: 0; transform: translateY(14px) scale(0.992); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-
 /* ---------- V7 MUSEUM PRINT CRAFT: 1.25px SVG ICONS + 4-VOLUME EMOTIONAL PALETTE + DROP CAP + LIVING SILK RIBBON ---------- */
 .ed-ico {
   width: 14px;
@@ -4243,19 +4235,9 @@ html[data-room-photo="1"] .room-plate::after {
     radial-gradient(ellipse 36% 68% at 50% 42%, rgba(8, 6, 5, 0.84) 0%, rgba(8, 6, 5, 0.5) 46%, rgba(8, 6, 5, 0.12) 78%),
     linear-gradient(180deg, rgba(8, 6, 5, 0.45), transparent 18%, transparent 78%, rgba(8, 6, 5, 0.55));
 }
-html.from-book-open[data-room-photo="1"] .room-plate {
-  animation: roomArrive 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes roomArrive {
-  from { filter: saturate(0.92) brightness(0.78); transform: scale(1.01); }
-  to { filter: saturate(0.84) brightness(0.5); transform: scale(1.04); }
-}
 html[data-room-photo="1"] body[data-page="index"] .cover-hero {
   background: rgba(12, 10, 8, 0.58);
   border-color: rgba(214, 186, 140, 0.16);
-}
-@media (prefers-reduced-motion: reduce) {
-  html.from-book-open[data-room-photo="1"] .room-plate { animation: none; }
 }
 @media (max-width: 960px) {
   html[data-room-photo="1"] .room-plate { display: none !important; }

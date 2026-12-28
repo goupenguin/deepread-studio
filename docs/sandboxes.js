@@ -889,7 +889,7 @@
 
     var pendingQuote = "";
     var currentEpLabel = document.body.getAttribute("data-ep-label") || "全案阅读笔记";
-    var currentEpUrl = document.body.getAttribute("data-ep-url") || "index.html";
+    var currentEpUrl = document.body.getAttribute("data-ep-url") || "bookshelf.html";
 
     function loadBookmarks() {
       try {
@@ -3261,7 +3261,7 @@
     function selectBook(el) {
       if (!insTitle) return;
       var isLive = el.getAttribute("data-live") === "1";
-      var href = el.getAttribute("data-href") || "index.html";
+      var href = el.getAttribute("data-href") || "bookshelf.html";
       insIssue.textContent = (el.getAttribute("data-issue") || "") + " · " + (el.getAttribute("data-protag") || "");
       insTitle.textContent = el.getAttribute("data-title") || "";
       insDesc.textContent = el.getAttribute("data-desc") || "";
@@ -3665,7 +3665,7 @@
         var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
         if (!a) return;
         var href = a.getAttribute("href") || "";
-        if (!/^ep\d{2}\.html$/.test(href) && href !== "index.html") return;
+        if (!/^ep\d{2}\.html$/.test(href) && href !== "bookshelf.html") return;
         if (a.target === "_blank") return;
         e.preventDefault();
         playPageRustle();

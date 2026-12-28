@@ -6,7 +6,8 @@ build_site.py — DeepRead Studio v4.0 Zero-Backend Static Interactive Magazine 
 Pure Python standard library (zero third-party Markdown dependencies).
 Converts `examples/<slug>/episodes/*.md` and `assets/*` into a standalone,
 GitHub Pages-ready multi-book editorial reading platform under `docs/`:
-  - docs/index.html              (Multi-book shelf + 4-volume 24-episode visual magazine cover)
+  - docs/index.html                  (Private study)
+  - docs/bookshelf.html              ( 4-volume 24-episode visual magazine cover)
   - docs/dashboard.html          (Global Case War Room: character network, 15-yr timeline, 106.8B flow)
   - docs/ep01.html .. ep24.html  (Longform reading pages with progress, quote clipper & 12 sandboxes)
   - docs/library.json            (Extensible multi-book publisher catalog)
@@ -67,7 +68,7 @@ UI_MENU_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="curre
 UI_MUTE_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11.2 6.2l2.5 3.6M13.7 6.2l-2.5 3.6"/></svg>'
 UI_SOUND_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11 5.8a3.2 3.2 0 0 1 0 4.4"/><path d="M12.7 4.2a5.4 5.4 0 0 1 0 7.6"/></svg>'
 
-# Multi-book digital publisher catalog (written to docs/library.json & rendered in bookshelf.html)
+# Multi-book digital publisher catalog (written to docs/library.json & rendered in index.html)
 # Note: Upcoming issues stay intentionally sealed/mysterious until published.
 BOOKS_CATALOG: list[dict[str, Any]] = [
     {
@@ -86,7 +87,7 @@ BOOKS_CATALOG: list[dict[str, Any]] = [
         "fx_base": "1 美元 = 80 日元 = 6.8 人民币",
         "cover_image": "./assets/book_cover_abyss.png",
         "cover_theme": "cover-theme-1",
-        "entry_url": "index.html",
+        "entry_url": "bookshelf.html",
         "dashboard_url": "dashboard.html",
     },
     {
@@ -810,9 +811,9 @@ GITHUB_SVG = (
 def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
     total_eps = len(episodes) or 24
     items: list[str] = [
-        f'<a class="nav-item{" active" if active_key == "bookshelf" else ""}" href="bookshelf.html">'
+        f'<a class="nav-item{" active" if active_key == "bookshelf" else ""}" href="index.html">'
         '<span class="nav-num">书架</span><span class="nav-label">全球赌徒档案系列</span></a>',
-        f'<a class="nav-item{" active" if active_key == "index" else ""}" href="index.html">'
+        f'<a class="nav-item{" active" if active_key == "index" else ""}" href="bookshelf.html">'
         '<span class="nav-num">目录</span><span class="nav-label">01 号 · 《熔ける》封面</span></a>',
     ]
 
@@ -840,7 +841,7 @@ def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
     return (
         '<aside class="sidebar" id="sidebar" aria-label="章节目录">'
         '<div class="sidebar-head">'
-        '<a class="brand" href="index.html">'
+        '<a class="brand" href="bookshelf.html">'
         '<span class="brand-kicker">创刊 01 号 · 非虚构深度连载</span>'
         '<span class="brand-title">熔ける · 大王制纸百亿崩塌实录</span>'
         "</a>"
@@ -905,12 +906,12 @@ def _render_shell(
         prev_btn = (
             f'<a class="mb-btn" href="{html.escape(prev_ep_url, quote=True)}" aria-label="上一集">‹ 上集</a>'
             if prev_ep_url
-            else '<a class="mb-btn" href="index.html" aria-label="目录">目录</a>'
+            else '<a class="mb-btn" href="bookshelf.html" aria-label="目录">目录</a>'
         )
         next_btn = (
             f'<a class="mb-btn primary" href="{html.escape(next_ep_url, quote=True)}" aria-label="下一集">下集 ›</a>'
             if next_ep_url
-            else '<a class="mb-btn primary" href="index.html" aria-label="回目录">终章</a>'
+            else '<a class="mb-btn primary" href="bookshelf.html" aria-label="回目录">终章</a>'
         )
         mobile_bottom_html = f"""
   <nav class="mobile-bottom-bar" id="mobileBottomBar" aria-label="阅读快捷工具栏">
@@ -928,6 +929,7 @@ def _render_shell(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>{html.escape(page_title)}</title>
+{'<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(root){animation-duration:340ms}}</style>' if page_kind == 'index' else ''}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap">
@@ -974,10 +976,6 @@ def _render_shell(
         }} else if (amb === 'warm' || amb === 'rain' || amb === 'pure') {{
           root.setAttribute('data-ambient', amb);
         }}
-        if (sessionStorage.getItem('dr-from-book-open') === '1') {{
-          root.classList.add('from-book-open');
-          sessionStorage.removeItem('dr-from-book-open');
-        }}
         var roomScene = 'tokyo';
         var roomLight = 'on';
         var rs = localStorage.getItem('dr-study-scene');
@@ -1018,8 +1016,8 @@ def _render_shell(
       <button type="button" class="dt-btn" id="desktopSidebarToggle" aria-label="展开或收起目录栏">
         {UI_MENU_SVG}<span class="dt-lbl" id="desktopSidebarLabel">目录</span>
       </button>
-      <a class="dt-btn dt-shelf-btn" href="bookshelf.html" title="回到私人书房">{UI_SHELF_SVG}<span>书房</span></a>
-      <a class="dt-crumb" href="index.html">熔ける</a>
+      <a class="dt-btn dt-shelf-btn" href="index.html" title="回到私人书房">{UI_SHELF_SVG}<span>书房</span></a>
+      <a class="dt-crumb" href="bookshelf.html">熔ける</a>
       <span class="dt-pct" id="desktopPct" aria-hidden="true"></span>
     </div>
     <div class="dt-right">
@@ -1050,9 +1048,9 @@ def _render_shell(
   <!-- Mobile Top Header (Auto-hides while reading down — 1.25px SVG icons) -->
   <header class="mobile-bar" id="mobileBar">
     <button type="button" class="icon-btn" id="menuToggle" aria-label="打开章节目录">{UI_MENU_SVG} 目录</button>
-    <a class="mobile-brand" href="index.html">熔ける · 百亿深渊</a>
+    <a class="mobile-brand" href="bookshelf.html">熔ける · 百亿深渊</a>
     <div class="mobile-actions">
-      <a class="icon-btn" href="bookshelf.html" aria-label="私人书房" title="私人书房">{UI_SHELF_SVG}</a>
+      <a class="icon-btn" href="index.html" aria-label="私人书房" title="私人书房">{UI_SHELF_SVG}</a>
       <a class="icon-btn icon-x-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" aria-label="关注作者 X {AUTHOR_X_HANDLE}" title="X {AUTHOR_X_HANDLE}">{X_SVG}</a>
       <button type="button" class="icon-btn" data-open-search aria-label="全站搜索">{UI_SEARCH_SVG}</button>
       <button type="button" class="icon-btn" data-open-aa aria-label="排版与护眼设置">Aa</button>
@@ -1066,7 +1064,7 @@ def _render_shell(
       <footer class="site-footer">
         {footer_nav_html}
         <div class="footer-meta">
-          <span>非虚构长文精读 · 出品：<a class="footer-author-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{AUTHOR_NAME}（{AUTHOR_X_HANDLE}）</a> · <a class="footer-author-link" href="bookshelf.html">{UI_SHELF_SVG} 系列书架</a><span class="footer-stat is-hidden" id="footerSiteStat"> · 全站累计 <strong id="statSiteViews">—</strong> 次阅读</span></span>
+          <span>非虚构长文精读 · 出品：<a class="footer-author-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{AUTHOR_NAME}（{AUTHOR_X_HANDLE}）</a> · <a class="footer-author-link" href="index.html">{UI_SHELF_SVG} 系列书架</a><span class="footer-stat is-hidden" id="footerSiteStat"> · 全站累计 <strong id="statSiteViews">—</strong> 次阅读</span></span>
           <div class="footer-socials">
             <a class="gh-link x-social-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" aria-label="关注作者 X {AUTHOR_X_HANDLE}" title="X ({AUTHOR_X_HANDLE})">
               {X_SVG}
@@ -1265,7 +1263,7 @@ def _render_library_shelf() -> str:
             )
         else:
             pills.append(
-                '<a class="shelf-book upcoming" href="bookshelf.html">'
+                '<a class="shelf-book upcoming" href="index.html">'
                 f'<span class="shelf-issue">{html.escape(book["issue"])}</span>'
                 f'<span class="shelf-title">{html.escape(book["protagonist"])} · {html.escape(book["short_title"])}</span>'
                 f'<span class="shelf-status">{html.escape(book["status_label"])}</span>'
@@ -1275,7 +1273,7 @@ def _render_library_shelf() -> str:
         '<section class="library-shelf compact-shelf" aria-label="系列书架预览">'
         '<div class="shelf-head">'
         f'<span class="shelf-brand">{UI_SHELF_SVG} {html.escape(SERIES_TITLE)}（持续连载）</span>'
-        '<a class="text-link-btn" href="bookshelf.html">进入书架大厅 →</a>'
+        '<a class="text-link-btn" href="index.html">进入书架大厅 →</a>'
         "</div>"
         '<div class="shelf-track">' + "".join(pills) + "</div>"
         "</section>"
@@ -1391,7 +1389,7 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
         first_label = f"开始阅读：第 {episodes[0].ep_num:02d} 集 →"
         footer_nav = (
             '<div class="footer-nav">'
-            '<a class="footer-btn" href="bookshelf.html">回到私人书房</a>'
+            '<a class="footer-btn" href="index.html">回到私人书房</a>'
             f'<a class="footer-btn primary" href="{first_href}">{first_label}</a>'
             "</div>"
         )
@@ -1402,9 +1400,9 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
             "<p>当前目录尚未放入分集文稿，正文就绪后刷新站点即可呈现全部章节与互动实验台。</p>"
             "</div>"
         )
-        first_href = "bookshelf.html"
+        first_href = "index.html"
         first_label = "进入私人书房 →"
-        footer_nav = '<div class="footer-nav"><a class="footer-btn primary" href="bookshelf.html">进入私人书房</a></div>'
+        footer_nav = '<div class="footer-nav"><a class="footer-btn primary" href="index.html">进入私人书房</a></div>'
 
     shelf_html = _render_library_shelf()
     has_real_book = "study/book01_tokeru_real.png" in available_assets
@@ -1451,7 +1449,7 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
 
             <div class="hero-actions">
               <a class="hero-cta" id="heroPrimaryCta" href="{first_href}">{first_label}</a>
-              <a class="hero-cta secondary" href="bookshelf.html">进入私人书房</a>
+              <a class="hero-cta secondary" href="index.html">进入私人书房</a>
             </div>
 
             <div class="hero-sub-tools">
@@ -1498,17 +1496,17 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
 
 
 def render_dashboard_page(episodes: list[EpisodeDoc]) -> str:
-    """Graceful zero-404 redirect stub so any legacy link to dashboard.html lands smoothly on index.html."""
+    """Graceful zero-404 redirect stub so any legacy link to dashboard.html lands smoothly on bookshelf.html."""
     return """<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="refresh" content="0; url=index.html">
+  <meta http-equiv="refresh" content="0; url=bookshelf.html">
   <title>正在前往正文目录 · 熔ける</title>
 </head>
 <body>
-  <p>正在前往 <a href="index.html">《熔ける》全书目录</a>…</p>
-  <script>window.location.replace("index.html");</script>
+  <p>正在前往 <a href="bookshelf.html">《熔ける》全书目录</a>…</p>
+  <script>window.location.replace("bookshelf.html");</script>
 </body>
 </html>
 """
@@ -1526,13 +1524,13 @@ def render_episode_page(
     prev_link = (
         f'<a class="footer-btn" href="{prev_ep.out_filename}">← 上一集：EP {prev_ep.ep_num:02d}</a>'
         if prev_ep
-        else '<a class="footer-btn" href="index.html">← 回到目录</a>'
+        else '<a class="footer-btn" href="bookshelf.html">← 回到目录</a>'
     )
-    mid_link = '<a class="footer-btn subtle" href="bookshelf.html">私人书房</a>'
+    mid_link = '<a class="footer-btn subtle" href="index.html">私人书房</a>'
     next_link = (
         f'<a class="footer-btn primary" href="{next_ep.out_filename}">下一集：EP {next_ep.ep_num:02d} →</a>'
         if next_ep
-        else '<a class="footer-btn primary" href="bookshelf.html">已至终章 · 回到书房</a>'
+        else '<a class="footer-btn primary" href="index.html">已至终章 · 回到书房</a>'
     )
 
     footer_nav = f'<div class="footer-nav">{prev_link}{mid_link}{next_link}</div>'
@@ -1590,7 +1588,7 @@ def render_episode_page(
           <p class="next-ep-excerpt">可以在右上角书签抽屉里一键导出个人笔记，或回到私人书房等待下一本神秘档案启封；新书上架也会第一时间发在 X。</p>
           <div class="next-ep-foot">
             <a class="hero-cta" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_NAME}（{AUTHOR_X_HANDLE}）追更下一本 →</a>
-            <a class="hero-cta secondary" href="bookshelf.html">回到私人书房</a>
+            <a class="hero-cta secondary" href="index.html">回到私人书房</a>
             <button type="button" class="hero-cta ghost" data-open-bookmarks>导出我的笔记</button>
           </div>
         </section>"""
@@ -1627,9 +1625,9 @@ def render_episode_page(
               <span class="folio-rule"></span>
             </div>
             <div class="article-breadcrumb">
-              <a href="index.html">目录</a>
+              <a href="bookshelf.html">目录</a>
               <span>/</span>
-              <a href="index.html#{html.escape(ep.vol_id, quote=True)}">{html.escape(ep.vol_short_title)}</a>
+              <a href="bookshelf.html#{html.escape(ep.vol_id, quote=True)}">{html.escape(ep.vol_short_title)}</a>
             </div>
             <div class="article-meta">
               <span class="meta-pill">EP {ep.ep_num:02d} / {len(episodes):02d}</span>
@@ -4575,7 +4573,7 @@ html { background: var(--bg); }
   font-variant-numeric: tabular-nums;
 }
 
-/* Dedicated Multi-Book Hardcover Bookshelf Page (bookshelf.html) */
+/* Dedicated Multi-Book Hardcover Bookshelf Page (index.html) */
 .dt-shelf-btn {
   color: var(--ink);
   text-decoration: none;
@@ -5533,14 +5531,6 @@ html[data-ambient="warm"] .reader-ambient-glow { opacity: 1; }
   opacity: 1;
   transform: translateX(0);
 }
-html.from-book-open .main {
-  animation: bookArriveReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes bookArriveReveal {
-  from { opacity: 0; transform: translateY(14px) scale(0.992); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-
 /* ---------- V7 MUSEUM PRINT CRAFT: 1.25px SVG ICONS + 4-VOLUME EMOTIONAL PALETTE + DROP CAP + LIVING SILK RIBBON ---------- */
 .ed-ico {
   width: 14px;
@@ -5927,19 +5917,9 @@ html[data-room-photo="1"] .room-plate::after {
     radial-gradient(ellipse 36% 68% at 50% 42%, rgba(8, 6, 5, 0.84) 0%, rgba(8, 6, 5, 0.5) 46%, rgba(8, 6, 5, 0.12) 78%),
     linear-gradient(180deg, rgba(8, 6, 5, 0.45), transparent 18%, transparent 78%, rgba(8, 6, 5, 0.55));
 }
-html.from-book-open[data-room-photo="1"] .room-plate {
-  animation: roomArrive 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes roomArrive {
-  from { filter: saturate(0.92) brightness(0.78); transform: scale(1.01); }
-  to { filter: saturate(0.84) brightness(0.5); transform: scale(1.04); }
-}
 html[data-room-photo="1"] body[data-page="index"] .cover-hero {
   background: rgba(12, 10, 8, 0.58);
   border-color: rgba(214, 186, 140, 0.16);
-}
-@media (prefers-reduced-motion: reduce) {
-  html.from-book-open[data-room-photo="1"] .room-plate { animation: none; }
 }
 @media (max-width: 960px) {
   html[data-room-photo="1"] .room-plate { display: none !important; }
@@ -6838,7 +6818,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
 
     var pendingQuote = "";
     var currentEpLabel = document.body.getAttribute("data-ep-label") || "全案阅读笔记";
-    var currentEpUrl = document.body.getAttribute("data-ep-url") || "index.html";
+    var currentEpUrl = document.body.getAttribute("data-ep-url") || "bookshelf.html";
 
     function loadBookmarks() {
       try {
@@ -9210,7 +9190,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     function selectBook(el) {
       if (!insTitle) return;
       var isLive = el.getAttribute("data-live") === "1";
-      var href = el.getAttribute("data-href") || "index.html";
+      var href = el.getAttribute("data-href") || "bookshelf.html";
       insIssue.textContent = (el.getAttribute("data-issue") || "") + " · " + (el.getAttribute("data-protag") || "");
       insTitle.textContent = el.getAttribute("data-title") || "";
       insDesc.textContent = el.getAttribute("data-desc") || "";
@@ -9614,7 +9594,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
         if (!a) return;
         var href = a.getAttribute("href") || "";
-        if (!/^ep\d{2}\.html$/.test(href) && href !== "index.html") return;
+        if (!/^ep\d{2}\.html$/.test(href) && href !== "bookshelf.html") return;
         if (a.target === "_blank") return;
         e.preventDefault();
         playPageRustle();
@@ -9733,11 +9713,11 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
         json.dumps(search_payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
 
-    # Write bookshelf.html, index.html, dashboard.html, and each episode page
-    (out_dir / "bookshelf.html").write_text(
+    # Write index.html, bookshelf.html, dashboard.html, and each episode page
+    (out_dir / "index.html").write_text(
         render_bookshelf_page(episodes, available_assets), encoding="utf-8"
     )
-    (out_dir / "index.html").write_text(
+    (out_dir / "bookshelf.html").write_text(
         render_index_page(episodes, available_assets), encoding="utf-8"
     )
     (out_dir / "dashboard.html").write_text(

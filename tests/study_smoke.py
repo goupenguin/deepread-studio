@@ -38,7 +38,7 @@ def open_page(browser, **options):
 def shelf(browser):
     p = open_page(browser, viewport={"width": 632, "height": 828}, device_scale_factor=2,
                   is_mobile=True, has_touch=True)
-    p.goto(BASE + "bookshelf.html")
+    p.goto(BASE + "index.html")
     p.wait_for_function("draws > 3")
     assert {name for name in assets if name.startswith("bg_")} == {"bg_tokyo_warm_tall.webp"}, assets
     assert p.locator(".book-slot").count() == 4
@@ -116,7 +116,7 @@ def shelf(browser):
     p.emulate_media(reduced_motion="no-preference")
     p.wait_for_selector("#rainGlCanvas canvas", state="visible")
     p.locator(".hero-book").tap()
-    p.wait_for_url("**/index.html")
+    p.wait_for_url("**/bookshelf.html")
     assert p.evaluate("localStorage.getItem('dr-study-light')") == "off"
     p.close()
     print("PASS fold x10, delayed decode, four exposures, rapid switching, pause/resume, reduced motion, reading")
@@ -133,7 +133,7 @@ def fallbacks(browser):
             p.add_init_script("""const get=HTMLCanvasElement.prototype.getContext;
             HTMLCanvasElement.prototype.getContext=function(t,...args){
               return t.startsWith('webgl')?null:get.call(this,t,...args)};""")
-        p.goto(BASE + "bookshelf.html")
+        p.goto(BASE + "index.html")
         p.wait_for_selector("body.is-developed")
         if mode == "loss":
             p.wait_for_function("draws > 2")
@@ -144,7 +144,7 @@ def fallbacks(browser):
         else:
             assert p.locator("#rainGlCanvas canvas").count() == 0
         p.locator("#shelfAction").click()
-        p.wait_for_url("**/index.html")
+        p.wait_for_url("**/bookshelf.html")
         p.close()
     print("PASS save-data, reduced motion, no WebGL, context loss, CTA")
 

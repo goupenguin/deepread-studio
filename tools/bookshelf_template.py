@@ -44,7 +44,7 @@ def render_sanctuary_bookshelf_html(
                 "title": "熔ける：百亿日元是如何融化在牌桌上的",
                 "meta": f"{episode_count or 24} 集 · {chars_wan} 万字 · {sandbox_count or 12} 互动实验 · 点击翻开阅读",
                 "live": True,
-                "href": "index.html",
+                "href": "bookshelf.html",
             },
             {
                 "id": "book02",
@@ -83,6 +83,8 @@ def render_sanctuary_bookshelf_html(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@500;600;700;900&display=swap">
+<link rel="prefetch" href="bookshelf.html">
+<link rel="prefetch" href="style.css">
 <link rel="preload" as="image" href="./assets/study/book01_tokeru_real.webp" fetchpriority="high">
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
@@ -798,20 +800,15 @@ def render_sanctuary_bookshelf_html(
     transform: rotateY(-136deg);
     opacity: 0.14;
   }}
-  .book-open-theater.is-enter .open-book-flyleaf {{
-    transform: scale(5.6);
+  body:not([data-paper="light"]) .open-book-flyleaf {{
+    background:linear-gradient(105deg,#16120f,#30251e 12%,#1c1713);
+    color:#eadcc0;
   }}
-  .page-veil {{
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    background: #f6f1e7;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.26s ease;
+  body:not([data-paper="light"]) .flyleaf-sub {{ color:#baa485; }}
+  @media (prefers-reduced-motion:no-preference) {{
+    @view-transition {{ navigation:auto; }}
+    ::view-transition-group(root) {{ animation-duration:340ms; }}
   }}
-  body[data-paper-veil="dark"] .page-veil {{ background: #141210; }}
-  .page-veil.is-show {{ opacity: 1; }}
 
   /* The desk is always framed in the original 16:9 coordinate system.
      The tall plates add ceiling and floor beyond it, without enlarging the desk. */
@@ -1085,7 +1082,7 @@ def render_sanctuary_bookshelf_html(
     <span class="cap-title" id="capTitle">熔ける：百亿日元是如何融化在牌桌上的</span>
     <span class="cap-meta" id="capMeta">{episode_count or 24} 集 · {chars_wan} 万字 · {sandbox_count or 12} 互动实验 · 点击翻开阅读</span>
   </div>
-  <a class="shelf-action" id="shelfAction" href="index.html" rel="noopener noreferrer">翻开阅读</a>
+  <a class="shelf-action" id="shelfAction" href="bookshelf.html" rel="noopener noreferrer">翻开阅读</a>
   <div class="hint-pill">点击台灯切光 · 悬停微倾抽书 · 点击《百亿深渊》立体翻页入书</div>
 </footer>
 
@@ -1105,7 +1102,6 @@ def render_sanctuary_bookshelf_html(
     </div>
   </div>
 </div>
-<div class="page-veil" id="pageVeil" aria-hidden="true"></div>
 
 <script src="rain-glass.js"></script>
 <script>
@@ -1157,7 +1153,7 @@ def render_sanctuary_bookshelf_html(
 
   try {{
     const theme = localStorage.getItem("mag-theme");
-    if (theme !== "light" && theme !== "sepia") body.dataset.paperVeil = "dark";
+    if (theme === "sepia" || (theme === "light" && localStorage.getItem("mag-theme-gen") === "night")) body.dataset.paper = "light";
     const scene = localStorage.getItem("dr-study-scene");
     const light = localStorage.getItem("dr-study-light");
     if (scene === "ginza" || scene === "tokyo") body.dataset.scene = scene;
@@ -1469,25 +1465,21 @@ def render_sanctuary_bookshelf_html(
     }});
   }}
 
-  // ---------- 3D PHYSICAL BOOK-OPENING CHOREOGRAPHY INTO INDEX.HTML ----------
+  // ---------- 3D PHYSICAL BOOK-OPENING CHOREOGRAPHY INTO THE CONTENTS ----------
   var isOpening = false;
   function launchBookOpen(href) {{
     if (isOpening) return;
     isOpening = true;
     playFoley("page");
-    try {{ sessionStorage.setItem("dr-from-book-open", "1"); }} catch (e) {{}}
     if (!prefersReduced) openLeanTarget = 1.055;
     var theater = document.getElementById("bookOpenTheater");
-    var veil = document.getElementById("pageVeil");
     if (!theater || prefersReduced) {{
       window.location.href = href;
       return;
     }}
     theater.classList.add("is-active");
     setTimeout(function () {{ theater.classList.add("is-swing"); }}, 130);
-    setTimeout(function () {{ theater.classList.add("is-enter"); }}, 440);
-    setTimeout(function () {{ if (veil) veil.classList.add("is-show"); }}, 560);
-    setTimeout(function () {{ window.location.href = href; }}, 800);
+    setTimeout(function () {{ window.location.href = href; }}, 620);
   }}
 
   // ---------- BOOK HOVER PLAQUE + SPRING-DAMPED 3D TILT (DESKTOP FINE POINTER ONLY!) ----------
@@ -1586,8 +1578,7 @@ def render_sanctuary_bookshelf_html(
     if (!event.persisted) return;
     isOpening = false;
     openLean = openLeanTarget = 1;
-    document.getElementById("bookOpenTheater").classList.remove("is-active", "is-swing", "is-enter");
-    document.getElementById("pageVeil").classList.remove("is-show");
+    document.getElementById("bookOpenTheater").classList.remove("is-active", "is-swing");
     resizeStageWorld();
   }});
 
