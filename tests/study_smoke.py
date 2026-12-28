@@ -149,6 +149,26 @@ def fallbacks(browser):
     print("PASS save-data, reduced motion, no WebGL, context loss, CTA")
 
 
+def desk(browser):
+    for width, height in [(1440,810),(390,844)]:
+        for scene in ("tokyo", "ginza"):
+            for light in ("on", "off"):
+                p = open_page(browser, viewport={"width":width,"height":height}, device_scale_factor=2)
+                p.add_init_script(f"""localStorage.setItem('dr-study-scene','{scene}');
+                    localStorage.setItem('dr-study-light','{light}')""")
+                p.goto(BASE+"index.html")
+                p.wait_for_selector(".scene-bg.is-shown")
+                p.wait_for_selector(".is-under",state="detached")
+                p.evaluate("hsWhisky.click(); hsChips.click()")
+                assert p.locator(".room-art > canvas:not(.detail)").count()==2, (scene,light,width,errors)
+                p.evaluate("hsWhisky.click()")
+                assert p.locator(".whisky-motion").count() == 1
+                p.emulate_media(reduced_motion="reduce")
+                p.wait_for_selector(".whisky-motion",state="detached")
+                p.close()
+    print("PASS desk motion, repeated taps, reduced motion and exposure changes")
+
+
 def reader(browser):
     p = open_page(browser, viewport={"width":390, "height":844}, device_scale_factor=2)
     p.add_init_script("""localStorage.setItem('dr-study-scene','ginza');
@@ -197,6 +217,7 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(headless=True, args=["--enable-unsafe-swiftshader"])
         shelf(browser)
         fallbacks(browser)
+        desk(browser)
         reader(browser)
         browser.close()
     assert not errors, errors

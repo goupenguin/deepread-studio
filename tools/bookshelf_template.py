@@ -1714,6 +1714,7 @@ def render_sanctuary_bookshelf_html(
 }})();
 </script>
 <script src="desk-chips.js"></script>
+<script src="desk-whisky.js"></script>
 </body>
 </html>
 """
