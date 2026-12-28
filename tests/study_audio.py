@@ -74,6 +74,9 @@ def check(browser):
     p.wait_for_function("testAudio.state==='suspended'")
     p.evaluate("plays.length=0;hsDice.click();hsWhisky.click();deskCards.click()")
     p.wait_for_timeout(650)
+    # Put the cards away before reaching for the study's mute control.
+    p.keyboard.press('Escape')
+    p.wait_for_selector("dialog[open]", state="detached")
     assert p.evaluate("plays.length===0")
     p.locator("#audioToggle").tap()
     p.wait_for_function("testAudio.state==='running'")
