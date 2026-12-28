@@ -3457,7 +3457,42 @@
       var txt = labels[cur] || "纯净";
       document.querySelectorAll("[data-amb-label]").forEach(function (el) { el.textContent = txt; });
     }
+    function syncRoomPlate() {
+      var theme = root.getAttribute("data-theme");
+      var scene = root.getAttribute("data-room") || "tokyo";
+      var light = root.getAttribute("data-room-light") || "on";
+      var amb = root.getAttribute("data-ambient") || "warm";
+      var wide = window.innerWidth > 960;
+      var save = navigator.connection && navigator.connection.saveData;
+      if (!wide || save || amb === "pure" || (theme !== "dark" && theme !== "oled")) {
+        root.removeAttribute("data-room-photo");
+        return;
+      }
+      var file = "bg_tokyo_warm.jpg";
+      if (amb === "rain") file = scene === "ginza" ? "bg_ginza_dim.jpg" : "bg_tokyo_neon.jpg";
+      else if (scene === "ginza") file = light === "off" ? "bg_ginza_dim.jpg" : "bg_ginza_warm.jpg";
+      else file = light === "off" ? "bg_tokyo_neon.jpg" : "bg_tokyo_warm.jpg";
+      root.style.setProperty("--room-plate", "url('./assets/study/" + file + "')");
+      root.setAttribute("data-room-photo", "1");
+    }
     syncAmbButtons();
+    syncRoomPlate();
+    window.addEventListener("mag-theme-change", syncRoomPlate);
+    if (!prefersReduced && window.innerWidth > 960) {
+      var roomPlate = document.getElementById("roomPlate");
+      var roomTick = false;
+      window.addEventListener("scroll", function () {
+        if (!roomPlate || root.getAttribute("data-room-photo") !== "1" || roomTick) return;
+        roomTick = true;
+        requestAnimationFrame(function () {
+          roomTick = false;
+          if (document.hidden) return;
+          var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          var p = Math.max(0, Math.min(1, (window.scrollY || 0) / max));
+          roomPlate.style.backgroundPosition = "center " + (36 + p * 10).toFixed(2) + "%";
+        });
+      }, { passive: true });
+    }
 
     // Optional Web Audio gentle winter-rain ambient soundscape + whisper-quiet page rustle (default muted!)
     var rAudioCtx = null;
@@ -3600,6 +3635,7 @@
         root.setAttribute("data-ambient", cur);
         try { localStorage.setItem("mag-ambient", cur); } catch (e) {}
         syncAmbButtons();
+        syncRoomPlate();
         syncReaderRainAudio();
         if (cur === "rain") startPeripheralRain();
       });

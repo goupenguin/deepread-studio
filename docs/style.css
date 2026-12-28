@@ -4214,3 +4214,43 @@ html[data-theme="oled"][data-ambient="rain"] .reader-ambient-glow {
       radial-gradient(ellipse 90% 32% at 80% -6%, rgba(126, 164, 214, 0.16), transparent 72%);
   }
 }
+
+/* The open page keeps the study photograph in the gutters. Text stays on the sheet. Desktop only. */
+.room-plate { display: none; }
+html[data-room-photo="1"] .room-plate {
+  display: block;
+  position: fixed;
+  inset: -3%;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--room-plate);
+  background-size: cover;
+  background-position: center 40%;
+  filter: saturate(0.84) brightness(0.5);
+  transform: scale(1.04);
+}
+html[data-room-photo="1"] .room-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 36% 68% at 50% 42%, rgba(8, 6, 5, 0.84) 0%, rgba(8, 6, 5, 0.5) 46%, rgba(8, 6, 5, 0.12) 78%),
+    linear-gradient(180deg, rgba(8, 6, 5, 0.45), transparent 18%, transparent 78%, rgba(8, 6, 5, 0.55));
+}
+html.from-book-open[data-room-photo="1"] .room-plate {
+  animation: roomArrive 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes roomArrive {
+  from { filter: saturate(0.92) brightness(0.78); transform: scale(1.01); }
+  to { filter: saturate(0.84) brightness(0.5); transform: scale(1.04); }
+}
+html[data-room-photo="1"] body[data-page="index"] .cover-hero {
+  background: rgba(12, 10, 8, 0.58);
+  border-color: rgba(214, 186, 140, 0.16);
+}
+@media (prefers-reduced-motion: reduce) {
+  html.from-book-open[data-room-photo="1"] .room-plate { animation: none; }
+}
+@media (max-width: 960px) {
+  html[data-room-photo="1"] .room-plate { display: none !important; }
+}

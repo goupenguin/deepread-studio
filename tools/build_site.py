@@ -978,11 +978,32 @@ def _render_shell(
           root.classList.add('from-book-open');
           sessionStorage.removeItem('dr-from-book-open');
         }}
+        var roomScene = 'tokyo';
+        var roomLight = 'on';
+        var rs = localStorage.getItem('dr-study-scene');
+        var rl = localStorage.getItem('dr-study-light');
+        if (rs === 'ginza' || rs === 'tokyo') roomScene = rs;
+        if (rl === 'on' || rl === 'off') roomLight = rl;
+        root.setAttribute('data-room', roomScene);
+        root.setAttribute('data-room-light', roomLight);
+        var wideRoom = window.matchMedia && window.matchMedia('(min-width: 961px)').matches;
+        var saveRoom = navigator.connection && navigator.connection.saveData;
+        var themeNow = root.getAttribute('data-theme');
+        var ambNow = root.getAttribute('data-ambient') || 'warm';
+        if (wideRoom && !saveRoom && ambNow !== 'pure' && (themeNow === 'dark' || themeNow === 'oled')) {{
+          var plate = 'bg_tokyo_warm.jpg';
+          if (ambNow === 'rain') plate = roomScene === 'ginza' ? 'bg_ginza_dim.jpg' : 'bg_tokyo_neon.jpg';
+          else if (roomScene === 'ginza') plate = roomLight === 'off' ? 'bg_ginza_dim.jpg' : 'bg_ginza_warm.jpg';
+          else plate = roomLight === 'off' ? 'bg_tokyo_neon.jpg' : 'bg_tokyo_warm.jpg';
+          root.style.setProperty('--room-plate', "url('./assets/study/" + plate + "')");
+          root.setAttribute('data-room-photo', '1');
+        }}
       }} catch (e) {{}}
     }})();
   </script>
 </head>
 <body data-page="{html.escape(page_kind, quote=True)}"{vol_attr} data-stat-key="{html.escape(active_key, quote=True)}" data-stats-api="{html.escape(STATS_API_URL, quote=True)}" data-total-eps="{total_eps}" data-ep-keys="{ep_keys_json}"{ep_attrs}>
+  <div class="room-plate" id="roomPlate" aria-hidden="true"></div>
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
   <canvas class="reader-ambient-rain" id="readerAmbientRain" aria-hidden="true"></canvas>
   <div class="reader-ambient-glow" aria-hidden="true"></div>
@@ -5874,6 +5895,46 @@ html[data-theme="oled"][data-ambient="rain"] .reader-ambient-glow {
       radial-gradient(ellipse 90% 32% at 80% -6%, rgba(126, 164, 214, 0.16), transparent 72%);
   }
 }
+
+/* The open page keeps the study photograph in the gutters. Text stays on the sheet. Desktop only. */
+.room-plate { display: none; }
+html[data-room-photo="1"] .room-plate {
+  display: block;
+  position: fixed;
+  inset: -3%;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--room-plate);
+  background-size: cover;
+  background-position: center 40%;
+  filter: saturate(0.84) brightness(0.5);
+  transform: scale(1.04);
+}
+html[data-room-photo="1"] .room-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 36% 68% at 50% 42%, rgba(8, 6, 5, 0.84) 0%, rgba(8, 6, 5, 0.5) 46%, rgba(8, 6, 5, 0.12) 78%),
+    linear-gradient(180deg, rgba(8, 6, 5, 0.45), transparent 18%, transparent 78%, rgba(8, 6, 5, 0.55));
+}
+html.from-book-open[data-room-photo="1"] .room-plate {
+  animation: roomArrive 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes roomArrive {
+  from { filter: saturate(0.92) brightness(0.78); transform: scale(1.01); }
+  to { filter: saturate(0.84) brightness(0.5); transform: scale(1.04); }
+}
+html[data-room-photo="1"] body[data-page="index"] .cover-hero {
+  background: rgba(12, 10, 8, 0.58);
+  border-color: rgba(214, 186, 140, 0.16);
+}
+@media (prefers-reduced-motion: reduce) {
+  html.from-book-open[data-room-photo="1"] .room-plate { animation: none; }
+}
+@media (max-width: 960px) {
+  html[data-room-photo="1"] .room-plate { display: none !important; }
+}
 """
 
 
@@ -9336,7 +9397,42 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       var txt = labels[cur] || "纯净";
       document.querySelectorAll("[data-amb-label]").forEach(function (el) { el.textContent = txt; });
     }
+    function syncRoomPlate() {
+      var theme = root.getAttribute("data-theme");
+      var scene = root.getAttribute("data-room") || "tokyo";
+      var light = root.getAttribute("data-room-light") || "on";
+      var amb = root.getAttribute("data-ambient") || "warm";
+      var wide = window.innerWidth > 960;
+      var save = navigator.connection && navigator.connection.saveData;
+      if (!wide || save || amb === "pure" || (theme !== "dark" && theme !== "oled")) {
+        root.removeAttribute("data-room-photo");
+        return;
+      }
+      var file = "bg_tokyo_warm.jpg";
+      if (amb === "rain") file = scene === "ginza" ? "bg_ginza_dim.jpg" : "bg_tokyo_neon.jpg";
+      else if (scene === "ginza") file = light === "off" ? "bg_ginza_dim.jpg" : "bg_ginza_warm.jpg";
+      else file = light === "off" ? "bg_tokyo_neon.jpg" : "bg_tokyo_warm.jpg";
+      root.style.setProperty("--room-plate", "url('./assets/study/" + file + "')");
+      root.setAttribute("data-room-photo", "1");
+    }
     syncAmbButtons();
+    syncRoomPlate();
+    window.addEventListener("mag-theme-change", syncRoomPlate);
+    if (!prefersReduced && window.innerWidth > 960) {
+      var roomPlate = document.getElementById("roomPlate");
+      var roomTick = false;
+      window.addEventListener("scroll", function () {
+        if (!roomPlate || root.getAttribute("data-room-photo") !== "1" || roomTick) return;
+        roomTick = true;
+        requestAnimationFrame(function () {
+          roomTick = false;
+          if (document.hidden) return;
+          var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          var p = Math.max(0, Math.min(1, (window.scrollY || 0) / max));
+          roomPlate.style.backgroundPosition = "center " + (36 + p * 10).toFixed(2) + "%";
+        });
+      }, { passive: true });
+    }
 
     // Optional Web Audio gentle winter-rain ambient soundscape + whisper-quiet page rustle (default muted!)
     var rAudioCtx = null;
@@ -9479,6 +9575,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         root.setAttribute("data-ambient", cur);
         try { localStorage.setItem("mag-ambient", cur); } catch (e) {}
         syncAmbButtons();
+        syncRoomPlate();
         syncReaderRainAudio();
         if (cur === "rain") startPeripheralRain();
       });

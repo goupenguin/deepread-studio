@@ -209,7 +209,8 @@ def render_sanctuary_bookshelf_html(
     opacity: 0;
     transition: opacity 0.9s ease;
   }}
-  body[data-scene="ginza"] canvas#dustCanvas {{ opacity: 1; }}
+  body[data-scene="ginza"] canvas#dustCanvas,
+  body[data-scene="tokyo"][data-light="on"] canvas#dustCanvas {{ opacity: 1; }}
 
   /* Whisky Caustic Shimmer Pulse Overlay */
   .caustic-pulse {{
@@ -1160,7 +1161,7 @@ def render_sanctuary_bookshelf_html(
   // Restore user's saved room, light & reader paper veil before first paint
   try {{
     var savedTheme = localStorage.getItem("mag-theme");
-    if (savedTheme === "dark" || savedTheme === "oled") body.setAttribute("data-paper-veil", "dark");
+    if (savedTheme !== "light" && savedTheme !== "sepia") body.setAttribute("data-paper-veil", "dark");
     var savedScene = localStorage.getItem("dr-study-scene");
     var savedLight = localStorage.getItem("dr-study-light");
     if (savedScene === "ginza" || savedScene === "tokyo") body.setAttribute("data-scene", savedScene);
@@ -1444,6 +1445,7 @@ def render_sanctuary_bookshelf_html(
     isOpening = true;
     playFoley("page");
     try {{ sessionStorage.setItem("dr-from-book-open", "1"); }} catch (e) {{}}
+    if (!prefersReduced) openLeanTarget = 1.055;
     var theater = document.getElementById("bookOpenTheater");
     var veil = document.getElementById("pageVeil");
     if (!theater || prefersReduced) {{
@@ -1517,6 +1519,7 @@ def render_sanctuary_bookshelf_html(
 
   // ---------- DESKTOP-ONLY 2.5D PARALLAX ----------
   var targetPx = 0, targetPy = 0, curPx = 0, curPy = 0;
+  var openLean = 1, openLeanTarget = 1;
   if (isFinePointer && !prefersReduced) {{
     window.addEventListener("mousemove", function (e) {{
       if (isMobileView()) return;
@@ -1782,9 +1785,11 @@ def render_sanctuary_bookshelf_html(
     if (!mob && isFinePointer && !prefersReduced && stageWorld) {{
       curPx += (targetPx - curPx) * 0.05;
       curPy += (targetPy - curPy) * 0.05;
+      openLean += (openLeanTarget - openLean) * 0.07;
       var tx = (-curPx * 13).toFixed(2);
       var ty = (-curPy * 7).toFixed(2);
-      stageWorld.style.transform = "translate(calc(-50% + " + tx + "px), calc(-50% + " + ty + "px)) scale(1.016)";
+      var zoom = (1.016 * openLean).toFixed(4);
+      stageWorld.style.transform = "translate(calc(-50% + " + tx + "px), calc(-50% + " + ty + "px)) scale(" + zoom + ")";
     }}
 
     curLightMix += (targetLightMix - curLightMix) * 0.08;
@@ -1846,7 +1851,7 @@ def render_sanctuary_bookshelf_html(
       }}
     }}
 
-    if (sc === "ginza" && !mob && !prefersReduced && dCtx) {{
+    if ((sc === "ginza" || (sc === "tokyo" && body.getAttribute("data-light") === "on")) && !mob && !prefersReduced && dCtx) {{
       dCtx.clearRect(0, 0, 1440, 810);
       var lt = body.getAttribute("data-light");
       for (var m = 0; m < dustMotes.length; m++) {{

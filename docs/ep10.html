@@ -54,11 +54,32 @@
           root.classList.add('from-book-open');
           sessionStorage.removeItem('dr-from-book-open');
         }
+        var roomScene = 'tokyo';
+        var roomLight = 'on';
+        var rs = localStorage.getItem('dr-study-scene');
+        var rl = localStorage.getItem('dr-study-light');
+        if (rs === 'ginza' || rs === 'tokyo') roomScene = rs;
+        if (rl === 'on' || rl === 'off') roomLight = rl;
+        root.setAttribute('data-room', roomScene);
+        root.setAttribute('data-room-light', roomLight);
+        var wideRoom = window.matchMedia && window.matchMedia('(min-width: 961px)').matches;
+        var saveRoom = navigator.connection && navigator.connection.saveData;
+        var themeNow = root.getAttribute('data-theme');
+        var ambNow = root.getAttribute('data-ambient') || 'warm';
+        if (wideRoom && !saveRoom && ambNow !== 'pure' && (themeNow === 'dark' || themeNow === 'oled')) {
+          var plate = 'bg_tokyo_warm.jpg';
+          if (ambNow === 'rain') plate = roomScene === 'ginza' ? 'bg_ginza_dim.jpg' : 'bg_tokyo_neon.jpg';
+          else if (roomScene === 'ginza') plate = roomLight === 'off' ? 'bg_ginza_dim.jpg' : 'bg_ginza_warm.jpg';
+          else plate = roomLight === 'off' ? 'bg_tokyo_neon.jpg' : 'bg_tokyo_warm.jpg';
+          root.style.setProperty('--room-plate', "url('./assets/study/" + plate + "')");
+          root.setAttribute('data-room-photo', '1');
+        }
       } catch (e) {}
     })();
   </script>
 </head>
 <body data-page="episode" data-vol="vol2" data-stat-key="ep10" data-stats-api="https://deepread-stats.freshfeed.workers.dev/api/stats" data-total-eps="24" data-ep-keys="[&quot;ep01&quot;, &quot;ep02&quot;, &quot;ep03&quot;, &quot;ep04&quot;, &quot;ep05&quot;, &quot;ep06&quot;, &quot;ep07&quot;, &quot;ep08&quot;, &quot;ep09&quot;, &quot;ep10&quot;, &quot;ep11&quot;, &quot;ep12&quot;, &quot;ep13&quot;, &quot;ep14&quot;, &quot;ep15&quot;, &quot;ep16&quot;, &quot;ep17&quot;, &quot;ep18&quot;, &quot;ep19&quot;, &quot;ep20&quot;, &quot;ep21&quot;, &quot;ep22&quot;, &quot;ep23&quot;, &quot;ep24&quot;]" data-ep-key="ep10" data-ep-label="EP 10｜灰烬与最残酷的自白：4 年实刑、打假佐野真一，与“大王 20 年只有痛苦”" data-ep-url="ep10.html">
+  <div class="room-plate" id="roomPlate" aria-hidden="true"></div>
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
   <canvas class="reader-ambient-rain" id="readerAmbientRain" aria-hidden="true"></canvas>
   <div class="reader-ambient-glow" aria-hidden="true"></div>
