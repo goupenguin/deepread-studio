@@ -62,8 +62,11 @@
   }
 
   let running = false;
+  const sound=(type,gain,rate)=>document.dispatchEvent(new CustomEvent("desk-sound",
+    {detail:{type,gain,rate}}));
   button.addEventListener("click", () => {
-    if (running || reduced.matches) return;
+    if (running || document.hidden) return;
+    if (reduced.matches) { sound("chip",.65,1); return; }
     const photo = room.querySelector(".scene-bg.is-shown");
     if (!photo?.naturalWidth || !profiles[photo.id] || room.querySelector(".is-under")) return;
     const w = photo.naturalWidth, height = photo.naturalHeight;
@@ -80,10 +83,12 @@
     room.append(layer);
     running = true;
     const start = performance.now();
+    let returned=false, landed=false;
+    sound("slide",.72,1.16);
 
     function frame(now) {
       const t = Math.max(0, (now - start) / 1080);
-      if (t >= 1 || reduced.matches || !photo.isConnected ||
+      if (t >= 1 || document.hidden || reduced.matches || !photo.isConnected ||
           !photo.classList.contains("is-shown") || top !== (parseFloat(getComputedStyle(photo).top) || 0)) {
         layer.remove();
         running = false;
@@ -94,6 +99,8 @@
       // of the desk before projecting it into the camera's flattened ellipse.
       const pull = 1 - Math.pow(Math.max(0, 1 - t/.43), 3);
       const back = 1 - Math.pow(1 - Math.max(0, (t-.43)/.57), 3);
+      if(!returned&&t>=.43) { returned=true; sound("slide",.55,.9); }
+      if(!landed&&t>=.81) { landed=true; sound("chip",.82,.94); }
       const travel = pull - back;
       const spin = (pull * .4 + back * .6) * Math.PI * 2;
       layer.style.opacity = Math.min(1, t * 24, (1-t) * 9);

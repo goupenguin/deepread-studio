@@ -1,0 +1,226 @@
+// Shared by the study and the reader. No AudioContext or audio fetch until opt-in.
+(() => {
+  "use strict";
+  // Start and length in ms, with quiet pads between individual foley takes.
+  const cues = {
+    slosh:[[80,672],[832,560],[1472,675],[2227,640]],
+    ice:[[2947,204],[3231,385],[3696,412],[4188,423],[4691,691]],
+    card:[[5462,282],[5824,417]], page:[[6321,677],[7078,740],[7898,503]],
+    seal:[[8481,293],[8854,305]],
+    dice:[[9239,256],[9575,232],[9887,230],[10197,210]],
+    tick:[[10487,80],[10647,87],[10814,88]],
+    lamp:[[10982,100],[11357,101]], chip:[[11162,115],[11538,141]],
+    slide:[[11759,280],[12119,280]], roll:[[12479,4188]]
+  };
+  const levels = {slosh:.37, ice:.24, card:.31, page:.34, seal:.32, dice:.34,
+    tick:.24, lamp:.19, chip:.27, slide:.20, roll:.16};
+  const pan = {card:-.18, roll:-.56, tick:-.56, slide:.56, chip:.56, lamp:-.52};
+  const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
+
+  // Soft, filtered air and a separate field of short impacts on each pane.
+  // Render once on demand, then let the audio thread loop it behind the room.
+  function rainBuffer(ctx) {
+    const hz=24000, n=hz*11;
+    const buf=ctx.createBuffer(2,n,hz);
+    for(let ch=0;ch<2;ch++){
+      const data=buf.getChannelData(ch);
+      let low=0, high=0;
+      for(let i=0;i<n;i++) {
+        high+=.25*(2*Math.random()-1-high);
+        low+=.034*(high-low);
+        data[i]=.23*(high-low)+.11*low;
+      }
+      for(let j=0;j<1220;j++) {
+        const at=Math.floor(Math.random()*n), decay=110+Math.random()*430;
+        const energy=.016+.21*Math.random()**4, speed=.12+Math.random()*.5;
+        let tap=0;
+        for(let k=0;k<decay*4;k++) {
+          tap+=speed*(Math.random()*2-1-tap);
+          data[(at+k)%n]+=energy*tap*Math.exp(-k/decay)*Math.min(k/18,1);
+        }
+      }
+    }
+    return buf;
+  }
+
+  function attach(button, onIcon, offIcon) {
+    if(!button) return;
+    const reader=button.id==="readerAudioToggle";
+    const title=button.title;
+    const Context=window.AudioContext||window.webkitAudioContext;
+    let ctx,master,desk,room,rain,bank,enabled=false,loading=false;
+    let sleepTimer,version=0;
+    const voices=new Set(),previous=new Map();
+    const active=()=>enabled&&!document.hidden;
+    const current=()=>reader?document.documentElement.dataset.ambient:
+      (document.body.dataset.scene==="tokyo"?"rain":"warm");
+    function status() {
+      button.setAttribute("aria-pressed",String(enabled));
+      button.setAttribute("aria-busy",String(enabled&&loading));
+      button.classList.toggle(reader?"is-on":"active",enabled);
+      button.innerHTML=enabled?onIcon:offIcon;
+      button.title=title;
+    }
+    function ramp(param,to,seconds) {
+      param.cancelScheduledValues(ctx.currentTime);
+      param.setTargetAtTime(to,ctx.currentTime,seconds);
+    }
+    function init() {
+      ctx=new Context({latencyHint:"interactive"});
+      const guard=ctx.createDynamicsCompressor();
+      guard.threshold.value=-13;
+      guard.ratio.value=4;
+      guard.knee.value=9;
+      guard.attack.value=.003;
+      guard.release.value=.16;
+      guard.connect(ctx.destination);
+      master=ctx.createGain();
+      master.gain.value=0;
+      master.connect(guard);
+      desk=ctx.createGain();
+      desk.gain.value=reader ? .74 : 1;
+      desk.connect(master);
+      // Two subdued early reflections. The desk remains in the foreground.
+      for(const [lag,amount] of [[.017,.083],[.032,.049]]) {
+        const delay=ctx.createDelay(.05),wall=ctx.createBiquadFilter(),send=ctx.createGain();
+        delay.delayTime.value=lag;
+        wall.frequency.value=3200;
+        send.gain.value=amount;
+        desk.connect(delay).connect(wall).connect(send).connect(master);
+      }
+    }
+    function bed(buffer) {
+      const source=ctx.createBufferSource(),volume=ctx.createGain();
+      source.buffer=buffer;
+      source.loop=true;
+      volume.gain.value=0;
+      source.connect(volume).connect(master);
+      source.start(0,Math.random()*buffer.duration);
+      return volume.gain;
+    }
+    function scene() {
+      if(!active()||!ctx) return;
+      const mode=current();
+      if(mode==="rain"&&!rain)rain=bed(rainBuffer(ctx));
+      if(rain)ramp(rain,mode==="rain" ? (reader ? .135 : .22) : 0,.26);
+      if(room)ramp(room,mode==="pure" ? 0 : (reader ? .023 : .04),.34);
+    }
+    async function decode(name) {
+      const response=await fetch("assets/study/study-"+name+".mp3");
+      if(!response.ok)throw Error("Audio unavailable");
+      return ctx.decodeAudioData(await response.arrayBuffer());
+    }
+    function load() {
+      if(loading||bank)return;
+      loading=true;
+      status();
+      decode("foley").then(buffer=>{
+        bank=buffer;
+        if(!navigator.connection?.saveData && active())loadRoom();
+      }).catch(()=>{
+        enabled=false;
+        pause();
+        button.title="声音未载入，点按重试";
+      }).finally(()=>{
+        loading=false;
+        button.setAttribute("aria-busy","false");
+      });
+    }
+    let roomLoading=false;
+    function loadRoom() {
+      if(room||roomLoading||navigator.connection?.saveData)return;
+      roomLoading=true;
+      decode("room").then(buffer=>{room=bed(buffer);scene()})
+        .catch(()=>{}).finally(()=>{roomLoading=false});
+    }
+    function end(voice) {
+      if(!voices.delete(voice))return;
+      ramp(voice.gain,0,.009);
+      voice.source.stop(ctx.currentTime+.045);
+    }
+    function play(detail) {
+      if(!active()||!ctx||!bank)return;
+      const d=typeof detail==="string"?{type:detail}:detail;
+      if(!d||!Object.hasOwn(cues,d.type))return;
+      const type=d.type, takes=cues[type];
+      if(d.stop||type==="roll"||type==="slosh"){
+        for(const v of voices)if(v.type===type)end(v);
+      }
+      if(d.stop)return;
+      if(voices.size>=14)end(voices.values().next().value);
+      let i=Math.floor(Math.random()*takes.length);
+      if(takes.length>1&&previous.get(type)===i)i=(i+1+Math.floor(Math.random()*(takes.length-1)))%takes.length;
+      previous.set(type,i);
+      const [offset,len]=takes[i], t=ctx.currentTime;
+      const source=ctx.createBufferSource(),level=ctx.createGain();
+      source.buffer=bank;
+      source.connect(level);
+      if(ctx.createStereoPanner) {
+        const position=ctx.createStereoPanner();
+        position.pan.value=clamp(d.pan??pan[type]??0,-1,1);
+        level.connect(position).connect(desk);
+      } else level.connect(desk);
+      const volume=clamp(d.gain??1,0,1)*levels[type]*(.935+Math.random()*.065);
+      let stopAfter=0;
+      if(type==="roll") {
+        const time=clamp(d.duration??3,1.5,4.6);
+        const rate=Math.min(1.42,len*.001/time);
+        source.playbackRate.setValueAtTime(rate*1.14,t);
+        source.playbackRate.linearRampToValueAtTime(rate*.72,t+time);
+        level.gain.setValueAtTime(0,t);
+        level.gain.linearRampToValueAtTime(volume,t+.065);
+        level.gain.linearRampToValueAtTime(volume*.67,t+time*.65);
+        level.gain.linearRampToValueAtTime(0,t+time);
+        stopAfter=time;
+      } else {
+        level.gain.value=volume;
+        source.playbackRate.value=clamp((d.rate??1)*(.975+Math.random()*.05),.55,1.55);
+      }
+      const voice={source,type,gain:level.gain};
+      voices.add(voice);
+      source.onended=()=>{voices.delete(voice);source.disconnect();level.disconnect()};
+      source.start(t,offset*.001,len*.001);
+      if(stopAfter)source.stop(t+stopAfter);
+    }
+    function pause() {
+      version++;
+      status();
+      if(!ctx)return;
+      for(const v of voices)end(v);
+      ramp(master.gain,0,.012);
+      clearTimeout(sleepTimer);
+      sleepTimer=setTimeout(()=>{ctx.suspend().catch(()=>{})},85);
+    }
+    function resume() {
+      if(!active())return;
+      const token=++version;
+      clearTimeout(sleepTimer);
+      try {
+        if(!ctx)init();
+        ctx.resume().catch(()=>{if(token===version){enabled=false;pause()}});
+        status();
+        ramp(master.gain,1,.05);
+        scene();
+        if(!bank)load();
+        else loadRoom();
+      } catch(_) {
+        enabled=false;
+        pause();
+        button.title="浏览器未能启动音频";
+      }
+    }
+    status();
+    if(!Context){button.disabled=true;return}
+    button.addEventListener("click",()=>{
+      enabled=!enabled;
+      if(enabled)resume();
+      else pause();
+    });
+    document.addEventListener("desk-sound",event=>play(event.detail));
+    document.addEventListener("visibilitychange",()=>document.hidden?pause():resume());
+    window.addEventListener("pagehide",pause);
+    window.addEventListener("pageshow",resume);
+    return {scene,play};
+  }
+  window.StudySound={attach};
+})();

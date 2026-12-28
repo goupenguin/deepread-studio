@@ -8,28 +8,47 @@
     tokyo: [[1071.5,534,42],[821,920,32]],
     ginza: [[975,549,52],[747,967,40]]
   };
+  const motions = ["tap","double","swirl","shake"];
   let current;
+  function sound(type,gain,rate) {
+    document.dispatchEvent(new CustomEvent("desk-sound",{detail:{type,gain,pan:.46,rate}}));
+  }
+  function stop() { current?.stop(); }
+  document.addEventListener("visibilitychange",stop);
+  window.addEventListener("pagehide",stop);
+  reduced.addEventListener("change",stop);
   glass.addEventListener("click", event => {
     const photo = room.querySelector(".scene-bg.is-shown");
-    if (!photo || reduced.matches || room.querySelector(".is-under")) return;
+    if (document.hidden) return;
+    if (reduced.matches) {
+      glass.dataset.motion="tap";
+      sound("ice",.25,1.08);
+      return;
+    }
+    if (!photo?.naturalWidth || room.querySelector(".is-under")) return;
+    const choices=motions.filter(name => name!==glass.dataset.motion);
+    const motion=choices[Math.floor(Math.random()*choices.length)];
     const tokyo = photo.id.startsWith("bgTokyo");
     const w = photo.naturalWidth, h = photo.naturalHeight;
     const [x,y,r] = profiles[tokyo ? "tokyo" : "ginza"][Number(h>w)];
     const rect = photo.getBoundingClientRect();
     const impulse = event.detail && event.clientX > rect.left + rect.width*x/w ? -1 : 1;
-    if (current?.photo === photo) {
-      current.kick(impulse);
+    if (current?.valid()) {
+      current.kick(impulse,motion);
       return;
     }
+    stop();
     const layer = document.createElement("canvas");
     const c = layer.getContext("2d");
     if (!c) return;
-    const top = parseFloat(getComputedStyle(photo).top) || 0;
+    const source=photo.currentSrc;
+    const style=getComputedStyle(photo);
+    const top=(parseFloat(style.top)||0)/parseFloat(style.height) || 0;
     layer.width = layer.height = Math.ceil(2*r*4);
     layer.className = "whisky-motion";
     layer.setAttribute("aria-hidden","true");
     layer.style.cssText = 'position:absolute;pointer-events:none;z-index:2;' +
-      'left:'+(x-r)*100/w+'%;top:calc('+(y-r)*100/h+'% + '+top+'px);'+
+      'left:'+(x-r)*100/w+'%;top:'+((y-r)/h+top)*100+'%;opacity:0;'+
       'width:'+200*r/w+'%;height:'+200*r/h+'%';
     room.append(layer);
     const u = layer.width/2;
@@ -39,41 +58,87 @@
     // Slosh, translation and heave have different natural frequencies.
     // Integrate in small steps so impacts remain stable on slower devices.
     let wave=0, speed=0, drift=0, vx=0, rise=0, vy=0, last=performance.now(), begin=last;
-    function kick(dir) {
-      begin=performance.now();
-      speed=dir*3.7;
-      vx=dir*2.9;
-      vy=-.62;
+    let action, direction, second, raf, orbit=0, phase=0, lastHit=-Infinity;
+    // Project the outer corners of the photographed ice onto the glass wall.
+    const corners=tokyo ? [[-.58,-.18],[-.52,.15],[.53,-.42],[.57,-.07]] :
+      [[-.64,-.09],[-.6,-.43],[-.64,.13],[.64,-.46],[.71,-.22],[.71,0]];
+    const angle=()=>wave*.54+drift*.24+.13*orbit*Math.sin(phase);
+    function kick(dir,name) {
+      action=glass.dataset.motion=name;
+      direction=dir;
+      begin=last=performance.now();
+      second=action==="double";
+      const [slosh,push,lift]={
+        tap:[1.65,1.25,.28], double:[3,2.95,.48],
+        swirl:[1.2,1.6,.25], shake:[5.15,4.7,1.1]
+      }[action];
+      // Keep displacement continuous on re-entry, with bounded residual momentum.
+      speed=dir*slosh+.14*speed;
+      vx=dir*push+.14*vx;
+      vy=-lift+.2*vy;
+      sound("slosh",.65,{tap:1.13,double:1.05,swirl:.81,shake:.96}[action]);
     }
-    current={photo,kick};
-    kick(impulse);
+    function valid() {
+      return photo.isConnected && photo.classList.contains("is-shown") &&
+        photo.currentSrc===source && !room.querySelector(".is-under");
+    }
+    current={valid,kick,stop() {
+      cancelAnimationFrame(raf);
+      layer.remove();
+      current=null;
+    }};
+    kick(impulse,motion);
     function frame(now) {
-      const age=(now-begin)/1000;
-      if (age>2.65 || reduced.matches || current?.photo!==photo ||
-          !photo.isConnected || !photo.classList.contains("is-shown") ||
-          top!==(parseFloat(getComputedStyle(photo).top)||0)) {
-        if (current?.photo===photo) current=null;
-        layer.remove();
+      const age=Math.max(0,(now-begin)/1000);
+      const duration=action==="swirl"?3.2:action==="tap"?1.65:2.65;
+      if (age>=duration || !valid() || document.hidden || reduced.matches) {
+        stop();
         return;
       }
       let dt=Math.min(.08,(now-last)/1000);
       last=now;
       while (dt>0) {
         const d=Math.min(.006,dt);
-        speed-=d*(210*wave+4.2*speed);
-        wave+=speed*d;
-        vx-=d*(62*drift+3.8*vx+18*wave);
-        drift+=vx*d;
-        if (Math.abs(drift)>.235) {
-          drift=Math.sign(drift)*.235;
-          vx*=-.55;
-          speed+=vx*.42;
+        const t=age-dt+d;
+        if (second && t>=.29) {
+          speed=-direction*3.6;
+          vx=-direction*3.5;
+          sound("slosh",.53,.94);
+          second=false;
         }
-        vy-=d*(155*(rise-wave*drift)+4*vy);
+        // Drive a decaying circular current. The ice trails the rotating slope.
+        orbit=action==="swirl"?Math.min(1,t*6)*Math.exp(-1.8*Math.max(0,t-1.12)):0;
+        phase=direction*8*t;
+        const spin=orbit*Math.sin(phase), depth=orbit*Math.cos(phase);
+        speed+=d*(23*spin-210*wave-4.2*speed);
+        wave+=speed*d;
+        vx+=d*(8*depth-62*drift-3.8*vx-18*wave);
+        drift+=vx*d;
+        const side=Math.sign(drift), tilt=angle();
+        const cos=Math.cos(tilt), sin=Math.sin(tilt);
+        let wall=.95;
+        for (const [cx,cy] of corners) wall=Math.min(wall,.95-side*(cx*cos-cy*sin));
+        if (Math.abs(drift)>wall) {
+          const impact=side*vx;
+          drift=side*wall;
+          if (impact>0) {
+            vx*=-.55;
+            speed+=vx*.42;
+            if (impact>.65 && now-lastHit>140) {
+              lastHit=now;
+              sound("ice",Math.min(1,.2+impact*.19),Math.min(1.12,.9+impact*.05));
+            }
+          }
+        }
+        vy+=d*(155*(wave*drift+.06*depth-rise)-4*vy);
         rise+=vy*d;
         dt-=d;
       }
-      layer.style.opacity=Math.min(1,Math.max(0,age*18),(2.65-age)*.58);
+      const tilt=angle();
+      const offset=a => wave*a+.008*speed*Math.sin(4*a)+
+        orbit*(.07*(.5-a*a)+.04*Math.cos(phase)*(1-a*a));
+      const edge=a => .14*Math.sqrt(1-a*a)+.04*a+offset(a);
+      layer.style.opacity=Math.min(1,Math.max(+layer.style.opacity,age*18),(duration-age)*1.25);
       c.setTransform(u,0,0,u,u,u);
       c.clearRect(-1,-1,2,2);
       c.save();
@@ -87,22 +152,23 @@
       tint.addColorStop(.57,"rgba(114,52,9,.26)");
       tint.addColorStop(1,"rgba(200,105,23,0)");
       for (let i=-u;i<u;i+=2) {
-        const a=i/u, offset=wave*a+.032*speed*Math.sin(4*a)*.25;
-        const edge=.14*Math.sqrt(Math.max(0,1-a*a))+.04*a+offset;
+        const a=i/u, surface=edge(a);
         const px=x+r*a, step=2*r/u;
         const clear=-.81, base=.8;
         const seam=-.69+.58*Math.max(0,(Math.abs(a)-.71)/.29);
-        c.drawImage(photo,px,y+r*clear,step,r*(seam-clear),a,clear,2.1/u,edge-clear);
-        c.drawImage(photo,px,y+r*.19,step,r*(base-.19),a,edge,2.1/u,base-edge);
+        c.drawImage(photo,px,y+r*clear,step,r*(seam-clear),a,clear,2.1/u,surface-clear);
+        c.drawImage(photo,px,y+r*.19,step,r*(base-.19),a,surface,2.1/u,base-surface);
       }
       c.fillStyle=tint;
       c.fillRect(-1,-.64,2,1.2);
       c.save();
       // The rear lip sits behind the ice. Submerged facets extend
       // below the front lip and take on the colour of the drink.
-      c.rotate(Math.atan(wave+.04));
       c.beginPath();
-      c.ellipse(0,0,.965,.16,0,0,2*Math.PI);
+      for (let i=0;i<=96;i++) {
+        const angle=i*Math.PI/48, a=.96*Math.cos(angle);
+        c.lineTo(a,.14*Math.sin(angle)+.04*a+offset(a));
+      }
       c.fillStyle="rgba(156,78,12,.28)";
       c.fill();
       c.strokeStyle="rgba(252,184,96,.18)";
@@ -111,7 +177,7 @@
       c.restore();
       c.save();
       c.translate(drift,rise+.025);
-      c.rotate(wave*.54+drift*.24);
+      c.rotate(tilt);
       for (let j=14;j>0;j--) {
         c.save();
         c.translate(0,j*.016);
@@ -124,7 +190,7 @@
       c.restore();
       c.save();
       c.translate(drift,rise+.025);
-      c.rotate(wave*.54+drift*.24);
+      c.rotate(tilt);
       c.clip(ice);
       c.drawImage(photo,x-r,y-r,2*r,2*r,-1,-1,2,2);
       const shine=c.createLinearGradient(-.5+drift,-.5,.6+drift,.1);
@@ -140,7 +206,7 @@
       c.beginPath();
       for (let i=-48;i<=48;i++) {
         const a=i/50;
-        c.lineTo(a,.14*Math.sqrt(1-a*a)+(.04+wave)*a+.008*speed*Math.sin(4*a));
+        c.lineTo(a,edge(a));
       }
       c.save();
       c.lineTo(.96,.59);
@@ -156,14 +222,14 @@
       c.beginPath();
       for (let i=-48;i<=48;i++) {
         const a=i/50;
-        c.lineTo(a,.14*Math.sqrt(1-a*a)+(.04+wave)*a+.008*speed*Math.sin(4*a));
+        c.lineTo(a,edge(a));
       }
       c.lineWidth=.012;
       c.strokeStyle="rgba(255,191,97,.52)";
       c.stroke();
       c.restore();
-      requestAnimationFrame(frame);
+      raf=requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+    raf=requestAnimationFrame(frame);
   });
 })();

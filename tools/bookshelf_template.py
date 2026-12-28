@@ -283,8 +283,12 @@ def render_sanctuary_bookshelf_html(
   body[data-scene="tokyo"] .hs-lamp {{ left: 6.5%; top: 22%; width: 18%; height: 55%; }}
   .hs-whisky {{ left: 68%; top: 61%; width: 10%; height: 24%; }}
   body[data-scene="tokyo"] .hs-whisky {{ left: 75.5%; top: 61%; width: 9%; height: 22%; }}
-  .hs-chips {{ left: 77.5%; top: 71%; width: 14%; height: 17%; }}
-  body[data-scene="tokyo"] .hs-chips {{ left: 82%; top: 71%; width: 13%; height: 17%; }}
+  /* The loose chip sits below and to the left of the stack. Keep both
+     reachable without intercepting the glass or the adjacent dice. */
+  .hs-chips {{ left:76.6%; top:79%; width:5.45%; height:10%; z-index:21; padding:0; }}
+  .hs-chips::before {{ content:""; position:absolute; left:45%; top:-70%; width:100%; height:85%; }}
+  body[data-scene="tokyo"] .hs-chips {{ left:81.6%; width:4.95%; }}
+  body[data-scene="tokyo"] .hs-chips::before {{ left:58%; width:106%; }}
 
   /* ---------- CURATED BOOKS STAGE ON THE HAND-STITCHED ITALIAN SADDLE-LEATHER BLOTTER ---------- */
   .books-stage {{
@@ -1035,10 +1039,10 @@ def render_sanctuary_bookshelf_html(
     <button type="button" class="room-hotspot hs-lamp" id="hsLamp" aria-label="切换桌面台灯光影">
       <span class="hotspot-tip">{ICO_LAMP_ON}点击台灯切换光影</span>
     </button>
-    <button type="button" class="room-hotspot hs-whisky" id="hsWhisky" aria-label="轻触巴卡拉威士忌杯">
-      <span class="hotspot-tip">{ICO_GLASS}轻碰威士忌冰块</span>
+    <button type="button" class="room-hotspot hs-whisky" id="hsWhisky" aria-label="轻晃威士忌杯">
+      <span class="hotspot-tip">{ICO_GLASS}轻晃酒杯</span>
     </button>
-    <button type="button" class="room-hotspot hs-chips" id="hsChips" aria-label="轻拨筹码与象牙骰">
+    <button type="button" class="room-hotspot hs-chips" id="hsChips" aria-label="轻拨筹码">
       <span class="hotspot-tip">{ICO_CHIP}拨动筹码 · 抽一句牌桌心理学</span>
     </button>
   </div>
@@ -1064,7 +1068,7 @@ def render_sanctuary_bookshelf_html(
       <button type="button" class="ctrl-btn" data-set-light="off">{ICO_MOON}<span>微光</span></button>
     </div>
     <div class="pill-group">
-      <button type="button" class="ctrl-btn icon-only" id="audioToggle" title="开启或静音冬夜雨声与实体交互音效" aria-label="开关书房环境音">{ICO_MUTE}</button>
+      <button type="button" class="ctrl-btn icon-only" id="audioToggle" title="开启或静音书房环境声和桌面音效" aria-label="书房声音">{ICO_MUTE}</button>
     </div>
   </div>
 
@@ -1083,7 +1087,7 @@ def render_sanctuary_bookshelf_html(
     <span class="cap-meta" id="capMeta">{episode_count or 24} 集 · {chars_wan} 万字 · {sandbox_count or 12} 互动实验 · 点击翻开阅读</span>
   </div>
   <a class="shelf-action" id="shelfAction" href="bookshelf.html" rel="noopener noreferrer">翻开阅读</a>
-  <div class="hint-pill">拨轮盘 · 翻牌 · 掷骰子 · 点书阅读</div>
+  <div class="hint-pill">拨轮盘 · 翻牌 · 晃酒杯 · 掷骰子</div>
 </footer>
 
 <!-- Whisper Toast -->
@@ -1104,6 +1108,7 @@ def render_sanctuary_bookshelf_html(
 </div>
 
 <script src="rain-glass.js"></script>
+<script src="study-sound.js"></script>
 <script>
 (function () {{
   "use strict";
@@ -1278,135 +1283,7 @@ def render_sanctuary_bookshelf_html(
     }}, ms || 3400);
   }}
 
-  // ---------- PURE WEB AUDIO FOLEY ENGINE ----------
-  var audioCtx = null;
-  var audioEnabled = false;
-  var rainGain = null;
-  var rainNode = null;
-
-  function ensureAudio() {{
-    if (!audioCtx) {{
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      audioCtx = new AC();
-    }}
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    return audioCtx;
-  }}
-
-  function updateRainAudio() {{
-    if (!audioEnabled) {{
-      if (rainGain && audioCtx) rainGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.25);
-      return;
-    }}
-    var ctx = ensureAudio();
-    if (!ctx) return;
-    if (!rainNode) {{
-      var bufLen = ctx.sampleRate * 3;
-      var buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-      var data = buf.getChannelData(0);
-      var lastOut = 0;
-      for (var i = 0; i < bufLen; i++) {{
-        var white = Math.random() * 2 - 1;
-        data[i] = (lastOut + 0.032 * white) / 1.032;
-        lastOut = data[i];
-        data[i] *= 2.8;
-      }}
-      var src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.loop = true;
-      var lp = ctx.createBiquadFilter();
-      lp.type = "lowpass"; lp.frequency.value = 1120;
-      var hp = ctx.createBiquadFilter();
-      hp.type = "highpass"; hp.frequency.value = 180;
-      rainGain = ctx.createGain();
-      rainGain.gain.value = 0;
-      src.connect(lp); lp.connect(hp); hp.connect(rainGain); rainGain.connect(ctx.destination);
-      src.start();
-      rainNode = src;
-    }}
-    var isTokyo = body.getAttribute("data-scene") === "tokyo";
-    rainGain.gain.setTargetAtTime(isTokyo ? 0.085 : 0.012, ctx.currentTime, 0.45);
-  }}
-
-  document.addEventListener("desk-sound", e => playFoley(e.detail));
-  function playFoley(kind) {{
-    if (!audioEnabled) return;
-    var ctx = ensureAudio();
-    if (!ctx) return;
-    var now = ctx.currentTime;
-    if (kind === "lamp") {{
-      var osc = ctx.createOscillator();
-      var g = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(1600, now);
-      osc.frequency.exponentialRampToValueAtTime(220, now + 0.032);
-      g.gain.setValueAtTime(0.16, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-      osc.connect(g); g.connect(ctx.destination);
-      osc.start(now); osc.stop(now + 0.04);
-    }} else if (kind === "whisky") {{
-      [2180, 3290].forEach(function (freq, idx) {{
-        var o = ctx.createOscillator();
-        var g = ctx.createGain();
-        o.type = "sine";
-        o.frequency.setValueAtTime(freq, now + idx * 0.045);
-        g.gain.setValueAtTime(0.07, now + idx * 0.045);
-        g.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.045 + 0.42);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(now + idx * 0.045); o.stop(now + idx * 0.045 + 0.45);
-      }});
-    }} else if (kind === "chip") {{
-      [0, 0.055, 0.105].forEach(function (dt, i) {{
-        var o = ctx.createOscillator();
-        var g = ctx.createGain();
-        o.type = "sine";
-        o.frequency.setValueAtTime(1850 + i * 240, now + dt);
-        o.frequency.exponentialRampToValueAtTime(680, now + dt + 0.035);
-        g.gain.setValueAtTime(0.09, now + dt);
-        g.gain.exponentialRampToValueAtTime(0.001, now + dt + 0.04);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(now + dt); o.stop(now + dt + 0.045);
-      }});
-    }} else if (kind === "page") {{
-      var bl = Math.floor(ctx.sampleRate * 0.24);
-      var b = ctx.createBuffer(1, bl, ctx.sampleRate);
-      var d = b.getChannelData(0);
-      for (var i = 0; i < bl; i++) {{
-        var env = Math.sin((i / bl) * Math.PI);
-        d[i] = (Math.random() * 2 - 1) * env * 0.25;
-      }}
-      var s = ctx.createBufferSource(); s.buffer = b;
-      var f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1400; f.Q.value = 1.2;
-      var g = ctx.createGain(); g.gain.value = 0.28;
-      s.connect(f); f.connect(g); g.connect(ctx.destination);
-      s.start(now);
-    }} else if (kind === "seal") {{
-      var o = ctx.createOscillator();
-      var g = ctx.createGain();
-      o.type = "sine";
-      o.frequency.setValueAtTime(160, now);
-      o.frequency.exponentialRampToValueAtTime(62, now + 0.08);
-      g.gain.setValueAtTime(0.14, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(now); o.stop(now + 0.1);
-    }}
-  }}
-
-  var audioBtn = document.getElementById("audioToggle");
-  if (audioBtn) {{
-    audioBtn.addEventListener("click", function () {{
-      audioEnabled = !audioEnabled;
-      audioBtn.innerHTML = audioEnabled ? SVG_SOUND : SVG_MUTE;
-      audioBtn.classList.toggle("active", audioEnabled);
-      if (audioEnabled) {{
-        ensureAudio();
-        playFoley("lamp");
-      }}
-      updateRainAudio();
-    }});
-  }}
+  const audio = window.StudySound?.attach(document.getElementById("audioToggle"), SVG_SOUND, SVG_MUTE);
 
   // ---------- SCENE & LIGHTING SWITCHES ----------
   function setScene(sc) {{
@@ -1414,14 +1291,14 @@ def render_sanctuary_bookshelf_html(
     try {{ localStorage.setItem("dr-study-scene", sc); }} catch (e) {{}}
     hydrateActiveRoom();
     syncButtons();
-    updateRainAudio();
+    audio?.scene();
   }}
   function setLight(lt) {{
     body.setAttribute("data-light", lt);
     try {{ localStorage.setItem("dr-study-light", lt); }} catch (e) {{}}
     hydrateActiveRoom();
     syncButtons();
-    playFoley("lamp");
+    audio?.play("lamp");
   }}
 
   document.querySelectorAll("[data-set-scene]").forEach(function (btn) {{
@@ -1447,19 +1324,16 @@ def render_sanctuary_bookshelf_html(
   var causticPulse = document.getElementById("causticPulse");
   if (hsWhisky) {{
     hsWhisky.addEventListener("click", function () {{
-      playFoley("whisky");
       if (causticPulse) {{
         causticPulse.classList.add("is-clink");
         setTimeout(function () {{ causticPulse.classList.remove("is-clink"); }}, 520);
       }}
-      showToast("山崎 18 年单一麦芽 · 牌桌之外，保持清醒", 2400);
     }});
   }}
 
   var hsChips = document.getElementById("hsChips");
   if (hsChips) {{
     hsChips.addEventListener("click", function () {{
-      playFoley("chip");
       var q = QUOTES[quoteIdx % QUOTES.length];
       quoteIdx += 1;
       showToast("「" + q + "」", 4400);
@@ -1471,7 +1345,7 @@ def render_sanctuary_bookshelf_html(
   function launchBookOpen(href) {{
     if (isOpening) return;
     isOpening = true;
-    playFoley("page");
+    audio?.play("page");
     if (!prefersReduced) openLeanTarget = 1.055;
     var theater = document.getElementById("bookOpenTheater");
     if (!theater || prefersReduced) {{
@@ -1528,7 +1402,7 @@ def render_sanctuary_bookshelf_html(
       if (meta.live && meta.href) {{
         launchBookOpen(meta.href);
       }} else {{
-        playFoley("seal");
+        audio?.play("seal");
         slot.classList.remove("is-recoil");
         void slot.offsetWidth;
         slot.classList.add("is-recoil");

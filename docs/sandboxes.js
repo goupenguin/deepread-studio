@@ -3540,75 +3540,10 @@
       }, { passive: true });
     }
 
-    // Optional Web Audio gentle winter-rain ambient soundscape + whisper-quiet page rustle (default muted!)
-    var rAudioCtx = null;
-    var rAudioOn = false;
-    var rRainGain = null;
-    var rRainSrc = null;
-    var audioBtn = document.getElementById("readerAudioToggle");
     var ICO_MUTE = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11.2 6.2l2.5 3.6M13.7 6.2l-2.5 3.6"/></svg>';
     var ICO_SOUND = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11 5.8a3.2 3.2 0 0 1 0 4.4"/><path d="M12.7 4.2a5.4 5.4 0 0 1 0 7.6"/></svg>';
 
-    function ensureReaderAudio() {
-      if (!rAudioCtx) {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        rAudioCtx = new AC();
-      }
-      if (rAudioCtx.state === "suspended") rAudioCtx.resume();
-      return rAudioCtx;
-    }
-    function syncReaderRainAudio() {
-      if (!rAudioOn) {
-        if (rRainGain && rAudioCtx) rRainGain.gain.setTargetAtTime(0, rAudioCtx.currentTime, 0.25);
-        return;
-      }
-      var ctx = ensureReaderAudio();
-      if (!ctx) return;
-      if (!rRainSrc) {
-        var len = ctx.sampleRate * 3;
-        var buf = ctx.createBuffer(1, len, ctx.sampleRate);
-        var ch = buf.getChannelData(0);
-        var last = 0;
-        for (var i = 0; i < len; i++) {
-          var w = Math.random() * 2 - 1;
-          ch[i] = (last + 0.03 * w) / 1.03;
-          last = ch[i];
-          ch[i] *= 2.6;
-        }
-        var src = ctx.createBufferSource();
-        src.buffer = buf; src.loop = true;
-        var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1050;
-        var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 180;
-        rRainGain = ctx.createGain(); rRainGain.gain.value = 0;
-        src.connect(lp); lp.connect(hp); hp.connect(rRainGain); rRainGain.connect(ctx.destination);
-        src.start();
-        rRainSrc = src;
-      }
-      rRainGain.gain.setTargetAtTime(cur === "rain" ? 0.065 : 0.025, ctx.currentTime, 0.4);
-    }
-    function playPageRustle() {
-      if (!rAudioOn) return;
-      var ctx = ensureReaderAudio();
-      if (!ctx) return;
-      var bl = Math.floor(ctx.sampleRate * 0.18);
-      var b = ctx.createBuffer(1, bl, ctx.sampleRate);
-      var d = b.getChannelData(0);
-      for (var i = 0; i < bl; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / bl) * Math.PI) * 0.2;
-      var s = ctx.createBufferSource(); s.buffer = b;
-      var f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1500; f.Q.value = 1.2;
-      var g = ctx.createGain(); g.gain.value = 0.24;
-      s.connect(f); f.connect(g); g.connect(ctx.destination);
-      s.start(ctx.currentTime);
-    }
-    if (audioBtn) {
-      audioBtn.addEventListener("click", function () {
-        rAudioOn = !rAudioOn;
-        audioBtn.innerHTML = rAudioOn ? ICO_SOUND : ICO_MUTE;
-        audioBtn.classList.toggle("is-on", rAudioOn);
-        syncReaderRainAudio();
-      });
-    }
+    const readingSound = window.StudySound?.attach(document.getElementById("readerAudioToggle"), ICO_SOUND, ICO_MUTE);
 
     document.querySelectorAll("[data-cycle-ambient]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -3618,7 +3553,7 @@
         try { localStorage.setItem("mag-ambient", cur); } catch (e) {}
         syncAmbButtons();
         syncRoomPlate();
-        syncReaderRainAudio();
+        readingSound?.scene();
       });
     });
 
@@ -3668,7 +3603,7 @@
         if (!/^ep\d{2}\.html$/.test(href) && href !== "bookshelf.html") return;
         if (a.target === "_blank") return;
         e.preventDefault();
-        playPageRustle();
+        readingSound?.play({type:"page", rate:1.18});
         if (prefersReduced) { window.location.href = href; return; }
         var isPrev = (a.textContent || "").indexOf("上") >= 0;
         if (isPrev) {

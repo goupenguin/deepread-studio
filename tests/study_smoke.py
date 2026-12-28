@@ -165,7 +165,7 @@ def fallbacks(browser):
 
 
 def desk(browser):
-    for width, height in [(1440,810),(390,844)]:
+    for width, height in [(1440,810),(632,828),(390,844)]:
         for scene in ("tokyo", "ginza"):
             for light in ("on", "off"):
                 p = open_page(browser, viewport={"width":width,"height":height}, device_scale_factor=2)
@@ -174,6 +174,21 @@ def desk(browser):
                 p.goto(BASE+"index.html")
                 p.wait_for_selector(".scene-bg.is-shown")
                 p.wait_for_selector(".is-under",state="detached")
+                # Tap centres measured in the photo, including the separate
+                # loose chip / stack and both dice on the narrow touch layout.
+                hit=p.evaluate("""()=>{
+                    const photo=document.querySelector('.scene-bg.is-shown');
+                    const b=photo.getBoundingClientRect(), tall=photo.naturalWidth===1024;
+                    const targets=document.body.dataset.scene==='tokyo'?
+                      (tall?[[821,920],[860,985],[896,962],[907,996],[938,989]]:
+                       [[1072,534],[1124,621],[1170,585],[1183,633],[1223,624]]) :
+                      (tall?[[747,967],[811,1028],[834,998],[866,1020],[900,1029]]:
+                       [[975,549],[1060,631],[1090,584],[1132,620],[1178,631]]);
+                    return targets.map(([x,y])=>document.elementFromPoint(
+                      b.x+x*b.width/photo.naturalWidth,b.y+y*b.height/photo.naturalHeight
+                    )?.closest('button')?.id);
+                }""")
+                assert hit==["hsWhisky","hsChips","hsChips","hsDice","hsDice"],(width,scene,light,hit)
                 p.evaluate("hsWhisky.click(); hsChips.click()")
                 assert p.locator(".room-art > canvas:not(.detail)").count()==2, (scene,light,width,errors)
                 p.evaluate("hsWhisky.click()")

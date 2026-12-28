@@ -29,12 +29,13 @@
     bgTokyoWarm:[247,196,139], bgTokyoNeon:[176,156,137]
   };
   let photo, points, tint, patch, start, rolling = false;
-  let values = null, previous;
+  let values, flights, raf;
+  let poses = [4,5].map((value,i) => ({value, x:0, y:0, angle:i ? -.44 : -.5}));
   function align() {
     photo = room.querySelector(".scene-bg.is-shown");
     tint = ivory[photo?.id];
     button.hidden = !tint || !photo.naturalWidth;
-    if (button.hidden) return;
+    if (button.hidden) { finish(); return; }
     const tokyo = photo.id.startsWith("bgTokyo");
     const tall = photo.naturalHeight > photo.naturalWidth;
     const pair = centres[tokyo ? "tokyo" : "ginza"][+tall];
@@ -73,15 +74,15 @@
     ambient.addColorStop(1,tokyo ? "rgba(12,7,6,.27)" : "rgba(15,7,3,.18)");
     p.fillStyle = ambient;
     p.fillRect(-80,-40,160,80);
-    if (values && !rolling) paint(1);
+    if (values) paint(rolling ? performance.now()-start : Infinity);
   }
   new MutationObserver(align).observe(room,{subtree:true,attributes:true,attributeFilter:["class","data-plate"]});
-  align();
+  room.addEventListener("load", e => { if (e.target.matches(".scene-bg.is-shown")) align(); }, true);
 
   // Front, top, right and their opposites. Rotate the same solid throughout the throw.
   const turns = [null,[0,0],[-1,0],[0,-1],[0,1],[1,0],[0,2]];
   const axes = [[1,0,0],[0,1,0],[0,0,1]];
-  function die(pitch, yaw, angle) {
+  function orientation(pitch, yaw, angle) {
     function rotate([x,y,z]) {
       const a = x*Math.cos(yaw)+z*Math.sin(yaw);
       const b = z*Math.cos(yaw)-x*Math.sin(yaw);
@@ -90,6 +91,9 @@
       return [a*Math.cos(angle)+e*Math.sin(angle), d, e*Math.cos(angle)-a*Math.sin(angle)];
     }
     const basis = axes.map(rotate);
+    return basis;
+  }
+  function die(basis) {
     // Tilt the camera down towards the desk.
     for (const v of basis) {
       const [,y,z] = v;
@@ -120,13 +124,19 @@
       c.save();
       c.transform(u[0],u[1],v[0],v[1],14.5*x,14.5*y);
       const light = .47+.37*z-.35*x-.57*y;
-      const shade = c.createLinearGradient(-12,-12,12,12);
+      // Keep the reflected light aligned with the room.
+      const du = 12*(u[0]+u[1]), dv = 12*(v[0]+v[1]);
+      const shade = c.createLinearGradient(-du,-dv,du,dv);
       shade.addColorStop(0,color(light*1.08));
       shade.addColorStop(1,color(light*.86));
       c.fillStyle = shade;
       c.beginPath();
       c.roundRect(-13,-13,26,26,5);
       c.fill();
+      const gloss = Math.max(0,.88*z-.32*x-.35*y)**12;
+      c.strokeStyle = "rgba(255,241,210,"+(.04+.48*gloss)+")";
+      c.lineWidth = .85;
+      c.stroke();
       const dots = n%2 ? [[0,0]] : [];
       if (n>=2) dots.push([-6,-6],[6,6]);
       if (n>=4) dots.push([6,-6],[-6,6]);
@@ -134,7 +144,11 @@
       for (const [a,b] of dots) {
         c.beginPath();
         c.arc(a,b,2.35,0,Math.PI*2);
-        c.fillStyle = "#201610";
+        const pit = c.createLinearGradient(a-du*.14,b-dv*.14,a+du*.14,b+dv*.14);
+        pit.addColorStop(0,"#100b09");
+        pit.addColorStop(.72,"#261911");
+        pit.addColorStop(1,color(.47));
+        c.fillStyle = pit;
         c.fill();
         c.strokeStyle = "rgba(70,42,23,.4)";
         c.lineWidth = .6;
@@ -144,53 +158,135 @@
     }
   }
 
-  function paint(t) {
+  const motions = {
+    roll:    {height:5,  bounce:.32, coast:205, flips:0, spins:0},
+    bounce:  {height:31, bounce:.49, coast:95,  flips:1, spins:0},
+    stagger: {height:16, bounce:.40, coast:135, flips:1, spins:0},
+    spin:    {height:8,  bounce:.29, coast:360, flips:0, spins:1}
+  };
+  const gravity = .00165;
+  const random = (lo,hi) => lo+(hi-lo)*Math.random();
+  const clamp = t => Math.max(0,Math.min(1,t));
+  function plan(from,i,kind,lead) {
+    const m = motions[kind], side = i ? 1 : -1;
+    const delay = kind === "stagger" && i !== lead ? random(225,295) : random(0,24);
+    const to = {
+      value:values[i], x:side*random(2,kind === "roll" ? 6 : 12),
+      y:random(-5,8), angle:random(-.68,-.28)
+    };
+    // Rebounds lose speed, reducing both flight time (ms) and height.
+    const arcs = [];
+    let time = delay, speed = Math.sqrt(2*gravity*m.height*random(.88,1.09));
+    while (speed > .03) {
+      const end = time+2*speed/gravity;
+      arcs.push({time,end,speed});
+      time = end;
+      speed *= m.bounce;
+    }
+    return {from,to,delay,arcs,hit:0,end:time+m.coast,
+      flip:m.flips*side*4, spin:m.spins*side*2*Math.PI};
+  }
+
+  function sample(f,elapsed,i) {
+    const {from,to,delay,end,arcs} = f;
+    const t = clamp((elapsed-delay)/(end-delay));
+    const travel = 1-(1-t)**2;
+    const arc = arcs.find(a => elapsed >= a.time && elapsed < a.end);
+    const height = arc ? gravity*(elapsed-arc.time)*(arc.end-elapsed)/2 : 0;
+    const k = 1-(1-clamp((elapsed-delay)/(arcs.at(-1).end-delay)))**2;
+    const mix = key => from[key]+(to[key]-from[key])*travel;
+    function turn(j) {
+      const a = turns[from.value][j], b = turns[to.value][j];
+      const delta = (b-a+6)%4-2;
+      return (a+(delta+(j ? 0 : f.flip))*k)*Math.PI/2;
+    }
+    const rock = .19*Math.sin(3*Math.PI*t)*(1-t);
+    const basis = orientation(turn(0)+rock,turn(1),mix("angle")+f.spin*travel);
+    // Rounded cube = half-size 10 plus a radius 4.5 bevel.
+    const extent = j => 4.5+basis.reduce((r,v) => r+10*Math.abs(v[j]),0);
+    const [x,y] = points[i];
+    return {basis,x:x+mix("x"),y:y+mix("y"),width:extent(0),
+      lift:height+(extent(1)-14.5)*Math.cos(.34),height};
+  }
+
+  function paint(elapsed) {
     if (button.hidden) return;
     c.setTransform(3,0,0,3,240,240);
     c.clearRect(-80,-80,160,160);
     c.drawImage(patch,-80,-80,160,160);
-    points.forEach(([x,y],i) => {
-      const s = Math.min(1,t*(i ? 1 : 1.1));
-      const k = 1-(1-s)**2;
-      const side = i ? 1 : -1;
-      const jump = Math.abs(Math.sin(3*Math.PI*s))*(1-s)**2*48;
-      const drift = Math.sin(Math.PI*s);
+    const pair = flights.map((f,i) => sample(f,elapsed,i));
+    const [left,right] = pair;
+    const gap = Math.max(0,left.width+right.width+1-(right.x-left.x))/2;
+    left.x -= gap;
+    right.x += gap;
+    for (const {x,y,height,lift} of pair) {
       c.save();
-      c.translate(x+side*11*drift,y+(i ? 19 : 25)*drift);
-      c.save();
-      c.translate(3,15);
-      c.scale(29,11);
-      const shadow = c.createRadialGradient(0,0,.28,0,0,1);
-      shadow.addColorStop(0,"rgba(0,0,0,"+(.88-jump*.015)+")");
+      c.translate(x+3+lift*.16,y+14);
+      c.scale(26+height*.19,9+height*.13);
+      const shadow = c.createRadialGradient(0,0,0,0,0,1);
+      shadow.addColorStop(0,"rgba(8,3,1,"+(.94/(1+height*.11))+")");
+      shadow.addColorStop(.46,"rgba(9,4,1,"+(.71/(1+lift*.15))+")");
       shadow.addColorStop(1,"transparent");
       c.fillStyle = shadow;
       c.fillRect(-1,-1,2,2);
       c.restore();
-      c.translate(0,-jump);
-      const from = turns[previous[i]], to = turns[values[i]];
-      const spin = j => (from[j]*(1-k)+(to[j]+(j ? side*4 : 8))*k)*Math.PI/2;
-      die(spin(0),spin(1),i ? -.44 : -.5);
+    }
+    for (const {basis,x,y,lift} of pair) {
+      c.save();
+      c.translate(x,y-lift);
+      die(basis);
       c.restore();
-    });
-  }
-
-  function frame(now) {
-    const t = reduced.matches ? 1 : Math.min(1,Math.max(0,(now-start)/940));
-    paint(t);
-    if (t<1) requestAnimationFrame(frame);
-    else {
-      rolling = false;
-      button.setAttribute("aria-label","再掷两颗骰子，正面点数为"+values.join(" 和 "));
     }
   }
+
+  function impact(speed,i) {
+    const gain = Math.min(1,.2+speed*2.4);
+    document.dispatchEvent(new CustomEvent("desk-sound",{detail:{
+      type:"dice",gain,pan:i ? .65 : .46,rate:random(.9,1.12)
+    }}));
+  }
+  function finish() {
+    if (!rolling) return;
+    cancelAnimationFrame(raf);
+    rolling = false;
+    poses = flights.map(f => f.to);
+    paint(Infinity);
+    button.setAttribute("aria-label","再掷两颗骰子，正面点数为"+values.join(" 和 "));
+  }
+  function frame(now) {
+    if (!rolling) return;
+    if (document.hidden || reduced.matches) return finish();
+    const elapsed = now-start;
+    flights.forEach((f,i) => {
+      while (f.hit < f.arcs.length && elapsed >= f.arcs[f.hit].end) {
+        const a = f.arcs[f.hit++];
+        if (elapsed-a.end < 100) impact(a.speed,i);
+      }
+    });
+    if (flights.every(f => elapsed >= f.end)) return finish();
+    paint(elapsed);
+    raf = requestAnimationFrame(frame);
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) finish(); });
+  window.addEventListener("pagehide",finish);
+  reduced.addEventListener("change", () => { if (reduced.matches) finish(); });
   button.addEventListener("click", event => {
     event.stopPropagation();
-    if (rolling || button.hidden) return;
-    previous = values || [4,5];
+    if (rolling || button.hidden || document.hidden) return;
+    const choices = Object.keys(motions).filter(k => k !== button.dataset.motion);
+    const kind = button.dataset.motion = choices[Math.floor(Math.random()*choices.length)];
+    const lead = Math.floor(Math.random()*2);
     values = [1,2].map(() => 1+Math.floor(Math.random()*6));
+    flights = poses.map((p,i) => plan(p,i,kind,lead));
     rolling = true;
-    document.dispatchEvent(new CustomEvent("desk-sound",{detail:"chip"}));
+    button.setAttribute("aria-label","正在掷两颗骰子");
+    if (reduced.matches) {
+      finish();
+      impact(.18,1);
+      return;
+    }
     start = performance.now();
     frame(start);
   });
+  align();
 })();

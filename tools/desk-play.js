@@ -192,13 +192,16 @@
     return ["黑桃","红桃","梅花","方块"][suit]+value;
   }
   function closeCard() {
+    const open=cards.classList.contains("open");
     cards.classList.remove("open");
     cards.setAttribute("aria-label","翻一张牌");
     cards.setAttribute("aria-expanded","false");
+    if(open)sound({type:"card",gain:.66,rate:.89});
   }
+  closeCard();
   cards.onclick=()=>{
-    sound("page");
     if(cards.classList.contains("open")) return closeCard();
+    sound({type:"card",gain:.9,rate:1.04});
     cards.setAttribute("aria-label",deal()+"，点击收牌");
     cards.setAttribute("aria-expanded","true");
     cards.classList.add("open");
@@ -267,7 +270,7 @@
   const knob=cap.createRadialGradient(-8,-83,1,0,-73,25);
   knob.addColorStop(0,"#fff7ca");knob.addColorStop(.33,"#efc079");knob.addColorStop(1,"#5e3010");
   disc(cap,24,knob,0,-74);
-  let angle=0,ball=0,rad=238;
+  let angle=0,ball=0,rad=238,lift=0;
   function draw() {
     out.resetTransform();out.clearRect(0,0,840,386);
     out.drawImage(bowl.canvas,0,0);
@@ -275,35 +278,57 @@
     out.rotate(angle);out.drawImage(rotor.canvas,-400,-400);
     out.resetTransform();out.drawImage(cap.canvas,0,0);
     const x=420+rad*Math.sin(ball), y=164-.36*rad*Math.cos(ball);
-    disc(out,17,"#190d09a0",x+4,y+3);
-    disc(out,15,"#bc9e7c",x,y-6);
-    disc(out,12,"#f9edd1",x-2,y-9);
-    disc(out,5,"#fff",x-5,y-12);
+    disc(out,17+lift*.17,"#190d0970",x+4,y+3);
+    disc(out,15,"#bc9e7c",x,y-6-lift);
+    disc(out,12,"#f9edd1",x-2,y-9-lift);
+    disc(out,5,"#fff",x-5,y-12-lift);
     display.clearRect(0,0,280,129);
     transfer(out,display);
   }
   draw();
   const reduced=matchMedia("(prefers-reduced-motion:reduce)");
   let raf, drag, hide;
-  function spin(speed) {
-    cancelAnimationFrame(raf);clearTimeout(hide);
+  function brake() {
+    cancelAnimationFrame(raf);
+    clearTimeout(hide);
+    sound({type:"roll",stop:true});
     wheel.classList.remove("stopped");
-    sound("chip");
+    wheel.dataset.label="轻拨轮盘";
+  }
+  function spin(speed) {
+    brake();
     const a=angle,b=ball,r=rad;
     const duration=1.75+Math.abs(speed)*.21;
+    if(!reduced.matches)sound({type:"roll",duration:duration*.65,gain:.46+.023*Math.abs(speed)});
     const travel=speed*duration/3;
     const counter=-Math.sign(speed)*(tau*1.6+Math.abs(travel)*.74);
     const pocket=Math.round((b+counter-a-travel)/step);
-    const end=a+travel+pocket*step;
+    // The ball joins the rotor while the latter is still decelerating.
+    const land=.76;
+    const end=a+travel*(1-(1-land)**3)+pocket*step;
     const start=performance.now();
+    let lastFall=0;
     function frame(now) {
       const t=reduced.matches?1:Math.max(0,Math.min(1,(now-start)/(1000*duration)));
       angle=a+travel*(1-(1-t)**3);
-      const catchUp=Math.min(1,t/.76);
+      const catchUp=Math.min(1,t/land);
       ball=b+(end-b)*(1-(1-catchUp)**2.2);
       const fall=Math.min(1,Math.max(0,(t-.47)/.29));
       rad=r+(337-r)*Math.min(1,t*8)-99*fall*fall*(3-2*fall);
-      if(t>=.76)ball=angle+pocket*step;
+      lift=0;
+      if(t>=land)ball=angle+pocket*step;
+      // Three increasingly short bounces on the dividers before the pocket.
+      for(const [lo,hi,h] of [[.56,.66,17],[.66,.725,9],[.725,land,4]]) {
+        if(t>=lo&&t<hi) {
+          const u=(t-lo)/(hi-lo);
+          lift=h*4*u*(1-u);
+          rad+=lift*.62;
+        }
+        if(lastFall<lo&&t>=lo&&t-lo<.055)
+          sound({type:"tick",gain:.23+h*.035,rate:.96+Math.random()*.13});
+      }
+      if(lastFall<land&&t>=land)sound({type:"tick",gain:.5,rate:.79});
+      lastFall=t;
       draw();
       if(t<1){raf=requestAnimationFrame(frame);return}
       const n=(pocket%37+37)%37;
@@ -311,7 +336,7 @@
       wheel.dataset.label=result;
       wheel.setAttribute("aria-label",result+"，再拨一次");
       wheel.classList.add("stopped");
-      if(!reduced.matches)sound("lamp");
+      angle%=tau;ball%=tau;
       hide=setTimeout(()=>{wheel.classList.remove("stopped");wheel.dataset.label="轻拨轮盘"},2200);
     }
     frame(start);
@@ -322,7 +347,8 @@
   }
   wheel.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return;
-    cancelAnimationFrame(raf);wheel.setPointerCapture(e.pointerId);
+    brake();
+    wheel.setPointerCapture(e.pointerId);
     drag={x:e.clientX,y:e.clientY,a:bearing(e),time:e.timeStamp,v:0,moved:false};
   };
   wheel.onpointermove=e=>{
@@ -340,6 +366,17 @@
     drag=null;
     spin((Math.sign(v)||1)*Math.max(4,Math.min(20,Math.abs(v))));
   };
-  wheel.onpointercancel=()=>{if(drag){drag=null;spin(4)}};
-  wheel.onclick=e=>{if(!e.detail)spin(11)};
+  function settle() {
+    brake();
+    drag=null;
+    lift=0;rad=238;
+    ball=angle+Math.round((ball-angle)/step)*step;
+    wheel.setAttribute("aria-label","轻拨轮盘");
+    draw();
+  }
+  wheel.onpointercancel=settle;
+  wheel.onclick=e=>{if(!e.detail)spin(9+Math.random()*4)};
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)settle()});
+  window.addEventListener("pagehide",settle);
+  reduced.addEventListener("change",()=>{if(reduced.matches)settle()});
 })();
