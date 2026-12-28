@@ -63,6 +63,7 @@ UI_CUR_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="curren
 UI_AMB_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.4C8 2.4 4.4 6.8 4.4 9.4a3.6 3.6 0 0 0 7.2 0C11.6 6.8 8 2.4 8 2.4Z"/></svg>'
 UI_SEARCH_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.4"/><path d="M10.5 10.5L13.6 13.6"/></svg>'
 UI_BM_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 2.6h7.6v11L8 10.7l-3.8 2.9v-11Z"/></svg>'
+UI_MENU_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="M2.6 4.2h10.8M2.6 8h10.8M2.6 11.8h10.8"/></svg>'
 UI_MUTE_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11.2 6.2l2.5 3.6M13.7 6.2l-2.5 3.6"/></svg>'
 UI_SOUND_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11 5.8a3.2 3.2 0 0 1 0 4.4"/><path d="M12.7 4.2a5.4 5.4 0 0 1 0 7.6"/></svg>'
 
@@ -847,10 +848,10 @@ def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
         "</div>"
         '<div class="sidebar-tools">'
         '<button type="button" class="tool-pill" data-open-search aria-label="全站搜索">'
-        '<span>🔍 全站搜索</span><kbd>Ctrl+K</kbd>'
+        f'<span>{UI_SEARCH_SVG} 全站搜索</span><kbd>Ctrl+K</kbd>'
         "</button>"
         '<button type="button" class="tool-pill compact" data-open-bookmarks aria-label="我的书签与笔记">'
-        '<span>🔖</span><span class="bm-badge" data-bm-count>0</span>'
+        f'{UI_BM_SVG}<span class="bm-badge" data-bm-count>0</span>'
         "</button>"
         "</div>"
         '<div class="sidebar-progress">'
@@ -913,7 +914,7 @@ def _render_shell(
         )
         mobile_bottom_html = f"""
   <nav class="mobile-bottom-bar" id="mobileBottomBar" aria-label="阅读快捷工具栏">
-    <button type="button" class="mb-btn" id="mobileBottomMenu" aria-label="目录">☰ 目录</button>
+    <button type="button" class="mb-btn" id="mobileBottomMenu" aria-label="目录">{UI_MENU_SVG} 目录</button>
     <button type="button" class="mb-btn" data-open-aa aria-label="排版与护眼">Aa</button>
     <button type="button" class="mb-btn" data-cycle-currency aria-label="切换主显示币种"><span data-cur-label>JPY</span></button>
     <button type="button" class="mb-btn" data-open-bookmarks aria-label="书签">{UI_BM_SVG}<span data-bm-count>0</span></button>
@@ -922,7 +923,7 @@ def _render_shell(
   </nav>"""
 
     return f"""<!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-font="editorial" data-size="17" data-lh="1.88" data-currency="JPY">
+<html lang="zh-CN" data-theme="dark" data-ambient="warm" data-font="editorial" data-size="17" data-lh="1.88" data-currency="JPY">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -936,7 +937,18 @@ def _render_shell(
       try {{
         var root = document.documentElement;
         var t = localStorage.getItem('mag-theme');
-        if (t === 'light' || t === 'sepia' || t === 'dark' || t === 'oled') root.setAttribute('data-theme', t);
+        var themeGen = localStorage.getItem('mag-theme-gen');
+        if (themeGen !== 'night') {{
+          if (!t || t === 'light') {{
+            root.setAttribute('data-theme', 'dark');
+            try {{ localStorage.setItem('mag-theme', 'dark'); }} catch (e) {{}}
+          }} else if (t === 'sepia' || t === 'dark' || t === 'oled') {{
+            root.setAttribute('data-theme', t);
+          }}
+          try {{ localStorage.setItem('mag-theme-gen', 'night'); }} catch (e) {{}}
+        }} else if (t === 'light' || t === 'sepia' || t === 'dark' || t === 'oled') {{
+          root.setAttribute('data-theme', t);
+        }}
         var f = localStorage.getItem('mag-font');
         if (f === 'editorial' || f === 'serif' || f === 'sans') root.setAttribute('data-font', f);
         var s = localStorage.getItem('mag-size');
@@ -950,7 +962,16 @@ def _render_shell(
           root.classList.add('sidebar-collapsed');
         }}
         var amb = localStorage.getItem('mag-ambient');
-        if (amb === 'warm' || amb === 'rain' || amb === 'pure') {{
+        var ambGen = localStorage.getItem('mag-ambient-gen');
+        if (ambGen !== 'warm-default') {{
+          if (!amb || amb === 'pure') {{
+            root.setAttribute('data-ambient', 'warm');
+            try {{ localStorage.setItem('mag-ambient', 'warm'); }} catch (e) {{}}
+          }} else if (amb === 'warm' || amb === 'rain') {{
+            root.setAttribute('data-ambient', amb);
+          }}
+          try {{ localStorage.setItem('mag-ambient-gen', 'warm-default'); }} catch (e) {{}}
+        }} else if (amb === 'warm' || amb === 'rain' || amb === 'pure') {{
           root.setAttribute('data-ambient', amb);
         }}
         if (sessionStorage.getItem('dr-from-book-open') === '1') {{
@@ -971,7 +992,7 @@ def _render_shell(
   <header class="desktop-topbar" id="desktopTopbar">
     <div class="dt-left">
       <button type="button" class="dt-btn" id="desktopSidebarToggle" aria-label="展开或收起目录栏">
-        <span class="dt-ico">☰</span><span class="dt-lbl" id="desktopSidebarLabel">目录</span>
+        {UI_MENU_SVG}<span class="dt-lbl" id="desktopSidebarLabel">目录</span>
       </button>
       <a class="dt-btn dt-shelf-btn" href="bookshelf.html" title="回到私人书房">{UI_SHELF_SVG}<span>书房</span></a>
       <a class="dt-crumb" href="index.html">熔ける</a>
@@ -982,7 +1003,7 @@ def _render_shell(
         {UI_CUR_SVG}<strong data-cur-label>JPY</strong>
       </button>
       <button type="button" class="dt-btn" data-cycle-ambient title="切换沉浸伴读氛围：纯净纸面 / 书房暖光 / 东京冬雨（不干扰正文）">
-        {UI_AMB_SVG}<span data-amb-label>纯净</span>
+        {UI_AMB_SVG}<span data-amb-label>暖光</span>
       </button>
       <button type="button" class="dt-btn dt-audio-btn" id="readerAudioToggle" title="开启或静音冬夜细雨伴读声与轻翻页声" aria-label="伴读音效开关">
         {UI_MUTE_SVG}
@@ -1004,7 +1025,7 @@ def _render_shell(
 
   <!-- Mobile Top Header (Auto-hides while reading down — 1.25px SVG icons) -->
   <header class="mobile-bar" id="mobileBar">
-    <button type="button" class="icon-btn" id="menuToggle" aria-label="打开章节目录">☰ 目录</button>
+    <button type="button" class="icon-btn" id="menuToggle" aria-label="打开章节目录">{UI_MENU_SVG} 目录</button>
     <a class="mobile-brand" href="index.html">熔ける · 百亿深渊</a>
     <div class="mobile-actions">
       <a class="icon-btn" href="bookshelf.html" aria-label="私人书房" title="私人书房">{UI_SHELF_SVG}</a>
@@ -1021,7 +1042,7 @@ def _render_shell(
       <footer class="site-footer">
         {footer_nav_html}
         <div class="footer-meta">
-          <span>非虚构长文精读 · 出品：<a class="footer-author-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{AUTHOR_NAME}（{AUTHOR_X_HANDLE}）</a> · <a class="footer-author-link" href="bookshelf.html">📚 系列书架</a><span class="footer-stat is-hidden" id="footerSiteStat"> · 全站累计 <strong id="statSiteViews">—</strong> 次阅读</span></span>
+          <span>非虚构长文精读 · 出品：<a class="footer-author-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{AUTHOR_NAME}（{AUTHOR_X_HANDLE}）</a> · <a class="footer-author-link" href="bookshelf.html">{UI_SHELF_SVG} 系列书架</a><span class="footer-stat is-hidden" id="footerSiteStat"> · 全站累计 <strong id="statSiteViews">—</strong> 次阅读</span></span>
           <div class="footer-socials">
             <a class="gh-link x-social-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" aria-label="关注作者 X {AUTHOR_X_HANDLE}" title="X ({AUTHOR_X_HANDLE})">
               {X_SVG}
@@ -1046,10 +1067,10 @@ def _render_shell(
     <div class="aa-group">
       <span class="aa-label">护眼纸色</span>
       <div class="aa-theme-grid">
-        <button type="button" class="aa-theme-chip" data-set-theme="light"><span class="swatch sw-light"></span>纯白纸墨</button>
-        <button type="button" class="aa-theme-chip" data-set-theme="sepia"><span class="swatch sw-sepia"></span>暖羊皮纸</button>
-        <button type="button" class="aa-theme-chip" data-set-theme="dark"><span class="swatch sw-dark"></span>暗房暖灰</button>
+        <button type="button" class="aa-theme-chip" data-set-theme="dark"><span class="swatch sw-dark"></span>暗房暖纸</button>
         <button type="button" class="aa-theme-chip" data-set-theme="oled"><span class="swatch sw-oled"></span>深夜纯黑</button>
+        <button type="button" class="aa-theme-chip" data-set-theme="sepia"><span class="swatch sw-sepia"></span>暖羊皮纸</button>
+        <button type="button" class="aa-theme-chip" data-set-theme="light"><span class="swatch sw-light"></span>纯白纸墨</button>
       </div>
     </div>
     <div class="aa-group">
@@ -1119,7 +1140,7 @@ def _render_shell(
   <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="search-dialog">
       <div class="search-head">
-        <span class="search-ico" aria-hidden="true">🔍</span>
+        <span class="search-ico" aria-hidden="true">{UI_SEARCH_SVG}</span>
         <input type="search" id="searchInput" placeholder="搜索人物、金额、年份、子公司或心理学机制（如：赤平制纸、可转债、水原一平）" autocomplete="off">
         <button type="button" class="modal-close" id="searchClose" aria-label="关闭搜索">Esc</button>
       </div>
@@ -1137,7 +1158,7 @@ def _render_shell(
   <aside class="bookmarks-drawer" id="bookmarksDrawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="我的书签与摘录笔记">
     <div class="drawer-head">
       <div>
-        <h3>🔖 我的书签与摘录笔记</h3>
+        <h3>我的书签与摘录笔记</h3>
         <p id="bookmarksSub">划选正文任意段落可摘录笔记或生成金句图卡</p>
       </div>
       <button type="button" class="modal-close" id="bookmarksClose" aria-label="关闭书签栏">✕</button>
@@ -1152,16 +1173,16 @@ def _render_shell(
 
   <!-- Floating Text Selection Action Pill (Note + Share Card) -->
   <div class="selection-pop" id="selectionPop" aria-hidden="true">
-    <button type="button" class="sel-pop-btn" id="selPopNote">＋ 摘录笔记</button>
+    <button type="button" class="sel-pop-btn" id="selPopNote">摘录笔记</button>
     <span class="sel-pop-sep" aria-hidden="true"></span>
-    <button type="button" class="sel-pop-btn accent" id="selPopCard">🖼️ 生成金句卡</button>
+    <button type="button" class="sel-pop-btn accent" id="selPopCard">生成金句卡</button>
   </div>
 
   <!-- Quick Note Modal -->
   <div class="modal-backdrop" id="noteModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="note-dialog">
       <div class="note-head">
-        <h3>🔖 保存摘录与笔记</h3>
+        <h3>保存摘录与笔记</h3>
         <button type="button" class="modal-close" id="noteClose" aria-label="关闭">✕</button>
       </div>
       <div class="note-body">
@@ -1229,7 +1250,7 @@ def _render_library_shelf() -> str:
     return (
         '<section class="library-shelf compact-shelf" aria-label="系列书架预览">'
         '<div class="shelf-head">'
-        f'<span class="shelf-brand">📚 {html.escape(SERIES_TITLE)}（持续连载）</span>'
+        f'<span class="shelf-brand">{UI_SHELF_SVG} {html.escape(SERIES_TITLE)}（持续连载）</span>'
         '<a class="text-link-btn" href="bookshelf.html">进入书架大厅 →</a>'
         "</div>"
         '<div class="shelf-track">' + "".join(pills) + "</div>"
@@ -1311,7 +1332,7 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
             cards: list[str] = []
             for ep in vol_eps:
                 sandbox_tag = (
-                    f'<span class="card-pill">🎛️ {html.escape(SANDBOX_CATALOG[ep.ep_key]["title"])}</span>'
+                    f'<span class="card-pill">{html.escape(SANDBOX_CATALOG[ep.ep_key]["title"])}</span>'
                     if ep.has_sandbox
                     else ""
                 )
@@ -1346,7 +1367,7 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
         first_label = f"开始阅读：第 {episodes[0].ep_num:02d} 集 →"
         footer_nav = (
             '<div class="footer-nav">'
-            '<a class="footer-btn" href="bookshelf.html">📚 回到私人书房</a>'
+            '<a class="footer-btn" href="bookshelf.html">回到私人书房</a>'
             f'<a class="footer-btn primary" href="{first_href}">{first_label}</a>'
             "</div>"
         )
@@ -1359,7 +1380,7 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
         )
         first_href = "bookshelf.html"
         first_label = "进入私人书房 →"
-        footer_nav = '<div class="footer-nav"><a class="footer-btn primary" href="bookshelf.html">📚 进入私人书房</a></div>'
+        footer_nav = '<div class="footer-nav"><a class="footer-btn primary" href="bookshelf.html">进入私人书房</a></div>'
 
     shelf_html = _render_library_shelf()
     has_real_book = "study/book01_tokeru_real.png" in available_assets
@@ -1401,27 +1422,27 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
               <span><strong>{sandbox_count} 个</strong> 互动实验台</span>
               <span>·</span>
               <a class="hero-author-tag" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG}<span>出品：{AUTHOR_NAME} {AUTHOR_X_HANDLE}</span></a>
-              <span class="meta-stat is-hidden" id="pageStatBadge"><span>·</span> 👁 <strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在读</span></span>
+              <span class="meta-stat is-hidden" id="pageStatBadge"><span>·</span> <strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在读</span></span>
             </div>
 
             <div class="hero-actions">
               <a class="hero-cta" id="heroPrimaryCta" href="{first_href}">{first_label}</a>
-              <a class="hero-cta secondary" href="bookshelf.html">📚 进入私人书房</a>
+              <a class="hero-cta secondary" href="bookshelf.html">进入私人书房</a>
             </div>
 
             <div class="hero-sub-tools">
               <button type="button" class="text-link-btn" data-open-aa>Aa 护眼 / 切换美元显示</button>
               <span aria-hidden="true">·</span>
-              <button type="button" class="text-link-btn" data-open-search>🔍 全站搜索</button>
+              <button type="button" class="text-link-btn" data-open-search>{UI_SEARCH_SVG} 全站搜索</button>
               <span aria-hidden="true">·</span>
-              <button type="button" class="text-link-btn" data-open-bookmarks>🔖 我的书签（<span data-bm-count>0</span>）</button>
+              <button type="button" class="text-link-btn" data-open-bookmarks>{UI_BM_SVG} 我的书签（<span data-bm-count>0</span>）</button>
               <span aria-hidden="true">·</span>
               <a class="text-link-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">关注 X {AUTHOR_X_HANDLE} 追更 →</a>
             </div>
 
             <div class="hero-progress-box is-hidden" id="heroProgressBox">
               <div class="hp-top">
-                <span id="heroResumeHint">🔖 阅读进度</span>
+                <span id="heroResumeHint">阅读进度</span>
                 <strong data-read-summary>已读 0 / {total_eps or 24} 集</strong>
               </div>
               <div class="sp-track"><div class="sp-fill" data-read-bar style="width:0%"></div></div>
@@ -1483,7 +1504,7 @@ def render_episode_page(
         if prev_ep
         else '<a class="footer-btn" href="index.html">← 回到目录</a>'
     )
-    mid_link = '<a class="footer-btn subtle" href="bookshelf.html">📚 私人书房</a>'
+    mid_link = '<a class="footer-btn subtle" href="bookshelf.html">私人书房</a>'
     next_link = (
         f'<a class="footer-btn primary" href="{next_ep.out_filename}">下一集：EP {next_ep.ep_num:02d} →</a>'
         if next_ep
@@ -1492,7 +1513,7 @@ def render_episode_page(
 
     footer_nav = f'<div class="footer-nav">{prev_link}{mid_link}{next_link}</div>'
     sandbox_pill = (
-        '<span class="meta-pill accent">🎛️ 含互动实验台</span>' if ep.has_sandbox else ""
+        '<span class="meta-pill accent">含互动实验台</span>' if ep.has_sandbox else ""
     )
 
     # Ambient right-side section outline rail (desktop wide screens)
@@ -1514,7 +1535,7 @@ def render_episode_page(
     # Netflix-style Next Episode Teaser Card (replaces homework check card)
     if next_ep:
         next_sb_tag = (
-            f'<span class="next-sb-pill">🎛️ {html.escape(SANDBOX_CATALOG[next_ep.ep_key]["title"])}</span>'
+            f'<span class="next-sb-pill">{html.escape(SANDBOX_CATALOG[next_ep.ep_key]["title"])}</span>'
             if next_ep.has_sandbox
             else ""
         )
@@ -1532,7 +1553,7 @@ def render_episode_page(
               <span class="read-chip-icon">○</span> <span class="read-chip-text">标记本集已读</span>
             </button>
             <span aria-hidden="true">·</span>
-            <button type="button" class="text-link-btn" data-quick-note>🔖 写一条本集笔记</button>
+            <button type="button" class="text-link-btn" data-quick-note>写一条本集笔记</button>
             <span aria-hidden="true">·</span>
             <a class="text-link-btn author-x-inline" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_NAME}（{AUTHOR_X_HANDLE}）追更下一本</a>
           </div>
@@ -1545,8 +1566,8 @@ def render_episode_page(
           <p class="next-ep-excerpt">可以在右上角书签抽屉里一键导出个人笔记，或回到私人书房等待下一本神秘档案启封；新书上架也会第一时间发在 X。</p>
           <div class="next-ep-foot">
             <a class="hero-cta" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_NAME}（{AUTHOR_X_HANDLE}）追更下一本 →</a>
-            <a class="hero-cta secondary" href="bookshelf.html">📚 回到私人书房</a>
-            <button type="button" class="hero-cta ghost" data-open-bookmarks>🔖 导出我的笔记</button>
+            <a class="hero-cta secondary" href="bookshelf.html">回到私人书房</a>
+            <button type="button" class="hero-cta ghost" data-open-bookmarks>导出我的笔记</button>
           </div>
         </section>"""
 
@@ -1590,7 +1611,7 @@ def render_episode_page(
               <span class="meta-pill">EP {ep.ep_num:02d} / {len(episodes):02d}</span>
               <span class="meta-text">约 {ep.reading_minutes} 分钟 · {ep.char_count:,} 字</span>
               {sandbox_pill}
-              <span class="meta-stat is-hidden" id="pageStatBadge" title="本页累计阅读统计">👁 <strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在读</span></span>
+              <span class="meta-stat is-hidden" id="pageStatBadge" title="本页累计阅读统计"><strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在读</span></span>
               <a class="meta-author-x" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG}<span>{AUTHOR_X_HANDLE}</span></a>
             </div>
             <h1 class="article-title">{html.escape(ep.display_title)}</h1>
@@ -1684,45 +1705,47 @@ html[data-theme="sepia"] {
 }
 
 html[data-theme="dark"] {
-  --bg: #13161d;
-  --surface: #191d26;
-  --surface-alt: #212633;
-  --ink: #ebe7df;
-  --ink-soft: #cbc5bc;
-  --muted: #949ba8;
-  --border: #2a303e;
-  --border-strong: #3b4356;
-  --accent: #e06c58;
-  --accent-soft: rgba(224, 108, 88, 0.16);
-  --amber: #f59e0b;
-  --emerald: #34d399;
-  --emerald-soft: rgba(52, 211, 153, 0.15);
-  --blue: #60a5fa;
-  --purple: #c084fc;
-  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 16px 38px rgba(0, 0, 0, 0.42);
-  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.65);
+  --bg: #0c0a08;
+  --surface: #16130f;
+  --surface-alt: #1e1a15;
+  --ink: #f0e6d4;
+  --ink-soft: #d5c7b0;
+  --muted: #9c8e7b;
+  --border: rgba(214, 186, 140, 0.14);
+  --border-strong: rgba(214, 186, 140, 0.28);
+  --accent: #d7b27a;
+  --accent-soft: rgba(215, 178, 122, 0.16);
+  --amber: #e0b15a;
+  --emerald: #7dbea2;
+  --emerald-soft: rgba(125, 190, 162, 0.16);
+  --blue: #8eb4d8;
+  --purple: #c4a4de;
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.46);
+  --shadow-lg: 0 32px 80px rgba(0, 0, 0, 0.62);
+  color-scheme: dark;
 }
 
 html[data-theme="oled"] {
-  --bg: #050608;
-  --surface: #0d1016;
-  --surface-alt: #141821;
-  --ink: #c9c4bb;
-  --ink-soft: #a5a096;
-  --muted: #757c8a;
-  --border: #1e232e;
-  --border-strong: #2e3646;
-  --accent: #d96b59;
-  --accent-soft: rgba(217, 107, 89, 0.15);
-  --amber: #d98e1b;
-  --emerald: #2cb685;
-  --emerald-soft: rgba(44, 182, 133, 0.14);
-  --blue: #5896e8;
-  --purple: #b177eb;
+  --bg: #050403;
+  --surface: #0c0a08;
+  --surface-alt: #14110e;
+  --ink: #e7dcc8;
+  --ink-soft: #cbbba4;
+  --muted: #8d8070;
+  --border: rgba(214, 186, 140, 0.12);
+  --border-strong: rgba(214, 186, 140, 0.24);
+  --accent: #d7b27a;
+  --accent-soft: rgba(215, 178, 122, 0.14);
+  --amber: #d7a84e;
+  --emerald: #6eaf94;
+  --emerald-soft: rgba(110, 175, 148, 0.14);
+  --blue: #7ea6cc;
+  --purple: #b898d2;
   --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.55);
   --shadow-md: 0 16px 38px rgba(0, 0, 0, 0.72);
   --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.85);
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -4245,7 +4268,7 @@ html[data-font="editorial"] .article-body blockquote {
 }
 .sw-light { background: #faf8f4; }
 .sw-sepia { background: #f4ecd8; }
-.sw-dark { background: #191d26; }
+.sw-dark { background: linear-gradient(160deg, #2a2118, #100e0c); }
 .sw-oled { background: #050608; }
 
 .aa-seg-row {
@@ -5619,6 +5642,238 @@ html[data-theme="oled"] body[data-vol="vol4"] { --accent: #7cb0e8; --accent-soft
   .folio-label { font-size: 10.5px; letter-spacing: 0.14em; }
   .article-body p.has-dropcap::first-letter { font-size: 2.95em; padding: 4px 8px 0 0; }
 }
+
+/* ---------- NIGHT FOLIO: the open book stays inside the study ---------- */
+html[data-theme="dark"] body,
+html[data-theme="oled"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 46% 42% at -6% -8%, rgba(214, 148, 68, 0.22), transparent 62%),
+    radial-gradient(ellipse 38% 56% at 108% 6%, rgba(96, 132, 176, 0.10), transparent 60%),
+    radial-gradient(ellipse 80% 46% at 50% 118%, rgba(0, 0, 0, 0.55), transparent 58%);
+}
+html[data-theme="dark"][data-ambient="pure"] body,
+html[data-theme="oled"][data-ambient="pure"] body {
+  background-image: none;
+}
+html[data-theme="dark"][data-ambient="rain"] body,
+html[data-theme="oled"][data-ambient="rain"] body {
+  background-image:
+    radial-gradient(ellipse 28% 36% at -4% -6%, rgba(180, 110, 48, 0.10), transparent 70%),
+    radial-gradient(ellipse 48% 70% at 112% 0%, rgba(126, 164, 214, 0.18), transparent 62%),
+    radial-gradient(ellipse 80% 50% at 50% 120%, rgba(0, 0, 0, 0.62), transparent 60%);
+}
+html[data-theme="dark"] body::before,
+html[data-theme="oled"] body::before { opacity: 0.05; }
+
+.layout { position: relative; z-index: 2; }
+
+html[data-theme="dark"] .desktop-topbar,
+html[data-theme="oled"] .desktop-topbar {
+  height: 54px;
+  padding: 0 22px;
+  background: rgba(12, 10, 8, 0.62);
+  border-bottom: 1px solid rgba(214, 186, 140, 0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+html[data-theme="dark"] .dt-btn,
+html[data-theme="oled"] .dt-btn {
+  background: transparent;
+  border-color: transparent;
+  color: #cbbba4;
+  border-radius: 999px;
+}
+html[data-theme="dark"] .dt-btn:hover,
+html[data-theme="oled"] .dt-btn:hover {
+  background: rgba(214, 186, 140, 0.08);
+  border-color: rgba(214, 186, 140, 0.22);
+  color: #f6efe4;
+}
+html[data-theme="dark"] .dt-crumb,
+html[data-theme="oled"] .dt-crumb {
+  letter-spacing: 0.04em;
+}
+html[data-theme="dark"] .sidebar,
+html[data-theme="oled"] .sidebar {
+  background: #100e0c;
+  border-right: 1px solid rgba(214, 186, 140, 0.12);
+}
+html[data-theme="dark"] .mobile-bar,
+html[data-theme="oled"] .mobile-bar {
+  background: rgba(12, 10, 8, 0.92);
+  border-bottom: 1px solid rgba(214, 186, 140, 0.12);
+}
+html[data-theme="dark"] .icon-btn,
+html[data-theme="oled"] .icon-btn {
+  background: transparent;
+  border-color: rgba(214, 186, 140, 0.18);
+}
+html[data-theme="dark"] .progress-bar,
+html[data-theme="oled"] .progress-bar {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent) 8%, var(--accent));
+}
+html[data-theme="dark"] ::selection,
+html[data-theme="oled"] ::selection {
+  background: rgba(215, 178, 122, 0.32);
+  color: #fff8ee;
+}
+
+html[data-theme="dark"] .article-wrap,
+html[data-theme="oled"] .article-wrap {
+  isolation: isolate;
+  padding: 8px 2px 4px;
+}
+html[data-theme="dark"] .article-wrap::before,
+html[data-theme="oled"] .article-wrap::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -6px -36px 0;
+  pointer-events: none;
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg, rgba(255, 232, 196, 0.045), transparent 140px),
+    linear-gradient(90deg, rgba(255, 244, 220, 0.03), transparent 7%, transparent 93%, rgba(0, 0, 0, 0.22)),
+    #17140f;
+  border: 1px solid rgba(214, 186, 140, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 190, 0.07),
+    0 30px 70px rgba(0, 0, 0, 0.42);
+}
+html[data-theme="dark"] .article-header,
+html[data-theme="oled"] .article-header {
+  border-bottom-color: rgba(214, 186, 140, 0.16);
+}
+html[data-theme="dark"] .article-title,
+html[data-theme="oled"] .article-title {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+html[data-theme="dark"] .article-body,
+html[data-theme="oled"] .article-body {
+  color: var(--ink);
+  font-feature-settings: "kern" 1;
+}
+html[data-theme="dark"] .article-body h2,
+html[data-theme="oled"] .article-body h2 {
+  border-top: none;
+  padding-top: 4px;
+}
+html[data-theme="dark"] .article-body h2::before,
+html[data-theme="oled"] .article-body h2::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 1px;
+  margin-bottom: 14px;
+  background: var(--accent);
+  opacity: 0.9;
+}
+html[data-theme="dark"] .article-body blockquote,
+html[data-theme="oled"] .article-body blockquote {
+  background: transparent;
+  border-left: 1px solid var(--accent);
+  border-radius: 0;
+  padding: 2px 0 2px 18px;
+  color: var(--ink-soft);
+}
+html[data-theme="dark"] .article-body p.has-dropcap::first-letter,
+html[data-theme="oled"] .article-body p.has-dropcap::first-letter {
+  text-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="dark"] .action-chip,
+html[data-theme="oled"] .action-chip,
+html[data-theme="dark"] .meta-pill,
+html[data-theme="oled"] .meta-pill {
+  background: transparent;
+  border-color: rgba(214, 186, 140, 0.22);
+  color: #d9ccb8;
+}
+html[data-theme="dark"] .next-ep-card,
+html[data-theme="oled"] .next-ep-card {
+  background: transparent;
+  border: none;
+  border-top: 1px solid rgba(214, 186, 140, 0.2);
+  border-left: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 28px 0 8px;
+}
+html[data-theme="dark"] .cover-hero,
+html[data-theme="oled"] .cover-hero,
+html[data-theme="dark"] .library-shelf,
+html[data-theme="oled"] .library-shelf {
+  background: transparent;
+  border-color: rgba(214, 186, 140, 0.14);
+  box-shadow: none;
+}
+html[data-theme="dark"] .episode-card,
+html[data-theme="oled"] .episode-card {
+  background: rgba(22, 19, 15, 0.72);
+  border-color: rgba(214, 186, 140, 0.14);
+}
+html[data-theme="dark"] .hero-cta:not(.secondary):not(.ghost),
+html[data-theme="oled"] .hero-cta:not(.secondary):not(.ghost),
+html[data-theme="dark"] .hero-cta:not(.secondary):not(.ghost):hover,
+html[data-theme="oled"] .hero-cta:not(.secondary):not(.ghost):hover,
+html[data-theme="dark"] .mb-btn.primary,
+html[data-theme="oled"] .mb-btn.primary,
+html[data-theme="dark"] .footer-btn.primary,
+html[data-theme="oled"] .footer-btn.primary,
+html[data-theme="dark"] .footer-btn.primary:hover,
+html[data-theme="oled"] .footer-btn.primary:hover {
+  color: #1a120c;
+}
+html[data-theme="dark"] .hero-cta.secondary,
+html[data-theme="oled"] .hero-cta.secondary,
+html[data-theme="dark"] .hero-cta.ghost,
+html[data-theme="oled"] .hero-cta.ghost {
+  background: transparent;
+  border-color: rgba(214, 186, 140, 0.4);
+  color: #f0e6d4;
+}
+html[data-theme="dark"] .mobile-bottom-bar,
+html[data-theme="oled"] .mobile-bottom-bar {
+  background: rgba(16, 14, 12, 0.9);
+  border-color: rgba(214, 186, 140, 0.2);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="dark"][data-ambient="warm"] .reader-ambient-glow,
+html[data-theme="oled"][data-ambient="warm"] .reader-ambient-glow {
+  background:
+    radial-gradient(ellipse 36% 48% at 0% 0%, rgba(214, 148, 68, 0.22), transparent 70%),
+    radial-gradient(ellipse 90% 80% at 72% 40%, transparent 42%, rgba(0, 0, 0, 0.28) 100%);
+}
+html[data-theme="dark"][data-ambient="rain"] .reader-ambient-glow,
+html[data-theme="oled"][data-ambient="rain"] .reader-ambient-glow {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 42% 68% at 100% 0%, rgba(140, 176, 220, 0.16), transparent 64%),
+    radial-gradient(ellipse 28% 40% at 0% 0%, rgba(180, 110, 48, 0.08), transparent 70%);
+}
+
+@media (max-width: 960px) {
+  html[data-theme="dark"] .article-wrap::before,
+  html[data-theme="oled"] .article-wrap::before {
+    inset: -4px 0 0;
+    box-shadow: none;
+    border-left: none;
+    border-right: none;
+    background: transparent;
+  }
+  html[data-theme="dark"] body,
+  html[data-theme="oled"] body {
+    background-image:
+      radial-gradient(ellipse 80% 28% at 50% -4%, rgba(214, 148, 68, 0.16), transparent 70%);
+  }
+  html[data-theme="dark"][data-ambient="rain"] body,
+  html[data-theme="oled"][data-ambient="rain"] body {
+    background-image:
+      radial-gradient(ellipse 90% 32% at 80% -6%, rgba(126, 164, 214, 0.16), transparent 72%);
+  }
+}
 """
 
 
@@ -5685,17 +5940,17 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
   }
 
   function themeColors() {
-    var t = document.documentElement.getAttribute("data-theme") || "light";
+    var t = document.documentElement.getAttribute("data-theme") || "dark";
     var isDark = t === "dark" || t === "oled";
     return {
-      grid: isDark ? "rgba(255,255,255,0.10)" : "rgba(31,28,24,0.10)",
-      zero: isDark ? "rgba(255,255,255,0.30)" : "rgba(31,28,24,0.32)",
-      text: isDark ? "#b8becb" : (t === "sepia" ? "#6d5f4d" : "#5e574e"),
-      accent: isDark ? "#e06c58" : (t === "sepia" ? "#9f2f22" : "#b33a2b"),
-      amber: isDark ? "#f59e0b" : "#b45309",
-      emerald: isDark ? "#34d399" : "#15803d",
-      blue: isDark ? "#60a5fa" : "#1d4ed8",
-      purple: isDark ? "#c084fc" : "#7e22ce"
+      grid: isDark ? "rgba(240,230,212,0.10)" : "rgba(31,28,24,0.10)",
+      zero: isDark ? "rgba(240,230,212,0.28)" : "rgba(31,28,24,0.32)",
+      text: isDark ? "#d5c7b0" : (t === "sepia" ? "#6d5f4d" : "#5e574e"),
+      accent: isDark ? "#d7b27a" : (t === "sepia" ? "#9f2f22" : "#b33a2b"),
+      amber: isDark ? "#e0b15a" : "#b45309",
+      emerald: isDark ? "#7dbea2" : "#15803d",
+      blue: isDark ? "#8eb4d8" : "#1d4ed8",
+      purple: isDark ? "#c4a4de" : "#7e22ce"
     };
   }
 
@@ -5893,7 +6148,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     var CUR_ORDER = ["JPY", "USD", "CNY"];
 
     function syncActiveStates() {
-      var curTheme = root.getAttribute("data-theme") || "light";
+      var curTheme = root.getAttribute("data-theme") || "dark";
       var curFont = root.getAttribute("data-font") || "editorial";
       var curSize = root.getAttribute("data-size") || "17";
       var curLh = root.getAttribute("data-lh") || "1.88";
@@ -5948,7 +6203,10 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       btn.addEventListener("click", function () {
         var next = btn.getAttribute("data-set-theme");
         root.setAttribute("data-theme", next);
-        try { localStorage.setItem("mag-theme", next); } catch (e) {}
+        try {
+          localStorage.setItem("mag-theme", next);
+          localStorage.setItem("mag-theme-gen", "night");
+        } catch (e) {}
         syncActiveStates();
         window.dispatchEvent(new CustomEvent("mag-theme-change", { detail: { theme: next } }));
       });
@@ -6406,7 +6664,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         var pctBadge = last.pct && last.pct > 5 && last.pct < 95 ? " · 读至 " + last.pct + "%" : "";
         heroCta.href = last.epUrl + "?resume=1";
         heroCta.textContent = "继续阅读：" + shortNum + pctBadge + " →";
-        if (heroHint) heroHint.textContent = "🔖 上次读到：" + (last.epLabel || shortNum);
+        if (heroHint) heroHint.textContent = "上次读到：" + (last.epLabel || shortNum);
       }
     }
 
@@ -6961,7 +7219,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         cbtn.type = "button";
         cbtn.className = "bq-clip-btn";
         cbtn.style.marginLeft = "6px";
-        cbtn.textContent = "🖼️ 生成分享卡";
+        cbtn.textContent = "生成分享卡";
         cbtn.addEventListener("click", function () {
           openQuoteCard(txt);
         });

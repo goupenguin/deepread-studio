@@ -61,17 +61,17 @@
   }
 
   function themeColors() {
-    var t = document.documentElement.getAttribute("data-theme") || "light";
+    var t = document.documentElement.getAttribute("data-theme") || "dark";
     var isDark = t === "dark" || t === "oled";
     return {
-      grid: isDark ? "rgba(255,255,255,0.10)" : "rgba(31,28,24,0.10)",
-      zero: isDark ? "rgba(255,255,255,0.30)" : "rgba(31,28,24,0.32)",
-      text: isDark ? "#b8becb" : (t === "sepia" ? "#6d5f4d" : "#5e574e"),
-      accent: isDark ? "#e06c58" : (t === "sepia" ? "#9f2f22" : "#b33a2b"),
-      amber: isDark ? "#f59e0b" : "#b45309",
-      emerald: isDark ? "#34d399" : "#15803d",
-      blue: isDark ? "#60a5fa" : "#1d4ed8",
-      purple: isDark ? "#c084fc" : "#7e22ce"
+      grid: isDark ? "rgba(240,230,212,0.10)" : "rgba(31,28,24,0.10)",
+      zero: isDark ? "rgba(240,230,212,0.28)" : "rgba(31,28,24,0.32)",
+      text: isDark ? "#d5c7b0" : (t === "sepia" ? "#6d5f4d" : "#5e574e"),
+      accent: isDark ? "#d7b27a" : (t === "sepia" ? "#9f2f22" : "#b33a2b"),
+      amber: isDark ? "#e0b15a" : "#b45309",
+      emerald: isDark ? "#7dbea2" : "#15803d",
+      blue: isDark ? "#8eb4d8" : "#1d4ed8",
+      purple: isDark ? "#c4a4de" : "#7e22ce"
     };
   }
 
@@ -269,7 +269,7 @@
     var CUR_ORDER = ["JPY", "USD", "CNY"];
 
     function syncActiveStates() {
-      var curTheme = root.getAttribute("data-theme") || "light";
+      var curTheme = root.getAttribute("data-theme") || "dark";
       var curFont = root.getAttribute("data-font") || "editorial";
       var curSize = root.getAttribute("data-size") || "17";
       var curLh = root.getAttribute("data-lh") || "1.88";
@@ -324,7 +324,10 @@
       btn.addEventListener("click", function () {
         var next = btn.getAttribute("data-set-theme");
         root.setAttribute("data-theme", next);
-        try { localStorage.setItem("mag-theme", next); } catch (e) {}
+        try {
+          localStorage.setItem("mag-theme", next);
+          localStorage.setItem("mag-theme-gen", "night");
+        } catch (e) {}
         syncActiveStates();
         window.dispatchEvent(new CustomEvent("mag-theme-change", { detail: { theme: next } }));
       });
@@ -782,7 +785,7 @@
         var pctBadge = last.pct && last.pct > 5 && last.pct < 95 ? " · 读至 " + last.pct + "%" : "";
         heroCta.href = last.epUrl + "?resume=1";
         heroCta.textContent = "继续阅读：" + shortNum + pctBadge + " →";
-        if (heroHint) heroHint.textContent = "🔖 上次读到：" + (last.epLabel || shortNum);
+        if (heroHint) heroHint.textContent = "上次读到：" + (last.epLabel || shortNum);
       }
     }
 
@@ -1337,7 +1340,7 @@
         cbtn.type = "button";
         cbtn.className = "bq-clip-btn";
         cbtn.style.marginLeft = "6px";
-        cbtn.textContent = "🖼️ 生成分享卡";
+        cbtn.textContent = "生成分享卡";
         cbtn.addEventListener("click", function () {
           openQuoteCard(txt);
         });
