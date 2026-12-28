@@ -310,6 +310,15 @@
   collect.onclick=()=>{table.dataset.album="1";album()};
   again.onclick=()=>{if(showing)deal();else round.forEach(finish)};
   find(".putaway").onclick=leave;
+  // Some touch browsers suppress the first synthetic click after a drag.
+  // Activate once on release inside the same button, retaining keyboard clicks.
+  find("nav").addEventListener("touchend",e=>{
+    const target=e.target.closest("button");
+    if(!target||e.touches.length||!e.cancelable)return;
+    e.preventDefault();
+    const t=e.changedTouches[0];
+    if(target.contains(document.elementFromPoint(t.clientX,t.clientY)))target.click();
+  },{passive:false});
   table.oncancel=e=>{e.preventDefault();leave()};
   table.onclick=e=>{if(e.target===table)leave()};
   zoom.onclick=leave;

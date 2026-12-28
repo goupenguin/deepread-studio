@@ -85,7 +85,7 @@ body[data-light="off"] #deskWheel canvas {filter:brightness(.54) saturate(.58) b
 @keyframes cutDeck {from {transform:translate(-15%,32%) rotate(-12deg) scale(.67);opacity:0}}
 #squeezeTable output {display:block;min-height:26px;letter-spacing:.06em;text-shadow:0 2px 5px black;font-size:clamp(12px,2.6vw,16px)}
 #squeezeTable nav {display:flex;justify-content:center;gap:10px;margin-top:16px}
-#squeezeTable nav button {min-height:42px;border:1px solid #be9d6266;padding:6px clamp(9px,2.5vw,22px);border-radius:24px;background:#19130ddd;font-size:clamp(12px,3vw,15px)}
+#squeezeTable nav button {touch-action:none;min-height:42px;border:1px solid #be9d6266;padding:6px clamp(9px,2.5vw,22px);border-radius:24px;background:#19130ddd;font-size:clamp(12px,3vw,15px)}
 #squeezeTable nav button:hover {border-color:#e9cb98;background:#372918}
 #squeezeTable .collect {color:#f9cc80}
 #squeezeTable .folio {background:#181511eb;padding:14px 20px 24px;border:1px solid #98733c75;border-radius:12px}

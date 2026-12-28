@@ -227,7 +227,10 @@ def play(browser):
         assert cards.get_attribute("aria-expanded")=="false"
         cards.click()
         assert half==one.locator("canvas").evaluate("c=>c.toDataURL()")
-        p.locator(".again").click()
+        if w<500:
+            p.locator(".again").tap()
+        else:
+            p.locator(".again").click()
         p.wait_for_function("document.querySelectorAll('.turned').length===2")
         assert p.locator(".collect").is_hidden()
         p.emulate_media(reduced_motion="reduce")
@@ -245,7 +248,10 @@ def play(browser):
         p.evaluate("localStorage.setItem('dr-tokeru-plates-v1',JSON.stringify(Array.from({length:51},(_,i)=>i)))")
         p.reload()
         cards.click()
-        p.locator(".again").click()
+        if w<500:
+            p.locator(".again").tap()
+        else:
+            p.locator(".again").click()
         p.wait_for_function("document.querySelectorAll('.turned').length===2")
         assert len(set(p.locator(".turned").evaluate_all("els=>els.map(el=>el.getAttribute('aria-label'))")))==2
         assert "52/52" in p.locator(".collect").inner_text()
