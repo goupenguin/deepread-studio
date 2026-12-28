@@ -9702,7 +9702,7 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
     search_payload = _build_search_index(episodes)
 
     # Write static assets & data JSON
-    for script in ("rain-glass.js", "desk-chips.js", "desk-whisky.js", "study-detail.js", "desk-dice.js"):
+    for script in ("rain-glass.js", "desk-chips.js", "desk-whisky.js", "study-detail.js", "desk-dice.js", "desk-play.js", "desk-play.css"):
         shutil.copy2(Path(__file__).with_name(script), out_dir / script)
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     (out_dir / "style.css").write_text(STYLE_CSS.strip() + "\n", encoding="utf-8")

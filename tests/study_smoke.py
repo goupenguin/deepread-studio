@@ -184,6 +184,46 @@ def desk(browser):
     print("PASS desk motion, repeated taps, reduced motion and exposure changes")
 
 
+def play(browser):
+    for w,h in [(1440,810),(390,844)]:
+        p=open_page(browser,viewport={"width":w,"height":h},has_touch=w<500)
+        p.goto(BASE+"index.html")
+        p.wait_for_selector("#hsDice")
+        p.evaluate("window.chipHits=0;hsChips.addEventListener('click',()=>chipHits++)")
+        p.locator("#hsDice").click()
+        p.wait_for_function("/[1-6] 和 [1-6]/.test(hsDice.getAttribute('aria-label'))")
+        assert not p.evaluate("chipHits")
+        cards=p.locator("#deskCards")
+        cards.click()
+        first = cards.get_attribute("aria-label")
+        p.wait_for_timeout(600)
+        assert cards.get_attribute("aria-expanded")=="true"
+        assert p.locator(".hero-book").evaluate("""el=>{
+            const b=el.getBoundingClientRect();
+            return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+        }""")
+        p.keyboard.press("Escape")
+        assert cards.get_attribute("aria-expanded")=="false"
+        assert p.evaluate("""first=>{const names=new Set([first]);
+            for(let i=0;i<51;i++){
+              deskCards.click(); names.add(deskCards.getAttribute('aria-label'));deskCards.click();
+            }return names.size===52}""",first)
+        wheel=p.locator("#deskWheel")
+        r=wheel.bounding_box()
+        x,y=r["x"]+.5*r["width"],r["y"]+.25*r["height"]
+        p.mouse.move(x,y)
+        p.mouse.down()
+        p.mouse.move(x+.42*r["width"],y,steps=5)
+        p.mouse.up()
+        p.wait_for_selector("#deskWheel.stopped",timeout=8000)
+        assert int(wheel.get_attribute("data-label").split()[-1]) in range(37)
+        p.emulate_media(reduced_motion="reduce")
+        wheel.click()
+        assert "stopped" in wheel.get_attribute("class")
+        p.close()
+    print("PASS independent dice, card flips, book accessibility, wheel drag and tap")
+
+
 def reader(browser):
     p = open_page(browser, viewport={"width":390, "height":844}, device_scale_factor=2)
     p.add_init_script("""localStorage.setItem('dr-study-scene','ginza');
@@ -233,6 +273,7 @@ if __name__ == "__main__":
         shelf(browser)
         fallbacks(browser)
         desk(browser)
+        play(browser)
         reader(browser)
         browser.close()
     assert not errors, errors

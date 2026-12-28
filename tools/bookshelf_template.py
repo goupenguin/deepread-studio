@@ -969,6 +969,7 @@ def render_sanctuary_bookshelf_html(
   }}
 
 </style>
+<link rel="stylesheet" href="desk-play.css">
 </head>
 <body data-scene="tokyo" data-light="on" data-stats-api="{api_esc}">
 
@@ -1082,7 +1083,7 @@ def render_sanctuary_bookshelf_html(
     <span class="cap-meta" id="capMeta">{episode_count or 24} 集 · {chars_wan} 万字 · {sandbox_count or 12} 互动实验 · 点击翻开阅读</span>
   </div>
   <a class="shelf-action" id="shelfAction" href="bookshelf.html" rel="noopener noreferrer">翻开阅读</a>
-  <div class="hint-pill">点击台灯切光 · 悬停微倾抽书 · 点击《百亿深渊》立体翻页入书</div>
+  <div class="hint-pill">拨轮盘 · 翻牌 · 掷骰子 · 点书阅读</div>
 </footer>
 
 <!-- Whisper Toast -->
@@ -1717,6 +1718,7 @@ def render_sanctuary_bookshelf_html(
 <script src="desk-whisky.js"></script>
 <script src="study-detail.js"></script>
 <script src="desk-dice.js"></script>
+<script src="desk-play.js"></script>
 </body>
 </html>
 """
