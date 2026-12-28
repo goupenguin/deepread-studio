@@ -1328,6 +1328,7 @@ def render_sanctuary_bookshelf_html(
     rainGain.gain.setTargetAtTime(isTokyo ? 0.085 : 0.012, ctx.currentTime, 0.45);
   }}
 
+  document.addEventListener("desk-sound", e => playFoley(e.detail));
   function playFoley(kind) {{
     if (!audioEnabled) return;
     var ctx = ensureAudio();
@@ -1715,6 +1716,7 @@ def render_sanctuary_bookshelf_html(
 <script src="desk-chips.js"></script>
 <script src="desk-whisky.js"></script>
 <script src="study-detail.js"></script>
+<script src="desk-dice.js"></script>
 </body>
 </html>
 """
