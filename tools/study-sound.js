@@ -101,6 +101,39 @@
       source.start(0,Math.random()*buffer.duration);
       return volume.gain;
     }
+    // A short, muffled front followed by several low rolling reflections.
+    let thunderTimer;
+    function stopThunder() {
+      clearTimeout(thunderTimer);
+      for(const v of voices)if(v.type==="thunder")end(v);
+    }
+    function thunder() {
+      if(reader||!active()||!ctx||current()!=="rain")return;
+      stopThunder();
+      thunderTimer=setTimeout(()=>{
+        if(!active()||current()!=="rain"||ctx.state!=="running")return;
+        const hz=16000, buffer=ctx.createBuffer(1,hz*5,hz);
+        const data=buffer.getChannelData(0);
+        let air=0, bass=0, floor=0;
+        for(let i=0;i<data.length;i++){
+          const t=i/hz;
+          air+=.17*(Math.random()*2-1-air);
+          bass+=.055*(air-bass);
+          floor+=.015*(bass-floor);
+          const roll=1+.32*Math.sin(8*t)+.19*Math.sin(17*t);
+          data[i]=Math.min(1,t*14,5-t)*(.16*air*Math.exp(-5*t)
+            +.41*(bass-floor)*roll*Math.exp(-.76*t));
+        }
+        const source=ctx.createBufferSource(),level=ctx.createGain();
+        source.buffer=buffer;
+        source.playbackRate.value=.85+Math.random()*.24;
+        source.connect(level).connect(master);
+        const voice={source,type:"thunder",gain:level.gain};
+        voices.add(voice);
+        source.onended=()=>{voices.delete(voice);source.disconnect();level.disconnect()};
+        source.start();
+      },1200+Math.random()*1800);
+    }
     function scene() {
       if(!active()||!ctx) return;
       const mode=current();
@@ -196,6 +229,7 @@
       if(stopAfter)source.stop(t+stopAfter);
     }
     function pause() {
+      stopThunder();
       version++;
       status();
       if(!ctx)return;
@@ -233,7 +267,7 @@
     document.addEventListener("visibilitychange",()=>document.hidden?pause():resume());
     window.addEventListener("pagehide",pause);
     window.addEventListener("pageshow",resume);
-    return {scene,play};
+    return {scene,play,thunder,stopThunder};
   }
   window.StudySound={attach};
 })();

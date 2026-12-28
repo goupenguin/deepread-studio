@@ -128,7 +128,7 @@
   }
 
   class RaindropSimulator {
-    constructor(w, h, lite) {
+    constructor(w, h, lite, storm = false) {
       this.w = w;
       this.h = h;
       this.cols = Math.ceil(w / CELL);
@@ -140,13 +140,16 @@
       this.nextSpawn = 0;
       this.carry = 0;
       this.limit = clamp(Math.ceil(w * h / (lite ? 560 : 435)), 230, lite ? 980 : 1780);
+      this.storm = storm;
+      if (storm) this.limit = Math.round(this.limit * (lite ? 1.22 : 1.42));
       this.trails = Array.from({ length: lite ? 650 : 1650 }, () => ({}));
       this.cursor = 0;
       // Rain beyond the window is out of focus. Individual exposure lengths,
       // speeds and directions vary, independently of beads adhering to glass.
-      this.far = Array.from({ length: Math.ceil(this.limit * .115) }, () => ({
-        x: random()*w, y: random()*h, speed: range(235,740),
-        tilt: range(-.23, -.025), alpha: range(.025, .085), length: range(3,12)
+      this.far = Array.from({ length: Math.ceil(this.limit * (storm ? .32 : .115)) }, () => ({
+        x: random()*w, y: random()*h, speed: storm ? range(420,960) : range(235,740),
+        tilt: range(-.23, -.025), alpha: storm ? range(.07,.19) : range(.025,.085),
+        length: storm ? range(6,17) : range(3,12)
       }));
       // Uneven damp areas, random point impacts and a few mature drops already sliding.
       for (let i = 0; i < this.limit * .52; i++) {
@@ -182,7 +185,7 @@
       if (this.time > this.nextWind) {
         this.wind = range(-.045, .03);
         this.nextWind = this.time + range(1.3, 5.8);
-        this.rate = range(.047, .098) * this.limit;
+        this.rate = (this.storm ? range(.092,.15) : range(.047, .098)) * this.limit;
       }
       while (this.time >= this.nextSpawn) {
         // Exponential intervals admit close pairs and long pauses without a repeating period.
@@ -471,6 +474,16 @@
         ctx.clearRect(0, 0, width, height);
         for (let i = 0; i < used; i += 8) {
           const rx = data[i+2], ry = data[i+3];
+          if (data[i+7] === 2) {
+            const dx = data[i+4] * ry;
+            ctx.globalAlpha = data[i+6] * .65;
+            ctx.strokeStyle = "#bfd6e8";
+            ctx.beginPath();
+            ctx.moveTo(data[i]-dx, data[i+1]-ry);
+            ctx.lineTo(data[i]+dx, data[i+1]+ry);
+            ctx.stroke();
+            continue;
+          }
           ctx.globalAlpha = data[i+6] * (data[i+7] ? .31 : .86);
           ctx.drawImage(sprite, data[i]-rx, data[i+1]-ry, rx*2, ry*2);
         }
@@ -546,7 +559,7 @@
       const aspect = next.bottom / next.width;
       const height = Math.round(ROOM_WIDTH * aspect);
       if (!sim || sim.h !== height || lite !== nextLite) {
-        sim = new RaindropSimulator(ROOM_WIDTH, height, nextLite);
+        sim = new RaindropSimulator(ROOM_WIDTH, height, nextLite, !reading);
         points = new Float32Array((sim.limit + sim.trails.length + sim.far.length) * 8);
         for (let i = 0; i < 14; i++) sim.advance(STEP);
       }
@@ -559,6 +572,8 @@
       if (canvas.width !== cw) canvas.width = cw;
       if (canvas.height !== ch) canvas.height = ch;
       clipPanes(canvas, photo);
+      const flash = !reading && document.getElementById("stormFlash");
+      if (flash) clipPanes(flash, photo);
       try { renderer.configure(photo, sim, image); }
       catch (_) { switchToCPU(); return; }
       interval = 1000 / (fallback ? 20 : reading ? 24 : lite ? 30 : 60);
@@ -581,7 +596,7 @@
       last = now;
       sim.advance(elapsed * .001);
       let used = 0;
-      if (!reading && !fallback) for (const f of sim.far) {
+      if (!reading) for (const f of sim.far) {
         points[used++] = f.x; points[used++] = f.y;
         points[used++] = .67; points[used++] = f.length;
         points[used++] = f.tilt + sim.wind; points[used++] = 0;

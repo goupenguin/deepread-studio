@@ -169,19 +169,17 @@ def render_sanctuary_bookshelf_html(
   .scene-bg.is-under {{ opacity:1; }}
   .scene-bg.is-shown {{ opacity:1; z-index:1; }}
 
-  /* Distant winter storm ambient sky flash layer (Tokyo Rain only, ultra-subtle!) */
+  /* Rain renderer clips this glow to the active window panes. */
   .storm-flash {{
     position: absolute;
     inset: 0;
     height: 62%;
-    background: radial-gradient(ellipse 75% 85% at 52% 24%, rgba(168, 206, 255, 0.28), rgba(110, 155, 220, 0.06) 55%, transparent 100%);
+    background: radial-gradient(ellipse 75% 85% at 52% 24%, rgba(188, 220, 255, 0.44), rgba(136, 181, 236, 0.14) 55%, transparent 100%);
     opacity: 0;
     pointer-events: none;
     z-index: 4;
     mix-blend-mode: screen;
-    transition: opacity 0.14s ease-out;
   }}
-  .storm-flash.is-flash {{ opacity: 1; }}
 
   /* Subtle Tokyo Tower red aviation beacon pulse */
   .tower-beacon {{
@@ -1292,6 +1290,7 @@ def render_sanctuary_bookshelf_html(
     hydrateActiveRoom();
     syncButtons();
     audio?.scene();
+    scheduleStorm();
   }}
   function setLight(lt) {{
     body.setAttribute("data-light", lt);
@@ -1484,7 +1483,38 @@ def render_sanctuary_bookshelf_html(
     }});
   }}
 
-  var nextStormAt = performance.now() + 20000 + Math.random() * 14000;
+  let stormTimer, glow;
+  function stopStorm() {{
+    clearTimeout(stormTimer);
+    glow?.cancel();
+    audio?.stopThunder();
+  }}
+  function stormAllowed() {{
+    return body.dataset.scene === "tokyo" && !document.hidden &&
+      !reduceMotion.matches && !navigator.connection?.saveData;
+  }}
+  function scheduleStorm() {{
+    stopStorm();
+    if (!stormAllowed()) return;
+    function strike() {{
+      if (!stormAllowed()) return;
+      if (!rainHost.hidden && stormFlash?.style.clipPath) {{
+        glow = stormFlash.animate([
+          {{opacity:0}}, {{opacity:.72 + Math.random()*.28, offset:.13}},
+          {{opacity:.21, offset:.48}}, {{opacity:0}}
+        ], 780);
+        audio?.thunder();
+      }}
+      stormTimer = setTimeout(strike, 34000 + Math.random()*38000);
+    }}
+    stormTimer = setTimeout(strike, 16000 + Math.random()*14000);
+  }}
+  document.addEventListener("visibilitychange", scheduleStorm);
+  window.addEventListener("pagehide", stopStorm);
+  window.addEventListener("pageshow", scheduleStorm);
+  reduceMotion.addEventListener?.("change", scheduleStorm);
+  navigator.connection?.addEventListener?.("change", scheduleStorm);
+  scheduleStorm();
   var lastFrameMs = 0;
   var effectFrame = 0;
   function scheduleEffects() {{
@@ -1520,19 +1550,6 @@ def render_sanctuary_bookshelf_html(
     }}
 
     var sc = body.getAttribute("data-scene");
-    if (sc === "tokyo" && !prefersReduced) {{
-      // Ultra-subtle distant winter storm flash (~every 22-36s)
-      if (stormFlash && now > nextStormAt) {{
-        nextStormAt = now + 22000 + Math.random() * 14000;
-        stormFlash.classList.add("is-flash");
-        setTimeout(function () {{ stormFlash.classList.remove("is-flash"); }}, 140);
-        setTimeout(function () {{
-          stormFlash.classList.add("is-flash");
-          setTimeout(function () {{ stormFlash.classList.remove("is-flash"); }}, 90);
-        }}, 230);
-      }}
-    }}
-
     if (now - lastFrameMs < 40) return;
     lastFrameMs = now;
     if ((sc === "ginza" || (sc === "tokyo" && body.getAttribute("data-light") === "on")) && !prefersReduced && dCtx) {{
