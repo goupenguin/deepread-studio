@@ -57,6 +57,15 @@ STATS_API_URL = "https://deepread-stats.freshfeed.workers.dev/api/stats"
 SERIES_TITLE = "失控的大脑：全球超级赌徒档案"
 SERIES_SUBTITLE = "非虚构长文精读 × 赌博心理学 × 神经科学交叉拆解书系"
 
+# Minimalist 1.25px monochrome editorial SVG icons (matching sanctuary bookshelf visual language)
+UI_SHELF_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3h3v10h-3zM6.5 3h3v10h-3zM10.5 3.6l2.6-.5 1.4 9.6-2.6.5z"/></svg>'
+UI_CUR_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="M8 4.8v6.4M6.2 6.4h3.2M6.2 9.2h3.2"/></svg>'
+UI_AMB_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.4C8 2.4 4.4 6.8 4.4 9.4a3.6 3.6 0 0 0 7.2 0C11.6 6.8 8 2.4 8 2.4Z"/></svg>'
+UI_SEARCH_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.4"/><path d="M10.5 10.5L13.6 13.6"/></svg>'
+UI_BM_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 2.6h7.6v11L8 10.7l-3.8 2.9v-11Z"/></svg>'
+UI_MUTE_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11.2 6.2l2.5 3.6M13.7 6.2l-2.5 3.6"/></svg>'
+UI_SOUND_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11 5.8a3.2 3.2 0 0 1 0 4.4"/><path d="M12.7 4.2a5.4 5.4 0 0 1 0 7.6"/></svg>'
+
 # Multi-book digital publisher catalog (written to docs/library.json & rendered in bookshelf.html)
 # Note: Upcoming issues stay intentionally sealed/mysterious until published.
 BOOKS_CATALOG: list[dict[str, Any]] = [
@@ -872,6 +881,7 @@ def _render_shell(
     main_html: str,
     footer_nav_html: str,
     page_kind: str = "article",
+    vol_id: str = "",
     ep_meta: dict[str, str] | None = None,
     next_ep_url: str = "",
     prev_ep_url: str = "",
@@ -885,9 +895,10 @@ def _render_shell(
             f' data-ep-label="{html.escape(ep_meta["ep_label"], quote=True)}"'
             f' data-ep-url="{html.escape(ep_meta["ep_url"], quote=True)}"'
         )
+    vol_attr = f' data-vol="{html.escape(vol_id, quote=True)}"' if vol_id else ""
     ep_keys_json = html.escape(json.dumps([e.ep_key for e in episodes]), quote=True)
 
-    # Bottom mobile reading bar (episode & dashboard pages)
+    # Bottom mobile reading bar (episode pages — clean 1.25px SVG icons, 44px touch targets)
     mobile_bottom_html = ""
     if page_kind == "episode":
         prev_btn = (
@@ -905,7 +916,7 @@ def _render_shell(
     <button type="button" class="mb-btn" id="mobileBottomMenu" aria-label="目录">☰ 目录</button>
     <button type="button" class="mb-btn" data-open-aa aria-label="排版与护眼">Aa</button>
     <button type="button" class="mb-btn" data-cycle-currency aria-label="切换主显示币种"><span data-cur-label>JPY</span></button>
-    <button type="button" class="mb-btn" data-open-bookmarks aria-label="书签">🔖 <span data-bm-count>0</span></button>
+    <button type="button" class="mb-btn" data-open-bookmarks aria-label="书签">{UI_BM_SVG}<span data-bm-count>0</span></button>
     {prev_btn}
     {next_btn}
   </nav>"""
@@ -950,37 +961,40 @@ def _render_shell(
     }})();
   </script>
 </head>
-<body data-page="{html.escape(page_kind, quote=True)}" data-stat-key="{html.escape(active_key, quote=True)}" data-stats-api="{html.escape(STATS_API_URL, quote=True)}" data-total-eps="{total_eps}" data-ep-keys="{ep_keys_json}"{ep_attrs}>
+<body data-page="{html.escape(page_kind, quote=True)}"{vol_attr} data-stat-key="{html.escape(active_key, quote=True)}" data-stats-api="{html.escape(STATS_API_URL, quote=True)}" data-total-eps="{total_eps}" data-ep-keys="{ep_keys_json}"{ep_attrs}>
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
   <canvas class="reader-ambient-rain" id="readerAmbientRain" aria-hidden="true"></canvas>
   <div class="reader-ambient-glow" aria-hidden="true"></div>
   <div class="page-turn-curtain" id="pageTurnCurtain" aria-hidden="true"></div>
 
-  <!-- Slim Top Reader Utility Bar (Desktop) -->
+  <!-- Slim Top Reader Utility Bar (Desktop — 1.25px Monochrome Editorial Icons) -->
   <header class="desktop-topbar" id="desktopTopbar">
     <div class="dt-left">
       <button type="button" class="dt-btn" id="desktopSidebarToggle" aria-label="展开或收起目录栏">
         <span class="dt-ico">☰</span><span class="dt-lbl" id="desktopSidebarLabel">目录</span>
       </button>
-      <a class="dt-btn dt-shelf-btn" href="bookshelf.html" title="进入系列书架">📚 书架</a>
+      <a class="dt-btn dt-shelf-btn" href="bookshelf.html" title="回到私人书房">{UI_SHELF_SVG}<span>书房</span></a>
       <a class="dt-crumb" href="index.html">熔ける</a>
       <span class="dt-pct" id="desktopPct" aria-hidden="true"></span>
     </div>
     <div class="dt-right">
       <button type="button" class="dt-btn" data-cycle-currency title="一键切换正文主显示币种（日元/美元/人民币）">
-        <span>💱</span><strong data-cur-label>JPY</strong>
+        {UI_CUR_SVG}<strong data-cur-label>JPY</strong>
       </button>
-      <button type="button" class="dt-btn" data-cycle-ambient title="切换沉浸伴读光影：纯净纸面 / 书房暖光 / 东京冬雨（不干扰正文）">
-        <span data-amb-icon>🕯️</span><span data-amb-label>伴读</span>
+      <button type="button" class="dt-btn" data-cycle-ambient title="切换沉浸伴读氛围：纯净纸面 / 书房暖光 / 东京冬雨（不干扰正文）">
+        {UI_AMB_SVG}<span data-amb-label>纯净</span>
+      </button>
+      <button type="button" class="dt-btn dt-audio-btn" id="readerAudioToggle" title="开启或静音冬夜细雨伴读声与轻翻页声" aria-label="伴读音效开关">
+        {UI_MUTE_SVG}
       </button>
       <button type="button" class="dt-btn" data-open-aa title="字体、字号与护眼背景">
         <strong>Aa</strong><span>排版</span>
       </button>
       <button type="button" class="dt-btn" data-open-search title="全站搜索 (Ctrl+K)">
-        <span>🔍</span><kbd>Ctrl+K</kbd>
+        {UI_SEARCH_SVG}<kbd>Ctrl+K</kbd>
       </button>
       <button type="button" class="dt-btn" data-open-bookmarks title="我的书签与金句笔记">
-        <span>🔖</span><span class="bm-badge" data-bm-count>0</span>
+        {UI_BM_SVG}<span class="bm-badge" data-bm-count>0</span>
       </button>
       <a class="dt-btn dt-x-pill" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" title="关注作者 X ({AUTHOR_X_HANDLE})">
         {X_SVG}<span>{AUTHOR_X_HANDLE}</span>
@@ -988,14 +1002,14 @@ def _render_shell(
     </div>
   </header>
 
-  <!-- Mobile Top Header (Auto-hides while reading down) -->
+  <!-- Mobile Top Header (Auto-hides while reading down — 1.25px SVG icons) -->
   <header class="mobile-bar" id="mobileBar">
     <button type="button" class="icon-btn" id="menuToggle" aria-label="打开章节目录">☰ 目录</button>
     <a class="mobile-brand" href="index.html">熔ける · 百亿深渊</a>
     <div class="mobile-actions">
-      <a class="icon-btn" href="bookshelf.html" aria-label="系列书架" title="系列书架">📚</a>
+      <a class="icon-btn" href="bookshelf.html" aria-label="私人书房" title="私人书房">{UI_SHELF_SVG}</a>
       <a class="icon-btn icon-x-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" aria-label="关注作者 X {AUTHOR_X_HANDLE}" title="X {AUTHOR_X_HANDLE}">{X_SVG}</a>
-      <button type="button" class="icon-btn" data-open-search aria-label="全站搜索">🔍</button>
+      <button type="button" class="icon-btn" data-open-search aria-label="全站搜索">{UI_SEARCH_SVG}</button>
       <button type="button" class="icon-btn" data-open-aa aria-label="排版与护眼设置">Aa</button>
     </div>
   </header>
@@ -1163,17 +1177,18 @@ def _render_shell(
     </div>
   </div>
 
-  <!-- Magazine Quote Share Card Generator Modal -->
+  <!-- Museum Ex Libris 2x Quote Share Card Generator Modal (3 Collector Skins) -->
   <div class="modal-backdrop" id="quoteCardModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="qcard-dialog">
       <div class="note-head">
-        <h3>🖼️ 生成杂志金句分享卡</h3>
+        <h3>藏书票 · 2x 高清金句分享卡</h3>
         <button type="button" class="modal-close" id="qcardClose" aria-label="关闭">✕</button>
       </div>
       <div class="qcard-body">
         <div class="qcard-controls">
-          <button type="button" class="sb-btn active" data-qcard-style="dark">暗金深夜版</button>
-          <button type="button" class="sb-btn" data-qcard-style="paper">纸墨杂志版</button>
+          <button type="button" class="sb-btn active" data-qcard-style="ivory">象牙手抄纸 · 朱砂印</button>
+          <button type="button" class="sb-btn" data-qcard-style="ginza">银座黑胡桃 · 火漆金箔</button>
+          <button type="button" class="sb-btn" data-qcard-style="tokyo">东京 45F · 冬雨冷金</button>
         </div>
         <div class="qcard-preview-wrap">
           <canvas id="qcardCanvas" width="1080" height="1350"></canvas>
@@ -1181,7 +1196,7 @@ def _render_shell(
       </div>
       <div class="note-foot">
         <button type="button" class="sb-btn" id="qcardCopyText">复制纯文字</button>
-        <button type="button" class="sb-btn primary" id="qcardDownload">下载高清 PNG 分享卡</button>
+        <button type="button" class="sb-btn primary" id="qcardDownload">下载 2x 典藏 PNG</button>
       </div>
     </div>
   </div>
@@ -1540,10 +1555,32 @@ def render_episode_page(
         safe_json = json.dumps(book_entities, ensure_ascii=False).replace("</", "<\\/")
         entities_script = f'<script id="bookEntitiesData" type="application/json">{safe_json}</script>'
 
+    vol_roman = {"vol1": "VOL. I", "vol2": "VOL. II", "vol3": "VOL. III", "vol4": "VOL. IV"}.get(ep.vol_id, "VOL. I")
+    vol_clean = ep.vol_short_title.split("｜")[-1] if "｜" in ep.vol_short_title else ep.vol_short_title
+
+    # Apply letterpress drop-cap strictly to the first body paragraph starting with a CJK character (never splitting years like "2011"!)
+    body_with_dropcap = re.sub(
+        r"<p>(?=[\u4e00-\u9fff])",
+        '<p class="has-dropcap">',
+        ep.html_body,
+        count=1,
+    )
+
     main_html = f"""
       <div class="article-stage">
         <article class="article-wrap">
+          <!-- Living Woven Crimson Silk Bookmark Ribbon (Desktop >= 1100px only, zero mobile clutter!) -->
+          <button type="button" class="silk-ribbon" id="silkRibbon" title="点击将当前阅读段落夹入书签（随阅读进度自然伸长）" aria-label="真丝书签：收藏当前段落">
+            <span class="silk-weave" aria-hidden="true"></span>
+            <span class="silk-tip" aria-hidden="true">夹入书签</span>
+          </button>
+
           <header class="article-header">
+            <div class="folio-ornament" aria-hidden="true">
+              <span class="folio-rule"></span>
+              <span class="folio-label">{vol_roman} · PLATE {ep.ep_num:02d} &nbsp;◆&nbsp; {html.escape(vol_clean)}</span>
+              <span class="folio-rule"></span>
+            </div>
             <div class="article-breadcrumb">
               <a href="index.html">目录</a>
               <span>/</span>
@@ -1559,7 +1596,7 @@ def render_episode_page(
             <h1 class="article-title">{html.escape(ep.display_title)}</h1>
             <div class="article-actions">
               <button type="button" class="action-chip" data-cycle-currency title="一键切换全文金额主币种">
-                <span>💱 主币种：</span><strong data-cur-label>JPY</strong>
+                {UI_CUR_SVG}<span>主币种：</span><strong data-cur-label>JPY</strong>
               </button>
               <button type="button" class="action-chip" data-open-aa>
                 <span>Aa 护眼 / 字体</span>
@@ -1567,12 +1604,12 @@ def render_episode_page(
               <button type="button" class="action-chip" data-toggle-read="{ep.ep_key}">
                 <span class="read-chip-icon">○</span><span class="read-chip-text">标记已读</span>
               </button>
-              <span class="action-tip">划选任意句子可摘录或生成金句图卡 · 点虚线人名可看档案</span>
+              <span class="action-tip">划选任意句子可摘录或生成藏书票金句卡 · 点虚线人名可看档案</span>
             </div>
           </header>
 
           <div class="article-body" id="articleBody">
-            {ep.html_body}
+            {body_with_dropcap}
           </div>
 
           {next_card_html}
@@ -1589,6 +1626,7 @@ def render_episode_page(
         main_html=main_html,
         footer_nav_html=footer_nav,
         page_kind="episode",
+        vol_id=ep.vol_id,
         ep_meta={
             "ep_key": ep.ep_key,
             "ep_label": f"EP {ep.ep_num:02d}｜{ep.display_title}",
@@ -5461,6 +5499,126 @@ html.from-book-open .main {
   from { opacity: 0; transform: translateY(14px) scale(0.992); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+/* ---------- V7 MUSEUM PRINT CRAFT: 1.25px SVG ICONS + 4-VOLUME EMOTIONAL PALETTE + DROP CAP + LIVING SILK RIBBON ---------- */
+.ed-ico {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  flex: 0 0 auto;
+  vertical-align: -2px;
+  opacity: 0.86;
+}
+.dt-audio-btn { padding-left: 8px; padding-right: 8px; }
+.dt-audio-btn.is-on { color: var(--accent); border-color: var(--accent); }
+
+/* 4-Volume Emotional Accent Shifts (Subtle bookbinder palette following the 15-year story arc) */
+body[data-vol="vol1"] { --accent: #a86c22; --accent-soft: rgba(168, 108, 34, 0.11); }
+body[data-vol="vol2"] { --accent: #942626; --accent-soft: rgba(148, 38, 38, 0.11); }
+body[data-vol="vol3"] { --accent: #245b49; --accent-soft: rgba(36, 91, 73, 0.11); }
+body[data-vol="vol4"] { --accent: #2d4f78; --accent-soft: rgba(45, 79, 120, 0.11); }
+
+html[data-theme="dark"] body[data-vol="vol1"],
+html[data-theme="oled"] body[data-vol="vol1"] { --accent: #dfa75b; --accent-soft: rgba(223, 167, 91, 0.16); }
+html[data-theme="dark"] body[data-vol="vol2"],
+html[data-theme="oled"] body[data-vol="vol2"] { --accent: #e06d5e; --accent-soft: rgba(224, 109, 94, 0.16); }
+html[data-theme="dark"] body[data-vol="vol3"],
+html[data-theme="oled"] body[data-vol="vol3"] { --accent: #56b595; --accent-soft: rgba(86, 181, 149, 0.16); }
+html[data-theme="dark"] body[data-vol="vol4"],
+html[data-theme="oled"] body[data-vol="vol4"] { --accent: #7cb0e8; --accent-soft: rgba(124, 176, 232, 0.16); }
+
+/* Editorial Print Folio Header Ornament */
+.folio-ornament {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  color: var(--accent);
+}
+.folio-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+}
+.folio-label {
+  font-family: "Newsreader", Georgia, "Noto Serif SC", serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.92;
+}
+
+/* True Letterpress Print Drop Cap strictly on first CJK-opening paragraph (never splits digits like 2011!) */
+.article-body p.has-dropcap::first-letter {
+  float: left;
+  font-family: "Noto Serif SC", "Songti SC", "STZhongsong", Georgia, serif;
+  font-size: 3.28em;
+  line-height: 0.88;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 5px 10px 2px 0;
+  margin-right: 2px;
+}
+
+/* Living Woven Crimson Silk Bookmark Ribbon (Desktop wide screens >= 1120px ONLY — cleanly tucked at far right edge!) */
+.article-wrap { position: relative; }
+.silk-ribbon {
+  position: fixed;
+  top: 52px;
+  right: 22px;
+  width: 24px;
+  height: 72px;
+  z-index: 35;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: height 0.22s ease-out, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  display: none;
+}
+@media (min-width: 1120px) {
+  .silk-ribbon { display: block; }
+}
+.silk-weave {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background:
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 4px),
+    linear-gradient(90deg, #5e1114 0%, #8e1d22 38%, #a6252a 56%, #6a1317 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 11px), 0 100%);
+  box-shadow: inset 1px 0 0 rgba(255, 210, 190, 0.22), inset -1px 0 0 rgba(0, 0, 0, 0.35);
+  filter: drop-shadow(0 8px 14px rgba(18, 6, 6, 0.38));
+}
+.silk-ribbon:hover { transform: translateY(6px); }
+.silk-ribbon.is-pulled { transform: translateY(14px); }
+.silk-tip {
+  position: absolute;
+  right: 32px;
+  bottom: 8px;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: "Inter", "PingFang SC", sans-serif;
+  font-size: 11px;
+  color: #f7f1e8;
+  background: rgba(18, 14, 12, 0.88);
+  border: 1px solid rgba(226, 186, 122, 0.24);
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.silk-ribbon:hover .silk-tip { opacity: 1; transform: translateX(0); }
+
+/* Mobile Performance & Touch Comfort Safeguards */
+@media (max-width: 960px) {
+  .reader-ambient-rain { display: none !important; }
+  .folio-label { font-size: 10.5px; letter-spacing: 0.14em; }
+  .article-body p.has-dropcap::first-letter { font-size: 2.95em; padding: 4px 8px 0 0; }
+}
 """
 
 
@@ -6510,13 +6668,13 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       });
     }
 
-    // Magazine Quote Share Card Generator (Pure Canvas 2x PNG)
+    // Museum Ex Libris Quote Share Card Generator (3 Collector 2x PNG Skins!)
     var qModal = document.getElementById("quoteCardModal");
     var qCanvas = document.getElementById("qcardCanvas");
     var qClose = document.getElementById("qcardClose");
     var qDl = document.getElementById("qcardDownload");
     var qCopy = document.getElementById("qcardCopyText");
-    var qStyle = "dark";
+    var qStyle = "ivory";
     var qText = "";
 
     function wrapCjkLines(ctx, text, maxW, maxLines) {
@@ -6552,70 +6710,188 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       var H = 1350;
       qCanvas.width = W;
       qCanvas.height = H;
-      var isDark = qStyle === "dark";
 
-      // Background
-      ctx.fillStyle = isDark ? "#0d1016" : "#f7f3ea";
-      ctx.fillRect(0, 0, W, H);
+      var isIvory = qStyle === "ivory";
+      var isGinza = qStyle === "ginza";
+      var isTokyo = qStyle === "tokyo";
 
-      // Subtle atmospheric glow / paper border
-      if (isDark) {
-        var grd = ctx.createRadialGradient(W * 0.82, H * 0.14, 40, W * 0.82, H * 0.14, 560);
-        grd.addColorStop(0, "rgba(224, 108, 88, 0.18)");
-        grd.addColorStop(1, "rgba(13, 16, 22, 0)");
-        ctx.fillStyle = grd;
+      // 1. Collector Skin Background
+      if (isIvory) {
+        var ig = ctx.createLinearGradient(0, 0, W, H);
+        ig.addColorStop(0, "#faf6ee");
+        ig.addColorStop(0.55, "#f5eee0");
+        ig.addColorStop(1, "#ece2cf");
+        ctx.fillStyle = ig;
         ctx.fillRect(0, 0, W, H);
+        // Subtle fine handmade paper fibers
+        ctx.fillStyle = "rgba(110, 88, 60, 0.032)";
+        for (var k = 0; k < 280; k++) {
+          var px = (k * 173.7) % W;
+          var py = (k * 293.3) % H;
+          ctx.fillRect(px, py, 2 + (k % 5), 1);
+        }
+      } else if (isGinza) {
+        var gg = ctx.createRadialGradient(W * 0.5, H * 0.14, 40, W * 0.5, H * 0.35, 920);
+        gg.addColorStop(0, "#2b1f16");
+        gg.addColorStop(0.45, "#16100c");
+        gg.addColorStop(1, "#090706");
+        ctx.fillStyle = gg;
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        // Tokyo 45F Winter Rainy Night
+        var tg = ctx.createLinearGradient(0, 0, W, H);
+        tg.addColorStop(0, "#0c1420");
+        tg.addColorStop(0.55, "#111b2a");
+        tg.addColorStop(1, "#080d14");
+        ctx.fillStyle = tg;
+        ctx.fillRect(0, 0, W, H);
+        // Distant warm Tokyo Tower bokeh orb + cool city glow
+        var orb1 = ctx.createRadialGradient(W * 0.80, H * 0.20, 12, W * 0.80, H * 0.20, 340);
+        orb1.addColorStop(0, "rgba(235, 112, 52, 0.26)");
+        orb1.addColorStop(1, "rgba(235, 112, 52, 0)");
+        ctx.fillStyle = orb1;
+        ctx.fillRect(0, 0, W, H);
+        var orb2 = ctx.createRadialGradient(W * 0.18, H * 0.72, 16, W * 0.18, H * 0.72, 360);
+        orb2.addColorStop(0, "rgba(110, 162, 224, 0.18)");
+        orb2.addColorStop(1, "rgba(110, 162, 224, 0)");
+        ctx.fillStyle = orb2;
+        ctx.fillRect(0, 0, W, H);
+        // Subtle raindrop trails on card glass
+        ctx.strokeStyle = "rgba(215, 232, 255, 0.08)";
+        ctx.lineWidth = 1.5;
+        for (var r = 0; r < 14; r++) {
+          var rx = 95 + (r * 73) % (W - 190);
+          var ry = 80 + (r * 137) % (H - 360);
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 4, ry + 78);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(rx - 4, ry + 82, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(240, 248, 255, 0.26)";
+          ctx.fill();
+        }
       }
 
-      // Editorial inner frame
-      ctx.strokeStyle = isDark ? "rgba(235, 225, 210, 0.16)" : "rgba(43, 35, 25, 0.16)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(56, 56, W - 112, H - 112);
+      // 2. Museum Double Hairline Frame (Ex Libris Bookplate Border)
+      var frameCol = isIvory ? "rgba(154, 118, 66, 0.44)" : (isGinza ? "rgba(216, 178, 112, 0.42)" : "rgba(182, 208, 238, 0.30)");
+      var frameColIn = isIvory ? "rgba(154, 118, 66, 0.22)" : (isGinza ? "rgba(216, 178, 112, 0.20)" : "rgba(182, 208, 238, 0.15)");
+      ctx.strokeStyle = frameCol;
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(52, 52, W - 104, H - 104);
+      ctx.strokeStyle = frameColIn;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(66, 66, W - 132, H - 132);
 
-      // Top red accent bar & kicker
-      ctx.fillStyle = isDark ? "#e06c58" : "#b33a2b";
-      ctx.fillRect(108, 120, 64, 5);
-      ctx.font = '600 26px "Inter", "PingFang SC", sans-serif';
-      ctx.fillStyle = isDark ? "#d9a05b" : "#9f2f22";
-      ctx.fillText("非虚构深度精读 · 书摘卡片", 108, 174);
+      // 3. Top Bookplate Folio Header
+      var accentCol = isIvory ? "#9b2b22" : (isGinza ? "#d8ae66" : "#e3955a");
+      ctx.font = '600 22px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = accentCol;
+      ctx.fillText("EX LIBRIS  ·  PRIVATE ARCHIVE  ·  SERIES 01", 112, 144);
 
-      // Oversized quotation mark
-      ctx.font = '700 132px Georgia, serif';
-      ctx.fillStyle = isDark ? "rgba(224, 108, 88, 0.28)" : "rgba(179, 58, 43, 0.22)";
-      ctx.fillText("“", 96, 326);
+      ctx.strokeStyle = frameCol;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(112, 168);
+      ctx.lineTo(W - 112, 168);
+      ctx.stroke();
 
-      // Quote body text (adaptive sizing for length)
+      // Oversized literary quotation mark
+      ctx.font = '700 138px Georgia, serif';
+      ctx.fillStyle = isIvory ? "rgba(155, 43, 34, 0.16)" : (isGinza ? "rgba(216, 174, 102, 0.24)" : "rgba(227, 149, 90, 0.22)");
+      ctx.fillText("“", 98, 314);
+
+      // 4. Quote Body Typography (Noto Serif SC)
       var len = qText.length;
-      var fSize = len > 160 ? 36 : (len > 90 ? 42 : 48);
-      var lineH = Math.round(fSize * 1.66);
+      var fSize = len > 165 ? 36 : (len > 95 ? 42 : 48);
+      var lineH = Math.round(fSize * 1.68);
       ctx.font = '500 ' + fSize + 'px "Noto Serif SC", "Songti SC", "PingFang SC", serif';
-      ctx.fillStyle = isDark ? "#f2ede4" : "#1f1c18";
-      var lines = wrapCjkLines(ctx, qText, W - 216, 11);
-      var startY = 382;
+      ctx.fillStyle = isIvory ? "#1e1a16" : (isGinza ? "#f5ede0" : "#eef4fb");
+      var lines = wrapCjkLines(ctx, qText, W - 224, 10);
+      var startY = 368;
       lines.forEach(function (ln, idx) {
-        ctx.fillText(ln, 108, startY + idx * lineH);
+        ctx.fillText(ln, 112, startY + idx * lineH);
       });
 
-      // Bottom hairline & metadata
-      ctx.strokeStyle = isDark ? "rgba(235, 225, 210, 0.18)" : "rgba(43, 35, 25, 0.18)";
-      ctx.lineWidth = 1.5;
+      // 5. Bottom Colophon & Authentic Stamp / Wax Seal Emblem
+      ctx.strokeStyle = frameCol;
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(108, H - 252);
-      ctx.lineTo(W - 108, H - 252);
+      ctx.moveTo(112, H - 274);
+      ctx.lineTo(W - 112, H - 274);
       ctx.stroke();
 
       ctx.font = '700 32px "Noto Serif SC", "Songti SC", serif';
-      ctx.fillStyle = isDark ? "#f2ede4" : "#1c1917";
-      ctx.fillText("《熔ける：百亿日元是如何融化在牌桌上的》", 108, H - 194);
+      ctx.fillStyle = isIvory ? "#1c1814" : (isGinza ? "#f6e7c8" : "#f2f6fb");
+      ctx.fillText("《熔ける：百亿日元是如何融化在牌桌上的》", 112, H - 210);
 
-      ctx.font = '500 24px "Inter", "PingFang SC", sans-serif';
-      ctx.fillStyle = isDark ? "#9aa2b1" : "#6b6359";
-      var epTxt = currentEpLabel.length > 34 ? currentEpLabel.slice(0, 34) + "…" : currentEpLabel;
-      ctx.fillText(epTxt, 108, H - 148);
+      ctx.font = '500 23px "Inter", "PingFang SC", sans-serif';
+      ctx.fillStyle = isIvory ? "#6d6255" : (isGinza ? "#b09d84" : "#98acc4");
+      var epTxt = currentEpLabel.length > 32 ? currentEpLabel.slice(0, 32) + "…" : currentEpLabel;
+      ctx.fillText(epTxt, 112, H - 162);
 
-      ctx.font = '600 22px ui-monospace, Menlo, monospace';
-      ctx.fillStyle = isDark ? "#e06c58" : "#b33a2b";
-      ctx.fillText("出品：小企鹅 X @goupenguin  ·  goupenguin.github.io/deepread-studio", 108, H - 104);
+      ctx.font = '600 20px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = accentCol;
+      ctx.fillText("小企鹅 X @goupenguin  ·  goupenguin.github.io/deepread-studio", 112, H - 114);
+
+      // Authentic Collector Stamp / Wax Medallion at Bottom-Right!
+      if (isIvory) {
+        // Traditional Vermilion Square Chop Seal「熔」
+        var sx = W - 196, sy = H - 238, ss = 82;
+        ctx.save();
+        ctx.fillStyle = "#a62922";
+        ctx.fillRect(sx, sy, ss, ss);
+        ctx.strokeStyle = "#f5eee0";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(sx + 6, sy + 6, ss - 12, ss - 12);
+        ctx.fillStyle = "#faf6ee";
+        ctx.font = '700 44px "Noto Serif SC", "Songti SC", serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("熔", sx + ss / 2, sy + ss / 2 + 2);
+        ctx.restore();
+      } else if (isGinza) {
+        // Sculpted Glossy Crimson Wax Seal Medallion
+        var wx = W - 156, wy = H - 196, wr = 44;
+        ctx.save();
+        var wg = ctx.createRadialGradient(wx - 12, wy - 14, 6, wx, wy, wr + 6);
+        wg.addColorStop(0, "#b82924");
+        wg.addColorStop(0.55, "#7e1512");
+        wg.addColorStop(1, "#440807");
+        ctx.beginPath();
+        ctx.arc(wx, wy, wr + 4, 0, Math.PI * 2);
+        ctx.fillStyle = wg;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(wx, wy, wr - 7, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255, 212, 188, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "rgba(248, 224, 198, 0.78)";
+        ctx.font = '700 28px "Noto Serif SC", serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("熔", wx, wy + 1);
+        ctx.restore();
+      } else {
+        // Minimalist Tokyo Architectural Emblem Seal
+        var tx = W - 156, ty = H - 196;
+        ctx.save();
+        ctx.strokeStyle = "rgba(227, 149, 90, 0.62)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(tx, ty, 38, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#e3955a";
+        ctx.font = '600 18px ui-monospace, Menlo, monospace';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("45F", tx, ty - 7);
+        ctx.fillStyle = "#b8cde4";
+        ctx.font = '500 13px ui-monospace, Menlo, monospace';
+        ctx.fillText("TOKYO", tx, ty + 12);
+        ctx.restore();
+      }
     }
 
     function openQuoteCard(text) {
@@ -8792,22 +9068,89 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
   function initReaderAtmosphereAndPageTurn() {
     var root = document.documentElement;
     var modes = ["pure", "warm", "rain"];
-    var labels = {
-      pure: { icon: "📄", text: "纯净" },
-      warm: { icon: "🕯️", text: "暖光" },
-      rain: { icon: "🌧️", text: "冬雨" }
-    };
+    var labels = { pure: "纯净", warm: "暖光", rain: "冬雨" };
+    var prefersReduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
 
     var cur = root.getAttribute("data-ambient") || "pure";
     if (modes.indexOf(cur) < 0) cur = "pure";
 
     function syncAmbButtons() {
-      var info = labels[cur] || labels.pure;
-      document.querySelectorAll("[data-amb-icon]").forEach(function (el) { el.textContent = info.icon; });
-      document.querySelectorAll("[data-amb-label]").forEach(function (el) { el.textContent = info.text; });
+      var txt = labels[cur] || "纯净";
+      document.querySelectorAll("[data-amb-label]").forEach(function (el) { el.textContent = txt; });
     }
     syncAmbButtons();
 
+    // Optional Web Audio gentle winter-rain ambient soundscape + whisper-quiet page rustle (default muted!)
+    var rAudioCtx = null;
+    var rAudioOn = false;
+    var rRainGain = null;
+    var rRainSrc = null;
+    var audioBtn = document.getElementById("readerAudioToggle");
+    var ICO_MUTE = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11.2 6.2l2.5 3.6M13.7 6.2l-2.5 3.6"/></svg>';
+    var ICO_SOUND = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11 5.8a3.2 3.2 0 0 1 0 4.4"/><path d="M12.7 4.2a5.4 5.4 0 0 1 0 7.6"/></svg>';
+
+    function ensureReaderAudio() {
+      if (!rAudioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        rAudioCtx = new AC();
+      }
+      if (rAudioCtx.state === "suspended") rAudioCtx.resume();
+      return rAudioCtx;
+    }
+    function syncReaderRainAudio() {
+      if (!rAudioOn) {
+        if (rRainGain && rAudioCtx) rRainGain.gain.setTargetAtTime(0, rAudioCtx.currentTime, 0.25);
+        return;
+      }
+      var ctx = ensureReaderAudio();
+      if (!ctx) return;
+      if (!rRainSrc) {
+        var len = ctx.sampleRate * 3;
+        var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var ch = buf.getChannelData(0);
+        var last = 0;
+        for (var i = 0; i < len; i++) {
+          var w = Math.random() * 2 - 1;
+          ch[i] = (last + 0.03 * w) / 1.03;
+          last = ch[i];
+          ch[i] *= 2.6;
+        }
+        var src = ctx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1050;
+        var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 180;
+        rRainGain = ctx.createGain(); rRainGain.gain.value = 0;
+        src.connect(lp); lp.connect(hp); hp.connect(rRainGain); rRainGain.connect(ctx.destination);
+        src.start();
+        rRainSrc = src;
+      }
+      rRainGain.gain.setTargetAtTime(cur === "rain" ? 0.065 : 0.025, ctx.currentTime, 0.4);
+    }
+    function playPageRustle() {
+      if (!rAudioOn) return;
+      var ctx = ensureReaderAudio();
+      if (!ctx) return;
+      var bl = Math.floor(ctx.sampleRate * 0.18);
+      var b = ctx.createBuffer(1, bl, ctx.sampleRate);
+      var d = b.getChannelData(0);
+      for (var i = 0; i < bl; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / bl) * Math.PI) * 0.2;
+      var s = ctx.createBufferSource(); s.buffer = b;
+      var f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1500; f.Q.value = 1.2;
+      var g = ctx.createGain(); g.gain.value = 0.24;
+      s.connect(f); f.connect(g); g.connect(ctx.destination);
+      s.start(ctx.currentTime);
+    }
+    if (audioBtn) {
+      audioBtn.addEventListener("click", function () {
+        rAudioOn = !rAudioOn;
+        audioBtn.innerHTML = rAudioOn ? ICO_SOUND : ICO_MUTE;
+        audioBtn.classList.toggle("is-on", rAudioOn);
+        syncReaderRainAudio();
+      });
+    }
+
+    // Peripheral rain canvas — strictly desktop (> 960px) and auto-paused when tab hidden (0 mobile battery burn!)
     var rCanvas = document.getElementById("readerAmbientRain");
     var rCtx = rCanvas ? rCanvas.getContext("2d") : null;
     var drops = [];
@@ -8820,47 +9163,48 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     }
 
     function startPeripheralRain() {
-      if (rainRunning || !rCanvas || !rCtx) return;
+      if (rainRunning || !rCanvas || !rCtx || prefersReduced || window.innerWidth <= 960) return;
       rainRunning = true;
       resizeRain();
       window.addEventListener("resize", resizeRain, { passive: true });
       drops = [];
-      for (var i = 0; i < 34; i++) {
+      for (var i = 0; i < 28; i++) {
         drops.push({
           side: i % 2 === 0 ? "L" : "R",
           frac: Math.random(),
           y: Math.random() * window.innerHeight,
-          vy: 0.45 + Math.random() * 1.15,
-          r: 1.5 + Math.random() * 2.2
+          vy: 0.45 + Math.random() * 1.1,
+          r: 1.4 + Math.random() * 2.0
         });
       }
       function frame() {
-        if (root.getAttribute("data-ambient") !== "rain") {
+        if (root.getAttribute("data-ambient") !== "rain" || window.innerWidth <= 960) {
           rCtx.clearRect(0, 0, rCanvas.width, rCanvas.height);
           rainRunning = false;
           return;
         }
-        var W = rCanvas.width, H = rCanvas.height;
-        rCtx.clearRect(0, 0, W, H);
-        // Strictly restrict rain droplets to outer margins outside the 720px center reading column!
-        var marginW = Math.max(0, (W - 760) / 2);
-        if (marginW > 36) {
-          var isDark = root.getAttribute("data-theme") === "dark" || root.getAttribute("data-theme") === "oled";
-          for (var i = 0; i < drops.length; i++) {
-            var d = drops[i];
-            d.y += d.vy;
-            if (d.y > H + 20) { d.y = -16; d.frac = Math.random(); }
-            var x = d.side === "L" ? (14 + d.frac * (marginW - 28)) : (W - marginW + 14 + d.frac * (marginW - 28));
-            rCtx.beginPath();
-            rCtx.moveTo(x, d.y - 26);
-            rCtx.lineTo(x, d.y);
-            rCtx.strokeStyle = isDark ? "rgba(175, 208, 244, 0.14)" : "rgba(110, 128, 152, 0.12)";
-            rCtx.lineWidth = 1;
-            rCtx.stroke();
-            rCtx.beginPath();
-            rCtx.arc(x, d.y, d.r, 0, Math.PI * 2);
-            rCtx.fillStyle = isDark ? "rgba(210, 232, 255, 0.22)" : "rgba(120, 138, 162, 0.18)";
-            rCtx.fill();
+        if (!document.hidden) {
+          var W = rCanvas.width, H = rCanvas.height;
+          rCtx.clearRect(0, 0, W, H);
+          var marginW = Math.max(0, (W - 760) / 2);
+          if (marginW > 36) {
+            var isDark = root.getAttribute("data-theme") === "dark" || root.getAttribute("data-theme") === "oled";
+            for (var i = 0; i < drops.length; i++) {
+              var d = drops[i];
+              d.y += d.vy;
+              if (d.y > H + 20) { d.y = -16; d.frac = Math.random(); }
+              var x = d.side === "L" ? (14 + d.frac * (marginW - 28)) : (W - marginW + 14 + d.frac * (marginW - 28));
+              rCtx.beginPath();
+              rCtx.moveTo(x, d.y - 24);
+              rCtx.lineTo(x, d.y);
+              rCtx.strokeStyle = isDark ? "rgba(175, 208, 244, 0.14)" : "rgba(110, 128, 152, 0.12)";
+              rCtx.lineWidth = 1;
+              rCtx.stroke();
+              rCtx.beginPath();
+              rCtx.arc(x, d.y, d.r, 0, Math.PI * 2);
+              rCtx.fillStyle = isDark ? "rgba(210, 232, 255, 0.22)" : "rgba(120, 138, 162, 0.18)";
+              rCtx.fill();
+            }
           }
         }
         requestAnimationFrame(frame);
@@ -8877,11 +9221,47 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         root.setAttribute("data-ambient", cur);
         try { localStorage.setItem("mag-ambient", cur); } catch (e) {}
         syncAmbButtons();
+        syncReaderRainAudio();
         if (cur === "rain") startPeripheralRain();
       });
     });
 
-    // Crisp 260ms Physical Page-Turn Micro-Transition between episode links!
+    // Living Woven Crimson Silk Bookmark Ribbon (Desktop >= 1120px only!)
+    var ribbon = document.getElementById("silkRibbon");
+    if (ribbon) {
+      var updateRibbonLen = function () {
+        if (window.innerWidth < 1120) return;
+        var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var pct = Math.max(0, Math.min(1, (window.scrollY || 0) / docH));
+        ribbon.style.height = Math.round(68 + pct * 124) + "px";
+      };
+      updateRibbonLen();
+      window.addEventListener("scroll", updateRibbonLen, { passive: true });
+      ribbon.addEventListener("click", function () {
+        ribbon.classList.add("is-pulled");
+        setTimeout(function () { ribbon.classList.remove("is-pulled"); }, 320);
+        // Find the paragraph closest to top third of viewport and open bookmark modal cleanly!
+        var paras = document.querySelectorAll("#articleBody p");
+        var bestText = "";
+        var targetY = window.innerHeight * 0.28;
+        var bestDist = 1e9;
+        for (var i = 0; i < paras.length; i++) {
+          var t = (paras[i].textContent || "").trim();
+          if (t.length < 18) continue;
+          var r = paras[i].getBoundingClientRect();
+          var dist = Math.abs(r.top - targetY);
+          if (dist < bestDist) { bestDist = dist; bestText = t; }
+        }
+        var quickBtn = document.querySelector("[data-quick-note]");
+        if (bestText && document.getElementById("noteQuotePreview")) {
+          var np = document.getElementById("noteQuotePreview");
+          np.textContent = "“" + bestText.slice(0, 140) + (bestText.length > 140 ? "…" : "") + "”";
+        }
+        if (quickBtn) quickBtn.click();
+      });
+    }
+
+    // Crisp 240ms Physical Page-Turn Micro-Transition between episode links!
     var curtain = document.getElementById("pageTurnCurtain");
     if (curtain) {
       document.addEventListener("click", function (e) {
@@ -8892,6 +9272,8 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         if (!/^ep\d{2}\.html$/.test(href) && href !== "index.html") return;
         if (a.target === "_blank") return;
         e.preventDefault();
+        playPageRustle();
+        if (prefersReduced) { window.location.href = href; return; }
         var isPrev = (a.textContent || "").indexOf("上") >= 0;
         if (isPrev) {
           curtain.classList.add("is-prev");
@@ -8900,7 +9282,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         } else {
           curtain.classList.add("is-next");
         }
-        setTimeout(function () { window.location.href = href; }, 240);
+        setTimeout(function () { window.location.href = href; }, 230);
       });
     }
   }

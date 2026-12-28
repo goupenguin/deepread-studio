@@ -1044,13 +1044,13 @@
       });
     }
 
-    // Magazine Quote Share Card Generator (Pure Canvas 2x PNG)
+    // Museum Ex Libris Quote Share Card Generator (3 Collector 2x PNG Skins!)
     var qModal = document.getElementById("quoteCardModal");
     var qCanvas = document.getElementById("qcardCanvas");
     var qClose = document.getElementById("qcardClose");
     var qDl = document.getElementById("qcardDownload");
     var qCopy = document.getElementById("qcardCopyText");
-    var qStyle = "dark";
+    var qStyle = "ivory";
     var qText = "";
 
     function wrapCjkLines(ctx, text, maxW, maxLines) {
@@ -1086,70 +1086,188 @@
       var H = 1350;
       qCanvas.width = W;
       qCanvas.height = H;
-      var isDark = qStyle === "dark";
 
-      // Background
-      ctx.fillStyle = isDark ? "#0d1016" : "#f7f3ea";
-      ctx.fillRect(0, 0, W, H);
+      var isIvory = qStyle === "ivory";
+      var isGinza = qStyle === "ginza";
+      var isTokyo = qStyle === "tokyo";
 
-      // Subtle atmospheric glow / paper border
-      if (isDark) {
-        var grd = ctx.createRadialGradient(W * 0.82, H * 0.14, 40, W * 0.82, H * 0.14, 560);
-        grd.addColorStop(0, "rgba(224, 108, 88, 0.18)");
-        grd.addColorStop(1, "rgba(13, 16, 22, 0)");
-        ctx.fillStyle = grd;
+      // 1. Collector Skin Background
+      if (isIvory) {
+        var ig = ctx.createLinearGradient(0, 0, W, H);
+        ig.addColorStop(0, "#faf6ee");
+        ig.addColorStop(0.55, "#f5eee0");
+        ig.addColorStop(1, "#ece2cf");
+        ctx.fillStyle = ig;
         ctx.fillRect(0, 0, W, H);
+        // Subtle fine handmade paper fibers
+        ctx.fillStyle = "rgba(110, 88, 60, 0.032)";
+        for (var k = 0; k < 280; k++) {
+          var px = (k * 173.7) % W;
+          var py = (k * 293.3) % H;
+          ctx.fillRect(px, py, 2 + (k % 5), 1);
+        }
+      } else if (isGinza) {
+        var gg = ctx.createRadialGradient(W * 0.5, H * 0.14, 40, W * 0.5, H * 0.35, 920);
+        gg.addColorStop(0, "#2b1f16");
+        gg.addColorStop(0.45, "#16100c");
+        gg.addColorStop(1, "#090706");
+        ctx.fillStyle = gg;
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        // Tokyo 45F Winter Rainy Night
+        var tg = ctx.createLinearGradient(0, 0, W, H);
+        tg.addColorStop(0, "#0c1420");
+        tg.addColorStop(0.55, "#111b2a");
+        tg.addColorStop(1, "#080d14");
+        ctx.fillStyle = tg;
+        ctx.fillRect(0, 0, W, H);
+        // Distant warm Tokyo Tower bokeh orb + cool city glow
+        var orb1 = ctx.createRadialGradient(W * 0.80, H * 0.20, 12, W * 0.80, H * 0.20, 340);
+        orb1.addColorStop(0, "rgba(235, 112, 52, 0.26)");
+        orb1.addColorStop(1, "rgba(235, 112, 52, 0)");
+        ctx.fillStyle = orb1;
+        ctx.fillRect(0, 0, W, H);
+        var orb2 = ctx.createRadialGradient(W * 0.18, H * 0.72, 16, W * 0.18, H * 0.72, 360);
+        orb2.addColorStop(0, "rgba(110, 162, 224, 0.18)");
+        orb2.addColorStop(1, "rgba(110, 162, 224, 0)");
+        ctx.fillStyle = orb2;
+        ctx.fillRect(0, 0, W, H);
+        // Subtle raindrop trails on card glass
+        ctx.strokeStyle = "rgba(215, 232, 255, 0.08)";
+        ctx.lineWidth = 1.5;
+        for (var r = 0; r < 14; r++) {
+          var rx = 95 + (r * 73) % (W - 190);
+          var ry = 80 + (r * 137) % (H - 360);
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 4, ry + 78);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(rx - 4, ry + 82, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(240, 248, 255, 0.26)";
+          ctx.fill();
+        }
       }
 
-      // Editorial inner frame
-      ctx.strokeStyle = isDark ? "rgba(235, 225, 210, 0.16)" : "rgba(43, 35, 25, 0.16)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(56, 56, W - 112, H - 112);
+      // 2. Museum Double Hairline Frame (Ex Libris Bookplate Border)
+      var frameCol = isIvory ? "rgba(154, 118, 66, 0.44)" : (isGinza ? "rgba(216, 178, 112, 0.42)" : "rgba(182, 208, 238, 0.30)");
+      var frameColIn = isIvory ? "rgba(154, 118, 66, 0.22)" : (isGinza ? "rgba(216, 178, 112, 0.20)" : "rgba(182, 208, 238, 0.15)");
+      ctx.strokeStyle = frameCol;
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(52, 52, W - 104, H - 104);
+      ctx.strokeStyle = frameColIn;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(66, 66, W - 132, H - 132);
 
-      // Top red accent bar & kicker
-      ctx.fillStyle = isDark ? "#e06c58" : "#b33a2b";
-      ctx.fillRect(108, 120, 64, 5);
-      ctx.font = '600 26px "Inter", "PingFang SC", sans-serif';
-      ctx.fillStyle = isDark ? "#d9a05b" : "#9f2f22";
-      ctx.fillText("非虚构深度精读 · 书摘卡片", 108, 174);
+      // 3. Top Bookplate Folio Header
+      var accentCol = isIvory ? "#9b2b22" : (isGinza ? "#d8ae66" : "#e3955a");
+      ctx.font = '600 22px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = accentCol;
+      ctx.fillText("EX LIBRIS  ·  PRIVATE ARCHIVE  ·  SERIES 01", 112, 144);
 
-      // Oversized quotation mark
-      ctx.font = '700 132px Georgia, serif';
-      ctx.fillStyle = isDark ? "rgba(224, 108, 88, 0.28)" : "rgba(179, 58, 43, 0.22)";
-      ctx.fillText("“", 96, 326);
+      ctx.strokeStyle = frameCol;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(112, 168);
+      ctx.lineTo(W - 112, 168);
+      ctx.stroke();
 
-      // Quote body text (adaptive sizing for length)
+      // Oversized literary quotation mark
+      ctx.font = '700 138px Georgia, serif';
+      ctx.fillStyle = isIvory ? "rgba(155, 43, 34, 0.16)" : (isGinza ? "rgba(216, 174, 102, 0.24)" : "rgba(227, 149, 90, 0.22)");
+      ctx.fillText("“", 98, 314);
+
+      // 4. Quote Body Typography (Noto Serif SC)
       var len = qText.length;
-      var fSize = len > 160 ? 36 : (len > 90 ? 42 : 48);
-      var lineH = Math.round(fSize * 1.66);
+      var fSize = len > 165 ? 36 : (len > 95 ? 42 : 48);
+      var lineH = Math.round(fSize * 1.68);
       ctx.font = '500 ' + fSize + 'px "Noto Serif SC", "Songti SC", "PingFang SC", serif';
-      ctx.fillStyle = isDark ? "#f2ede4" : "#1f1c18";
-      var lines = wrapCjkLines(ctx, qText, W - 216, 11);
-      var startY = 382;
+      ctx.fillStyle = isIvory ? "#1e1a16" : (isGinza ? "#f5ede0" : "#eef4fb");
+      var lines = wrapCjkLines(ctx, qText, W - 224, 10);
+      var startY = 368;
       lines.forEach(function (ln, idx) {
-        ctx.fillText(ln, 108, startY + idx * lineH);
+        ctx.fillText(ln, 112, startY + idx * lineH);
       });
 
-      // Bottom hairline & metadata
-      ctx.strokeStyle = isDark ? "rgba(235, 225, 210, 0.18)" : "rgba(43, 35, 25, 0.18)";
-      ctx.lineWidth = 1.5;
+      // 5. Bottom Colophon & Authentic Stamp / Wax Seal Emblem
+      ctx.strokeStyle = frameCol;
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(108, H - 252);
-      ctx.lineTo(W - 108, H - 252);
+      ctx.moveTo(112, H - 274);
+      ctx.lineTo(W - 112, H - 274);
       ctx.stroke();
 
       ctx.font = '700 32px "Noto Serif SC", "Songti SC", serif';
-      ctx.fillStyle = isDark ? "#f2ede4" : "#1c1917";
-      ctx.fillText("《熔ける：百亿日元是如何融化在牌桌上的》", 108, H - 194);
+      ctx.fillStyle = isIvory ? "#1c1814" : (isGinza ? "#f6e7c8" : "#f2f6fb");
+      ctx.fillText("《熔ける：百亿日元是如何融化在牌桌上的》", 112, H - 210);
 
-      ctx.font = '500 24px "Inter", "PingFang SC", sans-serif';
-      ctx.fillStyle = isDark ? "#9aa2b1" : "#6b6359";
-      var epTxt = currentEpLabel.length > 34 ? currentEpLabel.slice(0, 34) + "…" : currentEpLabel;
-      ctx.fillText(epTxt, 108, H - 148);
+      ctx.font = '500 23px "Inter", "PingFang SC", sans-serif';
+      ctx.fillStyle = isIvory ? "#6d6255" : (isGinza ? "#b09d84" : "#98acc4");
+      var epTxt = currentEpLabel.length > 32 ? currentEpLabel.slice(0, 32) + "…" : currentEpLabel;
+      ctx.fillText(epTxt, 112, H - 162);
 
-      ctx.font = '600 22px ui-monospace, Menlo, monospace';
-      ctx.fillStyle = isDark ? "#e06c58" : "#b33a2b";
-      ctx.fillText("出品：小企鹅 X @goupenguin  ·  goupenguin.github.io/deepread-studio", 108, H - 104);
+      ctx.font = '600 20px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = accentCol;
+      ctx.fillText("小企鹅 X @goupenguin  ·  goupenguin.github.io/deepread-studio", 112, H - 114);
+
+      // Authentic Collector Stamp / Wax Medallion at Bottom-Right!
+      if (isIvory) {
+        // Traditional Vermilion Square Chop Seal「熔」
+        var sx = W - 196, sy = H - 238, ss = 82;
+        ctx.save();
+        ctx.fillStyle = "#a62922";
+        ctx.fillRect(sx, sy, ss, ss);
+        ctx.strokeStyle = "#f5eee0";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(sx + 6, sy + 6, ss - 12, ss - 12);
+        ctx.fillStyle = "#faf6ee";
+        ctx.font = '700 44px "Noto Serif SC", "Songti SC", serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("熔", sx + ss / 2, sy + ss / 2 + 2);
+        ctx.restore();
+      } else if (isGinza) {
+        // Sculpted Glossy Crimson Wax Seal Medallion
+        var wx = W - 156, wy = H - 196, wr = 44;
+        ctx.save();
+        var wg = ctx.createRadialGradient(wx - 12, wy - 14, 6, wx, wy, wr + 6);
+        wg.addColorStop(0, "#b82924");
+        wg.addColorStop(0.55, "#7e1512");
+        wg.addColorStop(1, "#440807");
+        ctx.beginPath();
+        ctx.arc(wx, wy, wr + 4, 0, Math.PI * 2);
+        ctx.fillStyle = wg;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(wx, wy, wr - 7, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255, 212, 188, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "rgba(248, 224, 198, 0.78)";
+        ctx.font = '700 28px "Noto Serif SC", serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("熔", wx, wy + 1);
+        ctx.restore();
+      } else {
+        // Minimalist Tokyo Architectural Emblem Seal
+        var tx = W - 156, ty = H - 196;
+        ctx.save();
+        ctx.strokeStyle = "rgba(227, 149, 90, 0.62)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(tx, ty, 38, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#e3955a";
+        ctx.font = '600 18px ui-monospace, Menlo, monospace';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("45F", tx, ty - 7);
+        ctx.fillStyle = "#b8cde4";
+        ctx.font = '500 13px ui-monospace, Menlo, monospace';
+        ctx.fillText("TOKYO", tx, ty + 12);
+        ctx.restore();
+      }
     }
 
     function openQuoteCard(text) {
@@ -3326,22 +3444,89 @@
   function initReaderAtmosphereAndPageTurn() {
     var root = document.documentElement;
     var modes = ["pure", "warm", "rain"];
-    var labels = {
-      pure: { icon: "📄", text: "纯净" },
-      warm: { icon: "🕯️", text: "暖光" },
-      rain: { icon: "🌧️", text: "冬雨" }
-    };
+    var labels = { pure: "纯净", warm: "暖光", rain: "冬雨" };
+    var prefersReduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
 
     var cur = root.getAttribute("data-ambient") || "pure";
     if (modes.indexOf(cur) < 0) cur = "pure";
 
     function syncAmbButtons() {
-      var info = labels[cur] || labels.pure;
-      document.querySelectorAll("[data-amb-icon]").forEach(function (el) { el.textContent = info.icon; });
-      document.querySelectorAll("[data-amb-label]").forEach(function (el) { el.textContent = info.text; });
+      var txt = labels[cur] || "纯净";
+      document.querySelectorAll("[data-amb-label]").forEach(function (el) { el.textContent = txt; });
     }
     syncAmbButtons();
 
+    // Optional Web Audio gentle winter-rain ambient soundscape + whisper-quiet page rustle (default muted!)
+    var rAudioCtx = null;
+    var rAudioOn = false;
+    var rRainGain = null;
+    var rRainSrc = null;
+    var audioBtn = document.getElementById("readerAudioToggle");
+    var ICO_MUTE = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11.2 6.2l2.5 3.6M13.7 6.2l-2.5 3.6"/></svg>';
+    var ICO_SOUND = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11 5.8a3.2 3.2 0 0 1 0 4.4"/><path d="M12.7 4.2a5.4 5.4 0 0 1 0 7.6"/></svg>';
+
+    function ensureReaderAudio() {
+      if (!rAudioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        rAudioCtx = new AC();
+      }
+      if (rAudioCtx.state === "suspended") rAudioCtx.resume();
+      return rAudioCtx;
+    }
+    function syncReaderRainAudio() {
+      if (!rAudioOn) {
+        if (rRainGain && rAudioCtx) rRainGain.gain.setTargetAtTime(0, rAudioCtx.currentTime, 0.25);
+        return;
+      }
+      var ctx = ensureReaderAudio();
+      if (!ctx) return;
+      if (!rRainSrc) {
+        var len = ctx.sampleRate * 3;
+        var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var ch = buf.getChannelData(0);
+        var last = 0;
+        for (var i = 0; i < len; i++) {
+          var w = Math.random() * 2 - 1;
+          ch[i] = (last + 0.03 * w) / 1.03;
+          last = ch[i];
+          ch[i] *= 2.6;
+        }
+        var src = ctx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1050;
+        var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 180;
+        rRainGain = ctx.createGain(); rRainGain.gain.value = 0;
+        src.connect(lp); lp.connect(hp); hp.connect(rRainGain); rRainGain.connect(ctx.destination);
+        src.start();
+        rRainSrc = src;
+      }
+      rRainGain.gain.setTargetAtTime(cur === "rain" ? 0.065 : 0.025, ctx.currentTime, 0.4);
+    }
+    function playPageRustle() {
+      if (!rAudioOn) return;
+      var ctx = ensureReaderAudio();
+      if (!ctx) return;
+      var bl = Math.floor(ctx.sampleRate * 0.18);
+      var b = ctx.createBuffer(1, bl, ctx.sampleRate);
+      var d = b.getChannelData(0);
+      for (var i = 0; i < bl; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / bl) * Math.PI) * 0.2;
+      var s = ctx.createBufferSource(); s.buffer = b;
+      var f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1500; f.Q.value = 1.2;
+      var g = ctx.createGain(); g.gain.value = 0.24;
+      s.connect(f); f.connect(g); g.connect(ctx.destination);
+      s.start(ctx.currentTime);
+    }
+    if (audioBtn) {
+      audioBtn.addEventListener("click", function () {
+        rAudioOn = !rAudioOn;
+        audioBtn.innerHTML = rAudioOn ? ICO_SOUND : ICO_MUTE;
+        audioBtn.classList.toggle("is-on", rAudioOn);
+        syncReaderRainAudio();
+      });
+    }
+
+    // Peripheral rain canvas — strictly desktop (> 960px) and auto-paused when tab hidden (0 mobile battery burn!)
     var rCanvas = document.getElementById("readerAmbientRain");
     var rCtx = rCanvas ? rCanvas.getContext("2d") : null;
     var drops = [];
@@ -3354,47 +3539,48 @@
     }
 
     function startPeripheralRain() {
-      if (rainRunning || !rCanvas || !rCtx) return;
+      if (rainRunning || !rCanvas || !rCtx || prefersReduced || window.innerWidth <= 960) return;
       rainRunning = true;
       resizeRain();
       window.addEventListener("resize", resizeRain, { passive: true });
       drops = [];
-      for (var i = 0; i < 34; i++) {
+      for (var i = 0; i < 28; i++) {
         drops.push({
           side: i % 2 === 0 ? "L" : "R",
           frac: Math.random(),
           y: Math.random() * window.innerHeight,
-          vy: 0.45 + Math.random() * 1.15,
-          r: 1.5 + Math.random() * 2.2
+          vy: 0.45 + Math.random() * 1.1,
+          r: 1.4 + Math.random() * 2.0
         });
       }
       function frame() {
-        if (root.getAttribute("data-ambient") !== "rain") {
+        if (root.getAttribute("data-ambient") !== "rain" || window.innerWidth <= 960) {
           rCtx.clearRect(0, 0, rCanvas.width, rCanvas.height);
           rainRunning = false;
           return;
         }
-        var W = rCanvas.width, H = rCanvas.height;
-        rCtx.clearRect(0, 0, W, H);
-        // Strictly restrict rain droplets to outer margins outside the 720px center reading column!
-        var marginW = Math.max(0, (W - 760) / 2);
-        if (marginW > 36) {
-          var isDark = root.getAttribute("data-theme") === "dark" || root.getAttribute("data-theme") === "oled";
-          for (var i = 0; i < drops.length; i++) {
-            var d = drops[i];
-            d.y += d.vy;
-            if (d.y > H + 20) { d.y = -16; d.frac = Math.random(); }
-            var x = d.side === "L" ? (14 + d.frac * (marginW - 28)) : (W - marginW + 14 + d.frac * (marginW - 28));
-            rCtx.beginPath();
-            rCtx.moveTo(x, d.y - 26);
-            rCtx.lineTo(x, d.y);
-            rCtx.strokeStyle = isDark ? "rgba(175, 208, 244, 0.14)" : "rgba(110, 128, 152, 0.12)";
-            rCtx.lineWidth = 1;
-            rCtx.stroke();
-            rCtx.beginPath();
-            rCtx.arc(x, d.y, d.r, 0, Math.PI * 2);
-            rCtx.fillStyle = isDark ? "rgba(210, 232, 255, 0.22)" : "rgba(120, 138, 162, 0.18)";
-            rCtx.fill();
+        if (!document.hidden) {
+          var W = rCanvas.width, H = rCanvas.height;
+          rCtx.clearRect(0, 0, W, H);
+          var marginW = Math.max(0, (W - 760) / 2);
+          if (marginW > 36) {
+            var isDark = root.getAttribute("data-theme") === "dark" || root.getAttribute("data-theme") === "oled";
+            for (var i = 0; i < drops.length; i++) {
+              var d = drops[i];
+              d.y += d.vy;
+              if (d.y > H + 20) { d.y = -16; d.frac = Math.random(); }
+              var x = d.side === "L" ? (14 + d.frac * (marginW - 28)) : (W - marginW + 14 + d.frac * (marginW - 28));
+              rCtx.beginPath();
+              rCtx.moveTo(x, d.y - 24);
+              rCtx.lineTo(x, d.y);
+              rCtx.strokeStyle = isDark ? "rgba(175, 208, 244, 0.14)" : "rgba(110, 128, 152, 0.12)";
+              rCtx.lineWidth = 1;
+              rCtx.stroke();
+              rCtx.beginPath();
+              rCtx.arc(x, d.y, d.r, 0, Math.PI * 2);
+              rCtx.fillStyle = isDark ? "rgba(210, 232, 255, 0.22)" : "rgba(120, 138, 162, 0.18)";
+              rCtx.fill();
+            }
           }
         }
         requestAnimationFrame(frame);
@@ -3411,11 +3597,47 @@
         root.setAttribute("data-ambient", cur);
         try { localStorage.setItem("mag-ambient", cur); } catch (e) {}
         syncAmbButtons();
+        syncReaderRainAudio();
         if (cur === "rain") startPeripheralRain();
       });
     });
 
-    // Crisp 260ms Physical Page-Turn Micro-Transition between episode links!
+    // Living Woven Crimson Silk Bookmark Ribbon (Desktop >= 1120px only!)
+    var ribbon = document.getElementById("silkRibbon");
+    if (ribbon) {
+      var updateRibbonLen = function () {
+        if (window.innerWidth < 1120) return;
+        var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var pct = Math.max(0, Math.min(1, (window.scrollY || 0) / docH));
+        ribbon.style.height = Math.round(68 + pct * 124) + "px";
+      };
+      updateRibbonLen();
+      window.addEventListener("scroll", updateRibbonLen, { passive: true });
+      ribbon.addEventListener("click", function () {
+        ribbon.classList.add("is-pulled");
+        setTimeout(function () { ribbon.classList.remove("is-pulled"); }, 320);
+        // Find the paragraph closest to top third of viewport and open bookmark modal cleanly!
+        var paras = document.querySelectorAll("#articleBody p");
+        var bestText = "";
+        var targetY = window.innerHeight * 0.28;
+        var bestDist = 1e9;
+        for (var i = 0; i < paras.length; i++) {
+          var t = (paras[i].textContent || "").trim();
+          if (t.length < 18) continue;
+          var r = paras[i].getBoundingClientRect();
+          var dist = Math.abs(r.top - targetY);
+          if (dist < bestDist) { bestDist = dist; bestText = t; }
+        }
+        var quickBtn = document.querySelector("[data-quick-note]");
+        if (bestText && document.getElementById("noteQuotePreview")) {
+          var np = document.getElementById("noteQuotePreview");
+          np.textContent = "“" + bestText.slice(0, 140) + (bestText.length > 140 ? "…" : "") + "”";
+        }
+        if (quickBtn) quickBtn.click();
+      });
+    }
+
+    // Crisp 240ms Physical Page-Turn Micro-Transition between episode links!
     var curtain = document.getElementById("pageTurnCurtain");
     if (curtain) {
       document.addEventListener("click", function (e) {
@@ -3426,6 +3648,8 @@
         if (!/^ep\d{2}\.html$/.test(href) && href !== "index.html") return;
         if (a.target === "_blank") return;
         e.preventDefault();
+        playPageRustle();
+        if (prefersReduced) { window.location.href = href; return; }
         var isPrev = (a.textContent || "").indexOf("上") >= 0;
         if (isPrev) {
           curtain.classList.add("is-prev");
@@ -3434,7 +3658,7 @@
         } else {
           curtain.classList.add("is-next");
         }
-        setTimeout(function () { window.location.href = href; }, 240);
+        setTimeout(function () { window.location.href = href; }, 230);
       });
     }
   }

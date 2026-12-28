@@ -44,31 +44,34 @@
   <div class="reader-ambient-glow" aria-hidden="true"></div>
   <div class="page-turn-curtain" id="pageTurnCurtain" aria-hidden="true"></div>
 
-  <!-- Slim Top Reader Utility Bar (Desktop) -->
+  <!-- Slim Top Reader Utility Bar (Desktop — 1.25px Monochrome Editorial Icons) -->
   <header class="desktop-topbar" id="desktopTopbar">
     <div class="dt-left">
       <button type="button" class="dt-btn" id="desktopSidebarToggle" aria-label="展开或收起目录栏">
         <span class="dt-ico">☰</span><span class="dt-lbl" id="desktopSidebarLabel">目录</span>
       </button>
-      <a class="dt-btn dt-shelf-btn" href="bookshelf.html" title="进入系列书架">📚 书架</a>
+      <a class="dt-btn dt-shelf-btn" href="bookshelf.html" title="回到私人书房"><svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3h3v10h-3zM6.5 3h3v10h-3zM10.5 3.6l2.6-.5 1.4 9.6-2.6.5z"/></svg><span>书房</span></a>
       <a class="dt-crumb" href="index.html">熔ける</a>
       <span class="dt-pct" id="desktopPct" aria-hidden="true"></span>
     </div>
     <div class="dt-right">
       <button type="button" class="dt-btn" data-cycle-currency title="一键切换正文主显示币种（日元/美元/人民币）">
-        <span>💱</span><strong data-cur-label>JPY</strong>
+        <svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="M8 4.8v6.4M6.2 6.4h3.2M6.2 9.2h3.2"/></svg><strong data-cur-label>JPY</strong>
       </button>
-      <button type="button" class="dt-btn" data-cycle-ambient title="切换沉浸伴读光影：纯净纸面 / 书房暖光 / 东京冬雨（不干扰正文）">
-        <span data-amb-icon>🕯️</span><span data-amb-label>伴读</span>
+      <button type="button" class="dt-btn" data-cycle-ambient title="切换沉浸伴读氛围：纯净纸面 / 书房暖光 / 东京冬雨（不干扰正文）">
+        <svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.4C8 2.4 4.4 6.8 4.4 9.4a3.6 3.6 0 0 0 7.2 0C11.6 6.8 8 2.4 8 2.4Z"/></svg><span data-amb-label>纯净</span>
+      </button>
+      <button type="button" class="dt-btn dt-audio-btn" id="readerAudioToggle" title="开启或静音冬夜细雨伴读声与轻翻页声" aria-label="伴读音效开关">
+        <svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11.2 6.2l2.5 3.6M13.7 6.2l-2.5 3.6"/></svg>
       </button>
       <button type="button" class="dt-btn" data-open-aa title="字体、字号与护眼背景">
         <strong>Aa</strong><span>排版</span>
       </button>
       <button type="button" class="dt-btn" data-open-search title="全站搜索 (Ctrl+K)">
-        <span>🔍</span><kbd>Ctrl+K</kbd>
+        <svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.4"/><path d="M10.5 10.5L13.6 13.6"/></svg><kbd>Ctrl+K</kbd>
       </button>
       <button type="button" class="dt-btn" data-open-bookmarks title="我的书签与金句笔记">
-        <span>🔖</span><span class="bm-badge" data-bm-count>0</span>
+        <svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 2.6h7.6v11L8 10.7l-3.8 2.9v-11Z"/></svg><span class="bm-badge" data-bm-count>0</span>
       </button>
       <a class="dt-btn dt-x-pill" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer" title="关注作者 X (@goupenguin)">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>@goupenguin</span>
@@ -76,14 +79,14 @@
     </div>
   </header>
 
-  <!-- Mobile Top Header (Auto-hides while reading down) -->
+  <!-- Mobile Top Header (Auto-hides while reading down — 1.25px SVG icons) -->
   <header class="mobile-bar" id="mobileBar">
     <button type="button" class="icon-btn" id="menuToggle" aria-label="打开章节目录">☰ 目录</button>
     <a class="mobile-brand" href="index.html">熔ける · 百亿深渊</a>
     <div class="mobile-actions">
-      <a class="icon-btn" href="bookshelf.html" aria-label="系列书架" title="系列书架">📚</a>
+      <a class="icon-btn" href="bookshelf.html" aria-label="私人书房" title="私人书房"><svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3h3v10h-3zM6.5 3h3v10h-3zM10.5 3.6l2.6-.5 1.4 9.6-2.6.5z"/></svg></a>
       <a class="icon-btn icon-x-btn" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer" aria-label="关注作者 X @goupenguin" title="X @goupenguin"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-      <button type="button" class="icon-btn" data-open-search aria-label="全站搜索">🔍</button>
+      <button type="button" class="icon-btn" data-open-search aria-label="全站搜索"><svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.4"/><path d="M10.5 10.5L13.6 13.6"/></svg></button>
       <button type="button" class="icon-btn" data-open-aa aria-label="排版与护眼设置">Aa</button>
     </div>
   </header>
@@ -310,17 +313,18 @@
     </div>
   </div>
 
-  <!-- Magazine Quote Share Card Generator Modal -->
+  <!-- Museum Ex Libris 2x Quote Share Card Generator Modal (3 Collector Skins) -->
   <div class="modal-backdrop" id="quoteCardModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="qcard-dialog">
       <div class="note-head">
-        <h3>🖼️ 生成杂志金句分享卡</h3>
+        <h3>藏书票 · 2x 高清金句分享卡</h3>
         <button type="button" class="modal-close" id="qcardClose" aria-label="关闭">✕</button>
       </div>
       <div class="qcard-body">
         <div class="qcard-controls">
-          <button type="button" class="sb-btn active" data-qcard-style="dark">暗金深夜版</button>
-          <button type="button" class="sb-btn" data-qcard-style="paper">纸墨杂志版</button>
+          <button type="button" class="sb-btn active" data-qcard-style="ivory">象牙手抄纸 · 朱砂印</button>
+          <button type="button" class="sb-btn" data-qcard-style="ginza">银座黑胡桃 · 火漆金箔</button>
+          <button type="button" class="sb-btn" data-qcard-style="tokyo">东京 45F · 冬雨冷金</button>
         </div>
         <div class="qcard-preview-wrap">
           <canvas id="qcardCanvas" width="1080" height="1350"></canvas>
@@ -328,7 +332,7 @@
       </div>
       <div class="note-foot">
         <button type="button" class="sb-btn" id="qcardCopyText">复制纯文字</button>
-        <button type="button" class="sb-btn primary" id="qcardDownload">下载高清 PNG 分享卡</button>
+        <button type="button" class="sb-btn primary" id="qcardDownload">下载 2x 典藏 PNG</button>
       </div>
     </div>
   </div>

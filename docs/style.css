@@ -3860,3 +3860,123 @@ html.from-book-open .main {
   from { opacity: 0; transform: translateY(14px) scale(0.992); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+/* ---------- V7 MUSEUM PRINT CRAFT: 1.25px SVG ICONS + 4-VOLUME EMOTIONAL PALETTE + DROP CAP + LIVING SILK RIBBON ---------- */
+.ed-ico {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  flex: 0 0 auto;
+  vertical-align: -2px;
+  opacity: 0.86;
+}
+.dt-audio-btn { padding-left: 8px; padding-right: 8px; }
+.dt-audio-btn.is-on { color: var(--accent); border-color: var(--accent); }
+
+/* 4-Volume Emotional Accent Shifts (Subtle bookbinder palette following the 15-year story arc) */
+body[data-vol="vol1"] { --accent: #a86c22; --accent-soft: rgba(168, 108, 34, 0.11); }
+body[data-vol="vol2"] { --accent: #942626; --accent-soft: rgba(148, 38, 38, 0.11); }
+body[data-vol="vol3"] { --accent: #245b49; --accent-soft: rgba(36, 91, 73, 0.11); }
+body[data-vol="vol4"] { --accent: #2d4f78; --accent-soft: rgba(45, 79, 120, 0.11); }
+
+html[data-theme="dark"] body[data-vol="vol1"],
+html[data-theme="oled"] body[data-vol="vol1"] { --accent: #dfa75b; --accent-soft: rgba(223, 167, 91, 0.16); }
+html[data-theme="dark"] body[data-vol="vol2"],
+html[data-theme="oled"] body[data-vol="vol2"] { --accent: #e06d5e; --accent-soft: rgba(224, 109, 94, 0.16); }
+html[data-theme="dark"] body[data-vol="vol3"],
+html[data-theme="oled"] body[data-vol="vol3"] { --accent: #56b595; --accent-soft: rgba(86, 181, 149, 0.16); }
+html[data-theme="dark"] body[data-vol="vol4"],
+html[data-theme="oled"] body[data-vol="vol4"] { --accent: #7cb0e8; --accent-soft: rgba(124, 176, 232, 0.16); }
+
+/* Editorial Print Folio Header Ornament */
+.folio-ornament {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  color: var(--accent);
+}
+.folio-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+}
+.folio-label {
+  font-family: "Newsreader", Georgia, "Noto Serif SC", serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.92;
+}
+
+/* True Letterpress Print Drop Cap strictly on first CJK-opening paragraph (never splits digits like 2011!) */
+.article-body p.has-dropcap::first-letter {
+  float: left;
+  font-family: "Noto Serif SC", "Songti SC", "STZhongsong", Georgia, serif;
+  font-size: 3.28em;
+  line-height: 0.88;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 5px 10px 2px 0;
+  margin-right: 2px;
+}
+
+/* Living Woven Crimson Silk Bookmark Ribbon (Desktop wide screens >= 1120px ONLY — cleanly tucked at far right edge!) */
+.article-wrap { position: relative; }
+.silk-ribbon {
+  position: fixed;
+  top: 52px;
+  right: 22px;
+  width: 24px;
+  height: 72px;
+  z-index: 35;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: height 0.22s ease-out, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  display: none;
+}
+@media (min-width: 1120px) {
+  .silk-ribbon { display: block; }
+}
+.silk-weave {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background:
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 4px),
+    linear-gradient(90deg, #5e1114 0%, #8e1d22 38%, #a6252a 56%, #6a1317 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 11px), 0 100%);
+  box-shadow: inset 1px 0 0 rgba(255, 210, 190, 0.22), inset -1px 0 0 rgba(0, 0, 0, 0.35);
+  filter: drop-shadow(0 8px 14px rgba(18, 6, 6, 0.38));
+}
+.silk-ribbon:hover { transform: translateY(6px); }
+.silk-ribbon.is-pulled { transform: translateY(14px); }
+.silk-tip {
+  position: absolute;
+  right: 32px;
+  bottom: 8px;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: "Inter", "PingFang SC", sans-serif;
+  font-size: 11px;
+  color: #f7f1e8;
+  background: rgba(18, 14, 12, 0.88);
+  border: 1px solid rgba(226, 186, 122, 0.24);
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.silk-ribbon:hover .silk-tip { opacity: 1; transform: translateX(0); }
+
+/* Mobile Performance & Touch Comfort Safeguards */
+@media (max-width: 960px) {
+  .reader-ambient-rain { display: none !important; }
+  .folio-label { font-size: 10.5px; letter-spacing: 0.14em; }
+  .article-body p.has-dropcap::first-letter { font-size: 2.95em; padding: 4px 8px 0 0; }
+}
