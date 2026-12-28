@@ -70,7 +70,8 @@ with sync_playwright() as pw:
         page.clock.run_for(3300)
         sounds=page.evaluate("sounds")
         assert page.evaluate("count()")==0
-        assert sounds[0]["type"]=="slosh" and sounds[0]["gain"]==.65
+        assert sounds[0]["type"]=="slosh"
+        assert sounds[0]["gain"]==dict(tap=.4,double=.6,swirl=.49,shake=.74)[name]
         hits=[s for s in sounds if s["type"]=="ice"]
         sloshes=[s for s in sounds if s["type"]=="slosh"]
         assert len(sloshes)==(2 if name=="double" else 1)

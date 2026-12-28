@@ -4,7 +4,7 @@
   // Start and length in ms, with quiet pads between individual foley takes.
   const cues = {
     slosh:[[80,672],[832,560],[1472,675],[2227,640]],
-    ice:[[2947,204],[3231,385],[3696,412],[4188,423],[4691,691]],
+    ice:[[2947,204],[3231,385],[3696,412],[4188,423],[4751,631]],
     card:[[5462,282],[5824,417]], page:[[6321,677],[7078,740],[7898,503]],
     seal:[[8481,293],[8854,305]],
     dice:[[9239,256],[9575,232],[9887,230],[10197,210]],
@@ -12,8 +12,8 @@
     lamp:[[10982,100],[11357,101]], chip:[[11162,115],[11538,141]],
     slide:[[11759,280],[12119,280]], roll:[[12479,4188]]
   };
-  const levels = {slosh:.37, ice:.24, card:.31, page:.34, seal:.32, dice:.34,
-    tick:.24, lamp:.19, chip:.27, slide:.20, roll:.16};
+  const levels = {slosh:.30, ice:.36, card:.32, page:.33, seal:.31, dice:.27,
+    tick:.32, lamp:.2, chip:.27, slide:.17, roll:.25};
   const pan = {card:-.18, roll:-.56, tick:-.56, slide:.56, chip:.56, lamp:-.52};
   const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
 
@@ -24,19 +24,22 @@
     const buf=ctx.createBuffer(2,n,hz);
     for(let ch=0;ch<2;ch++){
       const data=buf.getChannelData(ch);
-      let low=0, high=0;
+      let low=0, high=0, behindGlass=0;
       for(let i=0;i<n;i++) {
-        high+=.25*(2*Math.random()-1-high);
-        low+=.034*(high-low);
-        data[i]=.23*(high-low)+.11*low;
+        high+=.32*(2*Math.random()-1-high);
+        low+=.028*(high-low);
+        behindGlass+=.51*(high-behindGlass);
+        data[i]=.18*(behindGlass-low)+.11*low;
       }
-      for(let j=0;j<1220;j++) {
+      for(let j=0;j<710;j++) {
         const at=Math.floor(Math.random()*n), decay=110+Math.random()*430;
-        const energy=.016+.21*Math.random()**4, speed=.12+Math.random()*.5;
+        const damp=Math.exp(-1/decay),speed=.12+Math.random()*.36;
+        let energy=.03+.45*Math.random()**4;
         let tap=0;
         for(let k=0;k<decay*4;k++) {
           tap+=speed*(Math.random()*2-1-tap);
-          data[(at+k)%n]+=energy*tap*Math.exp(-k/decay)*Math.min(k/18,1);
+          data[(at+k)%n]+=energy*tap*Math.min(k/18,1);
+          energy*=damp;
         }
       }
     }
@@ -102,8 +105,8 @@
       if(!active()||!ctx) return;
       const mode=current();
       if(mode==="rain"&&!rain)rain=bed(rainBuffer(ctx));
-      if(rain)ramp(rain,mode==="rain" ? (reader ? .135 : .22) : 0,.26);
-      if(room)ramp(room,mode==="pure" ? 0 : (reader ? .023 : .04),.34);
+      if(rain)ramp(rain,mode==="rain" ? (reader ? .078 : .129) : 0,.26);
+      if(room)ramp(room,mode==="pure" ? 0 : (reader ? .015 : .026),.34);
     }
     async function decode(name) {
       const response=await fetch("assets/study/study-"+name+".mp3");
@@ -152,6 +155,9 @@
       if(takes.length>1&&previous.get(type)===i)i=(i+1+Math.floor(Math.random()*(takes.length-1)))%takes.length;
       previous.set(type,i);
       const [offset,len]=takes[i], t=ctx.currentTime;
+      // Navigation happens after 230 ms. Bring the leading fold forward so
+      // the rustle peaks before the new chapter replaces this document.
+      const lead=reader&&type==="page" ? 156 : 0;
       const source=ctx.createBufferSource(),level=ctx.createGain();
       source.buffer=bank;
       source.connect(level);
@@ -172,6 +178,13 @@
         level.gain.linearRampToValueAtTime(volume*.67,t+time*.65);
         level.gain.linearRampToValueAtTime(0,t+time);
         stopAfter=time;
+      } else if(lead) {
+        source.playbackRate.value=d.rate;
+        level.gain.setValueAtTime(0,t);
+        level.gain.linearRampToValueAtTime(volume,t+.012);
+        level.gain.setValueAtTime(volume,t+.143);
+        level.gain.linearRampToValueAtTime(0,t+.214);
+        stopAfter=.214;
       } else {
         level.gain.value=volume;
         source.playbackRate.value=clamp((d.rate??1)*(.975+Math.random()*.05),.55,1.55);
@@ -179,7 +192,7 @@
       const voice={source,type,gain:level.gain};
       voices.add(voice);
       source.onended=()=>{voices.delete(voice);source.disconnect();level.disconnect()};
-      source.start(t,offset*.001,len*.001);
+      source.start(t,(offset+lead)*.001,(len-lead)*.001);
       if(stopAfter)source.stop(t+stopAfter);
     }
     function pause() {

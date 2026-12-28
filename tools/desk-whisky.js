@@ -68,15 +68,15 @@
       direction=dir;
       begin=last=performance.now();
       second=action==="double";
-      const [slosh,push,lift]={
-        tap:[1.65,1.25,.28], double:[3,2.95,.48],
-        swirl:[1.2,1.6,.25], shake:[5.15,4.7,1.1]
+      const [slosh,push,lift,volume,rate]={
+        tap:[1.65,1.25,.28,.4,1.13], double:[3,2.95,.48,.6,1.05],
+        swirl:[1.2,1.6,.25,.49,.81], shake:[5.15,4.7,1.1,.74,.96]
       }[action];
       // Keep displacement continuous on re-entry, with bounded residual momentum.
       speed=dir*slosh+.14*speed;
       vx=dir*push+.14*vx;
       vy=-lift+.2*vy;
-      sound("slosh",.65,{tap:1.13,double:1.05,swirl:.81,shake:.96}[action]);
+      sound("slosh",volume,rate);
     }
     function valid() {
       return photo.isConnected && photo.classList.contains("is-shown") &&

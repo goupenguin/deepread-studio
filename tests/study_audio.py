@@ -35,6 +35,9 @@ def check(browser):
     p.goto(BASE+"index.html")
     p.wait_for_selector(".scene-bg.is-shown")
     p.locator("#hsWhisky").tap()
+    # Let any late ice contact finish while muted. A collision after unmuting
+    # is audible even when the motion began with the audio button turned off.
+    p.wait_for_selector(".whisky-motion",state="detached")
     assert not p.evaluate("!!window.testAudio")
     assert not any(name.endswith('.mp3') for name in assets)
     p.locator("#audioToggle").tap()
