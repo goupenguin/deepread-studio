@@ -944,6 +944,7 @@ def _render_shell(
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="brain-labs.css">
   <script>
     (function() {{
       try {{
@@ -1261,6 +1262,7 @@ def _render_shell(
   <script src="study-sound.js" defer></script>
   <script src="reading-clock.js" defer></script>
   <script src="sandboxes.js" defer></script>
+  <script src="brain-labs.js" defer></script>
 </body>
 </html>
 """
@@ -1625,6 +1627,24 @@ def render_episode_page(
         ep.html_body,
         count=1,
     )
+
+    # Mount High-Res 3D Medical Brain Atlas + Interactive Keynote/PPT Labs at Book 1's neuroscience sections
+    b1_brain_labs = {
+        "ep01": (r'<h2\s+id="sec-4">[^<]*隐秘的制度黑洞', "b1-ep01"),
+        "ep06": (r'<h2\s+id="sec-5">[^<]*前六集收束', "b1-ep06"),
+        "ep18": (r'<h2\s+id="sec-3">[^<]*金融交易室同款双激素陷阱', "b1-ep18"),
+    }
+    if ep.ep_key in b1_brain_labs:
+        anchor_pat, lab_id = b1_brain_labs[ep.ep_key]
+        lab_section = (
+            f'\n<section class="brain-ppt-lab" id="lab-{lab_id}" '
+            f'data-brain-lab="{lab_id}" data-brain-base="./assets/brain/"></section>\n'
+        )
+        m_lab = re.search(anchor_pat, body_with_dropcap)
+        if m_lab:
+            body_with_dropcap = body_with_dropcap[: m_lab.start()] + lab_section + body_with_dropcap[m_lab.start() :]
+        else:
+            body_with_dropcap = body_with_dropcap + lab_section
 
     main_html = f"""
       <div class="article-stage">

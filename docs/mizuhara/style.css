@@ -4406,6 +4406,31 @@ html[data-theme="light"] .tri-amt, html[data-theme="sepia"] .tri-amt { border-bo
 .article-rail { opacity: 0.40; transition: opacity 0.25s ease; }
 .article-rail:hover, .article-rail:focus-within { opacity: 1; }
 
+/* Book 2 Golden 660px Chinese Reading Column + Sticky Right Rail (matching Book 1) */
+.content-wrap {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 28px 24px 80px;
+}
+.content-wrap.has-rail {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 36px;
+}
+.article-col {
+  width: 100%;
+  max-width: 660px;
+  min-width: 0;
+  margin: 0 auto;
+}
+@media (min-width: 1220px) {
+  .content-wrap.has-rail .article-col { margin: 0; }
+}
+@media (max-width: 720px) {
+  .content-wrap { padding: 18px 16px 96px; }
+}
+
 /* Sidebar Clean Vertical Stack & Book 2 Portrait Hero Grid */
 .sidebar-head { display: flex; flex-direction: column; gap: 8px; padding: 20px 18px 16px; border-bottom: 1px solid var(--border); }
 .sidebar-head .brand-title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; color: var(--ink); text-decoration: none; letter-spacing: 0.04em; }

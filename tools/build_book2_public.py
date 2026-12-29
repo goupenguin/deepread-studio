@@ -300,6 +300,31 @@ html[data-theme="light"] .tri-amt, html[data-theme="sepia"] .tri-amt { border-bo
 .article-rail { opacity: 0.40; transition: opacity 0.25s ease; }
 .article-rail:hover, .article-rail:focus-within { opacity: 1; }
 
+/* Book 2 Golden 660px Chinese Reading Column + Sticky Right Rail (matching Book 1) */
+.content-wrap {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 28px 24px 80px;
+}
+.content-wrap.has-rail {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 36px;
+}
+.article-col {
+  width: 100%;
+  max-width: 660px;
+  min-width: 0;
+  margin: 0 auto;
+}
+@media (min-width: 1220px) {
+  .content-wrap.has-rail .article-col { margin: 0; }
+}
+@media (max-width: 720px) {
+  .content-wrap { padding: 18px 16px 96px; }
+}
+
 /* Sidebar Clean Vertical Stack & Book 2 Portrait Hero Grid */
 .sidebar-head { display: flex; flex-direction: column; gap: 8px; padding: 20px 18px 16px; border-bottom: 1px solid var(--border); }
 .sidebar-head .brand-title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; color: var(--ink); text-decoration: none; letter-spacing: 0.04em; }
@@ -1108,7 +1133,7 @@ def build_book2_public(docs_dir: Path) -> None:
             if kind == "head":
                 # If previous section was our Brain Lab target, inject the lab cleanly right before the next H2!
                 if lab_spec and cur_sec_id == lab_spec[0] and not lab_inserted:
-                    body_chunks.append(f'<section class="brain-ppt-lab" id="lab-{lab_spec[1]}" data-brain-lab="{lab_spec[1]}"></section>')
+                    body_chunks.append(f'<section class="brain-ppt-lab" id="lab-{lab_spec[1]}" data-brain-lab="{lab_spec[1]}" data-brain-base="../assets/brain/"></section>')
                     lab_inserted = True
                 flush_search()
                 cur_sec_id = ident
@@ -1138,7 +1163,7 @@ def build_book2_public(docs_dir: Path) -> None:
 
         # If Brain Lab target was the last section of the chapter (e.g. c2s05 in EP02), inject right before takeaways!
         if lab_spec and not lab_inserted:
-            body_chunks.append(f'<section class="brain-ppt-lab" id="lab-{lab_spec[1]}" data-brain-lab="{lab_spec[1]}"></section>')
+            body_chunks.append(f'<section class="brain-ppt-lab" id="lab-{lab_spec[1]}" data-brain-lab="{lab_spec[1]}" data-brain-base="../assets/brain/"></section>')
             lab_inserted = True
 
         flush_search()
