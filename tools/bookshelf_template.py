@@ -423,6 +423,12 @@ def render_sanctuary_bookshelf_html(
     height: 35.6%;
     gap: 1.35%;
   }}
+  body[data-scene="locker"] .books-stage {{
+    left: 19.8%;
+    width: 51.3%;
+    height: 38.4%;
+    gap: 1.45%;
+  }}
 
   .book-slot {{
     pointer-events:auto;
@@ -907,12 +913,13 @@ def render_sanctuary_bookshelf_html(
     pointer-events: none;
     transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1);
   }}
-  body[data-scene="ginza"] .editorial-head {{
+  body[data-scene="ginza"] .editorial-head,
+  body[data-scene="locker"] .editorial-head {{
     top: 12.2%;
     left: 50%;
     transform: translateX(-50%);
     text-align: center;
-    width: 34%;
+    width: 38%;
   }}
   body[data-scene="tokyo"] .editorial-head {{
     top: 10.4%;
@@ -1357,11 +1364,11 @@ def render_sanctuary_bookshelf_html(
   body[data-light="off"] .locker-ball::after {{ background: radial-gradient(circle at 40% 34%, rgba(224,240,255,0.80) 0%, rgba(164,204,248,0.36) 42%, rgba(128,176,232,0.08) 64%, transparent 76%); }}
   .locker-ball.is-tossing::after {{ opacity: 0 !important; }}
   .locker-hs:hover::after, .locker-hs:focus-visible::after {{ animation: none; opacity: 0.96; transform: scale(1.08); }}
-  .locker-lamp {{ left: 4.9%; top: 36.8%; width: 17.1%; height: 36.8%; }}
-  .locker-phone {{ left: 68.0%; top: 75.4%; width: 11.6%; height: 11.9%; }}
+  .locker-lamp {{ left: 4.17%; top: 36.77%; width: 15.03%; height: 36.77%; }}
+  .locker-phone {{ left: 71.73%; top: 77.78%; width: 8.78%; height: 8.20%; }}
   .locker-ball {{ left: 84.90%; top: 71.69%; width: 4.46%; height: 7.94%; }}
-  .locker-props.is-tall .locker-lamp {{ left: 4.9%; top: 47.13%; width: 17.1%; height: 13.80%; }}
-  .locker-props.is-tall .locker-phone {{ left: 68.0%; top: 61.61%; width: 11.6%; height: 4.46%; }}
+  .locker-props.is-tall .locker-lamp {{ left: 4.17%; top: 47.12%; width: 15.03%; height: 13.79%; }}
+  .locker-props.is-tall .locker-phone {{ left: 71.73%; top: 62.50%; width: 8.78%; height: 3.08%; }}
   .locker-props.is-tall .locker-ball {{ left: 84.90%; top: 60.22%; width: 4.46%; height: 2.98%; }}
   .locker-glint {{ position: absolute; left: 68%; top: 28%; width: 9px; height: 9px; border-radius: 50%; background: #f5d18c; box-shadow: 0 0 0 0 rgba(245,209,140,0.7), 0 0 14px rgba(245,209,140,0.9); animation: lockerPulse 2.8s ease-out infinite; transition: opacity 0.45s ease; }}
   body.lamp-discovered .locker-glint {{ opacity: 0; animation: none; }}
@@ -1387,7 +1394,7 @@ def render_sanctuary_bookshelf_html(
   .locker-intercept .li-body {{ font: 400 13.5px/1.6 "Noto Serif SC", "Songti SC", serif; color: #f0f5fa; }}
 
 </style>
-<link rel="stylesheet" href="desk-play.css">
+<link rel="stylesheet" href="desk-play.css?v=tx3e">
 </head>
 <body data-scene="tokyo" data-light="on" data-stats-api="{api_esc}">
 
@@ -1747,7 +1754,7 @@ def render_sanctuary_bookshelf_html(
       b.setAttribute("aria-pressed", b.getAttribute("data-set-light") === lt);
     }});
     var hp = document.querySelector(".hint-pill");
-    if (hp) hp.textContent = sc === "locker" ? "点台灯 · 看手机案卷 · 抛接棒球" : "拨轮盘 · 搓牌 · 晃酒杯 · 掷骰子";
+    if (hp && !hp.dataset.whisperManaged) hp.textContent = sc === "locker" ? "点台灯 · 弹铜币 · 掀球星卡 · 看手机 · 抛棒球" : "拨轮盘 · 掀底牌 · 晃酒杯 · 掷骰子";
     updateJstClock();
   }}
   syncButtons();
@@ -2232,8 +2239,9 @@ def render_sanctuary_bookshelf_html(
 <script src="study-detail.js"></script>
 <script src="desk-dice.js"></script>
 <script src="archive-art.js"></script>
-<script src="desk-play.js?v=tx3d"></script>
-<script src="desk-locker.js"></script>
+<script src="desk-play.js?v=tx3e"></script>
+<script src="desk-locker.js?v=tx3e"></script>
+<script src="study-whisper.js?v=tx3e"></script>
 </body>
 </html>
 """

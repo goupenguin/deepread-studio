@@ -278,18 +278,14 @@
     return grid;
   }
 
-  // Modal DOM: Phase 1 (3D Texas Hold'em Flat Face-Down Pair -> Thumb-Lift Peek) -> Phase 2 (Full Dual Showcase)
+  // Frameless In-World Desk Overlay: Phase 1 (3D Flat Face-Down Pair on Desk -> Thumb-Lift Peek) -> Phase 2 (Dual Showcase)
   const table = document.createElement("dialog");
   table.id = "squeezeTable";
-  table.setAttribute("aria-label", "百亿深渊 · 咪牌看底牌");
+  table.setAttribute("aria-label", "桌面看底牌");
   table.innerHTML =
     '<div class="hand">' +
       '<div class="squeeze-wrap" id="squeezeWrap">' +
-        '<div class="squeeze-head">' +
-          '<span class="squeeze-badge">德州看底牌 · 叠牌掀角</span>' +
-          '<span id="squeezePctHint">按住牌沿往上一点点掀起</span>' +
-        '</div>' +
-        '<canvas id="squeezeLens" width="960" height="740"></canvas>' +
+        '<canvas id="squeezeLens" width="960" height="700"></canvas>' +
       '</div>' +
       '<div class="pair" hidden></div>' +
       '<div class="verdict-box" id="verdictBox" hidden>' +
@@ -299,7 +295,7 @@
       '</div>' +
       '<output aria-live="polite"></output>' +
     '</div>' +
-    '<section class="folio" hidden><h2>百亿深渊 · 藏牌册</h2><div class="plates"></div></section>' +
+    '<section class="folio" hidden><h2 id="folioHeading">百亿深渊 · 藏牌册</h2><div class="plates"></div></section>' +
     '<section class="enlarged" hidden></section>' +
     '<nav>' +
       '<button class="collect" hidden></button>' +
@@ -312,7 +308,7 @@
   const squeezeWrap = find("#squeezeWrap");
   const lensCanvas = find("#squeezeLens");
   const lensCtx = lensCanvas.getContext("2d");
-  const pctHint = find("#squeezePctHint");
+  const folioHeading = find("#folioHeading");
   const pair = find(".pair");
   const verdictBox = find("#verdictBox");
   const verdictPts = find("#verdictPts");
@@ -325,31 +321,6 @@
   const zoom = find(".enlarged");
   const hand = find(".hand");
 
-  const key = "dr-tokeru-plates-v1";
-  let seen = new Set(), pending = [], round = [], showing = false;
-  let prog = 0; // 0 = 100% flat face-down on felt; 0..0.88 = gradual 3D thumb-lift peek; >=0.88 = full dual showcase
-  let animId = 0;
-  let lastRubSound = 0;
-
-  try {
-    const saved = JSON.parse(localStorage.getItem(key));
-    if (Array.isArray(saved)) seen = new Set(saved.filter(n => Number.isInteger(n) && n >= 0 && n < 52));
-  } catch (_) {}
-
-  function nextId(exclude) {
-    if (!pending.length) {
-      pending = Array.from({ length: 52 }, (_, i) => i).filter(i => seen.size === 52 || !seen.has(i));
-      if (pending.length === 1 && pending[0] === exclude) {
-        pending = Array.from({ length: 52 }, (_, i) => i).filter(i => i !== exclude);
-      }
-      for (let i = pending.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pending[i], pending[j]] = [pending[j], pending[i]];
-      }
-    }
-    return pending.pop();
-  }
-
   function needHint(pts) {
     const win9 = (9 - pts + 10) % 10;
     const bust0 = (10 - pts) % 10;
@@ -358,7 +329,8 @@
     return "第二张配 " + win9 + " 即凑九点天牌，配 " + bust0 + " 则化零";
   }
 
-  function verdictCopy(c1, c2, total) {
+  function casinoVerdict(c1, c2) {
+    const total = (c1.points + c2.points) % 10;
     const isPair = c1.rank === c2.rank;
     const pairTag = isPair ? " · 口袋对子" : "";
     if (isPair && (c1.rank === 0 || c1.rank >= 10)) {
@@ -397,57 +369,111 @@
     };
   }
 
+  // Pluggable Multi-Deck Registry so BOTH Casino Study Rooms (52-card pack) and Locker Room (12-card Jay Min Baseball Dossier pack)
+  // share the exact same frameless in-world 3D desk peek!
+  const decks = {};
+  function registerDeck(cfg) {
+    let seenSet = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(cfg.storageKey));
+      if (Array.isArray(saved)) seenSet = new Set(saved.filter(n => Number.isInteger(n) && n >= 0 && n < cfg.total));
+    } catch (_) {}
+    decks[cfg.id] = {
+      ...cfg,
+      seen: seenSet,
+      pending: [],
+      round: [],
+      prog: 0,
+      showing: false
+    };
+    return decks[cfg.id];
+  }
+
+  registerDeck({
+    id: "casino",
+    total: 52,
+    unlockAt: 6,
+    storageKey: "dr-tokeru-plates-v1",
+    albumHeading: "百亿深渊 · 藏牌册",
+    unitLabel: "剧情牌面",
+    collectAllLabel: "全套藏牌 · 52/52",
+    collectPrefix: "藏牌册",
+    backCanvas: back.canvas,
+    renderCard: illustration,
+    verdict: casinoVerdict,
+    firstPeekHint: c1 => "已瞄见左首 " + c1.short + " · " + needHint(c1.points),
+    triggerEl: cards,
+    buildAlbum: (plates, dk, openCard) => {
+      for (let suit = 0; suit < 4; suit++) {
+        const heading = document.createElement("h3");
+        heading.textContent = "♠♥♣♦"[suit] + "　" + suits[suit];
+        plates.append(heading);
+        for (let i = 0; i < 13; i++) {
+          const id = i * 4 + suit, el = document.createElement("button");
+          el.type = "button";
+          el.disabled = !dk.seen.has(id);
+          const thumb = canvas(180, 252, el);
+          if (el.disabled) {
+            thumb.imageSmoothingQuality = "high";
+            thumb.drawImage(dk.backCanvas, 0, 0, 180, 252);
+            el.setAttribute("aria-label", "尚未翻开");
+          } else {
+            const art = dk.renderCard(id);
+            thumb.drawImage(art.image, 0, 0, 180, 252);
+            el.setAttribute("aria-label", art.name);
+            el.onclick = () => openCard(dk.renderCard(id));
+          }
+          plates.append(el);
+        }
+      }
+    }
+  });
+
+  let activeDeck = decks.casino;
+  let animId = 0;
+  let lastRubSound = 0;
+
+  function nextId(dk, exclude) {
+    if (!dk.pending.length) {
+      dk.pending = Array.from({ length: dk.total }, (_, i) => i).filter(i => dk.seen.size === dk.total || !dk.seen.has(i));
+      if (dk.pending.length === 1 && dk.pending[0] === exclude) {
+        dk.pending = Array.from({ length: dk.total }, (_, i) => i).filter(i => i !== exclude);
+      }
+      for (let i = dk.pending.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [dk.pending[i], dk.pending[j]] = [dk.pending[j], dk.pending[i]];
+      }
+    }
+    return dk.pending.pop();
+  }
+
   function renderMacroSqueeze() {
+    const round = activeDeck.round;
     if (!lensCtx || !round.length) return;
-    const W = 960, H = 740;
+    const W = 960, H = 700;
     lensCtx.setTransform(1, 0, 0, 1, 0, 0);
     lensCtx.clearRect(0, 0, W, H);
     lensCtx.imageSmoothingEnabled = true;
     lensCtx.imageSmoothingQuality = "high";
 
-    const uLift = Math.max(0, Math.min(1, prog / 0.88));
+    const uLift = Math.max(0, Math.min(1, activeDeck.prog / 0.88));
+    const isLightOff = document.body.dataset.light === "off";
 
-    // Low-angle Texas Hold'em baize table surface & warm overhead pool light
-    const felt = lensCtx.createLinearGradient(0, 0, 0, H);
-    felt.addColorStop(0, "#0b130f");
-    felt.addColorStop(0.34, "#16271f");
-    felt.addColorStop(0.76, "#1b3026");
-    felt.addColorStop(1, "#0d1712");
-    lensCtx.fillStyle = felt;
-    lensCtx.fillRect(0, 0, W, H);
-
-    const lampPool = lensCtx.createRadialGradient(440, 290, 20, 460, 380, 560);
-    lampPool.addColorStop(0, "rgba(255, 224, 162, 0.16)");
-    lampPool.addColorStop(0.55, "rgba(26, 48, 37, 0.06)");
-    lampPool.addColorStop(1, "rgba(3, 6, 4, 0.56)");
-    lensCtx.fillStyle = lampPool;
-    lensCtx.fillRect(0, 0, W, H);
-
-    // Subtle felt horizon / rail vignette for grounded low-angle table depth
-    const horizon = lensCtx.createLinearGradient(0, 0, 0, 210);
-    horizon.addColorStop(0, "rgba(4, 7, 5, 0.72)");
-    horizon.addColorStop(1, "rgba(4, 7, 5, 0)");
-    lensCtx.fillStyle = horizon;
-    lensCtx.fillRect(0, 0, W, 210);
-
-    // Player eye-level perspective camera: looks down at ~30 deg onto the flat pair on the felt,
-    // then glides lower & slightly closer into the lifted gap while keeping BOTH whole cards cleanly in frame!
+    // Transparent Canvas: NO opaque green box! Cards sit directly on the room's desk surface!
     const camX = -10 - 16 * uLift;
-    const camY = 236 - 92 * uLift;
-    const camZ = -218 + 26 * uLift;
+    const camY = 232 - 90 * uLift;
+    const camZ = -216 + 26 * uLift;
     const tgtX = -10 - 16 * uLift;
-    const tgtY = 66 * uLift;
-    const tgtZ = 185 - 68 * uLift;
-    const focal = 620 + 88 * uLift;
+    const tgtY = 64 * uLift;
+    const tgtZ = 184 - 66 * uLift;
+    const focal = 626 + 88 * uLift;
 
     let fx = tgtX - camX, fy = tgtY - camY, fz = tgtZ - camZ;
     const fLen = Math.hypot(fx, fy, fz);
     fx /= fLen; fy /= fLen; fz /= fLen;
-    // Right = normalize(worldUp(0,1,0) x (-forward)) = normalize((fz, 0, -fx))
     let rx = fz, ry = 0, rz = -fx;
     const rLen = Math.hypot(rx, rz) || 1;
     rx /= rLen; rz /= rLen;
-    // Up = forward x right = (fy*rz, fz*rx - fx*rz, -fy*rx)
     const ux = fy * rz;
     const uy = fz * rx - fx * rz;
     const uz = -fy * rx;
@@ -459,29 +485,53 @@
       const yc = dx * ux + dy * uy + dz * uz;
       return {
         sx: W * 0.5 + (xc / zc) * focal,
-        sy: H * 0.535 - (yc / zc) * focal,
+        sy: H * 0.55 - (yc / zc) * focal,
         depth: zc
       };
     }
 
-    // Build 3D curved elastic grids for Card 2 (underneath touching felt, ox = STACK_DX) and Card 1 (on top, ox = 0)
     const grid2 = buildCardGrid3D(STACK_DX, 0.0, uLift, project);
     const grid1 = buildCardGrid3D(0, 2.5, uLift, project);
 
-    // 1. Deep Grounded Table Contact & Cavern Shadow on the Green Felt underneath the lifted arch!
-    const fl0 = project(-184, 0, 0), fr0 = project(186, 0, 0);
-    const fr1 = project(186, 0, 422), fl1 = project(-184, 0, 422);
+    // 1. Grounded Desk-Surface Contact Shadow + Subtle Ambient Lamp Bounce directly onto the room's desk!
+    const fl0 = project(-186, 0, -4), fr0 = project(188, 0, -4);
+    const fr1 = project(188, 0, 424), fl1 = project(-186, 0, 424);
     lensCtx.save();
-    lensCtx.filter = "blur(" + (10 + Math.round(uLift * 14)) + "px)";
-    lensCtx.fillStyle = "rgba(1, 3, 2, " + (0.64 + 0.22 * uLift).toFixed(2) + ")";
+    const bounce = lensCtx.createRadialGradient(W * 0.46, H * 0.62, 18, W * 0.48, H * 0.62, 340);
+    bounce.addColorStop(0, isLightOff ? "rgba(136, 184, 240, 0.10)" : "rgba(255, 206, 132, 0.13)");
+    bounce.addColorStop(0.65, "rgba(0, 0, 0, 0.18)");
+    bounce.addColorStop(1, "rgba(0, 0, 0, 0)");
+    lensCtx.fillStyle = bounce;
+    lensCtx.fillRect(60, 140, W - 120, H - 150);
+
+    lensCtx.filter = "blur(" + (14 + Math.round(uLift * 14)) + "px)";
+    lensCtx.fillStyle = "rgba(3, 2, 1, " + (0.42 + 0.14 * uLift).toFixed(2) + ")";
     lensCtx.beginPath();
-    lensCtx.moveTo(fl0.sx - 6, fl0.sy + 8 + uLift * 14);
-    lensCtx.lineTo(fr0.sx + 8, fr0.sy + 8 + uLift * 10);
+    lensCtx.moveTo(fl0.sx - 8, fl0.sy + 9 + uLift * 14);
+    lensCtx.lineTo(fr0.sx + 10, fr0.sy + 9 + uLift * 10);
     lensCtx.lineTo(fr1.sx + 6, fr1.sy + 5);
     lensCtx.lineTo(fl1.sx - 6, fl1.sy + 5);
     lensCtx.closePath();
     lensCtx.fill();
     lensCtx.restore();
+
+    // 1b. Soft Translucent Hollow Shadow directly under the lifted front gap (keeps desk/books softly visible!)
+    if (uLift > 0.02) {
+      lensCtx.save();
+      lensCtx.filter = "blur(16px)";
+      const cavGrad = lensCtx.createLinearGradient(0, grid1[0][0].sy, 0, fl0.sy + 12);
+      cavGrad.addColorStop(0, "rgba(2, 2, 2, " + Math.min(0.56, 0.18 + uLift * 0.42).toFixed(2) + ")");
+      cavGrad.addColorStop(1, "rgba(2, 2, 2, 0.06)");
+      lensCtx.fillStyle = cavGrad;
+      lensCtx.beginPath();
+      lensCtx.moveTo(grid1[0][0].sx + 8, grid1[0][0].sy + 6);
+      for (let ci = 1; ci <= COLS; ci++) lensCtx.lineTo(grid2[ci][0].sx - 4, grid2[ci][0].sy + 6);
+      lensCtx.lineTo(fr0.sx - 6, fr0.sy + 4);
+      lensCtx.lineTo(fl0.sx + 6, fl0.sy + 4);
+      lensCtx.closePath();
+      lensCtx.fill();
+      lensCtx.restore();
+    }
 
     // 2. Collect all 3D mesh quads across both cards and depth-sort back-to-front!
     const quads = [];
@@ -494,26 +544,21 @@
       const g = sp.grid;
       for (let ci = 0; ci < COLS; ci++) {
         for (let ri = 0; ri < ROWS; ri++) {
-          const p00 = g[ci][ri];         // (u0, v0) nearer edge
-          const p10 = g[ci + 1][ri];     // (u1, v0)
-          const p11 = g[ci + 1][ri + 1]; // (u1, v1) farther edge
-          const p01 = g[ci][ri + 1];     // (u0, v1)
+          const p00 = g[ci][ri];
+          const p10 = g[ci + 1][ri];
+          const p11 = g[ci + 1][ri + 1];
+          const p01 = g[ci][ri + 1];
 
-          // 2D signed screen area determines whether camera sees CARD BACK or UNDERSIDE CARD FACE!
-          // At flat (uLift=0): p00 is near-bottom (larger sy), p01 is far-top (smaller sy), p10 is right (larger sx).
-          // Edge1 = p10 - p00 (+dx, ~0), Edge2 = p01 - p00 (~0, -dy) -> cross = dx*(-dy) < 0 for CARD BACK!
-          // When arched past camera ray: p00 lifts ABOVE p01 (smaller sy than p01!), so Edge2 has +dy -> cross > 0 for CARD FACE!
           const cross = (p10.sx - p00.sx) * (p01.sy - p00.sy) - (p10.sy - p00.sy) * (p01.sx - p00.sx);
           const isUnderside = cross > 0;
           const avgDepth = (p00.depth + p10.depth + p11.depth + p01.depth) * 0.25;
-          // Tie-break overlapping strips physically: Card 1 is on top on backs, Card 2 is in front underneath!
           const sortDepth = avgDepth + (isUnderside ? (sp.orderBias ? 0.9 : -0.9) : (sp.orderBias ? -0.9 : 0.9));
 
           quads.push({
             p00, p10, p11, p01,
             isUnderside,
             crossAbs: Math.abs(cross),
-            tex: isUnderside ? sp.face : back.canvas,
+            tex: isUnderside ? sp.face : activeDeck.backCanvas,
             cardOrder: sp.orderBias,
             ci,
             ri,
@@ -545,10 +590,6 @@
         0.45, 0.55
       );
 
-      // 3D Plastic Card Shading:
-      // - On underside: bright & legible near the lifted front edge (v = 0..95 where top-left indices live!),
-      //   fading smoothly into deep hand-cupped cavern shadow deeper inside (v > 105) so center art stays hidden!
-      // - Plus subtle overlap step-shadow cast by Card 2's left edge onto Card 1's strip underneath!
       let darkAlpha = 0;
       let sheenAlpha = 0;
       if (isUnderside) {
@@ -556,16 +597,14 @@
         const lowLiftDim = Math.max(0, 0.42 - uLift * 0.45);
         darkAlpha = Math.min(0.94, lowLiftDim + deepT * 0.88);
         if (q.cardOrder === 1 && q.ci === 1) {
-          // Subtle overlap shadow on Card 1 right next to Card 2's inner edge (u = 60)
           darkAlpha = Math.min(0.94, darkAlpha + 0.16);
         }
       } else {
-        // Card Back: warm specular sheen over the curved arch crest (alpha ~ 0.35..0.85)
         const crest = Math.sin(Math.min(Math.PI, q.alphaMid * 1.8));
-        sheenAlpha = crest * 0.18 * uLift;
+        sheenAlpha = crest * (isLightOff ? 0.13 : 0.19) * uLift;
+        if (isLightOff) darkAlpha = 0.22;
         if (q.cardOrder === 0 && q.ci < 4) {
-          // Overlap shadow cast by top Card 1 onto bottom Card 2's back
-          darkAlpha = 0.28;
+          darkAlpha = Math.min(0.88, darkAlpha + 0.28);
         }
       }
 
@@ -578,18 +617,20 @@
         lensCtx.lineTo(p01.sx, p01.sy);
         lensCtx.closePath();
         if (darkAlpha > 0.01) {
-          lensCtx.fillStyle = "rgba(4, 6, 5, " + darkAlpha.toFixed(3) + ")";
+          lensCtx.fillStyle = "rgba(4, 5, 6, " + darkAlpha.toFixed(3) + ")";
           lensCtx.fill();
         }
         if (sheenAlpha > 0.01) {
-          lensCtx.fillStyle = "rgba(255, 236, 192, " + sheenAlpha.toFixed(3) + ")";
+          lensCtx.fillStyle = isLightOff
+            ? "rgba(196, 224, 255, " + sheenAlpha.toFixed(3) + ")"
+            : "rgba(255, 236, 192, " + sheenAlpha.toFixed(3) + ")";
           lensCtx.fill();
         }
         lensCtx.restore();
       }
     }
 
-    // 4. Crisp ivory card-stock thickness rim strictly within rounded corners (u = 16..284) so 0 stray tips stick out!
+    // 4. Crisp ivory card-stock thickness rim strictly within rounded corners (u = 16..284)
     if (uLift > 0.015) {
       const lerpPt = (a, b, t) => ({ sx: a.sx + (b.sx - a.sx) * t, sy: a.sy + (b.sy - a.sy) * t });
       const insetT = 16 / (300 / COLS);
@@ -610,32 +651,32 @@
         lensCtx.restore();
       }
     } else {
-      // Subtle warm gold breath along the front-left edge while flat face-down, inviting thumb lift
       const pCue = grid1[0][0];
-      const cue = lensCtx.createRadialGradient(pCue.sx + 34, pCue.sy - 8, 2, pCue.sx + 34, pCue.sy - 8, 64);
-      cue.addColorStop(0, "rgba(255, 234, 182, 0.34)");
-      cue.addColorStop(0.55, "rgba(244, 198, 114, 0.11)");
+      const cue = lensCtx.createRadialGradient(pCue.sx + 34, pCue.sy - 8, 2, pCue.sx + 34, pCue.sy - 8, 66);
+      cue.addColorStop(0, isLightOff ? "rgba(196, 224, 255, 0.34)" : "rgba(255, 234, 182, 0.36)");
+      cue.addColorStop(0.55, isLightOff ? "rgba(148, 192, 246, 0.12)" : "rgba(244, 198, 114, 0.12)");
       cue.addColorStop(1, "rgba(244, 198, 114, 0)");
       lensCtx.fillStyle = cue;
       lensCtx.beginPath();
-      lensCtx.arc(pCue.sx + 34, pCue.sy - 8, 64, 0, Math.PI * 2);
+      lensCtx.arc(pCue.sx + 34, pCue.sy - 8, 66, 0, Math.PI * 2);
       lensCtx.fill();
     }
   }
 
   function updateUI() {
+    const dk = activeDeck;
+    const round = dk.round;
     if (!round.length) return;
-    const total = (round[0].points + round[1].points) % 10;
-    if (showing) {
+    if (dk.showing) {
       squeezeWrap.hidden = true;
       pair.hidden = false;
       verdictBox.hidden = false;
-      const v = verdictCopy(round[0], round[1], total);
+      const v = dk.verdict(round[0], round[1]);
       verdictPts.textContent = v.head;
       verdictNote.textContent = v.note;
-      verdictProg.textContent = seen.size < 6
-        ? "已收录 " + seen.size + " / 52 张剧情牌面（集满 6 张开启藏牌册）"
-        : "已收录 " + seen.size + " / 52 张剧情牌面 · 点击任意牌面可放大细看";
+      verdictProg.textContent = dk.seen.size < dk.unlockAt
+        ? "已收录 " + dk.seen.size + " / " + dk.total + " 张" + dk.unitLabel + "（集满 " + dk.unlockAt + " 张开启" + dk.collectPrefix + "）"
+        : "已收录 " + dk.seen.size + " / " + dk.total + " 张" + dk.unitLabel + " · 点击任意牌面可放大细看";
       status.textContent = round[0].name + "　＋　" + round[1].name;
       again.textContent = "再发两张";
     } else {
@@ -643,54 +684,51 @@
       pair.hidden = true;
       verdictBox.hidden = true;
       again.textContent = "直接亮牌";
-      if (prog <= 0.008) {
-        pctHint.textContent = "按住下沿往上微掀";
-        status.textContent = "两张底牌已水平微偏平扣在桌面 · 按住近端牌沿往上一点点掀起看角（松手可停住）";
-      } else if (prog < 0.24) {
-        pctHint.textContent = "牌沿微翘露缝…";
-        status.textContent = "底牌前沿刚拱起一条缝……继续往上轻轻掀高一点";
-      } else if (prog < 0.44) {
-        pctHint.textContent = "左上角标渐露…";
-        status.textContent = "左首角标已在阴影缝隙里露头……再往上掀一点看清两张花色点数";
-      } else if (prog < 0.64) {
-        pctHint.textContent = "首张 " + round[0].short + " · 瞄第二张";
-        status.textContent = "已瞄见左首 " + round[0].short + " · " + needHint(round[0].points);
+      if (dk.prog <= 0.008) {
+        status.textContent = "按住近端牌沿往上一点点掀起看角（松手可随时停住）";
+      } else if (dk.prog < 0.24) {
+        status.textContent = "前沿刚拱起一条缝……继续往上轻轻掀高一点";
+      } else if (dk.prog < 0.44) {
+        status.textContent = "左首角标已在暗缝里露头……再往上掀一点看清两张标志";
+      } else if (dk.prog < 0.64) {
+        status.textContent = dk.firstPeekHint(round[0]);
       } else {
-        pctHint.textContent = "双牌左上角已看清 · 再掀亮牌";
-        status.textContent = "两张左上角标志已并排露出（" + round[0].short + " ＋ " + round[1].short + "）……再往上掀一点摊开双牌！";
+        status.textContent = "两张左上角已并排看清（" + round[0].short + " ＋ " + round[1].short + "）……再往上掀一点摊开！";
       }
     }
-    collect.hidden = seen.size < 6;
-    collect.textContent = seen.size === 52 ? "全套藏牌 · 52/52" : "藏牌册 · " + seen.size + "/52";
+    collect.hidden = dk.seen.size < dk.unlockAt;
+    collect.textContent = dk.seen.size === dk.total ? dk.collectAllLabel : dk.collectPrefix + " · " + dk.seen.size + "/" + dk.total;
   }
 
   function completeShow() {
-    if (showing) return;
+    const dk = activeDeck;
+    if (dk.showing) return;
     if (animId) { cancelAnimationFrame(animId); animId = 0; }
-    prog = 1;
-    showing = true;
-    round.forEach(card => {
-      seen.add(card.id);
+    dk.prog = 1;
+    dk.showing = true;
+    dk.round.forEach(card => {
+      dk.seen.add(card.id);
       card.el.classList.add("turned");
       card.el.setAttribute("aria-label", card.name + "，查看大图");
     });
-    try { localStorage.setItem(key, JSON.stringify([...seen])); } catch (_) {}
+    try { localStorage.setItem(dk.storageKey, JSON.stringify([...dk.seen])); } catch (_) {}
     sound({ type: "card", gain: 0.78, rate: 1.06 });
     updateUI();
   }
 
   function finishAll() {
-    if (showing || animId) return;
+    const dk = activeDeck;
+    if (dk.showing || animId) return;
     if (reduced.matches) {
       completeShow();
       return;
     }
-    const from = prog;
+    const from = dk.prog;
     const start = performance.now();
     const dur = Math.max(220, (1 - from) * 440);
     function stepAnim(now) {
       const t = Math.min(1, (now - start) / dur);
-      prog = from + (0.94 - from) * (1 - (1 - t) * (1 - t));
+      dk.prog = from + (0.94 - from) * (1 - (1 - t) * (1 - t));
       renderMacroSqueeze();
       if (t < 1) {
         animId = requestAnimationFrame(stepAnim);
@@ -702,12 +740,13 @@
     animId = requestAnimationFrame(stepAnim);
   }
 
-  function makeShowcaseCard(id) {
-    const card = illustration(id);
+  function makeShowcaseCard(dk, id) {
+    const card = dk.renderCard(id);
     const el = document.createElement("button");
     el.type = "button";
     el.className = "covered";
-    el.setAttribute("aria-label", card.name);
+    if (dk.showing) el.classList.add("turned");
+    el.setAttribute("aria-label", dk.showing ? card.name + "，查看大图" : card.name);
     const faceOut = canvas(600, 840, el);
     faceOut.drawImage(card.image, 0, 0);
     const cap = document.createElement("span");
@@ -715,28 +754,33 @@
     cap.textContent = card.name;
     el.append(cap);
     el.onclick = () => {
-      if (showing) enlarge(card);
+      if (dk.showing) enlarge(card);
     };
     pair.append(el);
     card.el = el;
     return card;
   }
 
-  // Interactive 1:1 Pointer Drag on the Stacked Top-Left Macro Squeeze Lens
+  function syncPairDOM() {
+    pair.replaceChildren();
+    activeDeck.round = activeDeck.round.map(c => makeShowcaseCard(activeDeck, c.id));
+  }
+
+  // Interactive 1:1 Pointer Drag directly on the 3D cards over the desk
   let dragState = null;
   squeezeWrap.onpointerdown = e => {
-    if (showing || animId || e.button !== 0 || !e.isPrimary) return;
+    if (activeDeck.showing || animId || e.button !== 0 || !e.isPrimary) return;
     squeezeWrap.setPointerCapture(e.pointerId);
     dragState = {
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
-      startProg: prog,
+      startProg: activeDeck.prog,
       moved: false
     };
   };
   squeezeWrap.onpointermove = e => {
-    if (!dragState || dragState.id !== e.pointerId || showing || animId) return;
+    if (!dragState || dragState.id !== e.pointerId || activeDeck.showing || animId) return;
     const dx = e.clientX - dragState.x;
     const dy = e.clientY - dragState.y;
     if (!dragState.moved && Math.hypot(dx, dy) < 3) return;
@@ -744,32 +788,28 @@
 
     const rect = squeezeWrap.getBoundingClientRect();
     const norm = Math.max(130, rect.height * 0.56);
-    // Authentic Texas Hold'em thumb-lift vector: dragging UPWARD (-dy, or up-right) lifts the front-left corners off the felt;
-    // dragging back DOWNWARD (+dy) lowers the cards back down toward the table!
     const proj = (-dy * 0.96 + dx * 0.26) / norm;
     const next = Math.max(0, Math.min(0.95, dragState.startProg + proj));
 
-    if (Math.abs(next - prog) > 0.09 && performance.now() - lastRubSound > 110) {
+    if (Math.abs(next - activeDeck.prog) > 0.09 && performance.now() - lastRubSound > 110) {
       lastRubSound = performance.now();
       sound({ type: "slide", gain: 0.24, rate: 0.92 + next * 0.35 });
     }
-    prog = next;
+    activeDeck.prog = next;
     renderMacroSqueeze();
     updateUI();
 
-    // Only transition into full dual-card showcase once both top-left corners are lifted open (>= 88%)!
-    if (prog >= 0.88) {
+    if (activeDeck.prog >= 0.88) {
       dragState = null;
       completeShow();
     }
   };
   squeezeWrap.onpointerup = e => {
     if (!dragState || dragState.id !== e.pointerId) return;
-    // If user simply tapped without dragging, nudge the corner open by +22% per tap so tap-only users can also inch it open!
     if (!dragState.moved) {
-      prog = Math.min(0.92, prog + 0.24);
-      sound({ type: "card", gain: 0.36, rate: 0.85 + prog * 0.25 });
-      if (prog >= 0.90) {
+      activeDeck.prog = Math.min(0.92, activeDeck.prog + 0.24);
+      sound({ type: "card", gain: 0.36, rate: 0.85 + activeDeck.prog * 0.25 });
+      if (activeDeck.prog >= 0.90) {
         dragState = null;
         completeShow();
         return;
@@ -784,10 +824,11 @@
   function deal() {
     if (animId) { cancelAnimationFrame(animId); animId = 0; }
     pair.replaceChildren();
-    const first = nextId();
-    round = [makeShowcaseCard(first), makeShowcaseCard(nextId(first))];
-    prog = 0;
-    showing = false;
+    const dk = activeDeck;
+    dk.prog = 0;
+    dk.showing = false;
+    const first = nextId(dk);
+    dk.round = [makeShowcaseCard(dk, first), makeShowcaseCard(dk, nextId(dk, first))];
     renderMacroSqueeze();
     sound({ type: "card", gain: 0.9, rate: 1.04 });
     updateUI();
@@ -810,37 +851,18 @@
   function album() {
     hand.hidden = again.hidden = collect.hidden = true;
     folio.hidden = false;
+    folioHeading.textContent = activeDeck.albumHeading;
     find(".putaway").textContent = "返回";
     const plates = find(".plates");
     plates.replaceChildren();
-    for (let suit = 0; suit < 4; suit++) {
-      const heading = document.createElement("h3");
-      heading.textContent = "♠♥♣♦"[suit] + "　" + suits[suit];
-      plates.append(heading);
-      for (let i = 0; i < 13; i++) {
-        const id = i * 4 + suit, el = document.createElement("button");
-        el.type = "button";
-        el.disabled = !seen.has(id);
-        const thumb = canvas(180, 252, el);
-        if (el.disabled) {
-          transfer(back, thumb);
-          el.setAttribute("aria-label", "尚未翻开");
-        } else {
-          const art = illustration(id);
-          thumb.drawImage(art.image, 0, 0, 180, 252);
-          el.setAttribute("aria-label", art.name);
-          el.onclick = () => enlarge(illustration(id));
-        }
-        plates.append(el);
-      }
-    }
+    activeDeck.buildAlbum(plates, activeDeck, enlarge);
   }
 
   function resume() {
     zoom.hidden = folio.hidden = true;
     hand.hidden = again.hidden = false;
     find(".putaway").textContent = "收牌";
-    if (!showing) renderMacroSqueeze();
+    if (!activeDeck.showing) renderMacroSqueeze();
     updateUI();
   }
 
@@ -857,12 +879,35 @@
       return;
     }
     table.close();
-    cards.setAttribute("aria-expanded", "false");
+    if (activeDeck.triggerEl) activeDeck.triggerEl.setAttribute("aria-expanded", "false");
     sound({ type: "card", gain: 0.66, rate: 0.89 });
   }
 
+  function openDeck(deckId) {
+    if (table.open) return;
+    const dk = decks[deckId] || decks.casino;
+    const switched = activeDeck !== dk;
+    activeDeck = dk;
+    delete table.dataset.album;
+    if (!dk.round.length || dk.showing) {
+      deal();
+    } else if (switched) {
+      syncPairDOM();
+    }
+    resume();
+    table.showModal();
+    if (dk.triggerEl) dk.triggerEl.setAttribute("aria-expanded", "true");
+    document.dispatchEvent(new CustomEvent("study-toy-discovery", { detail: { toy: deckId === "locker" ? "lockerCards" : "cards" } }));
+  }
+
+  window.StudyCardPeek = {
+    registerDeck,
+    openDeck,
+    stockCanvas: stock.canvas
+  };
+
   collect.onclick = () => { table.dataset.album = "1"; album(); };
-  again.onclick = () => { if (showing) deal(); else finishAll(); };
+  again.onclick = () => { if (activeDeck.showing) deal(); else finishAll(); };
   find(".putaway").onclick = leave;
   find("nav").addEventListener("touchend", e => {
     const target = e.target.closest("button");
@@ -875,13 +920,7 @@
   table.onclick = e => { if (e.target === table) leave(); };
   zoom.onclick = leave;
   cards.setAttribute("aria-expanded", "false");
-  cards.onclick = () => {
-    if (table.open) return;
-    if (!round.length || showing) deal();
-    resume();
-    table.showModal();
-    cards.setAttribute("aria-expanded", "true");
-  };
+  cards.onclick = () => openDeck("casino");
 
   // Fixed mahogany bowl, moving single-zero rotor, and an independent ball.
   const wheel = toy("deskWheel", "轻拨轮盘");
@@ -995,6 +1034,7 @@
     wheel.dataset.label = "轻拨轮盘";
   }
   function spin(speed) {
+    document.dispatchEvent(new CustomEvent("study-toy-discovery", { detail: { toy: "wheel" } }));
     brake();
     const a = angle, b = ball, r = rad;
     const duration = 1.75 + Math.abs(speed) * 0.21;

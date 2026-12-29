@@ -335,6 +335,12 @@
     height: 35.6%;
     gap: 1.35%;
   }
+  body[data-scene="locker"] .books-stage {
+    left: 19.8%;
+    width: 51.3%;
+    height: 38.4%;
+    gap: 1.45%;
+  }
 
   .book-slot {
     pointer-events:auto;
@@ -819,12 +825,13 @@
     pointer-events: none;
     transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  body[data-scene="ginza"] .editorial-head {
+  body[data-scene="ginza"] .editorial-head,
+  body[data-scene="locker"] .editorial-head {
     top: 12.2%;
     left: 50%;
     transform: translateX(-50%);
     text-align: center;
-    width: 34%;
+    width: 38%;
   }
   body[data-scene="tokyo"] .editorial-head {
     top: 10.4%;
@@ -1269,11 +1276,11 @@
   body[data-light="off"] .locker-ball::after { background: radial-gradient(circle at 40% 34%, rgba(224,240,255,0.80) 0%, rgba(164,204,248,0.36) 42%, rgba(128,176,232,0.08) 64%, transparent 76%); }
   .locker-ball.is-tossing::after { opacity: 0 !important; }
   .locker-hs:hover::after, .locker-hs:focus-visible::after { animation: none; opacity: 0.96; transform: scale(1.08); }
-  .locker-lamp { left: 4.9%; top: 36.8%; width: 17.1%; height: 36.8%; }
-  .locker-phone { left: 68.0%; top: 75.4%; width: 11.6%; height: 11.9%; }
+  .locker-lamp { left: 4.17%; top: 36.77%; width: 15.03%; height: 36.77%; }
+  .locker-phone { left: 71.73%; top: 77.78%; width: 8.78%; height: 8.20%; }
   .locker-ball { left: 84.90%; top: 71.69%; width: 4.46%; height: 7.94%; }
-  .locker-props.is-tall .locker-lamp { left: 4.9%; top: 47.13%; width: 17.1%; height: 13.80%; }
-  .locker-props.is-tall .locker-phone { left: 68.0%; top: 61.61%; width: 11.6%; height: 4.46%; }
+  .locker-props.is-tall .locker-lamp { left: 4.17%; top: 47.12%; width: 15.03%; height: 13.79%; }
+  .locker-props.is-tall .locker-phone { left: 71.73%; top: 62.50%; width: 8.78%; height: 3.08%; }
   .locker-props.is-tall .locker-ball { left: 84.90%; top: 60.22%; width: 4.46%; height: 2.98%; }
   .locker-glint { position: absolute; left: 68%; top: 28%; width: 9px; height: 9px; border-radius: 50%; background: #f5d18c; box-shadow: 0 0 0 0 rgba(245,209,140,0.7), 0 0 14px rgba(245,209,140,0.9); animation: lockerPulse 2.8s ease-out infinite; transition: opacity 0.45s ease; }
   body.lamp-discovered .locker-glint { opacity: 0; animation: none; }
@@ -1299,7 +1306,7 @@
   .locker-intercept .li-body { font: 400 13.5px/1.6 "Noto Serif SC", "Songti SC", serif; color: #f0f5fa; }
 
 </style>
-<link rel="stylesheet" href="desk-play.css">
+<link rel="stylesheet" href="desk-play.css?v=tx3e">
 </head>
 <body data-scene="tokyo" data-light="on" data-stats-api="https://deepread-stats.freshfeed.workers.dev/api/stats">
 
@@ -1429,7 +1436,7 @@
   <div class="book-caption" id="bookCaption">
     <span class="cap-no" id="capNo">PLATE 01</span>
     <span class="cap-title" id="capTitle">百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上</span>
-    <span class="cap-meta" id="capMeta">24 集 · 12.7 万字 · 12 互动实验 · 点击翻开阅读</span>
+    <span class="cap-meta" id="capMeta">24 集 · 12.8 万字 · 12 互动实验 · 点击翻开阅读</span>
   </div>
   <a class="shelf-action" id="shelfAction" href="bookshelf.html" rel="noopener noreferrer">翻开阅读</a>
   <div class="hint-pill">拨轮盘 · 搓牌 · 晃酒杯 · 掷骰子</div>
@@ -1460,7 +1467,7 @@
 (function () {
   "use strict";
 
-  var BOOKS_META = [{"id": "book01", "no": "PLATE 01", "scene": "tokyo", "title": "百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上", "meta": "24 集 · 12.7 万字 · 12 互动实验 · 点击翻开阅读", "live": true, "href": "bookshelf.html", "cover": "./assets/study/book01_tokeru_real.webp", "flyTitle": "百亿深渊", "flySub": "大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上"}, {"id": "book02", "no": "PLATE 02", "scene": "locker", "title": "本垒失守：大谷翔平如何被最信任的贴身翻译从私人账户掏空 1,697 万美元", "meta": "8 章 · 3.7 万字 · 3 组大脑解剖课件 · 13 页联邦法庭原页 · 点击翻开阅读", "live": true, "href": "mizuhara/index.html", "cover": "./assets/study/book02_homeplate_real.webp", "flyTitle": "本垒失守", "flySub": "大谷翔平如何被最信任的贴身翻译从私人账户掏空 1,697 万美元"}, {"id": "book03", "no": "ARCHIVE 03", "scene": "mayfair", "title": "未启封档案 · NO. 03（伦敦 1995 · 英伦墨绿亚麻火漆精装）", "meta": "伦敦梅费尔 · 火漆封存中 · 关注 @goupenguin 追更新册", "live": false, "href": ""}, {"id": "book04", "no": "ARCHIVE 04", "scene": "manhattan", "title": "未启封档案 · NO. 04（华尔街 2021 · 典藏酒褐小牛皮火漆精装）", "meta": "曼哈顿雪夜 · 火漆封存中 · 关注 @goupenguin 追更新册", "live": false, "href": ""}];
+  var BOOKS_META = [{"id": "book01", "no": "PLATE 01", "scene": "tokyo", "title": "百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上", "meta": "24 集 · 12.8 万字 · 12 互动实验 · 点击翻开阅读", "live": true, "href": "bookshelf.html", "cover": "./assets/study/book01_tokeru_real.webp", "flyTitle": "百亿深渊", "flySub": "大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上"}, {"id": "book02", "no": "PLATE 02", "scene": "locker", "title": "本垒失守：大谷翔平如何被最信任的贴身翻译从私人账户掏空 1,697 万美元", "meta": "8 章 · 3.7 万字 · 3 组大脑解剖课件 · 13 页联邦法庭原页 · 点击翻开阅读", "live": true, "href": "mizuhara/index.html", "cover": "./assets/study/book02_homeplate_real.webp", "flyTitle": "本垒失守", "flySub": "大谷翔平如何被最信任的贴身翻译从私人账户掏空 1,697 万美元"}, {"id": "book03", "no": "ARCHIVE 03", "scene": "mayfair", "title": "未启封档案 · NO. 03（伦敦 1995 · 英伦墨绿亚麻火漆精装）", "meta": "伦敦梅费尔 · 火漆封存中 · 关注 @goupenguin 追更新册", "live": false, "href": ""}, {"id": "book04", "no": "ARCHIVE 04", "scene": "manhattan", "title": "未启封档案 · NO. 04（华尔街 2021 · 典藏酒褐小牛皮火漆精装）", "meta": "曼哈顿雪夜 · 火漆封存中 · 关注 @goupenguin 追更新册", "live": false, "href": ""}];
   var X_URL = "https://x.com/goupenguin";
   var X_HANDLE = "@goupenguin";
   var SVG_MUTE = "<svg class=\"ui-ico\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6.2h2.6L9 3.4v9.2L5.6 9.8H3V6.2Z\"/><path d=\"M11.5 6.2l2.6 3.6M14.1 6.2l-2.6 3.6\"/></svg>";
@@ -1659,7 +1666,7 @@
       b.setAttribute("aria-pressed", b.getAttribute("data-set-light") === lt);
     });
     var hp = document.querySelector(".hint-pill");
-    if (hp) hp.textContent = sc === "locker" ? "点台灯 · 看手机案卷 · 抛接棒球" : "拨轮盘 · 搓牌 · 晃酒杯 · 掷骰子";
+    if (hp && !hp.dataset.whisperManaged) hp.textContent = sc === "locker" ? "点台灯 · 弹铜币 · 掀球星卡 · 看手机 · 抛棒球" : "拨轮盘 · 掀底牌 · 晃酒杯 · 掷骰子";
     updateJstClock();
   }
   syncButtons();
@@ -2144,7 +2151,8 @@
 <script src="study-detail.js"></script>
 <script src="desk-dice.js"></script>
 <script src="archive-art.js"></script>
-<script src="desk-play.js?v=tx3d"></script>
-<script src="desk-locker.js"></script>
+<script src="desk-play.js?v=tx3e"></script>
+<script src="desk-locker.js?v=tx3e"></script>
+<script src="study-whisper.js?v=tx3e"></script>
 </body>
 </html>

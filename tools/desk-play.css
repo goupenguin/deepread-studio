@@ -46,6 +46,11 @@ body[data-scene="manhattan"] #deskWheel {left:12.2%;top:86.0%;width:8.9%}
 #deskCards {
   left:41.5%;top:88.4%;width:7.5%;aspect-ratio:3.45;perspective:900px;
   --tilt:73deg;--turn:77deg;
+  transition:opacity .26s ease,transform .28s cubic-bezier(.22,1,.36,1);
+}
+#deskCards[aria-expanded="true"] {
+  opacity:0;pointer-events:none;
+  transform:translate(-50%,-66%) scale(1.14);
 }
 #deskCards .pack,#deskCards .leaf {
   position:absolute;left:50%;top:50%;width:63%;aspect-ratio:5/7;
@@ -61,6 +66,12 @@ body[data-scene="manhattan"] #deskWheel {left:12.2%;top:86.0%;width:8.9%}
   transform:translate(-45%,-52%) rotateX(var(--tilt)) rotateZ(85deg);
   transition:transform .56s cubic-bezier(.23,.74,.19,1);
 }
+#deskCards.is-nudging .leaf {
+  transform:translate(-37%,-56%) rotateX(var(--tilt)) rotateZ(93deg);
+}
+#deskWheel.is-nudging canvas {
+  filter:brightness(1.16) saturate(.98) blur(min(.38px,.028vw)) drop-shadow(0 0 12px rgba(255, 224, 156, 0.68));
+}
 #deskCards .leaf canvas {position:absolute;inset:0;backface-visibility:hidden;border-radius:5%}
 #deskCards .leaf canvas:first-child {box-shadow:2px 1px 3px #0d0905a6}
 #deskCards .leaf::after {
@@ -69,7 +80,7 @@ body[data-scene="manhattan"] #deskWheel {left:12.2%;top:86.0%;width:8.9%}
   background:radial-gradient(ellipse at 42% 38%,rgba(255,240,198,.68) 0%,rgba(246,198,114,.24) 46%,transparent 74%);
   opacity:.24;animation:cardsGleam 5.2s ease-in-out -1.95s infinite;transition:opacity .24s ease;
 }
-#deskCards:hover .leaf::after,#deskCards:focus-visible .leaf::after {
+#deskCards:hover .leaf::after,#deskCards:focus-visible .leaf::after,#deskCards.is-nudging .leaf::after {
   animation:none;opacity:.92;
 }
 body[data-light="off"] #deskCards .leaf::after {
@@ -106,125 +117,147 @@ body[data-light="off"] #deskWheel:hover canvas,body[data-light="off"] #deskWheel
 @media (prefers-reduced-motion:reduce) {#deskCards .leaf {transition:none}}
 
 /* =========================================================
- * MACAU VIP BACCARAT STACKED TOP-LEFT MACRO SQUEEZE & DUAL SHOWCASE
+ * FRAMELESS IN-WORLD 3D TEXAS HOLD'EM DESK PEEK & DUAL SHOWCASE
+ * Zero modal box, zero green border — cards rest directly on the room's desk!
  * ========================================================= */
+/* Quietly fade bottom plaque / floating whisper while inspecting cards on the desk so zero text ever overlaps! */
+.bottom-bar, .study-whisper-float {
+  transition:opacity .22s ease;
+}
+body:has(#squeezeTable[open]) .bottom-bar,
+body:has(#squeezeTable[open]) .study-whisper-float {
+  opacity:0!important;
+  pointer-events:none!important;
+}
+@keyframes deskDealRise {
+  from {opacity:0;transform:translateY(32px) scale(.92)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
 #squeezeTable {
-  --cw:min(40vw,39vh,236px);
-  box-sizing:border-box;margin:auto;padding:12px;border:0;background:transparent;
-  color:#f2dfbb;width:min(96vw,880px);max-width:100vw;max-height:97dvh;
+  --cw:min(39vw,38vh,232px);
+  box-sizing:border-box;
+  margin:auto auto max(2.2vh,12px) auto;
+  padding:4px 10px 8px;
+  border:0;background:transparent;
+  color:#f3e1bf;width:min(96vw,880px);max-width:100vw;max-height:96dvh;
   overflow:visible;font:15px/1.55 "Noto Serif SC","Songti SC",Georgia,serif;text-align:center;
 }
-#squeezeTable::backdrop {background:rgba(7,6,5,.80);backdrop-filter:blur(10px)}
+#squeezeTable[open] .hand {
+  animation:deskDealRise .34s cubic-bezier(.22,1,.36,1) both;
+}
+/* See-through in-room focus vignette: keeps rain/snow/lamp/books/desk clearly visible! */
+#squeezeTable::backdrop {
+  background:radial-gradient(ellipse 70% 56% at 50% 66%,rgba(8,6,4,.10) 0%,rgba(4,3,2,.54) 100%);
+  backdrop-filter:none;
+}
 #squeezeTable [hidden] {display:none!important}
 #squeezeTable button {cursor:pointer;padding:0;background:none;border:none;color:inherit;font:inherit}
 #squeezeTable button:focus-visible {outline:1px solid #e9c58b;outline-offset:4px}
 
-/* Phase 1: Stacked Top-Left Close-Up Squeeze Lens */
+/* Phase 1: Frameless Transparent 3D Cards Directly Over the Desk Surface */
 #squeezeTable .squeeze-wrap {
-  position:relative;margin:0 auto 12px;width:min(92vw,520px);
-  border-radius:16px;overflow:hidden;
-  background:radial-gradient(ellipse 88% 82% at 38% 36%,#23352b 0%,#142019 56%,#0c120e 100%);
-  border:1px solid rgba(224,188,124,.34);
-  box-shadow:0 24px 60px rgba(0,0,0,.72),inset 0 0 42px rgba(0,0,0,.58);
+  position:relative;margin:0 auto -12px;width:min(94vw,600px);
+  background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;
   touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
 }
 #squeezeTable .squeeze-wrap:active {cursor:grabbing}
-#squeezeTable .squeeze-head {
-  position:absolute;top:11px;left:14px;right:14px;z-index:3;
-  display:flex;justify-content:space-between;align-items:center;pointer-events:none;
-  font:600 11px/1.3 "Inter",ui-monospace,monospace;letter-spacing:.12em;
-  color:rgba(238,212,164,.82);text-shadow:0 2px 8px rgba(0,0,0,.85);
-}
-#squeezeTable .squeeze-badge {
-  padding:3px 9px;border-radius:999px;
-  background:rgba(12,10,8,.62);border:1px solid rgba(224,188,124,.28);
-}
 #squeezeLens {
-  display:block;width:100%;height:auto;aspect-ratio:960/740;pointer-events:none;
+  display:block;width:100%;height:auto;aspect-ratio:960/700;pointer-events:none;
+  filter:drop-shadow(0 22px 34px rgba(0,0,0,.64));
 }
 
-/* Phase 2: Full Side-by-Side Dual Card Showcase + VIP Hand Verdict */
+/* Phase 2: Full Side-by-Side Dual Card Showcase Floating Over the Desk */
 #squeezeTable .pair {
   display:flex;align-items:flex-start;justify-content:center;
-  gap:clamp(14px,3.6vw,34px);padding:8px 0 14px;
+  gap:clamp(16px,3.6vw,34px);padding:6px 0 10px;
 }
 #squeezeTable .covered {
   width:var(--cw);position:relative;touch-action:manipulation;cursor:zoom-in;
   display:flex;flex-direction:column;align-items:center;gap:8px;
   user-select:none;-webkit-tap-highlight-color:transparent;
-  animation:fanReveal .44s cubic-bezier(.22,1,.36,1) both;
+  animation:fanReveal .42s cubic-bezier(.22,1,.36,1) both;
 }
-#squeezeTable .covered:nth-child(2) {animation-delay:.08s}
+#squeezeTable .covered:nth-child(2) {animation-delay:.07s}
 #squeezeTable .covered canvas {
   width:100%;height:auto;aspect-ratio:5/7;display:block;border-radius:5.2%;
   pointer-events:none;
-  box-shadow:0 18px 38px rgba(0,0,0,.68),0 0 0 1px rgba(232,198,138,.28);
+  box-shadow:0 22px 44px rgba(0,0,0,.76),0 0 0 1px rgba(232,198,138,.30);
   transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s ease;
 }
 #squeezeTable .covered:hover canvas {
-  transform:translateY(-6px) scale(1.02);
-  box-shadow:0 24px 46px rgba(0,0,0,.78),0 0 16px rgba(238,202,138,.36);
+  transform:translateY(-6px) scale(1.025);
+  box-shadow:0 28px 52px rgba(0,0,0,.84),0 0 18px rgba(238,202,138,.38);
 }
 #squeezeTable .card-cap {
   font:500 12.5px/1.4 "Noto Serif SC","Songti SC",serif;
-  color:rgba(242,226,196,.88);letter-spacing:.03em;text-shadow:0 2px 6px #000;
+  color:rgba(246,232,204,.92);letter-spacing:.04em;
+  text-shadow:0 2px 10px rgba(0,0,0,.95),0 1px 3px #000;
 }
 @keyframes fanReveal {
-  from {transform:translateY(22px) scale(.86);opacity:0}
+  from {transform:translateY(20px) scale(.88);opacity:0}
   to {transform:translateY(0) scale(1);opacity:1}
 }
 
+/* Frameless Atmospheric Whisper Verdict (Zero Box Border, Soft Feathered Readability Halo!) */
 #squeezeTable .verdict-box {
-  margin:0 auto 8px;padding:11px 18px;width:min(92vw,540px);
-  border-radius:12px;background:rgba(18,14,11,.88);
-  border:1px solid rgba(224,188,124,.32);
-  box-shadow:0 14px 32px rgba(0,0,0,.52);
+  margin:0 auto 4px;padding:8px 26px 8px;width:min(92vw,580px);
+  background:radial-gradient(ellipse 68% 84% at 50% 50%,rgba(8,6,5,.80) 0%,rgba(8,6,5,.48) 62%,transparent 100%);
+  border:0;box-shadow:none;
+  text-shadow:0 2px 14px rgba(0,0,0,.98),0 1px 4px #000;
 }
 #squeezeTable .verdict-pts {
-  font:700 clamp(17px,2.8vw,22px)/1.35 "Noto Serif SC",Georgia,serif;
-  color:#f7d594;letter-spacing:.06em;margin-bottom:4px;
+  font:700 clamp(17px,2.6vw,21px)/1.35 "Noto Serif SC",Georgia,serif;
+  color:#f8d898;letter-spacing:.06em;margin-bottom:3px;
 }
 #squeezeTable .verdict-note {
-  font:400 13px/1.62 "Noto Serif SC","Songti SC",serif;
-  color:rgba(236,222,198,.82);
+  font:400 13px/1.6 "Noto Serif SC","Songti SC",serif;
+  color:rgba(242,230,208,.88);
 }
 #squeezeTable .verdict-progress {
-  margin-top:6px;font:500 11px/1.3 "Inter",system-ui,sans-serif;
-  letter-spacing:.06em;color:rgba(218,184,126,.72);
+  margin-top:4px;font:500 11px/1.3 "Inter",system-ui,sans-serif;
+  letter-spacing:.06em;color:rgba(226,192,132,.76);
 }
 
 #squeezeTable output {
-  display:block;min-height:24px;margin-top:2px;
-  letter-spacing:.04em;text-shadow:0 2px 6px black;
-  font-size:clamp(12.5px,2.5vw,15px);color:#f3dec0;
+  display:block;min-height:22px;margin-top:0;
+  letter-spacing:.04em;
+  text-shadow:0 2px 12px rgba(0,0,0,.96),0 1px 3px #000;
+  font-size:clamp(12.5px,2.4vw,14.5px);color:rgba(245,228,198,.92);
 }
-#squeezeTable nav {display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:14px}
+#squeezeTable nav {display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:10px}
 #squeezeTable nav button {
-  touch-action:manipulation;min-height:42px;
-  border:1px solid rgba(206,172,112,.45);padding:6px clamp(14px,2.8vw,24px);
-  border-radius:24px;background:rgba(24,18,13,.90);font-size:clamp(12.5px,2.8vw,14.5px);
-  transition:border-color .18s ease,background .18s ease;
+  touch-action:manipulation;min-height:38px;
+  border:1px solid rgba(218,184,124,.38);padding:5px clamp(14px,2.6vw,22px);
+  border-radius:999px;background:rgba(14,11,8,.56);
+  backdrop-filter:blur(8px);
+  font-size:clamp(12px,2.5vw,13.5px);letter-spacing:.06em;
+  box-shadow:0 8px 22px rgba(0,0,0,.45);
+  transition:border-color .18s ease,background .18s ease,transform .18s ease;
 }
-#squeezeTable nav button:hover {border-color:#ecd09c;background:#372918}
+#squeezeTable nav button:hover {border-color:#ecd09c;background:rgba(42,30,18,.78);transform:translateY(-1px)}
 #squeezeTable nav button.again {
-  border-color:rgba(236,198,128,.72);color:#fae0ad;background:rgba(48,34,18,.92);font-weight:600;
+  border-color:rgba(238,200,130,.64);color:#fbe2b2;background:rgba(36,25,14,.72);font-weight:600;
 }
 #squeezeTable .collect {color:#f9cc80}
-#squeezeTable .folio {background:#181511f2;padding:16px 20px 24px;border:1px solid #98733c75;border-radius:12px}
-#squeezeTable h2 {font:600 21px "Noto Serif SC",Georgia,serif;letter-spacing:.1em;margin:0 0 10px}
-#squeezeTable .plates {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15vw,96px),1fr));gap:10px;max-height:60dvh;overflow-y:auto;scrollbar-color:#826340 transparent;padding:5px}
+#squeezeTable .folio {
+  background:rgba(18,14,11,.90);backdrop-filter:blur(14px);
+  padding:16px 20px 24px;border:1px solid rgba(188,148,84,.36);border-radius:14px;
+  box-shadow:0 24px 60px rgba(0,0,0,.76);
+}
+#squeezeTable h2 {font:600 20px "Noto Serif SC",Georgia,serif;letter-spacing:.1em;margin:0 0 10px}
+#squeezeTable .plates {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15vw,96px),1fr));gap:10px;max-height:58dvh;overflow-y:auto;scrollbar-color:#826340 transparent;padding:5px}
 #squeezeTable h3 {grid-column:1/-1;text-align:left;font:500 15px "Noto Serif SC",Georgia,serif;color:#d7b47e;margin:12px 0 2px}
 #squeezeTable .plates canvas {display:block;width:100%;border-radius:5%}
 #squeezeTable .plates button:disabled {opacity:.32;cursor:default}
-#squeezeTable .enlarged canvas {width:min(82vw,52vh,400px);border-radius:5%;cursor:zoom-out;box-shadow:0 22px 50px rgba(0,0,0,.78)}
-#squeezeTable .enlarged p {margin:10px 0 4px;font-size:15px;color:#f5dfb8}
+#squeezeTable .enlarged canvas {width:min(82vw,52vh,400px);border-radius:5%;cursor:zoom-out;box-shadow:0 24px 56px rgba(0,0,0,.82)}
+#squeezeTable .enlarged p {margin:10px 0 4px;font-size:15px;color:#f5dfb8;text-shadow:0 2px 10px #000}
 @media(max-height:480px){
-  #squeezeTable {--cw:min(28vw,38vh);padding:6px}
-  #squeezeTable .squeeze-wrap {width:min(76vw,360px);margin-bottom:6px}
+  #squeezeTable {--cw:min(28vw,38vh);padding:4px;margin-bottom:4px}
+  #squeezeTable .squeeze-wrap {width:min(76vw,360px);margin-bottom:-6px}
   #squeezeTable .pair {padding:4px 0 6px}
-  #squeezeTable .verdict-box {padding:6px 12px}
+  #squeezeTable .verdict-box {padding:2px 10px}
   #squeezeTable nav {margin-top:6px}
   #squeezeTable .plates {max-height:48dvh}
   #squeezeTable .enlarged canvas {width:42vh}
 }
-@media(prefers-reduced-motion:reduce){#squeezeTable .covered{animation:none}}
+@media(prefers-reduced-motion:reduce){#squeezeTable .covered,#squeezeTable[open] .hand{animation:none}}
