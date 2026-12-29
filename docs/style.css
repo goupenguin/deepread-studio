@@ -2282,6 +2282,7 @@ html[data-font="editorial"] .article-body blockquote {
   top: 76px;
   max-height: calc(100vh - 104px);
   overflow-y: auto;
+  overflow-x: hidden;
   display: none;
 }
 @media (min-width: 1220px) {
@@ -2893,10 +2894,46 @@ html { background: var(--bg); }
 
 /* Dedicated Multi-Book Hardcover Bookshelf Page (index.html) */
 .dt-shelf-btn {
-  color: var(--ink);
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--border-strong);
+  font-weight: 600;
   text-decoration: none;
+  gap: 5px;
 }
-.dt-shelf-btn:hover { text-decoration: none; border-color: var(--accent); color: var(--accent); }
+.dt-shelf-btn:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+.nav-item.nav-home-study {
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
+  margin-bottom: 6px;
+}
+.nav-item.nav-home-study .nav-num,
+.nav-item.nav-home-study .nav-label {
+  color: var(--accent);
+  font-weight: 600;
+}
+.mobile-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.mobile-study-btn {
+  color: var(--accent) !important;
+  border-color: var(--border-strong) !important;
+  background: var(--accent-soft) !important;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mb-study-btn {
+  color: var(--accent) !important;
+  font-weight: 600;
+}
 
 .bookshelf-wrap { max-width: 1020px; }
 .bookshelf-hero { margin-bottom: 28px; }

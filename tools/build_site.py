@@ -811,8 +811,8 @@ GITHUB_SVG = (
 def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
     total_eps = len(episodes) or 24
     items: list[str] = [
-        f'<a class="nav-item{" active" if active_key == "bookshelf" else ""}" href="index.html">'
-        '<span class="nav-num">书架</span><span class="nav-label">全球赌徒档案系列</span></a>',
+        f'<a class="nav-item nav-home-study{" active" if active_key == "bookshelf" else ""}" href="index.html">'
+        '<span class="nav-num">← 首页</span><span class="nav-label">返回私人书房</span></a>',
         f'<a class="nav-item{" active" if active_key == "index" else ""}" href="bookshelf.html">'
         '<span class="nav-num">目录</span><span class="nav-label">01 号 · 《熔ける》封面</span></a>',
     ]
@@ -915,6 +915,7 @@ def _render_shell(
         )
         mobile_bottom_html = f"""
   <nav class="mobile-bottom-bar" id="mobileBottomBar" aria-label="阅读快捷工具栏">
+    <a class="mb-btn mb-study-btn" href="index.html" aria-label="返回私人书房">← 书房</a>
     <button type="button" class="mb-btn" id="mobileBottomMenu" aria-label="目录">{UI_MENU_SVG} 目录</button>
     <button type="button" class="mb-btn" data-open-aa aria-label="排版与护眼">Aa</button>
     <button type="button" class="mb-btn" data-cycle-currency aria-label="切换主显示币种"><span data-cur-label>JPY</span></button>
@@ -1015,10 +1016,10 @@ def _render_shell(
   <!-- Slim Top Reader Utility Bar (Desktop — 1.25px Monochrome Editorial Icons) -->
   <header class="desktop-topbar" id="desktopTopbar">
     <div class="dt-left">
+      <a class="dt-btn dt-shelf-btn" href="index.html" title="返回私人书房首页">← {UI_SHELF_SVG}<span>返回书房</span></a>
       <button type="button" class="dt-btn" id="desktopSidebarToggle" aria-label="展开或收起目录栏">
         {UI_MENU_SVG}<span class="dt-lbl" id="desktopSidebarLabel">目录</span>
       </button>
-      <a class="dt-btn dt-shelf-btn" href="index.html" title="回到私人书房">{UI_SHELF_SVG}<span>书房</span></a>
       <a class="dt-crumb" href="bookshelf.html">熔ける</a>
       <span class="dt-pct" id="desktopPct" aria-hidden="true"></span>
     </div>
@@ -1049,10 +1050,12 @@ def _render_shell(
 
   <!-- Mobile Top Header (Auto-hides while reading down — 1.25px SVG icons) -->
   <header class="mobile-bar" id="mobileBar">
-    <button type="button" class="icon-btn" id="menuToggle" aria-label="打开章节目录">{UI_MENU_SVG} 目录</button>
-    <a class="mobile-brand" href="bookshelf.html">熔ける · 百亿深渊</a>
+    <div class="mobile-left">
+      <a class="icon-btn mobile-study-btn" href="index.html" aria-label="返回私人书房" title="返回私人书房">← 书房</a>
+      <button type="button" class="icon-btn" id="menuToggle" aria-label="打开章节目录">{UI_MENU_SVG} 目录</button>
+    </div>
+    <a class="mobile-brand" href="bookshelf.html">熔ける</a>
     <div class="mobile-actions">
-      <a class="icon-btn" href="index.html" aria-label="私人书房" title="私人书房">{UI_SHELF_SVG}</a>
       <a class="icon-btn icon-x-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" aria-label="关注作者 X {AUTHOR_X_HANDLE}" title="X {AUTHOR_X_HANDLE}">{X_SVG}</a>
       <button type="button" class="icon-btn" data-open-search aria-label="全站搜索">{UI_SEARCH_SVG}</button>
       <button type="button" class="icon-btn" data-open-aa aria-label="排版与护眼设置">Aa</button>
@@ -3967,6 +3970,7 @@ html[data-font="editorial"] .article-body blockquote {
   top: 76px;
   max-height: calc(100vh - 104px);
   overflow-y: auto;
+  overflow-x: hidden;
   display: none;
 }
 @media (min-width: 1220px) {
@@ -4578,10 +4582,46 @@ html { background: var(--bg); }
 
 /* Dedicated Multi-Book Hardcover Bookshelf Page (index.html) */
 .dt-shelf-btn {
-  color: var(--ink);
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--border-strong);
+  font-weight: 600;
   text-decoration: none;
+  gap: 5px;
 }
-.dt-shelf-btn:hover { text-decoration: none; border-color: var(--accent); color: var(--accent); }
+.dt-shelf-btn:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+.nav-item.nav-home-study {
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
+  margin-bottom: 6px;
+}
+.nav-item.nav-home-study .nav-num,
+.nav-item.nav-home-study .nav-label {
+  color: var(--accent);
+  font-weight: 600;
+}
+.mobile-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.mobile-study-btn {
+  color: var(--accent) !important;
+  border-color: var(--border-strong) !important;
+  background: var(--accent-soft) !important;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mb-study-btn {
+  color: var(--accent) !important;
+  font-weight: 600;
+}
 
 .bookshelf-wrap { max-width: 1020px; }
 .bookshelf-hero { margin-bottom: 28px; }
