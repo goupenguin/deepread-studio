@@ -128,3 +128,14 @@ test('UTC+8 rollover changes UV and old details expire without losing totals', a
     assert.equal((await call('summary')).siteViews,132);
   } finally { Date.now = real; }
 });
+
+test('second book has its own visits and finishes while sharing online readers', async () => {
+  const {call,post} = fixture();
+  await post();
+  const b2 = await post({page:'b2_ep01',visit:'visit_next',finish:true});
+  assert.equal(b2.onlineNow,1);
+  assert.equal(b2.pageViews,1);
+  assert.equal(b2.pageFinishes,1);
+  assert.equal((await call('summary')).pages.ep01,42);
+  assert.equal((await post({page:'b2_ep09'})).status,400);
+});

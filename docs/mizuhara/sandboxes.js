@@ -813,14 +813,19 @@
         var maxScroll = doc.scrollHeight - doc.clientHeight;
         if (maxScroll <= 120) return;
         var ratio = (doc.scrollTop || document.body.scrollTop) / maxScroll;
-        if (ratio >= 0.88) {
+        if (ratio >= 0.88 && document.visibilityState === "visible") {
           if (!dwellTimer) {
             dwellTimer = setTimeout(function () {
+              dwellTimer = null;
+              if (document.visibilityState !== "visible") return;
               autoMarked = true;
               setRead(currentEp, true);
               window.dispatchEvent(new CustomEvent("mag-ep-finished", { detail: { epKey: currentEp } }));
             }, 900);
           }
+        } else {
+          clearTimeout(dwellTimer);
+          dwellTimer = null;
         }
       }, { passive: true });
     }
@@ -1619,8 +1624,6 @@
     var onlineEl = document.getElementById("statOnlineNow");
     var siteStatEl = document.getElementById("footerSiteStat");
     var sitePvEl = document.getElementById("statSiteViews");
-    if (!badge || !pvEl) return;
-
     var apiUrl = (body.getAttribute("data-stats-api") || "").trim();
     var statKey = body.getAttribute("data-stat-key") || "index";
 
@@ -1631,6 +1634,7 @@
     }
 
     function showStats(pageViews, siteViews, onlineNow) {
+      if (!badge || !pvEl) return;
       var pvTxt = fmtNum(pageViews);
       if (pvTxt) {
         pvEl.textContent = pvTxt;
@@ -1642,6 +1646,7 @@
         siteStatEl.classList.remove("is-hidden");
       }
       var onTxt = fmtNum(onlineNow);
+      if (onlineWrap) onlineWrap.classList.toggle("is-hidden", !onTxt);
       if (onTxt && onlineWrap && onlineEl) {
         onlineEl.textContent = onTxt;
         onlineWrap.classList.remove("is-hidden");
@@ -1649,59 +1654,12 @@
       }
     }
 
-    // Mode 1: Custom Cloudflare Worker (Cumulative Views + Live Concurrent Readers)
     if (apiUrl) {
-      var sid = "";
-      try {
-        sid = sessionStorage.getItem("mag-stat-sid") || "";
-        if (!sid) {
-          sid = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-          sessionStorage.setItem("mag-stat-sid", sid);
-        }
-      } catch (e) {
-        sid = "s" + Math.random().toString(36).slice(2, 10);
+      if (window.DeepReadClock) {
+        window.DeepReadClock.start(apiUrl, statKey, function (d) {
+          showStats(d.pageViews, d.siteViews, d.onlineNow);
+        });
       }
-
-      var hitFlagKey = "mag-stat-hit-" + statKey;
-      var alreadyHit = false;
-      try { alreadyHit = sessionStorage.getItem(hitFlagKey) === "1"; } catch (e) {}
-
-      function pingWorker(isHit) {
-        var sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
-        var q = apiUrl + sep + "page=" + encodeURIComponent(statKey) +
-          "&sid=" + encodeURIComponent(sid) +
-          "&hit=" + (isHit ? "1" : "0");
-        fetch(q, { method: "GET", mode: "cors", cache: "no-store" })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (data) {
-            if (!data || !data.ok) return;
-            if (isHit) {
-              try { sessionStorage.setItem(hitFlagKey, "1"); } catch (e) {}
-            }
-            showStats(data.pageViews, data.siteViews, data.onlineNow);
-          })
-          .catch(function () {});
-      }
-
-      pingWorker(!alreadyHit);
-      setInterval(function () {
-        if (document.visibilityState === "visible") {
-          pingWorker(false);
-        }
-      }, 45000);
-
-      // Report episode completion funnel (once per session when reaching 88%)
-      window.addEventListener("mag-ep-finished", function () {
-        var finKey = "mag-stat-fin-" + statKey;
-        var doneFin = false;
-        try { doneFin = sessionStorage.getItem(finKey) === "1"; } catch (e) {}
-        if (doneFin) return;
-        try { sessionStorage.setItem(finKey, "1"); } catch (e) {}
-        var sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
-        var q = apiUrl + sep + "page=" + encodeURIComponent(statKey) +
-          "&sid=" + encodeURIComponent(sid) + "&hit=0&finish=1";
-        fetch(q, { method: "GET", mode: "cors", cache: "no-store" }).catch(function () {});
-      });
       return;
     }
 

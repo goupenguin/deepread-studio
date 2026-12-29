@@ -1230,7 +1230,7 @@ def build_book2_public(docs_dir: Path) -> None:
               <span>约 {read_min} 分钟 · {zh_chars:,} 字</span>
               <span aria-hidden="true">·</span>
               <span>点击金额切换币种</span>
-              <span class="stat-pill is-quiet" id="pageStatPill" hidden><span id="pageStatText"></span></span>
+              <span class="meta-stat is-hidden" id="pageStatBadge"><strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在线</span></span>
               <button type="button" class="ep-read-toggle" data-toggle-read="{ek}" title="标记本章已读">
                 <span class="read-chip-icon">○</span> <span class="read-chip-text">标记已读</span>
               </button>
@@ -1274,6 +1274,7 @@ def build_book2_public(docs_dir: Path) -> None:
   <script id="bookEntitiesData" type="application/json">{entities_json}</script>
   <script src="./study-sound.js"></script>
   <script src="./rain-glass.js"></script>
+  <script src="../reading-clock.js"></script>
   <script src="./sandboxes.js"></script>
   <script src="./brain-labs.js"></script>
 </body>
@@ -1330,6 +1331,7 @@ def build_book2_public(docs_dir: Path) -> None:
               <a class="hero-cta secondary" href="../index.html">← 返回私人书房</a>
             </div>
             <div class="hero-stats-inline">
+              <span class="meta-stat is-hidden" id="pageStatBadge"><strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在线</span></span>
               <span><strong>2 卷 8 章</strong> · 约 {total_chars / 10000:.1f} 万字</span>
               <span><strong>3 组</strong> 大脑解剖互动课件</span>
               <span><strong>9 组</strong> 案卷对读 · <strong>13 页</strong> 法庭原页</span>
@@ -1360,6 +1362,7 @@ def build_book2_public(docs_dir: Path) -> None:
 {modals_html}
   <script src="./study-sound.js"></script>
   <script src="./rain-glass.js"></script>
+  <script src="../reading-clock.js"></script>
   <script src="./sandboxes.js"></script>
 </body>
 </html>

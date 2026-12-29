@@ -1453,6 +1453,7 @@
 <script src="rain-glass.js"></script>
 <script src="study-atmosphere.js"></script>
 <script src="study-sound.js"></script>
+<script src="reading-clock.js" defer></script>
 <script>
 (function () {
   "use strict";
@@ -2122,34 +2123,18 @@
   }
   scheduleEffects();
 
-  // ---------- CLOUDFLARE WORKER LIVE VISITOR STATS ----------
-  var apiBase = (body.getAttribute("data-stats-api") || "").replace(/\/+$/, "");
-  var statText = document.getElementById("studyStatText");
-  if (apiBase && statText) {
-    var sid = "";
-    try {
-      sid = localStorage.getItem("mag-reader-sid");
-      if (!sid) {
-        sid = "r" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-        localStorage.setItem("mag-reader-sid", sid);
-      }
-    } catch (e) {
-      sid = "r" + Math.random().toString(36).slice(2, 10);
-    }
-    var statsUrl = apiBase.indexOf("/api/stats") >= 0 ? apiBase : (apiBase + "/api/stats");
-    fetch(statsUrl + "?page=bookshelf&sid=" + encodeURIComponent(sid) + "&hit=1", { mode: "cors" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        if (!d) return;
-        var pv = Number(d.page_views || d.site_views || 0);
-        var on = Number(d.site_online || d.page_online || 0);
-        var parts = [];
-        if (pv > 0) parts.push(pv.toLocaleString() + " 次到访");
-        if (on > 0) parts.push(on + " 人在书房");
-        if (parts.length) statText.textContent = parts.join(" · ");
-      })
-      .catch(function () {});
-  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var api = body.getAttribute("data-stats-api");
+    var stat = document.getElementById("studyStatText");
+    if (!api || !window.DeepReadClock) return;
+    window.DeepReadClock.start(api, "bookshelf", function (d) {
+      if (!stat) return;
+      var parts = [];
+      if (d.pageViews > 0) parts.push(d.pageViews.toLocaleString() + " 次到访");
+      if (d.onlineNow > 0) parts.push(d.onlineNow + " 人在线");
+      if (parts.length) stat.textContent = parts.join(" · ");
+    });
+  });
 })();
 </script>
 <script src="desk-chips.js"></script>

@@ -1259,6 +1259,7 @@ def _render_shell(
   </div>
 
   <script src="study-sound.js" defer></script>
+  <script src="reading-clock.js" defer></script>
   <script src="sandboxes.js" defer></script>
 </body>
 </html>
@@ -1460,7 +1461,7 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
               <span><strong>{sandbox_count} 个</strong> 互动实验台</span>
               <span>·</span>
               <a class="hero-author-tag" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG}<span>出品：{AUTHOR_NAME} {AUTHOR_X_HANDLE}</span></a>
-              <span class="meta-stat is-hidden" id="pageStatBadge"><span>·</span> <strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在读</span></span>
+              <span class="meta-stat is-hidden" id="pageStatBadge"><span>·</span> <strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在线</span></span>
             </div>
 
             <div class="hero-actions">
@@ -1649,7 +1650,7 @@ def render_episode_page(
               <span class="meta-pill">EP {ep.ep_num:02d} / {len(episodes):02d}</span>
               <span class="meta-text">约 {ep.reading_minutes} 分钟 · {ep.char_count:,} 字</span>
               {sandbox_pill}
-              <span class="meta-stat is-hidden" id="pageStatBadge" title="本页累计阅读统计"><strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在读</span></span>
+              <span class="meta-stat is-hidden" id="pageStatBadge" title="本页累计阅读统计"><strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在线</span></span>
               <a class="meta-author-x" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG}<span>{AUTHOR_X_HANDLE}</span></a>
             </div>
             <h1 class="article-title">{html.escape(ep.display_title)}</h1>
@@ -6844,14 +6845,19 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         var maxScroll = doc.scrollHeight - doc.clientHeight;
         if (maxScroll <= 120) return;
         var ratio = (doc.scrollTop || document.body.scrollTop) / maxScroll;
-        if (ratio >= 0.88) {
+        if (ratio >= 0.88 && document.visibilityState === "visible") {
           if (!dwellTimer) {
             dwellTimer = setTimeout(function () {
+              dwellTimer = null;
+              if (document.visibilityState !== "visible") return;
               autoMarked = true;
               setRead(currentEp, true);
               window.dispatchEvent(new CustomEvent("mag-ep-finished", { detail: { epKey: currentEp } }));
             }, 900);
           }
+        } else {
+          clearTimeout(dwellTimer);
+          dwellTimer = null;
         }
       }, { passive: true });
     }
@@ -9068,8 +9074,6 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     var onlineEl = document.getElementById("statOnlineNow");
     var siteStatEl = document.getElementById("footerSiteStat");
     var sitePvEl = document.getElementById("statSiteViews");
-    if (!badge || !pvEl) return;
-
     var apiUrl = (body.getAttribute("data-stats-api") || "").trim();
     var statKey = body.getAttribute("data-stat-key") || "index";
 
@@ -9080,6 +9084,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     }
 
     function showStats(pageViews, siteViews, onlineNow) {
+      if (!badge || !pvEl) return;
       var pvTxt = fmtNum(pageViews);
       if (pvTxt) {
         pvEl.textContent = pvTxt;
@@ -9091,6 +9096,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         siteStatEl.classList.remove("is-hidden");
       }
       var onTxt = fmtNum(onlineNow);
+      if (onlineWrap) onlineWrap.classList.toggle("is-hidden", !onTxt);
       if (onTxt && onlineWrap && onlineEl) {
         onlineEl.textContent = onTxt;
         onlineWrap.classList.remove("is-hidden");
@@ -9098,59 +9104,12 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       }
     }
 
-    // Mode 1: Custom Cloudflare Worker (Cumulative Views + Live Concurrent Readers)
     if (apiUrl) {
-      var sid = "";
-      try {
-        sid = sessionStorage.getItem("mag-stat-sid") || "";
-        if (!sid) {
-          sid = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-          sessionStorage.setItem("mag-stat-sid", sid);
-        }
-      } catch (e) {
-        sid = "s" + Math.random().toString(36).slice(2, 10);
+      if (window.DeepReadClock) {
+        window.DeepReadClock.start(apiUrl, statKey, function (d) {
+          showStats(d.pageViews, d.siteViews, d.onlineNow);
+        });
       }
-
-      var hitFlagKey = "mag-stat-hit-" + statKey;
-      var alreadyHit = false;
-      try { alreadyHit = sessionStorage.getItem(hitFlagKey) === "1"; } catch (e) {}
-
-      function pingWorker(isHit) {
-        var sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
-        var q = apiUrl + sep + "page=" + encodeURIComponent(statKey) +
-          "&sid=" + encodeURIComponent(sid) +
-          "&hit=" + (isHit ? "1" : "0");
-        fetch(q, { method: "GET", mode: "cors", cache: "no-store" })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (data) {
-            if (!data || !data.ok) return;
-            if (isHit) {
-              try { sessionStorage.setItem(hitFlagKey, "1"); } catch (e) {}
-            }
-            showStats(data.pageViews, data.siteViews, data.onlineNow);
-          })
-          .catch(function () {});
-      }
-
-      pingWorker(!alreadyHit);
-      setInterval(function () {
-        if (document.visibilityState === "visible") {
-          pingWorker(false);
-        }
-      }, 45000);
-
-      // Report episode completion funnel (once per session when reaching 88%)
-      window.addEventListener("mag-ep-finished", function () {
-        var finKey = "mag-stat-fin-" + statKey;
-        var doneFin = false;
-        try { doneFin = sessionStorage.getItem(finKey) === "1"; } catch (e) {}
-        if (doneFin) return;
-        try { sessionStorage.setItem(finKey, "1"); } catch (e) {}
-        var sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
-        var q = apiUrl + sep + "page=" + encodeURIComponent(statKey) +
-          "&sid=" + encodeURIComponent(sid) + "&hit=0&finish=1";
-        fetch(q, { method: "GET", mode: "cors", cache: "no-store" }).catch(function () {});
-      });
       return;
     }
 
@@ -9709,7 +9668,7 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
     search_payload = _build_search_index(episodes)
 
     # Write static assets & data JSON
-    for script in ("study-sound.js", "rain-glass.js", "study-atmosphere.js", "desk-chips.js", "desk-whisky.js", "study-detail.js", "desk-dice.js", "archive-art.js", "desk-play.js", "desk-play.css", "desk-locker.js", "brain-labs.js", "brain-labs.css"):
+    for script in ("reading-clock.js", "study-sound.js", "rain-glass.js", "study-atmosphere.js", "desk-chips.js", "desk-whisky.js", "study-detail.js", "desk-dice.js", "archive-art.js", "desk-play.js", "desk-play.css", "desk-locker.js", "brain-labs.js", "brain-labs.css"):
         shutil.copy2(Path(__file__).with_name(script), out_dir / script)
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     (out_dir / "style.css").write_text(STYLE_CSS.strip() + "\n", encoding="utf-8")

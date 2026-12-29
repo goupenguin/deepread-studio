@@ -2,7 +2,8 @@
 // Cloudflare D1 with the owner's credentials, never via a public log route.
 const SITE = "https://goupenguin.github.io";
 const PAGES = ["bookshelf", "index", ...Array.from({length: 24}, (_, i) =>
-  "ep" + String(i + 1).padStart(2, "0"))];
+  "ep" + String(i + 1).padStart(2, "0")),
+  "b2_index", ...Array.from({length: 8}, (_, i) => "b2_ep0" + (i + 1))];
 const ONLINE_TTL = 90;
 const DAY = 86400;
 const RETENTION = 30 * DAY;
@@ -48,7 +49,7 @@ function validReport(r) {
     && Number.isSafeInteger(r.seq) && r.seq >= 1 && r.seq <= 2147483647
     && Number.isSafeInteger(r.seconds) && r.seconds >= 0 && r.seconds <= RETENTION
     && [r.active, r.hit, r.finish].every(x => typeof x === "boolean")
-    && (!r.finish || r.page.startsWith("ep"));
+    && (!r.finish || /^(b2_)?ep/.test(r.page));
 }
 
 const UPSERT = `
