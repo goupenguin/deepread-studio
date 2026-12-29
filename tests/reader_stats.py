@@ -2,13 +2,13 @@
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 from playwright.sync_api import sync_playwright
-import json
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
-BASE = "https://goupenguin.github.io/deepread-studio/"
-API = "https://deepread-stats.freshfeed.workers.dev/api/stats"
+BASE = "https://reader.test/deepread-studio/"
+API = "https://statistics.test/api/stats"
+LIVE_API = "https://deepread-stats.freshfeed.workers.dev/api/stats"
 
 
 def check(browser, narrow=False):
@@ -24,10 +24,16 @@ def check(browser, narrow=False):
             assert not req.headers.get("referer")
             assert set(info) == {"sid", "visit", "seq", "page", "seconds", "active", "hit", "finish"}
             return route.fulfill(json={"ok": True, "pageViews": 321, "siteViews": 456, "onlineNow": 7},
-                                 headers={"Access-Control-Allow-Origin": "https://goupenguin.github.io"})
+                                 headers={"Access-Control-Allow-Origin": "https://reader.test"})
         if req.url.startswith(BASE):
             path = DOCS / unquote(urlsplit(req.url).path).removeprefix("/deepread-studio/")
             if path.resolve().is_relative_to(DOCS) and path.is_file():
+                # Unload keepalive requests can outlive a page route. Never give
+                # Chromium a real endpoint, even in an intercepted document.
+                if path.suffix == ".html":
+                    source = path.read_text(encoding="utf-8").replace(LIVE_API, API)
+                    assert API in source and LIVE_API not in source
+                    return route.fulfill(body=source, content_type="text/html; charset=utf-8")
                 return route.fulfill(path=path)
             errors.append("Missing file " + req.url)
         if "deepread-stats." in req.url:
@@ -72,7 +78,7 @@ if __name__ == "__main__":
     assert len(keys) == len(files) == 34
     assert (DOCS / "reading-clock.js").read_bytes() == (ROOT / "tools/reading-clock.js").read_bytes()
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True)
+        browser = pw.chromium.launch(headless=True, args=["--host-resolver-rules=MAP * ~NOTFOUND"])
         check(browser)
         check(browser, True)
         browser.close()
