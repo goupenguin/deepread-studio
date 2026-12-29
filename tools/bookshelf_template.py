@@ -257,21 +257,33 @@ def render_sanctuary_bookshelf_html(
     z-index: 7;
     pointer-events: none;
     border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(255, 198, 92, 0.42) 0%, rgba(245, 158, 48, 0.14) 48%, transparent 75%);
+    background: radial-gradient(ellipse at center, rgba(255, 206, 108, 0.48) 0%, rgba(245, 162, 52, 0.18) 48%, transparent 75%);
     mix-blend-mode: screen;
-    opacity: 0.14;
+    opacity: 0.18;
     transition: opacity 0.45s ease, transform 0.6s ease;
-    animation: causticBreathe 5.8s ease-in-out infinite;
+    animation: causticBreathe 5.4s ease-in-out infinite;
   }}
   body[data-scene="tokyo"] .caustic-pulse,
   body[data-scene="manhattan"] .caustic-pulse {{ left: 74.5%; top: 62%; }}
   .caustic-pulse.is-clink {{
-    opacity: 0.85 !important;
+    opacity: 0.88 !important;
     transform: scale(1.18);
   }}
   @keyframes causticBreathe {{
-    0%, 100% {{ opacity: 0.11; transform: scale(0.98); }}
-    50% {{ opacity: 0.22; transform: scale(1.03); }}
+    0%, 100% {{ opacity: 0.14; transform: scale(0.98); }}
+    50% {{ opacity: 0.32; transform: scale(1.04); }}
+  }}
+
+  /* ---------- SUBTLE DIEGETIC INTERACTIVE SHIMMER ON CLICKABLE PROPS ---------- */
+  @keyframes propShimmer {{
+    0%, 100% {{ opacity: 0.22; transform: scale(0.97); }}
+    44% {{ opacity: 0.72; transform: scale(1.04); }}
+    68% {{ opacity: 0.28; transform: scale(0.99); }}
+  }}
+  @keyframes bookFoilWave {{
+    0%, 100% {{ opacity: 0.34; background-position: 0% 0%, -135% 0%; }}
+    46% {{ opacity: 0.88; background-position: 0% 0%, 185% 0%; }}
+    70% {{ opacity: 0.40; background-position: 0% 0%, 185% 0%; }}
   }}
 
   /* ---------- INVISIBLE TACTILE HOTSPOTS OVER REAL PHOTOGRAPHED OBJECTS ---------- */
@@ -282,6 +294,51 @@ def render_sanctuary_bookshelf_html(
     border: none;
     cursor: pointer;
     border-radius: 14px;
+    overflow: visible;
+  }}
+  .room-hotspot::after {{
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    transition: opacity 0.24s ease, transform 0.24s ease;
+  }}
+  .hs-lamp::after {{
+    left: 20%;
+    top: 20%;
+    width: 58%;
+    height: 44%;
+    border-radius: 50%;
+    filter: blur(4px);
+    background: radial-gradient(ellipse at 50% 42%, rgba(255, 236, 178, 0.62) 0%, rgba(246, 190, 98, 0.22) 42%, transparent 70%);
+    animation: propShimmer 5.2s ease-in-out -0.2s infinite;
+  }}
+  body[data-light="off"] .hs-lamp::after {{
+    background: radial-gradient(ellipse at 48% 44%, rgba(212, 232, 255, 0.58) 0%, rgba(154, 196, 242, 0.20) 42%, transparent 70%);
+  }}
+  .hs-whisky::after {{
+    left: 14%;
+    top: 16%;
+    width: 72%;
+    height: 64%;
+    border-radius: 44%;
+    filter: blur(3px);
+    background: radial-gradient(ellipse at 48% 36%, rgba(255, 240, 196, 0.68) 0%, rgba(248, 190, 90, 0.24) 40%, transparent 68%);
+    animation: propShimmer 5.2s ease-in-out -2.6s infinite;
+  }}
+  .hs-chips::after {{
+    inset: -72% -52% -10% -12%;
+    filter: blur(2.5px);
+    background:
+      radial-gradient(ellipse 24% 14% at 36% 75%, rgba(255, 244, 208, 0.78) 0%, rgba(246, 196, 108, 0.28) 44%, transparent 72%),
+      radial-gradient(ellipse 24% 18% at 74% 33%, rgba(255, 244, 208, 0.72) 0%, rgba(246, 196, 108, 0.26) 44%, transparent 72%);
+    animation: propShimmer 5.2s ease-in-out -3.4s infinite;
+  }}
+  .room-hotspot:hover::after,
+  .room-hotspot:focus-visible::after {{
+    animation: none;
+    opacity: 0.94;
+    transform: scale(1.06);
   }}
   .room-hotspot:focus-visible {{ outline: 1px solid rgba(235, 194, 122, 0.7); }}
   .hotspot-tip {{
@@ -466,7 +523,52 @@ def render_sanctuary_bookshelf_html(
     z-index: 3;
     display: block;
     pointer-events: none;
-    transition: filter 0.85s ease;
+    transition: filter 0.45s ease;
+  }}
+
+  /* ALPHA-MASKED AUTONOMOUS CLICKABLE BOOK RIM & FOIL WAVE (Desktop + Mobile, Zero Box Bleed!) */
+  .book-slot::before {{
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    -webkit-mask-image: var(--book-mask);
+    mask-image: var(--book-mask);
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    background-image:
+      linear-gradient(135deg, rgba(255, 238, 192, 0.28) 0%, rgba(255, 222, 154, 0.09) 26%, transparent 56%),
+      linear-gradient(112deg, transparent 24%, rgba(255, 240, 196, 0.36) 47%, rgba(255, 250, 228, 0.58) 50%, rgba(255, 240, 196, 0.26) 53%, transparent 76%);
+    background-size: 100% 100%, 230% 100%;
+    background-repeat: no-repeat;
+    mix-blend-mode: screen;
+    opacity: 0.44;
+    animation: bookFoilWave 5.4s ease-in-out infinite;
+    transition: opacity 0.28s ease;
+  }}
+  .book-slot[data-idx="0"]::before {{ animation-delay: -4.2s; }}
+  .book-slot[data-idx="1"]::before {{ animation-delay: -3.7s; }}
+  .book-slot[data-idx="2"]::before {{ animation-delay: -3.2s; }}
+  .book-slot[data-idx="3"]::before {{ animation-delay: -2.7s; }}
+  body[data-light="off"] .book-slot::before {{
+    background-image:
+      linear-gradient(135deg, rgba(202, 228, 255, 0.26) 0%, rgba(166, 206, 250, 0.09) 26%, transparent 58%),
+      linear-gradient(112deg, transparent 22%, rgba(204, 230, 255, 0.32) 48%, rgba(236, 246, 255, 0.46) 50%, rgba(204, 230, 255, 0.22) 53%, transparent 78%);
+  }}
+  .book-slot:hover::before,
+  .book-slot:focus-visible::before {{
+    opacity: 0.86;
+  }}
+  .book-slot:hover .book-img,
+  .book-slot:focus-visible .book-img {{
+    filter: brightness(1.06) contrast(1.04) drop-shadow(0 -1px 13px rgba(250, 216, 148, 0.40)) drop-shadow(10px 10px 16px rgba(2, 4, 8, 0.72)) !important;
+  }}
+  body[data-light="off"] .book-slot:hover .book-img,
+  body[data-light="off"] .book-slot:focus-visible .book-img {{
+    filter: brightness(0.95) contrast(1.08) drop-shadow(0 -2px 14px rgba(176, 216, 255, 0.46)) drop-shadow(8px 10px 18px rgba(2, 5, 12, 0.84)) !important;
   }}
 
   /* ZERO-ARTIFACT ALPHA-MASKED DYNAMIC LIGHTING & POINTER-TRACKING METALLIC FOIL SWEEP */
@@ -514,61 +616,61 @@ def render_sanctuary_bookshelf_html(
 
   /* ---------- 4-STATE PHYSICAL LIGHTING FILTERS ON BOOKS ---------- */
   body[data-scene="ginza"][data-light="on"] .book-img {{
-    filter: brightness(0.92) contrast(1.04) sepia(0.08) drop-shadow(10px 8px 14px rgba(4, 2, 1, 0.62));
+    filter: brightness(0.96) contrast(1.04) sepia(0.06) drop-shadow(0 -1px 8px rgba(248, 212, 142, 0.18)) drop-shadow(10px 8px 14px rgba(4, 2, 1, 0.62));
   }}
   body[data-scene="ginza"][data-light="on"] .hero-book .book-img {{
-    filter: brightness(0.96) contrast(1.05) sepia(0.05) drop-shadow(12px 10px 16px rgba(4, 2, 1, 0.68));
+    filter: brightness(1.01) contrast(1.05) sepia(0.04) drop-shadow(0 -1px 10px rgba(252, 216, 148, 0.24)) drop-shadow(12px 10px 16px rgba(4, 2, 1, 0.68));
   }}
   body[data-scene="ginza"][data-light="off"] .book-img {{
-    filter: brightness(0.76) contrast(1.12) sepia(0.14) drop-shadow(14px 10px 18px rgba(2, 1, 0, 0.82));
+    filter: brightness(0.83) contrast(1.10) sepia(0.12) drop-shadow(0 -1px 9px rgba(244, 202, 128, 0.20)) drop-shadow(14px 10px 18px rgba(2, 1, 0, 0.82));
   }}
   body[data-scene="ginza"][data-light="off"] .hero-book .book-img {{
-    filter: brightness(0.92) contrast(1.10) sepia(0.10) drop-shadow(16px 12px 20px rgba(2, 1, 0, 0.85));
+    filter: brightness(0.97) contrast(1.08) sepia(0.08) drop-shadow(0 -2px 11px rgba(250, 212, 142, 0.26)) drop-shadow(16px 12px 20px rgba(2, 1, 0, 0.85));
   }}
   body[data-scene="ginza"][data-light="off"] .sealed-book:nth-child(3) .book-img {{
-    filter: brightness(0.70) contrast(1.14) sepia(0.15) drop-shadow(14px 10px 18px rgba(2, 1, 0, 0.85));
+    filter: brightness(0.78) contrast(1.12) sepia(0.13) drop-shadow(0 -1px 8px rgba(244, 202, 128, 0.18)) drop-shadow(14px 10px 18px rgba(2, 1, 0, 0.85));
   }}
   body[data-scene="ginza"][data-light="off"] .sealed-book:nth-child(4) .book-img {{
-    filter: brightness(0.64) contrast(1.16) sepia(0.16) drop-shadow(14px 10px 18px rgba(2, 1, 0, 0.88));
+    filter: brightness(0.74) contrast(1.14) sepia(0.14) drop-shadow(0 -1px 8px rgba(244, 202, 128, 0.18)) drop-shadow(14px 10px 18px rgba(2, 1, 0, 0.88));
   }}
   body[data-scene="tokyo"][data-light="on"] .book-img {{
-    filter: brightness(0.88) contrast(1.06) saturate(0.94) drop-shadow(0 -2px 10px rgba(130, 180, 235, 0.22)) drop-shadow(10px 10px 16px rgba(2, 4, 8, 0.72));
+    filter: brightness(0.94) contrast(1.05) saturate(0.96) drop-shadow(0 -2px 10px rgba(248, 212, 146, 0.20)) drop-shadow(10px 10px 16px rgba(2, 4, 8, 0.72));
   }}
   body[data-scene="tokyo"][data-light="on"] .hero-book .book-img {{
-    filter: brightness(0.95) contrast(1.06) drop-shadow(-2px -2px 10px rgba(255, 212, 148, 0.24)) drop-shadow(12px 12px 18px rgba(2, 4, 8, 0.76));
+    filter: brightness(1.01) contrast(1.06) drop-shadow(-2px -2px 11px rgba(255, 216, 152, 0.28)) drop-shadow(12px 12px 18px rgba(2, 4, 8, 0.76));
   }}
   body[data-scene="tokyo"][data-light="off"] .book-img {{
-    filter: brightness(0.68) contrast(1.12) saturate(0.86) hue-rotate(-4deg) drop-shadow(0 -3px 14px rgba(115, 175, 245, 0.34)) drop-shadow(6px 10px 18px rgba(2, 5, 12, 0.86));
+    filter: brightness(0.76) contrast(1.10) saturate(0.90) hue-rotate(-4deg) drop-shadow(0 -3px 14px rgba(132, 192, 252, 0.36)) drop-shadow(6px 10px 18px rgba(2, 5, 12, 0.86));
   }}
   body[data-scene="tokyo"][data-light="off"] .hero-book .book-img {{
-    filter: brightness(0.74) contrast(1.12) saturate(0.90) drop-shadow(0 -3px 14px rgba(120, 182, 248, 0.34)) drop-shadow(6px 10px 18px rgba(2, 5, 12, 0.86));
+    filter: brightness(0.82) contrast(1.10) saturate(0.92) drop-shadow(0 -3px 14px rgba(142, 198, 255, 0.38)) drop-shadow(6px 10px 18px rgba(2, 5, 12, 0.86));
   }}
   body[data-scene="tokyo"][data-light="off"] .sealed-book:nth-child(4) .book-img {{
-    filter: brightness(0.72) contrast(1.12) saturate(0.92) drop-shadow(4px -2px 14px rgba(255, 138, 60, 0.34)) drop-shadow(0 -3px 12px rgba(115, 175, 245, 0.24));
+    filter: brightness(0.79) contrast(1.10) saturate(0.94) drop-shadow(4px -2px 14px rgba(255, 144, 68, 0.36)) drop-shadow(0 -3px 12px rgba(132, 192, 252, 0.28));
   }}
   body[data-scene="mayfair"][data-light="on"] .book-img {{
-    filter: brightness(0.91) contrast(1.05) sepia(0.08) drop-shadow(11px 9px 15px rgba(3, 5, 3, 0.70));
+    filter: brightness(0.96) contrast(1.05) sepia(0.06) drop-shadow(0 -1px 9px rgba(248, 214, 144, 0.20)) drop-shadow(11px 9px 15px rgba(3, 5, 3, 0.70));
   }}
   body[data-scene="mayfair"][data-light="on"] .hero-book .book-img {{
-    filter: brightness(0.96) contrast(1.06) sepia(0.05) drop-shadow(12px 10px 16px rgba(3, 5, 3, 0.74));
+    filter: brightness(1.01) contrast(1.06) sepia(0.04) drop-shadow(0 -1px 11px rgba(252, 218, 150, 0.26)) drop-shadow(12px 10px 16px rgba(3, 5, 3, 0.74));
   }}
   body[data-scene="mayfair"][data-light="off"] .book-img {{
-    filter: brightness(0.67) contrast(1.13) saturate(0.85) hue-rotate(-6deg) drop-shadow(0 -3px 13px rgba(112, 170, 180, 0.28)) drop-shadow(7px 10px 18px rgba(2, 6, 7, 0.88));
+    filter: brightness(0.75) contrast(1.11) saturate(0.88) hue-rotate(-6deg) drop-shadow(0 -3px 13px rgba(130, 188, 198, 0.32)) drop-shadow(7px 10px 18px rgba(2, 6, 7, 0.88));
   }}
   body[data-scene="mayfair"][data-light="off"] .hero-book .book-img {{
-    filter: brightness(0.72) contrast(1.12) saturate(0.88) drop-shadow(0 -3px 13px rgba(118, 178, 188, 0.30)) drop-shadow(7px 10px 18px rgba(2, 6, 7, 0.88));
+    filter: brightness(0.80) contrast(1.10) saturate(0.90) drop-shadow(0 -3px 13px rgba(138, 196, 206, 0.34)) drop-shadow(7px 10px 18px rgba(2, 6, 7, 0.88));
   }}
   body[data-scene="manhattan"][data-light="on"] .book-img {{
-    filter: brightness(0.90) contrast(1.06) saturate(0.95) drop-shadow(0 -2px 10px rgba(145, 186, 232, 0.20)) drop-shadow(11px 10px 16px rgba(2, 4, 8, 0.74));
+    filter: brightness(0.95) contrast(1.05) saturate(0.96) drop-shadow(0 -2px 10px rgba(248, 212, 146, 0.20)) drop-shadow(11px 10px 16px rgba(2, 4, 8, 0.74));
   }}
   body[data-scene="manhattan"][data-light="on"] .hero-book .book-img {{
-    filter: brightness(0.96) contrast(1.06) drop-shadow(-2px -2px 10px rgba(255, 208, 142, 0.24)) drop-shadow(12px 12px 18px rgba(2, 4, 8, 0.78));
+    filter: brightness(1.01) contrast(1.06) drop-shadow(-2px -2px 11px rgba(255, 214, 148, 0.28)) drop-shadow(12px 12px 18px rgba(2, 4, 8, 0.78));
   }}
   body[data-scene="manhattan"][data-light="off"] .book-img {{
-    filter: brightness(0.68) contrast(1.13) saturate(0.88) drop-shadow(0 -3px 14px rgba(142, 188, 242, 0.32)) drop-shadow(6px 10px 18px rgba(2, 4, 10, 0.88));
+    filter: brightness(0.76) contrast(1.11) saturate(0.90) drop-shadow(0 -3px 14px rgba(154, 200, 250, 0.36)) drop-shadow(6px 10px 18px rgba(2, 4, 10, 0.88));
   }}
   body[data-scene="manhattan"][data-light="off"] .hero-book .book-img {{
-    filter: brightness(0.74) contrast(1.12) saturate(0.90) drop-shadow(0 -3px 14px rgba(152, 196, 248, 0.34)) drop-shadow(6px 10px 18px rgba(2, 4, 10, 0.88));
+    filter: brightness(0.82) contrast(1.10) saturate(0.92) drop-shadow(0 -3px 14px rgba(164, 208, 255, 0.38)) drop-shadow(6px 10px 18px rgba(2, 4, 10, 0.88));
   }}
 
   /* ---------- AAA GAME LIGHTS-OUT ROOM TRANSITION SHUTTER ---------- */

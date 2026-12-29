@@ -16,7 +16,28 @@
   layer.setAttribute("aria-hidden", "true");
   const c = layer.getContext("2d");
   if (!c) return;
-  button.append(layer);
+  if (!document.getElementById("deskDiceGleamCss")) {
+    const st = document.createElement("style");
+    st.id = "deskDiceGleamCss";
+    st.textContent =
+      "@keyframes diceHaloPulse{0%,100%{opacity:.22;transform:translate(-50%,-50%) rotate(-24deg) scale(.92)}45%{opacity:.88;transform:translate(-50%,-50%) rotate(-24deg) scale(1.04)}70%{opacity:.28;transform:translate(-50%,-50%) rotate(-24deg) scale(.95)}}" +
+      "#hsDice .dice-gleam{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:1;pointer-events:none;transition:opacity .2s ease}" +
+      "#hsDice.is-rolling .dice-gleam{opacity:0!important}" +
+      "#hsDice .dice-gleam i{position:absolute;width:21.5%;height:21.5%;border-radius:34%;transform:translate(-50%,-50%) rotate(-24deg);pointer-events:none;mix-blend-mode:screen;filter:blur(2px);" +
+      "background:radial-gradient(circle at 44% 36%,rgba(255,248,224,.92) 0%,rgba(252,212,136,.44) 34%,rgba(240,186,98,.10) 58%,transparent 74%);" +
+      "animation:diceHaloPulse 5.2s ease-in-out -4.15s infinite;transition:opacity .22s ease,transform .22s ease}" +
+      "#hsDice .dice-gleam i:last-child{animation-delay:-3.92s}" +
+      "body[data-light='off'] #hsDice .dice-gleam i{background:radial-gradient(circle at 44% 36%,rgba(226,242,255,.86) 0%,rgba(168,208,252,.38) 36%,rgba(128,176,232,.08) 60%,transparent 74%)}" +
+      "#hsDice:hover .dice-gleam i,#hsDice:focus-visible .dice-gleam i{animation:none;opacity:.98;transform:translate(-50%,-50%) rotate(-24deg) scale(1.10)}" +
+      "@media(prefers-reduced-motion:reduce){#hsDice .dice-gleam i{animation:none;opacity:.44}}";
+    document.head.appendChild(st);
+  }
+  const gleam = document.createElement("span");
+  gleam.className = "dice-gleam";
+  gleam.setAttribute("aria-hidden", "true");
+  const halos = [document.createElement("i"), document.createElement("i")];
+  gleam.append(halos[0], halos[1]);
+  button.append(layer, gleam);
   world.append(button);
 
   // Centres in decoded image pixels. Tall photographs include extra floor and ceiling.
@@ -57,6 +78,18 @@
     layer.style.width = 160/13.44/7.15*100+"%";
     layer.style.height = "auto";
     layer.style.filter = "blur(min(.32px,.023vw))";
+    gleam.style.width = layer.style.width;
+    function syncHalos() {
+      if (!points) return;
+      points.forEach(([px, py], idx) => {
+        const dx = values ? (poses[idx]?.x || 0) : 0;
+        const dy = values ? (poses[idx]?.y || 0) : 0;
+        halos[idx].style.left = ((80 + px + dx) / 160 * 100).toFixed(2) + "%";
+        halos[idx].style.top = ((80 + py + dy) / 160 * 100).toFixed(2) + "%";
+      });
+    }
+    button._syncHalos = syncHalos;
+    syncHalos();
     // Sample neighbouring wood. Feather each edge without covering the chips.
     patch = document.createElement("canvas");
     patch.width = patch.height = 320;
@@ -290,7 +323,9 @@
     if (!rolling) return;
     cancelAnimationFrame(raf);
     rolling = false;
+    button.classList.remove("is-rolling");
     poses = flights.map(f => f.to);
+    button._syncHalos?.();
     paint(Infinity);
     button.setAttribute("aria-label","再掷两颗骰子，正面点数为"+values.join(" 和 "));
   }
@@ -322,6 +357,7 @@
     const constrained = navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4;
     movingTile = constrained || button.clientWidth<80 ? fast : medium;
     rolling = true;
+    button.classList.add("is-rolling");
     button.setAttribute("aria-label","正在掷两颗骰子");
     if (reduced.matches) {
       finish();

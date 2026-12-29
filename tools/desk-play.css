@@ -14,7 +14,30 @@ body[data-scene="ginza"] #deskWheel,
 body[data-scene="mayfair"] #deskWheel {left:9.6%;top:81.3%;width:9.1%}
 body[data-scene="manhattan"] #deskWheel {left:13.5%;top:85.8%;width:10.2%}
 #deskWheel:active {cursor:grabbing}
-#deskWheel canvas {filter:brightness(.87) saturate(.71) blur(min(.38px,.028vw))}
+@keyframes wheelGleam {
+  0%, 100% { filter:brightness(.93) saturate(.78) blur(min(.38px,.028vw)) drop-shadow(0 0 4px rgba(248, 210, 138, 0.14)); }
+  45% { filter:brightness(1.10) saturate(.94) blur(min(.38px,.028vw)) drop-shadow(0 0 10px rgba(255, 220, 152, 0.50)); }
+  68% { filter:brightness(.95) saturate(.80) blur(min(.38px,.028vw)) drop-shadow(0 0 5px rgba(248, 210, 138, 0.18)); }
+}
+@keyframes wheelGleamDim {
+  0%, 100% { filter:brightness(.60) saturate(.64) blur(min(.38px,.028vw)) drop-shadow(0 0 4px rgba(182, 214, 250, 0.16)); }
+  45% { filter:brightness(.80) saturate(.80) blur(min(.38px,.028vw)) drop-shadow(0 0 10px rgba(196, 226, 255, 0.48)); }
+  68% { filter:brightness(.62) saturate(.66) blur(min(.38px,.028vw)) drop-shadow(0 0 5px rgba(182, 214, 250, 0.20)); }
+}
+@keyframes cardsGleam {
+  0%, 100% { opacity:.22; }
+  46% { opacity:.76; }
+  68% { opacity:.28; }
+}
+#deskWheel canvas {
+  filter:brightness(.93) saturate(.78) blur(min(.38px,.028vw));
+  animation:wheelGleam 5.2s ease-in-out -.85s infinite;
+  transition:filter .24s ease;
+}
+#deskWheel:hover canvas,#deskWheel:focus-visible canvas {
+  animation:none;
+  filter:brightness(1.14) saturate(.98) blur(min(.38px,.028vw)) drop-shadow(0 0 12px rgba(255, 222, 156, 0.62));
+}
 #deskWheel::before {
   content:"";position:absolute;inset:36% 0 0;border-radius:50%;
   background:radial-gradient(ellipse,#120804 35%,transparent 72%);
@@ -40,8 +63,27 @@ body[data-scene="manhattan"] #deskWheel {left:13.5%;top:85.8%;width:10.2%}
 }
 #deskCards .leaf canvas {position:absolute;inset:0;backface-visibility:hidden;border-radius:5%}
 #deskCards .leaf canvas:first-child {box-shadow:2px 1px 3px #0d0905a6}
-body[data-light="off"] #deskCards canvas {filter:brightness(.69) saturate(.8)}
-body[data-light="off"] #deskWheel canvas {filter:brightness(.54) saturate(.58) blur(min(.38px,.028vw))}
+#deskCards .leaf::after {
+  content:"";position:absolute;inset:-4%;border-radius:6%;pointer-events:none;
+  mix-blend-mode:screen;
+  background:radial-gradient(ellipse at 42% 38%,rgba(255,240,198,.68) 0%,rgba(246,198,114,.24) 46%,transparent 74%);
+  opacity:.24;animation:cardsGleam 5.2s ease-in-out -1.95s infinite;transition:opacity .24s ease;
+}
+#deskCards:hover .leaf::after,#deskCards:focus-visible .leaf::after {
+  animation:none;opacity:.92;
+}
+body[data-light="off"] #deskCards .leaf::after {
+  background:radial-gradient(ellipse at 42% 38%,rgba(206,228,255,.58) 0%,rgba(156,196,244,.24) 48%,transparent 78%);
+}
+body[data-light="off"] #deskCards canvas {filter:brightness(.76) saturate(.84)}
+body[data-light="off"] #deskWheel canvas {
+  filter:brightness(.60) saturate(.64) blur(min(.38px,.028vw));
+  animation:wheelGleamDim 5.2s ease-in-out -.85s infinite;
+}
+body[data-light="off"] #deskWheel:hover canvas,body[data-light="off"] #deskWheel:focus-visible canvas {
+  animation:none;
+  filter:brightness(.88) saturate(.86) blur(min(.38px,.028vw)) drop-shadow(0 0 12px rgba(202, 228, 255, 0.58));
+}
 .desk-toy::after {
   content:attr(data-label);position:absolute;bottom:106%;left:50%;transform:translateX(-50%);
   white-space:nowrap;font:12px/1.5 system-ui;background:#120e0bed;color:#e1c59b;
