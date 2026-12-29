@@ -1161,20 +1161,22 @@
       background:linear-gradient(to bottom,#08080763,transparent 22%,transparent 69%,#060503b5 100%);
     }
     .bottom-bar .hint-pill { display:none; }
-    body[data-format="tall"] .books-stage { left:18.0%; width:53.5%; gap:1.6%; }
+    body[data-format="tall"] .books-stage { left:18.0%; width:53.5%; gap:1.4%; }
     body[data-scene="ginza"][data-format="tall"] .books-stage,
     body[data-scene="mayfair"][data-format="tall"] .books-stage { left:18.0%; width:49.5%; }
-    body[data-format="tall"] .books-stage .hero-book { width:28.5%; margin-right:0.8%; }
-    body[data-format="tall"] .books-stage .sealed-book { height:auto; width:21.8%; flex:none; }
+    body[data-scene="locker"][data-format="tall"] .books-stage { left:19.0%; width:49.2%; }
+    body[data-format="tall"] .books-stage .hero-book { width:25.0%; margin-right:0.4%; }
+    body[data-format="tall"] .books-stage .sealed-book { height:auto; width:21.6%; flex:none; }
     body[data-format="tall"] .sealed-book .book-img { width:100%; height:auto; }
     body[data-format="tall"] .book-slot.is-picked { transform:translateY(-4px) scale(1.055); z-index:8; }
   }
   @media (max-aspect-ratio: 2/3) {
     body[data-format="tall"] .books-stage { left:14.0%; width:58.5%; }
     body[data-scene="ginza"][data-format="tall"] .books-stage,
-    body[data-scene="mayfair"][data-format="tall"] .books-stage { left:15.0%; width:52.8%; }
-    body[data-format="tall"] .books-stage .hero-book { width:31.5%; margin-right:0.8%; }
-    body[data-format="tall"] .books-stage .sealed-book { width:20.8%; }
+    body[data-scene="mayfair"][data-format="tall"] .books-stage { left:14.6%; width:51.8%; }
+    body[data-scene="locker"][data-format="tall"] .books-stage { left:18.8%; width:49.4%; }
+    body[data-format="tall"] .books-stage .hero-book { width:26.0%; margin-right:0.4%; }
+    body[data-format="tall"] .books-stage .sealed-book { width:20.6%; }
     body[data-format="tall"] .editorial-head { width:90%; }
     body[data-format="tall"] .editorial-head h1 { font-size:clamp(25px,6.8vw,34px); }
     body[data-format="tall"] .editorial-head .kicker { letter-spacing:.22em; }
@@ -2142,7 +2144,7 @@
 <script src="study-detail.js"></script>
 <script src="desk-dice.js"></script>
 <script src="archive-art.js"></script>
-<script src="desk-play.js"></script>
+<script src="desk-play.js?v=tx3d"></script>
 <script src="desk-locker.js"></script>
 </body>
 </html>

@@ -24,7 +24,7 @@
   }
 
   // A shuffled 52-card archive pack dealt without replacement.
-  const cards = toy("deskCards", "发两张牌 · 慢搓左上角");
+  const cards = toy("deskCards", "发两张牌 · 掀起左上角咪牌");
   cards.innerHTML = '<span class="pack"></span><span class="leaf"></span>';
   const leaf = cards.lastElementChild;
 
@@ -72,6 +72,9 @@
   }
 
   const back = print();
+  back.beginPath();
+  back.roundRect(0, 0, 300, 420, 16);
+  back.clip();
   const gilt = foil(back);
   const ink = back.createLinearGradient(0, 0, 300, 420);
   ink.addColorStop(0, "#283943");
@@ -141,23 +144,26 @@
   const suits = ["东京夜色", "贵宾牌桌", "造纸家业", "铁窗岁月"];
   function illustration(id) {
     const suit = id % 4, rank = Math.floor(id / 4);
+    const mark = "♠♥♣♦"[suit], value = "A23456789TJQK"[rank].replace("T", "10");
+    const inkCol = suit % 2 ? "#8b242a" : "#16242e";
+
     const face = print();
+    face.beginPath();
+    face.roundRect(0, 0, 300, 420, 16);
+    face.clip();
     paper(face);
     const title = window.archiveArt(face, suit, rank);
-    const mark = "♠♥♣♦"[suit], value = "A23456789TJQK"[rank].replace("T", "10");
-    face.fillStyle = suit % 2 ? "#8b242a" : "#16242e";
-    // Authentic Macau VIP Baccarat 4-corner indices so peeling any corner reveals upright rank + suit!
+    face.fillStyle = inkCol;
     for (let flip = 0; flip < 2; flip++) {
       face.save();
       if (flip) { face.translate(300, 420); face.rotate(Math.PI); }
-      for (const cx of [31, 269]) {
-        face.font = "bold 38px Georgia,serif";
-        face.fillText(value, cx, 38, 36);
-        face.font = "34px Georgia,serif";
-        face.fillText(mark, cx, 75);
-      }
+      face.font = "bold 38px Georgia,serif";
+      face.fillText(value, 31, 38, 36);
+      face.font = "34px Georgia,serif";
+      face.fillText(mark, 31, 75);
       face.restore();
     }
+
     return {
       id,
       rank,
@@ -170,111 +176,118 @@
     };
   }
 
-  // True 3D Top-Left Corner Fold Reflection (det = (-1)*(-1) = +1, upright un-mirrored pips!)
-  function drawStackedCard(c, faceImage, q, idleDogEar) {
-    // Card space is 300 x 420; (0, 0) is the TOP-LEFT corner being peeled toward bottom-right.
-    const d = idleDogEar + q * 184;
-    const theta = 0.70 - 0.14 * q; // ~40 deg -> ~32 deg natural thumb peel angle
-    const nx = Math.cos(theta), ny = Math.sin(theta);
-    const px = d * nx, py = d * ny;
+  /* =========================================================================
+   * AUTHENTIC LIVE TEXAS HOLD'EM 3D HOLE-CARD PEEK ("护牌微掀看双角")
+   * - Both hole cards start 100% FLAT FACE-DOWN on the green felt (先扣着),
+   *   with a slight pure-horizontal offset (STACK_DX = 62, ~1 index column).
+   * - Far ends stay anchored to the felt while the player lifts/arches the
+   *   near-left edge UPWARD off the table in true 3D elastic perspective,
+   *   peeking underneath the curved arch to read BOTH upright top-left
+   *   corner symbols ([Card 1] [Card 2]) side-by-side inside the shadowed gap!
+   * ========================================================================= */
+  const STACK_DX = 62;
+  const COLS = 5;
+  const ROWS = 64;
 
-    // 1. Soft drop-shadow of the entire card onto the table / underlying card
-    c.save();
-    c.shadowColor = "rgba(4, 3, 2, 0.74)";
-    c.shadowBlur = 24;
-    c.shadowOffsetX = 6;
-    c.shadowOffsetY = 12;
-    c.beginPath();
-    // Clip out the peeled top-left triangle so the card's outer shadow reflects the missing corner!
-    c.moveTo(px - ny * 900, py + nx * 900);
-    c.lineTo(px + ny * 900, py - nx * 900);
-    c.lineTo(px + ny * 900 + nx * 900, py - nx * 900 + ny * 900);
-    c.lineTo(px - ny * 900 + nx * 900, py + nx * 900 + ny * 900);
-    c.closePath();
-    c.clip();
-    c.beginPath();
-    c.roundRect(0, 0, 300, 420, 16);
-    c.fillStyle = "#0e1d24";
-    c.fill();
-    c.restore();
+  function drawTexTri(ctx, img, x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2, exX, exY) {
+    const du1 = u1 - u0, dv1 = v1 - v0, du2 = u2 - u0, dv2 = v2 - v0;
+    const det = du1 * dv2 - du2 * dv1;
+    if (Math.abs(det) < 1e-4) return;
+    const dx1 = x1 - x0, dy1 = y1 - y0, dx2 = x2 - x0, dy2 = y2 - y0;
+    const a = (dx1 * dv2 - dx2 * dv1) / det;
+    const c = (du1 * dx2 - du2 * dx1) / det;
+    const e = x0 - a * u0 - c * v0;
+    const b = (dy1 * dv2 - dy2 * dv1) / det;
+    const d = (du1 * dy2 - du2 * dy1) / det;
+    const f = y0 - b * u0 - d * v0;
 
-    // 2. Unpeeled face-down card back ((u,v)·n >= d)
-    c.save();
-    c.beginPath();
-    c.moveTo(px - ny * 900, py + nx * 900);
-    c.lineTo(px + ny * 900, py - nx * 900);
-    c.lineTo(px + ny * 900 + nx * 900, py - nx * 900 + ny * 900);
-    c.lineTo(px - ny * 900 + nx * 900, py + nx * 900 + ny * 900);
-    c.closePath();
-    c.clip();
-    c.beginPath();
-    c.roundRect(0, 0, 300, 420, 16);
-    c.clip();
-    c.drawImage(back.canvas, 0, 0, 300, 420);
+    const cx = (x0 + x1 + x2) / 3, cy = (y0 + y1 + y2) / 3;
+    const pad = 0.30;
+    const expand = (px, py) => {
+      const vx = px - cx, vy = py - cy;
+      const len = Math.hypot(vx, vy) || 1;
+      return [px + (vx / len) * pad, py + (vy / len) * pad];
+    };
+    const [p0x, p0y] = expand(x0, y0);
+    const [p1x, p1y] = expand(x1, y1);
+    const [p2x, p2y] = expand(x2, y2);
 
-    // Ambient crease shadow cast by the curled flap onto the navy-gold back
-    const shLen = 18 + q * 46;
-    const cast = c.createLinearGradient(px, py, px + nx * shLen, py + ny * shLen);
-    cast.addColorStop(0, "rgba(3, 2, 1, 0.78)");
-    cast.addColorStop(0.42, "rgba(5, 3, 2, 0.30)");
-    cast.addColorStop(1, "rgba(5, 3, 2, 0)");
-    c.fillStyle = cast;
-    c.fillRect(0, 0, 300, 420);
-    c.restore();
-
-    // 3. Curled-over Top-Left Triangular Flap (reflected across crease line (u-px)nx + (v-py)ny = 0)
-    c.save();
-    c.translate(px, py);
-    c.transform(1 - 2 * nx * nx, -2 * nx * ny, -2 * nx * ny, 1 - 2 * ny * ny, 0, 0);
-    c.translate(-px, -py);
-
-    // Clip to the peeled top-left triangle ((u,v)·n <= d) AND rounded card contour
-    c.beginPath();
-    c.moveTo(px - ny * 900, py + nx * 900);
-    c.lineTo(px + ny * 900, py - nx * 900);
-    c.lineTo(px + ny * 900 - nx * 900, py - nx * 900 - ny * 900);
-    c.lineTo(px - ny * 900 - nx * 900, py + nx * 900 - ny * 900);
-    c.closePath();
-    c.clip();
-    c.beginPath();
-    c.roundRect(0, 0, 300, 420, 16);
-    c.clip();
-
-    // Draw underside card face (horizontally flipped in card coords so reflection restores +1 orientation!)
-    c.save();
-    c.translate(300, 0);
-    c.scale(-1, 1);
-    c.drawImage(faceImage, 0, 0, 300, 420);
-    c.restore();
-
-    // 3D cylindrical paper-arch highlight & shadow along the crease roll
-    const span = Math.max(22, 24 + q * 38);
-    const curl = c.createLinearGradient(px, py, px - nx * span, py - ny * span);
-    curl.addColorStop(0.0, "rgba(44, 24, 8, 0.56)");
-    curl.addColorStop(0.20, "rgba(255, 251, 232, 0.58)");
-    curl.addColorStop(0.54, "rgba(155, 110, 58, 0.16)");
-    curl.addColorStop(1.0, "rgba(50, 28, 8, 0)");
-    c.fillStyle = curl;
-    c.fillRect(0, 0, 300, 420);
-
-    c.strokeStyle = "rgba(255, 243, 212, 0.72)";
-    c.lineWidth = 1.6;
-    c.beginPath();
-    c.roundRect(0.8, 0.8, 298.4, 418.4, 16);
-    c.stroke();
-    c.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(p0x, p0y);
+    ctx.lineTo(p1x, p1y);
+    ctx.lineTo(p2x, p2y);
+    ctx.closePath();
+    ctx.clip();
+    ctx.setTransform(a, b, c, d, e, f);
+    ctx.drawImage(img, 0, 0);
+    ctx.restore();
   }
 
-  // Modal DOM: Phase 1 (Zoomed Stacked Top-Left Squeeze Lens) -> Phase 2 (Full Dual-Card Showcase + VIP Verdict)
+  function buildCardGrid3D(ox, hOffset, uLift, project) {
+    const totalW = 300 + STACK_DX;
+    const xMid = totalW * 0.5;
+    const liftCurve = uLift > 0 ? Math.pow(uLift, 0.82) : 0;
+    const L = 180 + 112 * liftCurve;
+    const alphaBase = liftCurve * 1.56; // Responsive elastic bend so first tug immediately opens a peek slit
+    const dv = 420 / ROWS;
+    const grid = Array.from({ length: COLS + 1 }, () => new Array(ROWS + 1));
+
+    for (let ci = 0; ci <= COLS; ci++) {
+      const u = (ci / COLS) * 300;
+      const worldX = ox + u - xMid;
+      const xNorm = (ox + u) / totalW;
+      // Thumb lifts near-left noticeably higher first while fingers anchor the right/far side on the felt
+      const skew = 1.20 - 0.36 * xNorm;
+
+      let y = 0, z = 420;
+      for (let ri = ROWS; ri >= 0; ri--) {
+        const v = ri * dv;
+        let alpha = 0;
+        if (v < L && uLift > 0.0005) {
+          alpha = alphaBase * skew * Math.pow(1 - v / L, 1.16);
+        }
+        // Surface normal pointing toward CARD BACK: (0, cos(alpha), sin(alpha))
+        const ny = Math.cos(alpha), nz = Math.sin(alpha);
+        const px = worldX;
+        const py = y + hOffset * ny;
+        const pz = z + hOffset * nz;
+        const pr = project(px, py, pz);
+        grid[ci][ri] = {
+          sx: pr.sx,
+          sy: pr.sy,
+          depth: pr.depth,
+          u2x: u * 2,
+          v2x: v * 2,
+          v,
+          y,
+          alpha,
+          ny,
+          nz
+        };
+        if (ri > 0) {
+          const vMid = (ri - 0.5) * dv;
+          const aStep = (vMid < L && uLift > 0.0005)
+            ? alphaBase * skew * Math.pow(1 - vMid / L, 1.16)
+            : 0;
+          z -= Math.cos(aStep) * dv;
+          y += Math.sin(aStep) * dv;
+        }
+      }
+    }
+    return grid;
+  }
+
+  // Modal DOM: Phase 1 (3D Texas Hold'em Flat Face-Down Pair -> Thumb-Lift Peek) -> Phase 2 (Full Dual Showcase)
   const table = document.createElement("dialog");
   table.id = "squeezeTable";
-  table.setAttribute("aria-label", "百亿深渊 · 百家乐咪牌台");
+  table.setAttribute("aria-label", "百亿深渊 · 咪牌看底牌");
   table.innerHTML =
     '<div class="hand">' +
       '<div class="squeeze-wrap" id="squeezeWrap">' +
         '<div class="squeeze-head">' +
-          '<span class="squeeze-badge">VIP 叠牌特写 · 露左上角</span>' +
-          '<span id="squeezePctHint">轻按左上角往右下慢搓</span>' +
+          '<span class="squeeze-badge">德州看底牌 · 叠牌掀角</span>' +
+          '<span id="squeezePctHint">按住牌沿往上一点点掀起</span>' +
         '</div>' +
         '<canvas id="squeezeLens" width="960" height="740"></canvas>' +
       '</div>' +
@@ -290,7 +303,7 @@
     '<section class="enlarged" hidden></section>' +
     '<nav>' +
       '<button class="collect" hidden></button>' +
-      '<button class="again">直接开牌</button>' +
+      '<button class="again">直接亮牌</button>' +
       '<button class="putaway">收牌</button>' +
     '</nav>';
   document.body.append(table);
@@ -314,7 +327,7 @@
 
   const key = "dr-tokeru-plates-v1";
   let seen = new Set(), pending = [], round = [], showing = false;
-  let prog = 0; // Unified slow top-left peel progress in [0, 1]
+  let prog = 0; // 0 = 100% flat face-down on felt; 0..0.88 = gradual 3D thumb-lift peek; >=0.88 = full dual showcase
   let animId = 0;
   let lastRubSound = 0;
 
@@ -340,30 +353,36 @@
   function needHint(pts) {
     const win9 = (9 - pts + 10) % 10;
     const bust0 = (10 - pts) % 10;
-    if (pts === 8 || pts === 9) return "首张已是天生高点，底牌见公仔/10 即稳坐例牌";
-    if (pts === 0) return "首张公仔 0 点，输赢全押在底牌这一角";
-    return "底牌配 " + win9 + " 即天牌九点，配 " + bust0 + " 则瞬间归零";
+    if (pts === 8 || pts === 9) return "首张已是高点，再掀一点瞄清第二张角标";
+    if (pts === 0) return "首张公仔/10 计零点，胜负全看紧挨着的第二张左上角";
+    return "第二张配 " + win9 + " 即凑九点天牌，配 " + bust0 + " 则化零";
   }
 
   function verdictCopy(c1, c2, total) {
     const isPair = c1.rank === c2.rank;
-    const pairTag = isPair ? " · 同点对子" : "";
+    const pairTag = isPair ? " · 口袋对子" : "";
+    if (isPair && (c1.rank === 0 || c1.rank >= 10)) {
+      return {
+        head: "顶级口袋大对 · " + c1.short + " / " + c2.short + "（百家乐 " + total + " 点）",
+        note: "掀角扫见两张同点大牌的那半秒，正是牌桌上心跳与多巴胺同时飙到顶峰的瞬间。"
+      };
+    }
     if (total === 9) {
       return {
         head: "9 点 · 天牌例牌" + pairTag,
-        note: "百家乐最高例牌，无需补牌即定胜负。贵宾厅里连摸几把天牌，大脑最容易把随机方差错当成自己的“牌运”。"
+        note: "最高例牌，无需补牌即定胜负。连摸几把顺牌后，大脑最容易把随机方差错当成自己的“牌感”。"
       };
     }
     if (total === 8) {
       return {
         head: "8 点 · 天生例牌" + pairTag,
-        note: "仅次于九点的天生例牌。慢搓到底牌角标浮现的那半秒，正是多巴胺分泌冲上峰值的时刻。"
+        note: "仅次于九点的天生例牌。微掀牌缝瞄见第二个角标的那半秒，正是多巴胺分泌冲上峰值的时刻。"
       };
     }
     if (total === 0) {
       return {
         head: "0 点 · 百家乐归零（Bacarà）" + pairTag,
-        note: "两张加总凑十瞬间化零——“百家乐”一词原意就是零，也是高额赌桌最常引爆翻倍追损的一手。"
+        note: "两张加总凑十瞬间化零——“百家乐”原意就是零，也是高额牌桌最常引爆翻倍追损的一手。"
       };
     }
     if (total >= 6) {
@@ -374,7 +393,7 @@
     }
     return {
       head: total + " 点 · 补牌博弈区" + pairTag,
-      note: "点数悬在半空，按例进入第三张补牌博弈——差一点就能翻盘的悬念，最容易勾着人押上“最后一把”。"
+      note: "点数悬在半空，按例进入补牌博弈——差一点就能翻盘的悬念，最容易勾着人押上“最后一把”。"
     };
   }
 
@@ -383,51 +402,225 @@
     const W = 960, H = 740;
     lensCtx.setTransform(1, 0, 0, 1, 0, 0);
     lensCtx.clearRect(0, 0, W, H);
+    lensCtx.imageSmoothingEnabled = true;
+    lensCtx.imageSmoothingQuality = "high";
 
-    // Subtle casino baize spotlight + gold corner guide ring when idle
-    const spot = lensCtx.createRadialGradient(350, 260, 30, 420, 340, 560);
-    spot.addColorStop(0, "rgba(255, 224, 158, 0.14)");
-    spot.addColorStop(0.55, "rgba(20, 36, 28, 0.05)");
-    spot.addColorStop(1, "rgba(4, 7, 5, 0.46)");
-    lensCtx.fillStyle = spot;
+    const uLift = Math.max(0, Math.min(1, prog / 0.88));
+
+    // Low-angle Texas Hold'em baize table surface & warm overhead pool light
+    const felt = lensCtx.createLinearGradient(0, 0, 0, H);
+    felt.addColorStop(0, "#0b130f");
+    felt.addColorStop(0.34, "#16271f");
+    felt.addColorStop(0.76, "#1b3026");
+    felt.addColorStop(1, "#0d1712");
+    lensCtx.fillStyle = felt;
     lensCtx.fillRect(0, 0, W, H);
 
-    // Progressive macro zoom (1.76x -> 1.94x) centered right on the two stacked top-left corners!
-    const q1 = Math.max(0, Math.min(1, prog / 0.52));
-    const q2 = Math.max(0, Math.min(1, (prog - 0.34) / 0.54));
-    const zoomScale = 1.76 + 0.18 * Math.sin(Math.min(1, prog) * Math.PI * 0.65);
+    const lampPool = lensCtx.createRadialGradient(440, 290, 20, 460, 380, 560);
+    lampPool.addColorStop(0, "rgba(255, 224, 162, 0.16)");
+    lampPool.addColorStop(0.55, "rgba(26, 48, 37, 0.06)");
+    lampPool.addColorStop(1, "rgba(3, 6, 4, 0.56)");
+    lensCtx.fillStyle = lampPool;
+    lensCtx.fillRect(0, 0, W, H);
 
-    lensCtx.save();
-    lensCtx.translate(86, 78);
-    lensCtx.scale(zoomScale, zoomScale);
+    // Subtle felt horizon / rail vignette for grounded low-angle table depth
+    const horizon = lensCtx.createLinearGradient(0, 0, 0, 210);
+    horizon.addColorStop(0, "rgba(4, 7, 5, 0.72)");
+    horizon.addColorStop(1, "rgba(4, 7, 5, 0)");
+    lensCtx.fillStyle = horizon;
+    lensCtx.fillRect(0, 0, W, 210);
 
-    // Bottom Card (Card 2 — protruding cleanly at the upper-left so BOTH top-left corners are exposed!)
+    // Player eye-level perspective camera: looks down at ~30 deg onto the flat pair on the felt,
+    // then glides lower & slightly closer into the lifted gap while keeping BOTH whole cards cleanly in frame!
+    const camX = -10 - 16 * uLift;
+    const camY = 236 - 92 * uLift;
+    const camZ = -218 + 26 * uLift;
+    const tgtX = -10 - 16 * uLift;
+    const tgtY = 66 * uLift;
+    const tgtZ = 185 - 68 * uLift;
+    const focal = 620 + 88 * uLift;
+
+    let fx = tgtX - camX, fy = tgtY - camY, fz = tgtZ - camZ;
+    const fLen = Math.hypot(fx, fy, fz);
+    fx /= fLen; fy /= fLen; fz /= fLen;
+    // Right = normalize(worldUp(0,1,0) x (-forward)) = normalize((fz, 0, -fx))
+    let rx = fz, ry = 0, rz = -fx;
+    const rLen = Math.hypot(rx, rz) || 1;
+    rx /= rLen; rz /= rLen;
+    // Up = forward x right = (fy*rz, fz*rx - fx*rz, -fy*rx)
+    const ux = fy * rz;
+    const uy = fz * rx - fx * rz;
+    const uz = -fy * rx;
+
+    function project(wx, wy, wz) {
+      const dx = wx - camX, dy = wy - camY, dz = wz - camZ;
+      const zc = Math.max(40, dx * fx + dy * fy + dz * fz);
+      const xc = dx * rx + dy * ry + dz * rz;
+      const yc = dx * ux + dy * uy + dz * uz;
+      return {
+        sx: W * 0.5 + (xc / zc) * focal,
+        sy: H * 0.535 - (yc / zc) * focal,
+        depth: zc
+      };
+    }
+
+    // Build 3D curved elastic grids for Card 2 (underneath touching felt, ox = STACK_DX) and Card 1 (on top, ox = 0)
+    const grid2 = buildCardGrid3D(STACK_DX, 0.0, uLift, project);
+    const grid1 = buildCardGrid3D(0, 2.5, uLift, project);
+
+    // 1. Deep Grounded Table Contact & Cavern Shadow on the Green Felt underneath the lifted arch!
+    const fl0 = project(-184, 0, 0), fr0 = project(186, 0, 0);
+    const fr1 = project(186, 0, 422), fl1 = project(-184, 0, 422);
     lensCtx.save();
-    lensCtx.translate(0, 0);
-    lensCtx.rotate(-0.032);
-    drawStackedCard(lensCtx, round[1].image, q2, 14);
+    lensCtx.filter = "blur(" + (10 + Math.round(uLift * 14)) + "px)";
+    lensCtx.fillStyle = "rgba(1, 3, 2, " + (0.64 + 0.22 * uLift).toFixed(2) + ")";
+    lensCtx.beginPath();
+    lensCtx.moveTo(fl0.sx - 6, fl0.sy + 8 + uLift * 14);
+    lensCtx.lineTo(fr0.sx + 8, fr0.sy + 8 + uLift * 10);
+    lensCtx.lineTo(fr1.sx + 6, fr1.sy + 5);
+    lensCtx.lineTo(fl1.sx - 6, fl1.sy + 5);
+    lensCtx.closePath();
+    lensCtx.fill();
     lensCtx.restore();
 
-    // Top Card (Card 1 — stacked directly on top of Card 2 with thumb-fan stagger (+86, +34) in card units!)
-    lensCtx.save();
-    lensCtx.translate(86, 34);
-    lensCtx.rotate(0.022);
-    drawStackedCard(lensCtx, round[0].image, q1, 21);
-    lensCtx.restore();
+    // 2. Collect all 3D mesh quads across both cards and depth-sort back-to-front!
+    const quads = [];
+    const specs = [
+      { grid: grid2, face: round[1].image, orderBias: 0 },
+      { grid: grid1, face: round[0].image, orderBias: 1 }
+    ];
 
-    // Subtle warm tactile corner cue before user starts dragging
-    if (prog < 0.04) {
-      const cue = lensCtx.createRadialGradient(96, 44, 4, 96, 44, 54);
-      cue.addColorStop(0, "rgba(255, 236, 184, 0.42)");
-      cue.addColorStop(0.55, "rgba(244, 198, 114, 0.14)");
+    for (const sp of specs) {
+      const g = sp.grid;
+      for (let ci = 0; ci < COLS; ci++) {
+        for (let ri = 0; ri < ROWS; ri++) {
+          const p00 = g[ci][ri];         // (u0, v0) nearer edge
+          const p10 = g[ci + 1][ri];     // (u1, v0)
+          const p11 = g[ci + 1][ri + 1]; // (u1, v1) farther edge
+          const p01 = g[ci][ri + 1];     // (u0, v1)
+
+          // 2D signed screen area determines whether camera sees CARD BACK or UNDERSIDE CARD FACE!
+          // At flat (uLift=0): p00 is near-bottom (larger sy), p01 is far-top (smaller sy), p10 is right (larger sx).
+          // Edge1 = p10 - p00 (+dx, ~0), Edge2 = p01 - p00 (~0, -dy) -> cross = dx*(-dy) < 0 for CARD BACK!
+          // When arched past camera ray: p00 lifts ABOVE p01 (smaller sy than p01!), so Edge2 has +dy -> cross > 0 for CARD FACE!
+          const cross = (p10.sx - p00.sx) * (p01.sy - p00.sy) - (p10.sy - p00.sy) * (p01.sx - p00.sx);
+          const isUnderside = cross > 0;
+          const avgDepth = (p00.depth + p10.depth + p11.depth + p01.depth) * 0.25;
+          // Tie-break overlapping strips physically: Card 1 is on top on backs, Card 2 is in front underneath!
+          const sortDepth = avgDepth + (isUnderside ? (sp.orderBias ? 0.9 : -0.9) : (sp.orderBias ? -0.9 : 0.9));
+
+          quads.push({
+            p00, p10, p11, p01,
+            isUnderside,
+            crossAbs: Math.abs(cross),
+            tex: isUnderside ? sp.face : back.canvas,
+            cardOrder: sp.orderBias,
+            ci,
+            ri,
+            vMid: (p00.v + p01.v) * 0.5,
+            alphaMid: (p00.alpha + p01.alpha) * 0.5,
+            sortDepth
+          });
+        }
+      }
+    }
+
+    quads.sort((a, b) => b.sortDepth - a.sortDepth);
+
+    // 3. Render depth-sorted perspective strips with realistic 3D lighting & tent shadow!
+    for (const q of quads) {
+      const { p00, p10, p11, p01, tex, isUnderside } = q;
+      if (q.crossAbs < 0.6) continue;
+
+      drawTexTri(
+        lensCtx, tex,
+        p00.sx, p00.sy, p10.sx, p10.sy, p11.sx, p11.sy,
+        p00.u2x, p00.v2x, p10.u2x, p10.v2x, p11.u2x, p11.v2x,
+        0.45, 0.55
+      );
+      drawTexTri(
+        lensCtx, tex,
+        p00.sx, p00.sy, p11.sx, p11.sy, p01.sx, p01.sy,
+        p00.u2x, p00.v2x, p11.u2x, p11.v2x, p01.u2x, p01.v2x,
+        0.45, 0.55
+      );
+
+      // 3D Plastic Card Shading:
+      // - On underside: bright & legible near the lifted front edge (v = 0..95 where top-left indices live!),
+      //   fading smoothly into deep hand-cupped cavern shadow deeper inside (v > 105) so center art stays hidden!
+      // - Plus subtle overlap step-shadow cast by Card 2's left edge onto Card 1's strip underneath!
+      let darkAlpha = 0;
+      let sheenAlpha = 0;
+      if (isUnderside) {
+        const deepT = Math.max(0, Math.min(1, (q.vMid - 82) / 78));
+        const lowLiftDim = Math.max(0, 0.42 - uLift * 0.45);
+        darkAlpha = Math.min(0.94, lowLiftDim + deepT * 0.88);
+        if (q.cardOrder === 1 && q.ci === 1) {
+          // Subtle overlap shadow on Card 1 right next to Card 2's inner edge (u = 60)
+          darkAlpha = Math.min(0.94, darkAlpha + 0.16);
+        }
+      } else {
+        // Card Back: warm specular sheen over the curved arch crest (alpha ~ 0.35..0.85)
+        const crest = Math.sin(Math.min(Math.PI, q.alphaMid * 1.8));
+        sheenAlpha = crest * 0.18 * uLift;
+        if (q.cardOrder === 0 && q.ci < 4) {
+          // Overlap shadow cast by top Card 1 onto bottom Card 2's back
+          darkAlpha = 0.28;
+        }
+      }
+
+      if (darkAlpha > 0.01 || sheenAlpha > 0.01) {
+        lensCtx.save();
+        lensCtx.beginPath();
+        lensCtx.moveTo(p00.sx, p00.sy);
+        lensCtx.lineTo(p10.sx, p10.sy);
+        lensCtx.lineTo(p11.sx, p11.sy);
+        lensCtx.lineTo(p01.sx, p01.sy);
+        lensCtx.closePath();
+        if (darkAlpha > 0.01) {
+          lensCtx.fillStyle = "rgba(4, 6, 5, " + darkAlpha.toFixed(3) + ")";
+          lensCtx.fill();
+        }
+        if (sheenAlpha > 0.01) {
+          lensCtx.fillStyle = "rgba(255, 236, 192, " + sheenAlpha.toFixed(3) + ")";
+          lensCtx.fill();
+        }
+        lensCtx.restore();
+      }
+    }
+
+    // 4. Crisp ivory card-stock thickness rim strictly within rounded corners (u = 16..284) so 0 stray tips stick out!
+    if (uLift > 0.015) {
+      const lerpPt = (a, b, t) => ({ sx: a.sx + (b.sx - a.sx) * t, sy: a.sy + (b.sy - a.sy) * t });
+      const insetT = 16 / (300 / COLS);
+      for (const g of [grid1, grid2]) {
+        lensCtx.save();
+        lensCtx.strokeStyle = "rgba(248, 235, 204, " + Math.min(0.86, 0.28 + uLift * 0.68).toFixed(2) + ")";
+        lensCtx.lineWidth = 2.0;
+        lensCtx.lineCap = "round";
+        lensCtx.beginPath();
+        const pStart = lerpPt(g[0][0], g[1][0], insetT);
+        const pEnd = lerpPt(g[COLS][0], g[COLS - 1][0], insetT);
+        lensCtx.moveTo(pStart.sx, pStart.sy);
+        for (let ci = 1; ci < COLS; ci++) {
+          lensCtx.lineTo(g[ci][0].sx, g[ci][0].sy);
+        }
+        lensCtx.lineTo(pEnd.sx, pEnd.sy);
+        lensCtx.stroke();
+        lensCtx.restore();
+      }
+    } else {
+      // Subtle warm gold breath along the front-left edge while flat face-down, inviting thumb lift
+      const pCue = grid1[0][0];
+      const cue = lensCtx.createRadialGradient(pCue.sx + 34, pCue.sy - 8, 2, pCue.sx + 34, pCue.sy - 8, 64);
+      cue.addColorStop(0, "rgba(255, 234, 182, 0.34)");
+      cue.addColorStop(0.55, "rgba(244, 198, 114, 0.11)");
       cue.addColorStop(1, "rgba(244, 198, 114, 0)");
       lensCtx.fillStyle = cue;
       lensCtx.beginPath();
-      lensCtx.arc(96, 44, 54, 0, Math.PI * 2);
+      lensCtx.arc(pCue.sx + 34, pCue.sy - 8, 64, 0, Math.PI * 2);
       lensCtx.fill();
     }
-
-    lensCtx.restore();
   }
 
   function updateUI() {
@@ -449,22 +642,22 @@
       squeezeWrap.hidden = false;
       pair.hidden = true;
       verdictBox.hidden = true;
-      again.textContent = "直接开牌";
-      if (prog <= 0.01) {
-        pctHint.textContent = "按住左上角往右下慢搓";
-        status.textContent = "两张牌已叠好 · 按住左上角一点一点搓开（松手可随时停住）";
-      } else if (prog < 0.22) {
-        pctHint.textContent = "第一张露白边…";
-        status.textContent = "左上角刚露净边……稳住手指，继续一点点往右下搓";
-      } else if (prog < 0.36) {
-        pctHint.textContent = "首张角标渐露…";
-        status.textContent = "第一张牌角正在翻起……再搓一点看清首张点数";
-      } else if (prog < 0.68) {
-        pctHint.textContent = "首张 " + round[0].short + " · 搓底牌";
-        status.textContent = "首张露角：" + round[0].short + "（" + round[0].points + " 点）· " + needHint(round[0].points);
+      again.textContent = "直接亮牌";
+      if (prog <= 0.008) {
+        pctHint.textContent = "按住下沿往上微掀";
+        status.textContent = "两张底牌已水平微偏平扣在桌面 · 按住近端牌沿往上一点点掀起看角（松手可停住）";
+      } else if (prog < 0.24) {
+        pctHint.textContent = "牌沿微翘露缝…";
+        status.textContent = "底牌前沿刚拱起一条缝……继续往上轻轻掀高一点";
+      } else if (prog < 0.44) {
+        pctHint.textContent = "左上角标渐露…";
+        status.textContent = "左首角标已在阴影缝隙里露头……再往上掀一点看清两张花色点数";
+      } else if (prog < 0.64) {
+        pctHint.textContent = "首张 " + round[0].short + " · 瞄第二张";
+        status.textContent = "已瞄见左首 " + round[0].short + " · " + needHint(round[0].points);
       } else {
-        pctHint.textContent = "底牌角标已露 · 即将开牌";
-        status.textContent = "两张左上角都已露点……再往前推一点即可亮开双牌！";
+        pctHint.textContent = "双牌左上角已看清 · 再掀亮牌";
+        status.textContent = "两张左上角标志已并排露出（" + round[0].short + " ＋ " + round[1].short + "）……再往上掀一点摊开双牌！";
       }
     }
     collect.hidden = seen.size < 6;
@@ -550,10 +743,10 @@
     dragState.moved = true;
 
     const rect = squeezeWrap.getBoundingClientRect();
-    const norm = Math.max(150, Math.hypot(rect.width, rect.height) * 0.48);
-    // Natural peel vector: dragging from top-left toward bottom-right (or downward / rightward) opens;
-    // dragging back toward top-left lets you flex the corner back slightly like real card stock!
-    const proj = (dx * 0.64 + dy * 0.77) / norm;
+    const norm = Math.max(130, rect.height * 0.56);
+    // Authentic Texas Hold'em thumb-lift vector: dragging UPWARD (-dy, or up-right) lifts the front-left corners off the felt;
+    // dragging back DOWNWARD (+dy) lowers the cards back down toward the table!
+    const proj = (-dy * 0.96 + dx * 0.26) / norm;
     const next = Math.max(0, Math.min(0.95, dragState.startProg + proj));
 
     if (Math.abs(next - prog) > 0.09 && performance.now() - lastRubSound > 110) {
@@ -564,8 +757,8 @@
     renderMacroSqueeze();
     updateUI();
 
-    // Only transition into full dual-card showcase once both corners are genuinely peeled open (>= 87%)!
-    if (prog >= 0.87) {
+    // Only transition into full dual-card showcase once both top-left corners are lifted open (>= 88%)!
+    if (prog >= 0.88) {
       dragState = null;
       completeShow();
     }

@@ -74,7 +74,7 @@ def shelf(browser):
           return {books,sameWidth:Math.abs(a.width-b.width)<1,
             beadRatio:window.beadWidth*a.width/sim[0]/die,beaconRatio:beacon.width/die,
             edge:(a.bottom-b.top)/b.height, area:c.width*c.height,
-            title:title.top>=rect('.controls-center').bottom-1 && title.bottom<rect('.hero-book').top,
+            title:title.top>=rect('.controls-center').bottom-1 && title.bottom<rect('.hero-book[data-idx="0"]').top,
             bottom:rect('.bottom-bar').bottom<=innerHeight+1,
             body:document.documentElement.scrollWidth<=innerWidth+1};
         }""")
@@ -88,16 +88,16 @@ def shelf(browser):
     assert "02" in p.inner_text("#capNo")
     p.wait_for_selector("#bgGinzaWarm.is-shown")
     assert p.locator("#rainGlCanvas").is_hidden() and p.locator("#atmoCanvas").is_hidden()
-    assert "GINZA" in p.inner_text("#jstClock")
-    # Second tap on an already-selected sealed book tests the wax seal toast
-    p.locator("[data-idx='1']").tap()
-    p.wait_for_selector("#studyToast.is-show")
+    assert "CLUBHOUSE" in p.inner_text("#jstClock")
 
     p.locator("[data-idx='2']").tap()
     assert "03" in p.inner_text("#capTitle")
     p.wait_for_selector("#bgMayfairWarm.is-shown")
     p.wait_for_function("!document.getElementById('atmoCanvas').hidden")
     assert p.locator("#rainGlCanvas").is_hidden() and "LONDON" in p.inner_text("#jstClock")
+    # Second tap on an already-selected sealed book tests the wax seal toast
+    p.locator("[data-idx='2']").tap()
+    p.wait_for_selector("#studyToast.is-show")
 
     p.locator("[data-idx='3']").tap()
     assert "04" in p.inner_text("#capTitle")
@@ -125,7 +125,7 @@ def shelf(browser):
     p.set_viewport_size({"width":632,"height":828})
     p.wait_for_function("document.querySelector('.room-art').dataset.plate==='tall'")
     p.evaluate("""()=>{for(let i=0;i<6;i++){
-        document.querySelector('[data-set-scene="ginza"]').click();
+        document.querySelector('[data-set-scene="locker"]').click();
         document.querySelector('[data-set-light="on"]').click();
         document.querySelector('[data-set-scene="mayfair"]').click();
         document.querySelector('[data-set-scene="manhattan"]').click();
@@ -136,7 +136,7 @@ def shelf(browser):
     p.wait_for_function("!document.getElementById('rainGlCanvas').hidden")
     p.locator("#hsLamp").tap()
     p.wait_for_selector("#bgTokyoWarm.is-shown")
-    p.locator("[data-set-scene='ginza']").tap()
+    p.locator("[data-set-scene='locker']").tap()
     p.wait_for_selector("#bgGinzaWarm.is-shown")
     assert p.locator("#rainGlCanvas").is_hidden()
     count = p.evaluate("draws")
@@ -158,7 +158,7 @@ def shelf(browser):
     p.wait_for_selector("#rainGlCanvas", state="hidden")
     p.emulate_media(reduced_motion="no-preference")
     p.wait_for_selector("#rainGlCanvas canvas", state="visible")
-    p.locator(".hero-book").tap()
+    p.locator(".hero-book[data-idx='0']").tap()
     p.wait_for_url("**/bookshelf.html")
     assert p.evaluate("localStorage.getItem('dr-study-light')") == "off"
     p.close()
@@ -194,7 +194,7 @@ def fallbacks(browser):
 
 def desk(browser):
     for width, height in [(1440,810),(632,828),(390,844)]:
-        for scene in ("tokyo", "ginza", "mayfair", "manhattan"):
+        for scene in ("tokyo", "mayfair", "manhattan"):
             for light in ("on", "off"):
                 p = open_page(browser, viewport={"width":width,"height":height}, device_scale_factor=2)
                 p.add_init_script(f"""localStorage.setItem('dr-study-scene','{scene}');
@@ -248,20 +248,21 @@ def play(browser):
         p.wait_for_selector("#squeezeTable[open]")
         assert p.locator(".covered").count()==2
         p.wait_for_timeout(550)
-        one=p.locator(".covered").first
-        box=one.bounding_box()
-        x,y=box["x"]+.2*box["width"],box["y"]+.84*box["height"]
-        start=one.locator("canvas").evaluate("c=>c.toDataURL()")
+        wrap=p.locator("#squeezeWrap")
+        lens=p.locator("#squeezeLens")
+        box=wrap.bounding_box()
+        x,y=box["x"]+.32*box["width"],box["y"]+.78*box["height"]
+        start=lens.evaluate("c=>c.toDataURL()")
         p.mouse.move(x,y)
         p.mouse.down()
-        p.mouse.move(x,y-box["height"]*.18,steps=6)
+        p.mouse.move(x+box["width"]*.04,y-box["height"]*.24,steps=8)
         p.mouse.up()
-        half=one.locator("canvas").evaluate("c=>c.toDataURL()")
+        half=lens.evaluate("c=>c.toDataURL()")
         assert start!=half and not p.locator(".turned").count()
         p.keyboard.press("Escape")
         assert cards.get_attribute("aria-expanded")=="false"
         cards.click()
-        assert half==one.locator("canvas").evaluate("c=>c.toDataURL()")
+        assert half==lens.evaluate("c=>c.toDataURL()")
         if w<500:
             p.locator(".again").tap()
         else:
@@ -291,7 +292,7 @@ def play(browser):
         assert len(set(p.locator(".turned").evaluate_all("els=>els.map(el=>el.getAttribute('aria-label'))")))==2
         assert "52/52" in p.locator(".collect").inner_text()
         p.keyboard.press("Escape")
-        assert p.locator(".hero-book").evaluate("""el=>{
+        assert p.locator(".hero-book[data-idx='0']").evaluate("""el=>{
             const b=el.getBoundingClientRect();
             return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
         }""")
@@ -313,7 +314,7 @@ def play(browser):
 
 def reader(browser):
     p = open_page(browser, viewport={"width":390, "height":844}, device_scale_factor=2)
-    p.add_init_script("""localStorage.setItem('dr-study-scene','ginza');
+    p.add_init_script("""localStorage.setItem('dr-study-scene','mayfair');
       localStorage.setItem('mag-ambient','rain');
       localStorage.setItem('mag-ambient-gen','warm-default')""")
     assets.clear()
@@ -323,7 +324,7 @@ def reader(browser):
     assert p.locator("#readerAmbientRain canvas").count() == 0
     p.set_viewport_size({"width":1440, "height":900})
     p.wait_for_function("draws > 4")
-    assert 'bg_tokyo_neon.jpg' in assets and 'bg_ginza_dim.jpg' not in assets, assets
+    assert 'bg_tokyo_neon.jpg' in assets and 'bg_mayfair_dim.jpg' not in assets, assets
     p.evaluate("window.scrollTo(0,document.body.scrollHeight*.51)")
     p.wait_for_timeout(400)
     assert p.evaluate("""()=>{const frame=document.querySelector('.room-view').getBoundingClientRect();
@@ -340,7 +341,7 @@ def reader(browser):
     assert p.locator("html").get_attribute("data-ambient") == "pure"
     p.locator("[data-cycle-ambient]").first.click()
     assert p.locator("html").get_attribute("data-ambient") == "warm"
-    assert p.evaluate("getComputedStyle(document.querySelector('.room-view')).backgroundImage.includes('ginza')")
+    assert p.evaluate("getComputedStyle(document.querySelector('.room-view')).backgroundImage.includes('mayfair')")
     p.locator("[data-cycle-ambient]").first.click()
     p.wait_for_selector("#readerAmbientRain canvas")
     p.set_viewport_size({"width":632, "height":828})
