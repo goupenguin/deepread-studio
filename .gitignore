@@ -23,3 +23,6 @@ Thumbs.db
 *.log
 
 .wrangler/
+
+# Owner-only reading logs and local HTML reports
+/data/private-reading/

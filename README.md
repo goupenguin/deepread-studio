@@ -7,6 +7,8 @@
 🕸️ **全案作战室（8 位人物关系图谱 × 15 年可筛选时间轴 × 106.8 亿资金流向）**：
 👉 **[https://goupenguin.github.io/deepread-studio/dashboard.html](https://goupenguin.github.io/deepread-studio/dashboard.html)**
 
+读到章末或选中一段文字，可以分享原文到朋友圈、微博和 X。书签中的私人批注不会随摘录分享。站点维护者可查看[阅读日志与统计口径](worker/README.md)。
+
 [v4.0 核心能力](#一v40-旗舰架构从单书拆解到个人开源数字出版社) · [创刊号《熔ける》24 集全案](#二创刊-01-号旗舰全案熔ける24-集四卷本--127-万字) · [四大零依赖工具](#三四大零依赖命令行工具) · [安装与使用](#四安装与使用方法) · [English Overview](#-english-overview)
 
 ---
