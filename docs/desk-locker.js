@@ -620,9 +620,11 @@
       c.fillStyle = "#18283a";
       c.fillRect(-46, -40, 92, 76);
       c.fillStyle = "#f4dca8";
-      c.font = "bold 20px ui-monospace, Georgia, serif";
+      c.font = "bold 15px ui-monospace, Georgia, serif";
       c.textAlign = "center";
-      c.fillText(item.kind === "vault" ? "•••• 5848" : "OTP · 0373", 0, -4);
+      c.textBaseline = "middle";
+      c.fillText(item.kind === "vault" ? "•••• 5848" : "OTP · 0373", 0, -10);
+      c.textBaseline = "alphabetic";
       c.strokeStyle = "#b63a3e";
       c.lineWidth = 2;
       c.beginPath();
