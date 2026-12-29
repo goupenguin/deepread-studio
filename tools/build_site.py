@@ -43,6 +43,7 @@ if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 from bookshelf_template import render_sanctuary_bookshelf_html  # noqa: E402
 from build_book2_public import build_book2_public  # noqa: E402
+from reader_ui import READER_DIALOGS, SHARE_EPISODE  # noqa: E402
 
 DEFAULT_BOOK_DIR = ROOT / "examples" / "tokeru-daio-paper"
 DEFAULT_OUT_DIR = ROOT / "docs"
@@ -936,6 +937,8 @@ def _render_shell(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>{html.escape(page_title)}</title>
+  <link rel="canonical" href="https://goupenguin.github.io/deepread-studio/{ep_meta["ep_url"] if ep_meta else "bookshelf.html"}">
+  <meta property="og:url" content="https://goupenguin.github.io/deepread-studio/{ep_meta["ep_url"] if ep_meta else "bookshelf.html"}">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="{html.escape(SERIES_TITLE, quote=True)}">
   <meta property="og:title" content="{html.escape(page_title, quote=True)}">
@@ -1195,77 +1198,11 @@ def _render_shell(
     </div>
   </div>
 
-  <!-- Personal Bookmarks & Notes Drawer -->
-  <div class="drawer-backdrop" id="bookmarksBackdrop" aria-hidden="true"></div>
-  <aside class="bookmarks-drawer" id="bookmarksDrawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="我的书签与摘录笔记">
-    <div class="drawer-head">
-      <div>
-        <h3>我的书签与摘录笔记</h3>
-        <p id="bookmarksSub">划选正文任意段落可摘录笔记或生成金句图卡</p>
-      </div>
-      <button type="button" class="modal-close" id="bookmarksClose" aria-label="关闭书签栏">✕</button>
-    </div>
-    <div class="drawer-actions">
-      <button type="button" class="sb-btn primary" id="bmCopyMd">一键复制 Markdown</button>
-      <button type="button" class="sb-btn" id="bmDownloadMd">下载 .md 笔记</button>
-      <button type="button" class="sb-btn" id="bmClearAll">清空</button>
-    </div>
-    <div class="drawer-body" id="bookmarksList"></div>
-  </aside>
-
-  <!-- Floating Text Selection Action Pill (Note + Share Card) -->
-  <div class="selection-pop" id="selectionPop" aria-hidden="true">
-    <button type="button" class="sel-pop-btn" id="selPopNote">摘录笔记</button>
-    <span class="sel-pop-sep" aria-hidden="true"></span>
-    <button type="button" class="sel-pop-btn accent" id="selPopCard">生成金句卡</button>
-  </div>
-
-  <!-- Quick Note Modal -->
-  <div class="modal-backdrop" id="noteModal" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="note-dialog">
-      <div class="note-head">
-        <h3>保存摘录与笔记</h3>
-        <button type="button" class="modal-close" id="noteClose" aria-label="关闭">✕</button>
-      </div>
-      <div class="note-body">
-        <label class="note-label" for="noteQuoteInput">摘录原文</label>
-        <textarea id="noteQuoteInput" rows="3" placeholder="粘贴或输入想收藏的段落金句..."></textarea>
-        <label class="note-label" for="noteCommentInput">个人批注（选填）</label>
-        <textarea id="noteCommentInput" rows="2" placeholder="写下你的想法、联想到的问题或提醒..."></textarea>
-      </div>
-      <div class="note-foot">
-        <button type="button" class="sb-btn" id="noteCancel">取消</button>
-        <button type="button" class="sb-btn primary" id="noteSave">保存到我的书签</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Museum Ex Libris 2x Quote Share Card Generator Modal (3 Collector Skins) -->
-  <div class="modal-backdrop" id="quoteCardModal" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="qcard-dialog">
-      <div class="note-head">
-        <h3>藏书票 · 2x 高清金句分享卡</h3>
-        <button type="button" class="modal-close" id="qcardClose" aria-label="关闭">✕</button>
-      </div>
-      <div class="qcard-body">
-        <div class="qcard-controls">
-          <button type="button" class="sb-btn active" data-qcard-style="ivory">象牙手抄纸 · 朱砂印</button>
-          <button type="button" class="sb-btn" data-qcard-style="ginza">银座黑胡桃 · 火漆金箔</button>
-          <button type="button" class="sb-btn" data-qcard-style="tokyo">东京 45F · 冬雨冷金</button>
-        </div>
-        <div class="qcard-preview-wrap">
-          <canvas id="qcardCanvas" width="1080" height="1350"></canvas>
-        </div>
-      </div>
-      <div class="note-foot">
-        <button type="button" class="sb-btn" id="qcardCopyText">复制纯文字</button>
-        <button type="button" class="sb-btn primary" id="qcardDownload">下载 2x 典藏 PNG</button>
-      </div>
-    </div>
-  </div>
+{READER_DIALOGS}
 
   <script src="study-sound.js" defer></script>
   <script src="reading-clock.js" defer></script>
+  <script src="reader-share.js" defer></script>
   <script src="sandboxes.js" defer></script>
   <script src="brain-labs.js" defer></script>
 </body>
@@ -1703,6 +1640,7 @@ def render_episode_page(
             {body_with_dropcap}
           </div>
 
+          {SHARE_EPISODE}
           {next_card_html}
           {entities_script}
         </article>
@@ -6917,6 +6855,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     var noteCancel = document.getElementById("noteCancel");
     var noteSave = document.getElementById("noteSave");
 
+    var share = window.DeepReadShare;
     var pendingQuote = "";
     var currentEpLabel = document.body.getAttribute("data-ep-label") || "全案阅读笔记";
     var currentEpUrl = document.body.getAttribute("data-ep-url") || "bookshelf.html";
@@ -6978,10 +6917,17 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
           "  </div>" +
           '  <p class="bm-quote">“' + escHtml(item.quote) + '”</p>' +
           (item.note ? '<div class="bm-note">批注：' + escHtml(item.note) + "</div>" : "") +
-          '  <div class="bm-time">' + escHtml(item.createdAt) + "</div>" +
+          '  <div class="bm-time">' + escHtml(item.createdAt) +
+          (share ? '<button type="button" class="bm-share" aria-haspopup="dialog">分享摘录</button>' : "") + "</div>" +
           "</div>";
       });
       listEl.innerHTML = html;
+      listEl.querySelectorAll(".bm-share").forEach(function (btn, index) {
+        btn.addEventListener("click", function () {
+          var entry = arr[index];
+          share.open(entry.quote, entry.epLabel, entry.epUrl);
+        });
+      });
       listEl.querySelectorAll("[data-bm-del]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var id = btn.getAttribute("data-bm-del");
@@ -7083,6 +7029,10 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     var qClose = document.getElementById("qcardClose");
     var qDl = document.getElementById("qcardDownload");
     var qCopy = document.getElementById("qcardCopyText");
+    var qShare = document.getElementById("qcardShare");
+    if (qShare && share) qShare.addEventListener("click", function () {
+      share.open(qText, currentEpLabel, currentEpUrl);
+    });
     var qStyle = "ivory";
     var qText = "";
 
@@ -7232,21 +7182,25 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
 
       ctx.font = '700 32px "Noto Serif SC", "Songti SC", serif';
       ctx.fillStyle = isIvory ? "#1c1814" : (isGinza ? "#f6e7c8" : "#f2f6fb");
-      ctx.fillText("《百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上》", 112, H - 210);
+      ctx.fillText((share ? share.book : "") + "   ·   挖矿小企鹅 @goupenguin", 112, H - 210, 525);
 
       ctx.font = '500 23px "Inter", "PingFang SC", sans-serif';
       ctx.fillStyle = isIvory ? "#6d6255" : (isGinza ? "#b09d84" : "#98acc4");
       var epTxt = currentEpLabel.length > 32 ? currentEpLabel.slice(0, 32) + "…" : currentEpLabel;
-      ctx.fillText(epTxt, 112, H - 162);
+      ctx.fillText(epTxt, 112, H - 162, 525);
 
       ctx.font = '600 20px ui-monospace, Menlo, monospace';
       ctx.fillStyle = accentCol;
-      ctx.fillText("挖矿小企鹅 X @goupenguin  ·  goupenguin.github.io/deepread-studio", 112, H - 114);
+      if (share) {
+        var source = share.urlFor(currentEpUrl);
+        ctx.fillText(source.replace("https://", ""), 112, H - 114, 630);
+        share.drawCode(ctx, source, W - 278, H - 248, 4);
+      }
 
       // Authentic Collector Stamp / Wax Medallion at Bottom-Right!
       if (isIvory) {
         // Traditional Vermilion Square Chop Seal「熔」
-        var sx = W - 196, sy = H - 238, ss = 82;
+        var sx = W - 414, sy = H - 238, ss = 82;
         ctx.save();
         ctx.fillStyle = "#a62922";
         ctx.fillRect(sx, sy, ss, ss);
@@ -7261,7 +7215,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         ctx.restore();
       } else if (isGinza) {
         // Sculpted Glossy Crimson Wax Seal Medallion
-        var wx = W - 156, wy = H - 196, wr = 44;
+        var wx = W - 374, wy = H - 196, wr = 44;
         ctx.save();
         var wg = ctx.createRadialGradient(wx - 12, wy - 14, 6, wx, wy, wr + 6);
         wg.addColorStop(0, "#b82924");
@@ -7284,7 +7238,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         ctx.restore();
       } else {
         // Minimalist Tokyo Architectural Emblem Seal
-        var tx = W - 156, ty = H - 196;
+        var tx = W - 374, ty = H - 196;
         ctx.save();
         ctx.strokeStyle = "rgba(227, 149, 90, 0.62)";
         ctx.lineWidth = 1.8;
@@ -7342,7 +7296,11 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     }
     if (qCopy) {
       qCopy.addEventListener("click", function () {
-        var str = "“" + qText + "”\n——《百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上》（" + currentEpLabel + "）\n出品：挖矿小企鹅 https://x.com/goupenguin\n在线阅读：https://goupenguin.github.io/deepread-studio/";
+        var str = qText;
+        if (share) {
+          var info = share.payload(qText, currentEpLabel, currentEpUrl);
+          str = info.full + "\n出品：挖矿小企鹅 https://x.com/goupenguin\n" + info.url;
+        }
         copyText(str, function () {
           var old = qCopy.textContent;
           qCopy.textContent = "✓ 已复制";
@@ -7377,9 +7335,14 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         bq.appendChild(cbtn);
       });
 
-      // Floating dual-action text-selection pill (Note + Share Card)
+      // Selection actions stay out of sight until the reader chooses text.
       var selNoteBtn = document.getElementById("selPopNote");
       var selCardBtn = document.getElementById("selPopCard");
+      var selShareBtn = document.getElementById("selPopShare");
+      if (selShareBtn && share) selShareBtn.addEventListener("click", function () {
+        hideSelectionPop();
+        if (pendingQuote) share.open(pendingQuote, currentEpLabel, currentEpUrl);
+      });
 
       function hideSelectionPop() {
         if (selPop) {
@@ -7396,23 +7359,31 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
           return;
         }
         var txt = sel.toString().trim();
-        if (txt.length < 8 || !articleBody.contains(sel.anchorNode)) {
+        if (txt.length < 8 || !articleBody.contains(sel.getRangeAt(0).commonAncestorContainer)) {
           hideSelectionPop();
           return;
         }
-        pendingQuote = txt.slice(0, 600);
+        pendingQuote = Array.from(txt).slice(0, 600).join("");
         var rect = sel.getRangeAt(0).getBoundingClientRect();
-        var top = Math.max(12, rect.top - 48);
-        var left = Math.min(window.innerWidth - 230, Math.max(12, rect.left + rect.width / 2 - 108));
-        selPop.style.top = top + "px";
-        selPop.style.left = left + "px";
         selPop.classList.add("visible");
+        var width = selPop.offsetWidth, height = selPop.offsetHeight;
+        var top = rect.top - height - 8;
+        if (top < 8) top = Math.min(rect.bottom + 8, window.innerHeight - height - 8);
+        var left = Math.min(window.innerWidth - width - 8, rect.left + (rect.width - width) / 2);
+        selPop.style.top = Math.max(8, top) + "px";
+        selPop.style.left = Math.max(8, left) + "px";
         selPop.setAttribute("aria-hidden", "false");
       }
 
-      document.addEventListener("mouseup", checkSelection);
-      document.addEventListener("touchend", function () {
+      document.addEventListener("mouseup", function (e) {
+        if (!selPop || !selPop.contains(e.target)) checkSelection();
+      });
+      document.addEventListener("touchend", function (e) {
+        if (!articleBody.contains(e.target)) return;
         setTimeout(checkSelection, 120);
+      });
+      document.addEventListener("selectionchange", function () {
+        if (window.getSelection().isCollapsed) hideSelectionPop();
       });
 
       if (selPop) {
@@ -9703,7 +9674,12 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
     for script in ("reading-clock.js", "study-sound.js", "rain-glass.js", "study-atmosphere.js", "desk-chips.js", "desk-whisky.js", "study-detail.js", "desk-dice.js", "archive-art.js", "desk-play.js", "desk-play.css", "desk-locker.js", "brain-labs.js", "brain-labs.css"):
         shutil.copy2(Path(__file__).with_name(script), out_dir / script)
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
-    (out_dir / "style.css").write_text(STYLE_CSS.strip() + "\n", encoding="utf-8")
+    share_css = (TOOLS_DIR / "reader-share.css").read_text(encoding="utf-8")
+    (out_dir / "style.css").write_text(STYLE_CSS.strip() + "\n" + share_css, encoding="utf-8")
+    share_js = (TOOLS_DIR / "reader-share.js").read_text(encoding="utf-8")
+    codes = (TOOLS_DIR / "share-qr.json").read_text(encoding="utf-8").strip()
+    (out_dir / "reader-share.js").write_text(
+        share_js.replace("/* PUBLIC_QR */ {}", codes), encoding="utf-8")
     (out_dir / "sandboxes.js").write_text(SANDBOXES_JS.strip() + "\n", encoding="utf-8")
     (out_dir / "library.json").write_text(
         json.dumps(library_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

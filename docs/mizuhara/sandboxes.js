@@ -853,6 +853,7 @@
     var noteCancel = document.getElementById("noteCancel");
     var noteSave = document.getElementById("noteSave");
 
+    var share = window.DeepReadShare;
     var pendingQuote = "";
     var currentEpLabel = document.body.getAttribute("data-ep-label") || "全案阅读笔记";
     var currentEpUrl = document.body.getAttribute("data-ep-url") || "index.html";
@@ -915,10 +916,17 @@
           "  </div>" +
           '  <p class="bm-quote">“' + escHtml(item.quote) + '”</p>' +
           (item.note ? '<div class="bm-note">批注：' + escHtml(item.note) + "</div>" : "") +
-          '  <div class="bm-time">' + escHtml(item.createdAt) + "</div>" +
+          '  <div class="bm-time">' + escHtml(item.createdAt) +
+          (share ? '<button type="button" class="bm-share" aria-haspopup="dialog">分享摘录</button>' : "") + "</div>" +
           "</div>";
       });
       listEl.innerHTML = html;
+      listEl.querySelectorAll(".bm-share").forEach(function (btn, index) {
+        btn.addEventListener("click", function () {
+          var entry = arr[index];
+          share.open(entry.quote, entry.epLabel, entry.epUrl);
+        });
+      });
       listEl.querySelectorAll("[data-bm-del]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var id = btn.getAttribute("data-bm-del");
@@ -1020,6 +1028,10 @@
     var qClose = document.getElementById("qcardClose");
     var qDl = document.getElementById("qcardDownload");
     var qCopy = document.getElementById("qcardCopyText");
+    var qShare = document.getElementById("qcardShare");
+    if (qShare && share) qShare.addEventListener("click", function () {
+      share.open(qText, currentEpLabel, currentEpUrl);
+    });
     var qStyle = "ivory";
     var qText = "";
 
@@ -1169,21 +1181,25 @@
 
       ctx.font = '700 32px "Noto Serif SC", "Songti SC", serif';
       ctx.fillStyle = isIvory ? "#1c1814" : (isGinza ? "#f6e7c8" : "#f2f6fb");
-      ctx.fillText("《本垒失守》", 112, H - 210);
+      ctx.fillText((share ? share.book : "") + "   ·   挖矿小企鹅 @goupenguin", 112, H - 210, 525);
 
       ctx.font = '500 23px "Inter", "PingFang SC", sans-serif';
       ctx.fillStyle = isIvory ? "#6d6255" : (isGinza ? "#b09d84" : "#98acc4");
       var epTxt = currentEpLabel.length > 32 ? currentEpLabel.slice(0, 32) + "…" : currentEpLabel;
-      ctx.fillText(epTxt, 112, H - 162);
+      ctx.fillText(epTxt, 112, H - 162, 525);
 
       ctx.font = '600 20px ui-monospace, Menlo, monospace';
       ctx.fillStyle = accentCol;
-      ctx.fillText("挖矿小企鹅 X @goupenguin  ·  goupenguin.github.io/deepread-studio", 112, H - 114);
+      if (share) {
+        var source = share.urlFor(currentEpUrl);
+        ctx.fillText(source.replace("https://", ""), 112, H - 114, 630);
+        share.drawCode(ctx, source, W - 278, H - 248, 4);
+      }
 
       // Authentic Collector Stamp / Wax Medallion at Bottom-Right!
       if (isIvory) {
         // Traditional Vermilion Square Chop Seal「熔」
-        var sx = W - 196, sy = H - 238, ss = 82;
+        var sx = W - 414, sy = H - 238, ss = 82;
         ctx.save();
         ctx.fillStyle = "#a62922";
         ctx.fillRect(sx, sy, ss, ss);
@@ -1198,7 +1214,7 @@
         ctx.restore();
       } else if (isGinza) {
         // Sculpted Glossy Crimson Wax Seal Medallion
-        var wx = W - 156, wy = H - 196, wr = 44;
+        var wx = W - 374, wy = H - 196, wr = 44;
         ctx.save();
         var wg = ctx.createRadialGradient(wx - 12, wy - 14, 6, wx, wy, wr + 6);
         wg.addColorStop(0, "#b82924");
@@ -1221,7 +1237,7 @@
         ctx.restore();
       } else {
         // Minimalist Tokyo Architectural Emblem Seal
-        var tx = W - 156, ty = H - 196;
+        var tx = W - 374, ty = H - 196;
         ctx.save();
         ctx.strokeStyle = "rgba(227, 149, 90, 0.62)";
         ctx.lineWidth = 1.8;
@@ -1279,7 +1295,11 @@
     }
     if (qCopy) {
       qCopy.addEventListener("click", function () {
-        var str = "“" + qText + "”\n——《本垒失守：大谷翔平如何被最信任的贴身翻译从私人账户掏空 1,697 万美元》（" + currentEpLabel + "）\n出品：挖矿小企鹅 https://x.com/goupenguin\n在线阅读：https://goupenguin.github.io/deepread-studio/mizuhara/";
+        var str = qText;
+        if (share) {
+          var info = share.payload(qText, currentEpLabel, currentEpUrl);
+          str = info.full + "\n出品：挖矿小企鹅 https://x.com/goupenguin\n" + info.url;
+        }
         copyText(str, function () {
           var old = qCopy.textContent;
           qCopy.textContent = "✓ 已复制";
@@ -1314,9 +1334,14 @@
         bq.appendChild(cbtn);
       });
 
-      // Floating dual-action text-selection pill (Note + Share Card)
+      // Selection actions stay out of sight until the reader chooses text.
       var selNoteBtn = document.getElementById("selPopNote");
       var selCardBtn = document.getElementById("selPopCard");
+      var selShareBtn = document.getElementById("selPopShare");
+      if (selShareBtn && share) selShareBtn.addEventListener("click", function () {
+        hideSelectionPop();
+        if (pendingQuote) share.open(pendingQuote, currentEpLabel, currentEpUrl);
+      });
 
       function hideSelectionPop() {
         if (selPop) {
@@ -1333,23 +1358,31 @@
           return;
         }
         var txt = sel.toString().trim();
-        if (txt.length < 8 || !articleBody.contains(sel.anchorNode)) {
+        if (txt.length < 8 || !articleBody.contains(sel.getRangeAt(0).commonAncestorContainer)) {
           hideSelectionPop();
           return;
         }
-        pendingQuote = txt.slice(0, 600);
+        pendingQuote = Array.from(txt).slice(0, 600).join("");
         var rect = sel.getRangeAt(0).getBoundingClientRect();
-        var top = Math.max(12, rect.top - 48);
-        var left = Math.min(window.innerWidth - 230, Math.max(12, rect.left + rect.width / 2 - 108));
-        selPop.style.top = top + "px";
-        selPop.style.left = left + "px";
         selPop.classList.add("visible");
+        var width = selPop.offsetWidth, height = selPop.offsetHeight;
+        var top = rect.top - height - 8;
+        if (top < 8) top = Math.min(rect.bottom + 8, window.innerHeight - height - 8);
+        var left = Math.min(window.innerWidth - width - 8, rect.left + (rect.width - width) / 2);
+        selPop.style.top = Math.max(8, top) + "px";
+        selPop.style.left = Math.max(8, left) + "px";
         selPop.setAttribute("aria-hidden", "false");
       }
 
-      document.addEventListener("mouseup", checkSelection);
-      document.addEventListener("touchend", function () {
+      document.addEventListener("mouseup", function (e) {
+        if (!selPop || !selPop.contains(e.target)) checkSelection();
+      });
+      document.addEventListener("touchend", function (e) {
+        if (!articleBody.contains(e.target)) return;
         setTimeout(checkSelection, 120);
+      });
+      document.addEventListener("selectionchange", function () {
+        if (window.getSelection().isCollapsed) hideSelectionPop();
       });
 
       if (selPop) {

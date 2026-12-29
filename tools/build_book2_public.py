@@ -20,6 +20,8 @@ from pathlib import Path
 import re
 import shutil
 
+from reader_ui import READER_DIALOGS, SHARE_EPISODE
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TOOLS_DIR = Path(__file__).resolve().parent
 EX2_DIR = REPO_ROOT / "examples" / "mizuhara-homeplate"
@@ -543,21 +545,9 @@ def adapt_book2_sandboxes(src_js: Path, dst_js: Path, full_title: str, title: st
             f'var lines = ["# 《{full_title}》个人阅读摘录与笔记", "出品：{AUTHOR_NAME}（{AUTHOR_X_URL}） · {SITE_BASE_URL}/mizuhara/", ""];',
         ),
         ('ctx.fillText("EX LIBRIS  ·  天价赌局  ·  VOL. I", 112, 144);', 'ctx.fillText("EX LIBRIS  ·  天价赌局  ·  VOL. II", 112, 144);'),
-        (
-            'ctx.fillText("《百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上》", 112, H - 210);',
-            f'ctx.fillText("《{title}》", 112, H - 210);',
-        ),
-        (
-            'ctx.fillText("挖矿小企鹅 X @goupenguin  ·  goupenguin.github.io/deepread-studio", 112, H - 114);',
-            f'ctx.fillText("{AUTHOR_NAME} X {AUTHOR_X_HANDLE}  ·  goupenguin.github.io/deepread-studio", 112, H - 114);',
-        ),
         ('ctx.fillText("渊", sx + ss / 2, sy + ss / 2 + 2);', 'ctx.fillText("守", sx + ss / 2, sy + ss / 2 + 2);'),
         ('ctx.fillText("渊", wx, wy + 1);', 'ctx.fillText("守", wx, wy + 1);'),
         ('a.download = "tokeru-quote-card.png";', 'a.download = "benlei-shishou-quote-card.png";'),
-        (
-            'var str = "“" + qText + "”\\n——《百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上》（" + currentEpLabel + "）\\n出品：挖矿小企鹅 https://x.com/goupenguin\\n在线阅读：https://goupenguin.github.io/deepread-studio/";',
-            f'var str = "“" + qText + "”\\n——《{full_title}》（" + currentEpLabel + "）\\n出品：{AUTHOR_NAME} {AUTHOR_X_URL}\\n在线阅读：{SITE_BASE_URL}/mizuhara/";',
-        ),
         ('a.download = "tokeru-reading-notes.md";', 'a.download = "benlei-shishou-notes.md";'),
         ('el.textContent = "已读 " + count + " / " + totalEps + " 集";', 'el.textContent = "已读 " + count + " / " + totalEps + " 章";'),
         ('if (tx) tx.textContent = done ? "本集已读" : "标记本集已读";', 'if (tx) tx.textContent = done ? "本章已读" : "标记本章已读";'),
@@ -802,6 +792,7 @@ def render_shell_head(page_title: str, page_desc: str, canonical_path: str, page
   <meta property="og:site_name" content="{escape(SERIES_FULL, quote=True)}">
   <meta property="og:title" content="{escape(page_title, quote=True)}">
   <meta property="og:description" content="{escape(page_desc, quote=True)}">
+  <link rel="canonical" href="{escape(og_url, quote=True)}">
   <meta property="og:url" content="{escape(og_url, quote=True)}">
   <meta property="og:image" content="{escape(og_img, quote=True)}">
   <meta name="twitter:card" content="summary_large_image">
@@ -1025,74 +1016,7 @@ def render_shell_chrome(sidebar_html: str, active_title: str) -> tuple[str, str]
     </div>
   </div>
 
-  <!-- Personal Bookmarks & Notes Drawer -->
-  <div class="drawer-backdrop" id="bookmarksBackdrop" aria-hidden="true"></div>
-  <aside class="bookmarks-drawer" id="bookmarksDrawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="我的书签与摘录笔记">
-    <div class="drawer-head">
-      <div>
-        <h3>我的书签与摘录笔记</h3>
-        <p id="bookmarksSub">划选正文任意段落可摘录笔记或生成金句图卡</p>
-      </div>
-      <button type="button" class="modal-close" id="bookmarksClose" aria-label="关闭书签栏">✕</button>
-    </div>
-    <div class="drawer-actions">
-      <button type="button" class="sb-btn primary" id="bmCopyMd">一键复制 Markdown</button>
-      <button type="button" class="sb-btn" id="bmDownloadMd">下载 .md 笔记</button>
-      <button type="button" class="sb-btn" id="bmClearAll">清空</button>
-    </div>
-    <div class="drawer-body" id="bookmarksList"></div>
-  </aside>
-
-  <!-- Floating Text Selection Action Pill (Note + Quote Card) -->
-  <div class="selection-pop" id="selectionPop" aria-hidden="true">
-    <button type="button" class="sel-pop-btn" id="selPopNote">摘录笔记</button>
-    <span class="sel-pop-sep" aria-hidden="true"></span>
-    <button type="button" class="sel-pop-btn accent" id="selPopCard">生成金句卡</button>
-  </div>
-
-  <!-- Quick Note Modal -->
-  <div class="modal-backdrop" id="noteModal" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="note-dialog">
-      <div class="note-head">
-        <h3>保存摘录与批注</h3>
-        <button type="button" class="modal-close" id="noteClose" aria-label="关闭">✕</button>
-      </div>
-      <div class="note-body">
-        <label class="note-label" for="noteQuoteInput">摘录原文</label>
-        <textarea id="noteQuoteInput" rows="3" placeholder="粘贴或输入想收藏的段落金句..."></textarea>
-        <label class="note-label" for="noteCommentInput">个人批注（选填）</label>
-        <textarea id="noteCommentInput" rows="2" placeholder="写下你的想法或联想到的问题..."></textarea>
-      </div>
-      <div class="note-foot">
-        <button type="button" class="sb-btn" id="noteCancel">取消</button>
-        <button type="button" class="sb-btn primary" id="noteSave">保存到我的书签</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Museum Ex Libris 2x Quote Share Card Generator Modal -->
-  <div class="modal-backdrop" id="quoteCardModal" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="qcard-dialog">
-      <div class="note-head">
-        <h3>藏书票 · 2x 高清金句分享卡</h3>
-        <button type="button" class="modal-close" id="qcardClose" aria-label="关闭">✕</button>
-      </div>
-      <div class="qcard-body">
-        <div class="qcard-controls">
-          <button type="button" class="sb-btn active" data-qcard-style="ivory">象牙手抄纸 · 朱砂印</button>
-          <button type="button" class="sb-btn" data-qcard-style="ginza">胡桃暗金箔 · 火漆</button>
-          <button type="button" class="sb-btn" data-qcard-style="tokyo">更衣室夜雨 · 冷金</button>
-        </div>
-        <div class="qcard-preview-wrap">
-          <canvas id="qcardCanvas" width="1080" height="1350"></canvas>
-        </div>
-      </div>
-      <div class="note-foot">
-        <button type="button" class="sb-btn" id="qcardCopyText">复制纯文字</button>
-        <button type="button" class="sb-btn primary" id="qcardDownload">下载 2x 典藏 PNG</button>
-      </div>
-    </div>
-  </div>"""
+{READER_DIALOGS}"""
 
     return top_chrome, modals_html
 
@@ -1334,6 +1258,7 @@ def build_book2_public(docs_dir: Path) -> None:
             {"".join(body_chunks)}
           </div>
 
+          {SHARE_EPISODE}
           {next_card}
 
           <nav class="footer-nav" aria-label="章节翻页">
@@ -1369,6 +1294,7 @@ def build_book2_public(docs_dir: Path) -> None:
   <script src="./study-sound.js"></script>
   <script src="./rain-glass.js"></script>
   <script src="../reading-clock.js"></script>
+  <script src="../reader-share.js"></script>
   <script src="./sandboxes.js"></script>
   <script src="./brain-labs.js"></script>
 </body>
@@ -1457,6 +1383,7 @@ def build_book2_public(docs_dir: Path) -> None:
   <script src="./study-sound.js"></script>
   <script src="./rain-glass.js"></script>
   <script src="../reading-clock.js"></script>
+  <script src="../reader-share.js"></script>
   <script src="./sandboxes.js"></script>
 </body>
 </html>
