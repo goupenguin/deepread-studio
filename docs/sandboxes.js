@@ -905,7 +905,7 @@
     }
 
     function buildMarkdown(arr) {
-      var lines = ["# 《熔ける》个人阅读摘录与笔记", "整理出品：小企鹅（https://x.com/goupenguin） · https://goupenguin.github.io/deepread-studio/", ""];
+      var lines = ["# 《百亿深渊》个人阅读摘录与笔记", "整理出品：小企鹅（https://x.com/goupenguin） · https://goupenguin.github.io/deepread-studio/", ""];
       if (!arr.length) {
         lines.push("（暂无摘录）");
         return lines.join("\n");
@@ -1202,7 +1202,7 @@
 
       ctx.font = '700 32px "Noto Serif SC", "Songti SC", serif';
       ctx.fillStyle = isIvory ? "#1c1814" : (isGinza ? "#f6e7c8" : "#f2f6fb");
-      ctx.fillText("《熔ける：百亿日元是如何融化在牌桌上的》", 112, H - 210);
+      ctx.fillText("《百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上》", 112, H - 210);
 
       ctx.font = '500 23px "Inter", "PingFang SC", sans-serif';
       ctx.fillStyle = isIvory ? "#6d6255" : (isGinza ? "#b09d84" : "#98acc4");
@@ -1227,7 +1227,7 @@
         ctx.font = '700 44px "Noto Serif SC", "Songti SC", serif';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("熔", sx + ss / 2, sy + ss / 2 + 2);
+        ctx.fillText("渊", sx + ss / 2, sy + ss / 2 + 2);
         ctx.restore();
       } else if (isGinza) {
         // Sculpted Glossy Crimson Wax Seal Medallion
@@ -1250,7 +1250,7 @@
         ctx.font = '700 28px "Noto Serif SC", serif';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("熔", wx, wy + 1);
+        ctx.fillText("渊", wx, wy + 1);
         ctx.restore();
       } else {
         // Minimalist Tokyo Architectural Emblem Seal
@@ -1312,7 +1312,7 @@
     }
     if (qCopy) {
       qCopy.addEventListener("click", function () {
-        var str = "“" + qText + "”\n——《熔ける：百亿日元是如何融化在牌桌上的》（" + currentEpLabel + "）\n整理出品：小企鹅 https://x.com/goupenguin\n在线阅读：https://goupenguin.github.io/deepread-studio/";
+        var str = "“" + qText + "”\n——《百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上》（" + currentEpLabel + "）\n整理出品：小企鹅 https://x.com/goupenguin\n在线阅读：https://goupenguin.github.io/deepread-studio/";
         copyText(str, function () {
           var old = qCopy.textContent;
           qCopy.textContent = "✓ 已复制";

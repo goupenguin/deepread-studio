@@ -1,0 +1,1965 @@
+/* Editorial Reading Platform Runtime: Search, Progress, Bookmarks, War Room & 12 Experiments */
+(function () {
+  "use strict";
+
+  var FX_USD_PER_JPY = 1 / 80;
+  var FX_CNY_PER_JPY = 6.8 / 80;
+  var STORAGE_READ = "b2-mag-read-eps-v1";
+  var STORAGE_BM = "b2-mag-bookmarks-v1";
+  var STORAGE_LAST = "b2-mag-last-read-v2";
+
+  function fmt(n, digits) {
+    var d = digits === undefined ? 2 : digits;
+    return Number(n.toFixed(d)).toString();
+  }
+
+  function escHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function triFromOku(oku) {
+    var sign = oku < 0 ? "-" : "";
+    var abs = Math.abs(oku);
+    var usdWan = abs * 10000 * FX_USD_PER_JPY;
+    var cnyOku = abs * FX_CNY_PER_JPY;
+    var usdStr = usdWan >= 10000 ? fmt(usdWan / 10000, 3) + "亿美元" : fmt(usdWan, 1) + "万美元";
+    var cnyStr = cnyOku >= 1 ? fmt(cnyOku, 2) + "亿人民币" : fmt(cnyOku * 10000, 0) + "万人民币";
+    return sign + fmt(abs, 1) + "亿日元（=" + sign + usdStr + "=" + sign + cnyStr + "）";
+  }
+
+  function triFromWan(wan) {
+    var usd = wan * 10000 * FX_USD_PER_JPY;
+    var cnyWan = wan * FX_CNY_PER_JPY;
+    var usdStr = usd >= 10000 ? fmt(usd / 10000, 2) + "万美元" : fmt(usd, 0) + "美元";
+    return fmt(wan, 0) + "万日元（=" + usdStr + "=" + fmt(cnyWan, 1) + "万人民币）";
+  }
+
+  function copyText(text, onDone) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      if (onDone) onDone();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        if (onDone) onDone();
+      }).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function themeColors() {
+    var t = document.documentElement.getAttribute("data-theme") || "dark";
+    var isDark = t === "dark" || t === "oled";
+    return {
+      grid: isDark ? "rgba(240,230,212,0.10)" : "rgba(31,28,24,0.10)",
+      zero: isDark ? "rgba(240,230,212,0.28)" : "rgba(31,28,24,0.32)",
+      text: isDark ? "#d5c7b0" : (t === "sepia" ? "#6d5f4d" : "#5e574e"),
+      accent: isDark ? "#d7b27a" : (t === "sepia" ? "#9f2f22" : "#b33a2b"),
+      amber: isDark ? "#e0b15a" : "#b45309",
+      emerald: isDark ? "#7dbea2" : "#15803d",
+      blue: isDark ? "#8eb4d8" : "#1d4ed8",
+      purple: isDark ? "#c4a4de" : "#7e22ce"
+    };
+  }
+
+  function prepCanvas(canvas) {
+    var dpr = window.devicePixelRatio || 1;
+    var w = Math.max(260, canvas.clientWidth || 620);
+    var h = Math.max(180, canvas.clientHeight || 220);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  var redrawCallbacks = [];
+  window.addEventListener("mag-theme-change", function () {
+    redrawCallbacks.forEach(function (fn) { fn(); });
+  });
+  window.addEventListener("resize", function () {
+    redrawCallbacks.forEach(function (fn) { fn(); });
+  });
+
+  /* =========================================================
+   * GLOBAL SHELL: Collapsible Sidebar, Mobile Auto-Hide Bars,
+   * Right Section Rail Scrollspy, Scroll Progress, Lightbox
+   * ========================================================= */
+  function initShell() {
+    var root = document.documentElement;
+    var bar = document.getElementById("progressBar");
+    var pctEl = document.getElementById("desktopPct");
+    var sidebar = document.getElementById("sidebar");
+    var backdrop = document.getElementById("sidebarBackdrop");
+    var deskToggle = document.getElementById("desktopSidebarToggle");
+    var deskLbl = document.getElementById("desktopSidebarLabel");
+
+    function syncDesktopSidebarLabel() {
+      var collapsed = root.classList.contains("sidebar-collapsed");
+      if (deskLbl) deskLbl.textContent = collapsed ? "展开目录" : "收起目录";
+    }
+    if (deskToggle) {
+      deskToggle.addEventListener("click", function () {
+        var nowCollapsed = root.classList.toggle("sidebar-collapsed");
+        try { localStorage.setItem("b2-mag-sidebar-collapsed", nowCollapsed ? "1" : "0"); } catch (e) {}
+        syncDesktopSidebarLabel();
+        setTimeout(function () {
+          redrawCallbacks.forEach(function (fn) { fn(); });
+        }, 250);
+      });
+    }
+    syncDesktopSidebarLabel();
+
+    function openMobileSidebar() {
+      if (sidebar) sidebar.classList.add("open");
+      if (backdrop) backdrop.classList.add("open");
+    }
+    function closeSidebar() {
+      if (sidebar) sidebar.classList.remove("open");
+      if (backdrop) backdrop.classList.remove("open");
+    }
+    var menuBtn = document.getElementById("menuToggle");
+    var mbMenuBtn = document.getElementById("mobileBottomMenu");
+    var closeBtn = document.getElementById("sidebarClose");
+    if (menuBtn) menuBtn.addEventListener("click", openMobileSidebar);
+    if (mbMenuBtn) mbMenuBtn.addEventListener("click", openMobileSidebar);
+    if (closeBtn) closeBtn.addEventListener("click", closeSidebar);
+    if (backdrop) backdrop.addEventListener("click", closeSidebar);
+    if (sidebar) {
+      sidebar.querySelectorAll("a").forEach(function (a) {
+        a.addEventListener("click", closeSidebar);
+      });
+    }
+
+    // Mobile auto-hide top & bottom bars when reading downward
+    var mobileBar = document.getElementById("mobileBar");
+    var mobileBottom = document.getElementById("mobileBottomBar");
+    var lastY = window.scrollY || 0;
+    var navHidden = false;
+    function setMobileBarsHidden(hide) {
+      navHidden = hide;
+      if (mobileBar) mobileBar.classList.toggle("nav-hidden", hide);
+      if (mobileBottom) mobileBottom.classList.toggle("nav-hidden", hide);
+    }
+    window.addEventListener("scroll", function () {
+      if (window.innerWidth > 1024) return;
+      var y = window.scrollY || 0;
+      var delta = y - lastY;
+      if (y < 64) {
+        if (navHidden) setMobileBarsHidden(false);
+      } else if (delta > 14 && !navHidden) {
+        setMobileBarsHidden(true);
+      } else if (delta < -14 && navHidden) {
+        setMobileBarsHidden(false);
+      }
+      lastY = y;
+    }, { passive: true });
+
+    // Tap article body on mobile to toggle reading bars like Kindle/WeRead
+    var articleBody = document.getElementById("articleBody");
+    if (articleBody) {
+      articleBody.addEventListener("click", function (e) {
+        if (window.innerWidth > 1024) return;
+        if (e.target.closest("a, button, input, select, .entity-ref, .sandbox-card, figure")) return;
+        var sel = window.getSelection ? window.getSelection().toString() : "";
+        if (sel && sel.trim().length > 0) return;
+        setMobileBarsHidden(!navHidden);
+      });
+    }
+
+    // Ambient Right Section Rail Scrollspy
+    var railLinks = Array.prototype.slice.call(document.querySelectorAll(".rail-link[data-rail-target]"));
+    if (railLinks.length) {
+      var headings = railLinks.map(function (a) {
+        return document.getElementById(a.getAttribute("data-rail-target"));
+      }).filter(Boolean);
+
+      function updateRail() {
+        var curId = headings[0] ? headings[0].id : "";
+        var y = (window.scrollY || 0) + 120;
+        for (var i = 0; i < headings.length; i++) {
+          if (headings[i].offsetTop <= y) curId = headings[i].id;
+        }
+        railLinks.forEach(function (a) {
+          a.classList.toggle("active", a.getAttribute("data-rail-target") === curId);
+        });
+      }
+      window.addEventListener("scroll", updateRail, { passive: true });
+      updateRail();
+    }
+
+    // Lightbox
+    var lb = document.getElementById("lightbox");
+    var lbImg = document.getElementById("lightboxImg");
+    var lbCap = document.getElementById("lightboxCaption");
+    var lbClose = document.getElementById("lightboxClose");
+
+    function openLightbox(src, caption) {
+      if (!lb) return;
+      lbImg.src = src;
+      lbImg.alt = caption || "";
+      lbCap.textContent = caption || "";
+      lb.classList.add("open");
+      lb.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+    function closeLightbox() {
+      if (!lb) return;
+      lb.classList.remove("open");
+      lb.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+    document.querySelectorAll(".figure-trigger").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openLightbox(btn.getAttribute("data-lightbox-src"), btn.getAttribute("data-lightbox-caption"));
+      });
+    });
+    if (lbClose) lbClose.addEventListener("click", closeLightbox);
+    if (lb) lb.addEventListener("click", function (e) {
+      if (e.target === lb) closeLightbox();
+    });
+
+    function updateProgress() {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var maxScroll = doc.scrollHeight - doc.clientHeight;
+      var pct = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100)) : 0;
+      if (bar) bar.style.width = pct.toFixed(2) + "%";
+      if (pctEl && document.body.getAttribute("data-page") === "episode") {
+        var r = Math.round(pct);
+        pctEl.textContent = r > 0 ? (r + "%") : "";
+        pctEl.classList.toggle("is-zero", r === 0);
+      }
+      return pct;
+    }
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    updateProgress();
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        closeLightbox();
+        closeSidebar();
+      }
+    });
+  }
+
+  /* =========================================================
+   * Aa READING COMFORT PANEL (Theme, Font, Size, Line-Height, Currency)
+   * ========================================================= */
+  var onCurrencyUpdated = null;
+
+  function initAaPanel() {
+    var root = document.documentElement;
+    var panel = document.getElementById("aaPanel");
+    var backdrop = document.getElementById("aaBackdrop");
+    var closeBtn = document.getElementById("aaClose");
+    var CUR_ORDER = ["USD", "CNY", "JPY"];
+
+    function syncActiveStates() {
+      var curTheme = root.getAttribute("data-theme") || "dark";
+      var curFont = root.getAttribute("data-font") || "serif";
+      var curSize = root.getAttribute("data-size") || "17";
+      var curLh = root.getAttribute("data-lh") || "1.88";
+      var curCurrency = root.getAttribute("data-currency") || "USD";
+
+      document.querySelectorAll("[data-set-theme]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-theme") === curTheme);
+      });
+      document.querySelectorAll("[data-set-font]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-font") === curFont);
+      });
+      document.querySelectorAll("[data-set-size]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-size") === curSize);
+      });
+      document.querySelectorAll("[data-set-lh]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-lh") === curLh);
+      });
+      document.querySelectorAll("[data-set-currency]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-currency") === curCurrency);
+      });
+      document.querySelectorAll("[data-cur-label]").forEach(function (el) {
+        el.textContent = curCurrency;
+      });
+    }
+
+    function setCurrency(nextCur) {
+      root.setAttribute("data-currency", nextCur);
+      try { localStorage.setItem("b2-mag-currency", nextCur); } catch (e) {}
+      syncActiveStates();
+      if (onCurrencyUpdated) onCurrencyUpdated(nextCur);
+    }
+
+    function openAa() {
+      syncActiveStates();
+      if (panel) { panel.classList.add("open"); panel.setAttribute("aria-hidden", "false"); }
+      if (backdrop) { backdrop.classList.add("open"); backdrop.setAttribute("aria-hidden", "false"); }
+    }
+    function closeAa() {
+      if (panel) { panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true"); }
+      if (backdrop) { backdrop.classList.remove("open"); backdrop.setAttribute("aria-hidden", "true"); }
+    }
+
+    document.querySelectorAll("[data-open-aa]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (panel && panel.classList.contains("open")) closeAa(); else openAa();
+      });
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closeAa);
+    if (backdrop) backdrop.addEventListener("click", closeAa);
+
+    document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-set-theme");
+        root.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("b2-mag-theme", next);
+          localStorage.setItem("b2-mag-theme-gen", "night");
+        } catch (e) {}
+        syncActiveStates();
+        window.dispatchEvent(new CustomEvent("mag-theme-change", { detail: { theme: next } }));
+      });
+    });
+
+    document.querySelectorAll("[data-set-font]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-set-font");
+        root.setAttribute("data-font", next);
+        try { localStorage.setItem("b2-mag-font", next); } catch (e) {}
+        syncActiveStates();
+      });
+    });
+
+    document.querySelectorAll("[data-set-size]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-set-size");
+        root.setAttribute("data-size", next);
+        try { localStorage.setItem("b2-mag-size", next); } catch (e) {}
+        syncActiveStates();
+      });
+    });
+
+    document.querySelectorAll("[data-set-lh]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-set-lh");
+        root.setAttribute("data-lh", next);
+        try { localStorage.setItem("b2-mag-lh", next); } catch (e) {}
+        syncActiveStates();
+      });
+    });
+
+    document.querySelectorAll("[data-set-currency]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setCurrency(btn.getAttribute("data-set-currency"));
+      });
+    });
+
+    document.querySelectorAll("[data-cycle-currency]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cur = root.getAttribute("data-currency") || "USD";
+        var idx = CUR_ORDER.indexOf(cur);
+        setCurrency(CUR_ORDER[(idx + 1) % CUR_ORDER.length]);
+      });
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeAa();
+    });
+
+    syncActiveStates();
+  }
+
+  /* =========================================================
+   * TRI-CURRENCY VISUAL DE-NOISING & ONE-CLICK SWITCHER (JPY/USD/CNY)
+   * ========================================================= */
+  function initTriCurrencySwitcher() {
+    var body = document.getElementById("articleBody");
+    if (!body) return;
+
+    var TRI_RE = /((?:约\s*)?[\d.,]+(?:\s*[万亿])?\s*美元)\s*[（(]\s*(?:=\s*([^=）)]+?日元)\s*=\s*([^）)]+?人民币)|约合\s*([^、）)]+?日元)\s*[、=]\s*([^）)]+?人民币))\s*[）)]/g;
+    var ORDER = ["USD", "CNY", "JPY"];
+    var NAMES = { USD: "美元", CNY: "人民币", JPY: "日元" };
+
+    var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    var node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || node.nodeValue.indexOf("人民币") === -1) continue;
+      var p = node.parentNode;
+      if (!p || p.closest("code, pre, script, style, .sandbox-card, .brain-ppt-lab, .tri-amt")) continue;
+      nodes.push(node);
+    }
+
+    var amtSpans = [];
+    nodes.forEach(function (textNode) {
+      var val = textNode.nodeValue;
+      TRI_RE.lastIndex = 0;
+      if (!TRI_RE.test(val)) return;
+      TRI_RE.lastIndex = 0;
+      var frag = document.createDocumentFragment();
+      var lastIdx = 0;
+      var m;
+      while ((m = TRI_RE.exec(val)) !== null) {
+        if (m.index > lastIdx) frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+        var usd = (m[1] || "").trim();
+        var jpy = (m[2] || m[4] || "").trim();
+        var cny = (m[3] || m[5] || "").trim();
+        var span = document.createElement("span");
+        span.className = "tri-amt";
+        span.setAttribute("role", "button");
+        span.setAttribute("tabindex", "0");
+        span.setAttribute("title", "点击切换币种：" + usd + " / " + cny + " / " + jpy);
+        span.setAttribute("data-usd", usd);
+        span.setAttribute("data-jpy", jpy);
+        span.setAttribute("data-cny", cny);
+        var mainEl = document.createElement("span");
+        mainEl.className = "amt-main";
+        var subEl = document.createElement("span");
+        subEl.className = "amt-sub";
+        span.appendChild(mainEl);
+        span.appendChild(subEl);
+        frag.appendChild(span);
+        amtSpans.push(span);
+        lastIdx = m.index + m[0].length;
+      }
+      if (lastIdx < val.length) frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+      textNode.parentNode.replaceChild(frag, textNode);
+    });
+
+    var pop = document.getElementById("currencyPop");
+    var popTimer = null;
+    function showPop(target, mode) {
+      if (!pop || !target) return;
+      var usd = target.getAttribute("data-usd");
+      var cny = target.getAttribute("data-cny");
+      var jpy = target.getAttribute("data-jpy");
+      var others = mode === "CNY" ? (usd + " · " + jpy) : (mode === "JPY" ? (usd + " · " + cny) : (cny + " · " + jpy));
+      pop.innerHTML = "已切为 <strong>" + NAMES[mode] + "</strong> · " + escHtml(others);
+      var rect = target.getBoundingClientRect();
+      var cx = Math.min(window.innerWidth - 130, Math.max(130, rect.left + rect.width / 2));
+      var top = rect.top - 42;
+      if (top < 58) top = rect.bottom + 10;
+      pop.style.left = cx + "px";
+      pop.style.top = top + "px";
+      pop.classList.add("show");
+      clearTimeout(popTimer);
+      popTimer = setTimeout(function () { pop.classList.remove("show"); }, 2200);
+    }
+
+    function applyCurrency(mode) {
+      amtSpans.forEach(function (span) {
+        var usd = span.getAttribute("data-usd");
+        var jpy = span.getAttribute("data-jpy");
+        var cny = span.getAttribute("data-cny");
+        var mainEl = span.querySelector(".amt-main");
+        var subEl = span.querySelector(".amt-sub");
+        if (!mainEl || !subEl) return;
+        if (mode === "CNY") { mainEl.textContent = cny; subEl.textContent = "（" + usd + " · " + jpy + "）"; }
+        else if (mode === "JPY") { mainEl.textContent = jpy; subEl.textContent = "（" + usd + " · " + cny + "）"; }
+        else { mainEl.textContent = usd; subEl.textContent = "（" + cny + " · " + jpy + "）"; }
+      });
+    }
+
+    function cycleFromInline(target) {
+      var cur = document.documentElement.getAttribute("data-currency") || "USD";
+      var next = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
+      document.documentElement.setAttribute("data-currency", next);
+      try { localStorage.setItem("b2-mag-currency", next); } catch (e) {}
+      document.querySelectorAll("[data-set-currency]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-set-currency") === next); });
+      document.querySelectorAll("[data-cur-label]").forEach(function (el) { el.textContent = next; });
+      applyCurrency(next);
+      target.classList.add("is-flashing");
+      setTimeout(function () { target.classList.remove("is-flashing"); }, 360);
+      showPop(target, next);
+    }
+
+    body.addEventListener("click", function (e) {
+      var amt = e.target.closest(".tri-amt");
+      if (!amt) return;
+      e.stopPropagation();
+      cycleFromInline(amt);
+    });
+    body.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var amt = e.target.closest(".tri-amt");
+      if (!amt) return;
+      e.preventDefault();
+      cycleFromInline(amt);
+    });
+    window.addEventListener("scroll", function () { if (pop) pop.classList.remove("show"); }, { passive: true });
+
+    onCurrencyUpdated = applyCurrency;
+    applyCurrency(document.documentElement.getAttribute("data-currency") || "USD");
+  }
+
+  /* =========================================================
+   * INLINE CHARACTER & ENTITY MINI-DOSSIER POPOVERS
+   * ========================================================= */
+  var ENTITY_PROFILES = [];
+
+  function initInlineEntities() {
+    var body = document.getElementById("articleBody");
+    var pop = document.getElementById("entityPopover");
+    if (!body || !pop) return;
+
+    // Prefer per-book entities injected from `book.json`, fall back to built-in list
+    var profiles = ENTITY_PROFILES;
+    var dataEl = document.getElementById("bookEntitiesData");
+    if (dataEl && dataEl.textContent) {
+      try {
+        var parsed = JSON.parse(dataEl.textContent);
+        if (Array.isArray(parsed) && parsed.length) profiles = parsed;
+      } catch (e) {}
+    }
+
+    var nameMap = {};
+    var allNames = [];
+    profiles.forEach(function (prof, idx) {
+      prof.names.forEach(function (n) {
+        nameMap[n] = idx;
+        allNames.push(n);
+      });
+    });
+    allNames.sort(function (a, b) { return b.length - a.length; });
+    var pat = new RegExp("(" + allNames.map(function (s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }).join("|") + ")", "g");
+
+    var seenCounts = {};
+    var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    var node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || node.nodeValue.trim().length < 2) continue;
+      var p = node.parentNode;
+      if (!p || p.closest("h1, h2, h3, h4, a, button, code, pre, figcaption, .sandbox-card, .tri-amt, .entity-ref")) continue;
+      nodes.push(node);
+    }
+
+    nodes.forEach(function (textNode) {
+      var val = textNode.nodeValue;
+      pat.lastIndex = 0;
+      if (!pat.test(val)) return;
+      pat.lastIndex = 0;
+      var frag = document.createDocumentFragment();
+      var lastIdx = 0;
+      var matchedAny = false;
+      var m;
+      while ((m = pat.exec(val)) !== null) {
+        var term = m[1];
+        var pidx = nameMap[term];
+        var count = seenCounts[pidx] || 0;
+        if (count >= 2) continue; // Keep reading clean: annotate first 2 mentions per episode
+        seenCounts[pidx] = count + 1;
+        matchedAny = true;
+        if (m.index > lastIdx) {
+          frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+        }
+        var sp = document.createElement("span");
+        sp.className = "entity-ref";
+        sp.setAttribute("tabindex", "0");
+        sp.setAttribute("role", "button");
+        sp.setAttribute("data-entity-idx", String(pidx));
+        sp.textContent = term;
+        frag.appendChild(sp);
+        lastIdx = m.index + term.length;
+      }
+      if (!matchedAny) return;
+      if (lastIdx < val.length) {
+        frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+      }
+      textNode.parentNode.replaceChild(frag, textNode);
+    });
+
+    var nameEl = document.getElementById("epopName");
+    var roleEl = document.getElementById("epopRole");
+    var bioEl = document.getElementById("epopBio");
+    var linksEl = document.getElementById("epopLinks");
+    var closeBtn = document.getElementById("epopClose");
+
+    function closePop() {
+      pop.classList.remove("open");
+      pop.setAttribute("aria-hidden", "true");
+    }
+
+    function openPop(target) {
+      var idx = Number(target.getAttribute("data-entity-idx"));
+      var prof = profiles[idx];
+      if (!prof) return;
+      nameEl.textContent = prof.title;
+      roleEl.textContent = prof.role;
+      bioEl.textContent = prof.bio;
+      linksEl.innerHTML = prof.links.map(function (lk) {
+        return '<a class="epop-link" href="' + escHtml(lk.href) + '">' + escHtml(lk.label) + " →</a>";
+      }).join("");
+
+      pop.classList.add("open");
+      pop.setAttribute("aria-hidden", "false");
+      var rect = target.getBoundingClientRect();
+      var pw = Math.min(330, window.innerWidth - 24);
+      var ph = pop.offsetHeight || 190;
+      var left = Math.min(window.innerWidth - pw - 12, Math.max(12, rect.left + rect.width / 2 - pw / 2));
+      var top = rect.bottom + 10;
+      if (top + ph > window.innerHeight - 16) {
+        top = Math.max(12, rect.top - ph - 10);
+      }
+      pop.style.left = left + "px";
+      pop.style.top = top + "px";
+    }
+
+    body.addEventListener("click", function (e) {
+      var ref = e.target.closest(".entity-ref");
+      if (ref) {
+        e.stopPropagation();
+        openPop(ref);
+      }
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closePop);
+    document.addEventListener("click", function (e) {
+      if (!pop.contains(e.target) && !e.target.closest(".entity-ref")) closePop();
+    });
+    window.addEventListener("scroll", closePop, { passive: true });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closePop();
+    });
+  }
+
+  /* =========================================================
+   * READING PROGRESS TRACKER (localStorage)
+   * ========================================================= */
+  function initReadingProgress() {
+    var body = document.body;
+    var totalEps = Number(body.getAttribute("data-total-eps") || "8") || 8;
+    var currentEp = body.getAttribute("data-ep-key") || "";
+    var validKeys = [];
+    try {
+      validKeys = JSON.parse(body.getAttribute("data-ep-keys") || "[]");
+    } catch (e) { validKeys = []; }
+
+    function loadReadSet() {
+      try {
+        var raw = localStorage.getItem(STORAGE_READ);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveReadSet(arr) {
+      try { localStorage.setItem(STORAGE_READ, JSON.stringify(arr)); } catch (e) {}
+    }
+
+    function isRead(key) {
+      return loadReadSet().indexOf(key) !== -1;
+    }
+
+    function setRead(key, flag) {
+      var arr = loadReadSet().filter(function (x) { return x !== key; });
+      if (flag) arr.push(key);
+      saveReadSet(arr);
+      syncUI();
+    }
+
+    function syncUI() {
+      var arr = loadReadSet();
+      var validRead = validKeys.length > 0
+        ? arr.filter(function (k) { return validKeys.indexOf(k) !== -1; })
+        : arr;
+      var count = validRead.length;
+      var pct = totalEps > 0 ? Math.min(100, Math.round((count / totalEps) * 100)) : 0;
+
+      document.querySelectorAll("[data-read-summary]").forEach(function (el) {
+        el.textContent = "已读 " + count + " / " + totalEps + " 集";
+      });
+      document.querySelectorAll("[data-read-bar]").forEach(function (el) {
+        el.style.width = pct + "%";
+      });
+      document.querySelectorAll("[data-ep-nav]").forEach(function (el) {
+        el.classList.toggle("is-read", arr.indexOf(el.getAttribute("data-ep-nav")) !== -1);
+      });
+      document.querySelectorAll("[data-ep-card]").forEach(function (el) {
+        el.classList.toggle("is-read", arr.indexOf(el.getAttribute("data-ep-card")) !== -1);
+      });
+
+      if (currentEp) {
+        var done = arr.indexOf(currentEp) !== -1;
+        document.querySelectorAll("[data-toggle-read]").forEach(function (btn) {
+          btn.classList.toggle("is-read", done);
+          var ic = btn.querySelector(".read-chip-icon");
+          var tx = btn.querySelector(".read-chip-text");
+          if (ic) ic.textContent = done ? "✓" : "○";
+          if (tx) tx.textContent = done ? "本集已读" : "标记本集已读";
+        });
+        var ft = document.getElementById("epFinishTitle");
+        var fs = document.getElementById("epFinishSub");
+        if (ft && fs) {
+          ft.textContent = done ? "✓ 本集已收入你的阅读进度" : "读完本集了吗？";
+          fs.textContent = done
+            ? "左侧目录与首页卡片已同步打勾，当前总进度：" + count + " / " + totalEps + " 集。"
+            : "滚动至文末会自动打勾，也可以随时点击右侧按钮手动切换状态。";
+        }
+      }
+    }
+
+    document.querySelectorAll("[data-toggle-read]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-toggle-read");
+        if (!key) return;
+        setRead(key, !isRead(key));
+      });
+    });
+
+    // Auto-mark episode as read & save paragraph-level seamless resume position
+    var pageKind = body.getAttribute("data-page") || "";
+
+    function loadLastRead() {
+      try {
+        var raw = localStorage.getItem(STORAGE_LAST);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    if (pageKind === "index") {
+      var last = loadLastRead();
+      var heroCta = document.getElementById("heroPrimaryCta");
+      var heroBox = document.getElementById("heroProgressBox");
+      var heroHint = document.getElementById("heroResumeHint");
+      var readCount = loadReadSet().length;
+      if (heroBox && (readCount > 0 || (last && last.epUrl))) {
+        heroBox.classList.remove("is-hidden");
+      }
+      if (last && last.epUrl && heroCta) {
+        var shortNum = (last.epKey || "").toUpperCase().replace("EP", "第 ") + " 集";
+        var pctBadge = last.pct && last.pct > 5 && last.pct < 95 ? " · 读至 " + last.pct + "%" : "";
+        heroCta.href = last.epUrl + "?resume=1";
+        heroCta.textContent = "继续阅读：" + shortNum + pctBadge + " →";
+        if (heroHint) heroHint.textContent = "上次读到：" + (last.epLabel || shortNum);
+      }
+    }
+
+    if (currentEp) {
+      var epLabel = body.getAttribute("data-ep-label") || currentEp;
+      var epUrl = body.getAttribute("data-ep-url") || (currentEp + ".html");
+      var autoMarked = false;
+      var dwellTimer = null;
+      var savePosTimer = null;
+
+      function saveScrollPos() {
+        var doc = document.documentElement;
+        var scrollTop = doc.scrollTop || document.body.scrollTop;
+        var maxScroll = doc.scrollHeight - doc.clientHeight;
+        if (maxScroll <= 120) return;
+        var pct = Math.min(100, Math.max(0, Math.round((scrollTop / maxScroll) * 100)));
+        var payload = {
+          epKey: currentEp,
+          epUrl: epUrl,
+          epLabel: epLabel,
+          pct: pct,
+          scrollTop: Math.round(scrollTop),
+          updatedAt: Date.now()
+        };
+        try {
+          localStorage.setItem(STORAGE_LAST, JSON.stringify(payload));
+          localStorage.setItem("b2-mag-pos-" + currentEp, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      // Restore exact scroll position when returning to an in-progress episode
+      if (!window.location.hash) {
+        try {
+          var savedRaw = localStorage.getItem("b2-mag-pos-" + currentEp);
+          var savedPos = savedRaw ? JSON.parse(savedRaw) : null;
+          if (savedPos && savedPos.pct >= 6 && savedPos.pct <= 92 && savedPos.scrollTop > 220) {
+            setTimeout(function () {
+              window.scrollTo({ top: savedPos.scrollTop, behavior: "auto" });
+              var toast = document.getElementById("resumeToast");
+              var msg = document.getElementById("resumeToastMsg");
+              var topBtn = document.getElementById("resumeToastTop");
+              if (toast && msg) {
+                msg.textContent = "已回到上次阅读位置（" + savedPos.pct + "%）";
+                toast.classList.add("show");
+                if (topBtn) {
+                  topBtn.onclick = function () {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    toast.classList.remove("show");
+                  };
+                }
+                setTimeout(function () { toast.classList.remove("show"); }, 4200);
+              }
+            }, 120);
+          }
+        } catch (e) {}
+      }
+
+      window.addEventListener("scroll", function () {
+        clearTimeout(savePosTimer);
+        savePosTimer = setTimeout(saveScrollPos, 320);
+
+        if (autoMarked || isRead(currentEp)) return;
+        var doc = document.documentElement;
+        var maxScroll = doc.scrollHeight - doc.clientHeight;
+        if (maxScroll <= 120) return;
+        var ratio = (doc.scrollTop || document.body.scrollTop) / maxScroll;
+        if (ratio >= 0.88) {
+          if (!dwellTimer) {
+            dwellTimer = setTimeout(function () {
+              autoMarked = true;
+              setRead(currentEp, true);
+              window.dispatchEvent(new CustomEvent("mag-ep-finished", { detail: { epKey: currentEp } }));
+            }, 900);
+          }
+        }
+      }, { passive: true });
+    }
+
+    syncUI();
+  }
+
+  /* =========================================================
+   * PERSONAL BOOKMARKS & QUOTE CLIPPER (localStorage + MD Export)
+   * ========================================================= */
+  function initBookmarks() {
+    var drawer = document.getElementById("bookmarksDrawer");
+    var backdrop = document.getElementById("bookmarksBackdrop");
+    var listEl = document.getElementById("bookmarksList");
+    var closeBtn = document.getElementById("bookmarksClose");
+    var copyBtn = document.getElementById("bmCopyMd");
+    var dlBtn = document.getElementById("bmDownloadMd");
+    var clearBtn = document.getElementById("bmClearAll");
+
+    var selPop = document.getElementById("selectionPop");
+    var noteModal = document.getElementById("noteModal");
+    var noteQuoteIn = document.getElementById("noteQuoteInput");
+    var noteCommentIn = document.getElementById("noteCommentInput");
+    var noteClose = document.getElementById("noteClose");
+    var noteCancel = document.getElementById("noteCancel");
+    var noteSave = document.getElementById("noteSave");
+
+    var pendingQuote = "";
+    var currentEpLabel = document.body.getAttribute("data-ep-label") || "全案阅读笔记";
+    var currentEpUrl = document.body.getAttribute("data-ep-url") || "index.html";
+
+    function loadBookmarks() {
+      try {
+        var raw = localStorage.getItem(STORAGE_BM);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveBookmarks(arr) {
+      try { localStorage.setItem(STORAGE_BM, JSON.stringify(arr)); } catch (e) {}
+      renderDrawer();
+    }
+
+    function buildMarkdown(arr) {
+      var lines = ["# 《本垒失守：大谷翔平如何被最信任的贴身翻译从私人账户掏空 1,697 万美元》个人阅读摘录与笔记", "出品：挖矿小企鹅（https://x.com/goupenguin） · https://goupenguin.github.io/deepread-studio/mizuhara/", ""];
+      if (!arr.length) {
+        lines.push("（暂无摘录）");
+        return lines.join("\n");
+      }
+      arr.forEach(function (item, idx) {
+        lines.push("## " + (idx + 1) + ". " + item.epLabel);
+        lines.push("> " + item.quote.replace(/\n+/g, "\n> "));
+        if (item.note) {
+          lines.push("");
+          lines.push("**批注**：" + item.note);
+        }
+        lines.push("");
+        lines.push("记录时间：" + item.createdAt);
+        lines.push("");
+      });
+      return lines.join("\n");
+    }
+
+    function renderDrawer() {
+      var arr = loadBookmarks();
+      document.querySelectorAll("[data-bm-count]").forEach(function (el) {
+        el.textContent = String(arr.length);
+        el.setAttribute("data-empty", arr.length === 0 ? "1" : "0");
+      });
+      if (!listEl) return;
+      if (!arr.length) {
+        listEl.innerHTML =
+          '<div class="empty-state" style="padding:26px 16px;">' +
+          '  <p style="margin:0 0 8px;font-weight:700;color:var(--ink);">还没有收藏任何摘录</p>' +
+          '  <p style="margin:0;font-size:13px;">在任意正文页面，用鼠标划选一段打动你的句子，或点击引用块下方的“＋ 摘录金句”，即可收藏到这里并一键导出 Markdown 笔记。</p>' +
+          "</div>";
+        return;
+      }
+      var html = "";
+      arr.forEach(function (item) {
+        html +=
+          '<div class="bm-card">' +
+          '  <div class="bm-card-top">' +
+          '    <a class="bm-src" href="' + escHtml(item.epUrl) + '">' + escHtml(item.epLabel) + "</a>" +
+          '    <button type="button" class="bm-del" data-bm-del="' + escHtml(item.id) + '">删除</button>' +
+          "  </div>" +
+          '  <p class="bm-quote">“' + escHtml(item.quote) + '”</p>' +
+          (item.note ? '<div class="bm-note">批注：' + escHtml(item.note) + "</div>" : "") +
+          '  <div class="bm-time">' + escHtml(item.createdAt) + "</div>" +
+          "</div>";
+      });
+      listEl.innerHTML = html;
+      listEl.querySelectorAll("[data-bm-del]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-bm-del");
+          saveBookmarks(loadBookmarks().filter(function (x) { return x.id !== id; }));
+        });
+      });
+    }
+
+    function openDrawer() {
+      renderDrawer();
+      if (drawer) {
+        drawer.classList.add("open");
+        drawer.setAttribute("aria-hidden", "false");
+      }
+      if (backdrop) {
+        backdrop.classList.add("open");
+        backdrop.setAttribute("aria-hidden", "false");
+      }
+    }
+
+    function closeDrawer() {
+      if (drawer) {
+        drawer.classList.remove("open");
+        drawer.setAttribute("aria-hidden", "true");
+      }
+      if (backdrop) {
+        backdrop.classList.remove("open");
+        backdrop.setAttribute("aria-hidden", "true");
+      }
+    }
+
+    function openNoteModal(quoteText) {
+      if (!noteModal) return;
+      noteQuoteIn.value = quoteText || "";
+      noteCommentIn.value = "";
+      noteModal.classList.add("open");
+      noteModal.setAttribute("aria-hidden", "false");
+      setTimeout(function () {
+        if (quoteText) noteCommentIn.focus(); else noteQuoteIn.focus();
+      }, 30);
+    }
+
+    function closeNoteModal() {
+      if (!noteModal) return;
+      noteModal.classList.remove("open");
+      noteModal.setAttribute("aria-hidden", "true");
+    }
+
+    document.querySelectorAll("[data-open-bookmarks]").forEach(function (btn) {
+      btn.addEventListener("click", openDrawer);
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+    if (backdrop) backdrop.addEventListener("click", closeDrawer);
+
+    document.querySelectorAll("[data-quick-note]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openNoteModal("");
+      });
+    });
+
+    if (noteClose) noteClose.addEventListener("click", closeNoteModal);
+    if (noteCancel) noteCancel.addEventListener("click", closeNoteModal);
+    if (noteModal) noteModal.addEventListener("click", function (e) {
+      if (e.target === noteModal) closeNoteModal();
+    });
+
+    if (noteSave) {
+      noteSave.addEventListener("click", function () {
+        var q = (noteQuoteIn.value || "").trim();
+        var n = (noteCommentIn.value || "").trim();
+        if (!q) {
+          noteQuoteIn.focus();
+          return;
+        }
+        var now = new Date();
+        var ts = now.getFullYear() + "-" +
+          String(now.getMonth() + 1).padStart(2, "0") + "-" +
+          String(now.getDate()).padStart(2, "0") + " " +
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0");
+        var arr = loadBookmarks();
+        arr.unshift({
+          id: "bm_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          epLabel: currentEpLabel,
+          epUrl: currentEpUrl,
+          quote: q.slice(0, 600),
+          note: n.slice(0, 400),
+          createdAt: ts
+        });
+        saveBookmarks(arr);
+        closeNoteModal();
+        openDrawer();
+      });
+    }
+
+    // Museum Ex Libris Quote Share Card Generator (3 Collector 2x PNG Skins!)
+    var qModal = document.getElementById("quoteCardModal");
+    var qCanvas = document.getElementById("qcardCanvas");
+    var qClose = document.getElementById("qcardClose");
+    var qDl = document.getElementById("qcardDownload");
+    var qCopy = document.getElementById("qcardCopyText");
+    var qStyle = "ivory";
+    var qText = "";
+
+    function wrapCjkLines(ctx, text, maxW, maxLines) {
+      var paras = String(text || "").replace(/\r/g, "").split(/\n+/);
+      var lines = [];
+      for (var p = 0; p < paras.length; p++) {
+        var chars = Array.from(paras[p].trim());
+        var line = "";
+        for (var i = 0; i < chars.length; i++) {
+          var test = line + chars[i];
+          if (ctx.measureText(test).width > maxW && line.length > 0) {
+            lines.push(line);
+            line = chars[i];
+            if (lines.length >= maxLines) break;
+          } else {
+            line = test;
+          }
+        }
+        if (line && lines.length < maxLines) lines.push(line);
+        if (lines.length >= maxLines) break;
+      }
+      if (lines.length === maxLines) {
+        var last = lines[maxLines - 1];
+        if (last.length > 2) lines[maxLines - 1] = last.slice(0, -1) + "…";
+      }
+      return lines;
+    }
+
+    function drawQuoteCard() {
+      if (!qCanvas) return;
+      var ctx = qCanvas.getContext("2d");
+      var W = 1080;
+      var H = 1350;
+      qCanvas.width = W;
+      qCanvas.height = H;
+
+      var isIvory = qStyle === "ivory";
+      var isGinza = qStyle === "ginza";
+      var isTokyo = qStyle === "tokyo";
+
+      // 1. Collector Skin Background
+      if (isIvory) {
+        var ig = ctx.createLinearGradient(0, 0, W, H);
+        ig.addColorStop(0, "#faf6ee");
+        ig.addColorStop(0.55, "#f5eee0");
+        ig.addColorStop(1, "#ece2cf");
+        ctx.fillStyle = ig;
+        ctx.fillRect(0, 0, W, H);
+        // Subtle fine handmade paper fibers
+        ctx.fillStyle = "rgba(110, 88, 60, 0.032)";
+        for (var k = 0; k < 280; k++) {
+          var px = (k * 173.7) % W;
+          var py = (k * 293.3) % H;
+          ctx.fillRect(px, py, 2 + (k % 5), 1);
+        }
+      } else if (isGinza) {
+        var gg = ctx.createRadialGradient(W * 0.5, H * 0.14, 40, W * 0.5, H * 0.35, 920);
+        gg.addColorStop(0, "#2b1f16");
+        gg.addColorStop(0.45, "#16100c");
+        gg.addColorStop(1, "#090706");
+        ctx.fillStyle = gg;
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        // Tokyo 45F Winter Rainy Night
+        var tg = ctx.createLinearGradient(0, 0, W, H);
+        tg.addColorStop(0, "#0c1420");
+        tg.addColorStop(0.55, "#111b2a");
+        tg.addColorStop(1, "#080d14");
+        ctx.fillStyle = tg;
+        ctx.fillRect(0, 0, W, H);
+        // Distant warm Tokyo Tower bokeh orb + cool city glow
+        var orb1 = ctx.createRadialGradient(W * 0.80, H * 0.20, 12, W * 0.80, H * 0.20, 340);
+        orb1.addColorStop(0, "rgba(235, 112, 52, 0.26)");
+        orb1.addColorStop(1, "rgba(235, 112, 52, 0)");
+        ctx.fillStyle = orb1;
+        ctx.fillRect(0, 0, W, H);
+        var orb2 = ctx.createRadialGradient(W * 0.18, H * 0.72, 16, W * 0.18, H * 0.72, 360);
+        orb2.addColorStop(0, "rgba(110, 162, 224, 0.18)");
+        orb2.addColorStop(1, "rgba(110, 162, 224, 0)");
+        ctx.fillStyle = orb2;
+        ctx.fillRect(0, 0, W, H);
+        // Subtle raindrop trails on card glass
+        ctx.strokeStyle = "rgba(215, 232, 255, 0.08)";
+        ctx.lineWidth = 1.5;
+        for (var r = 0; r < 14; r++) {
+          var rx = 95 + (r * 73) % (W - 190);
+          var ry = 80 + (r * 137) % (H - 360);
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 4, ry + 78);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(rx - 4, ry + 82, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(240, 248, 255, 0.26)";
+          ctx.fill();
+        }
+      }
+
+      // 2. Museum Double Hairline Frame (Ex Libris Bookplate Border)
+      var frameCol = isIvory ? "rgba(154, 118, 66, 0.44)" : (isGinza ? "rgba(216, 178, 112, 0.42)" : "rgba(182, 208, 238, 0.30)");
+      var frameColIn = isIvory ? "rgba(154, 118, 66, 0.22)" : (isGinza ? "rgba(216, 178, 112, 0.20)" : "rgba(182, 208, 238, 0.15)");
+      ctx.strokeStyle = frameCol;
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(52, 52, W - 104, H - 104);
+      ctx.strokeStyle = frameColIn;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(66, 66, W - 132, H - 132);
+
+      // 3. Top Bookplate Folio Header
+      var accentCol = isIvory ? "#9b2b22" : (isGinza ? "#d8ae66" : "#e3955a");
+      ctx.font = '600 22px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = accentCol;
+      ctx.fillText("EX LIBRIS  ·  天价赌局  ·  VOL. II", 112, 144);
+
+      ctx.strokeStyle = frameCol;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(112, 168);
+      ctx.lineTo(W - 112, 168);
+      ctx.stroke();
+
+      // Oversized literary quotation mark
+      ctx.font = '700 138px Georgia, serif';
+      ctx.fillStyle = isIvory ? "rgba(155, 43, 34, 0.16)" : (isGinza ? "rgba(216, 174, 102, 0.24)" : "rgba(227, 149, 90, 0.22)");
+      ctx.fillText("“", 98, 314);
+
+      // 4. Quote Body Typography (Noto Serif SC)
+      var len = qText.length;
+      var fSize = len > 165 ? 36 : (len > 95 ? 42 : 48);
+      var lineH = Math.round(fSize * 1.68);
+      ctx.font = '500 ' + fSize + 'px "Noto Serif SC", "Songti SC", "PingFang SC", serif';
+      ctx.fillStyle = isIvory ? "#1e1a16" : (isGinza ? "#f5ede0" : "#eef4fb");
+      var lines = wrapCjkLines(ctx, qText, W - 224, 10);
+      var startY = 368;
+      lines.forEach(function (ln, idx) {
+        ctx.fillText(ln, 112, startY + idx * lineH);
+      });
+
+      // 5. Bottom Colophon & Authentic Stamp / Wax Seal Emblem
+      ctx.strokeStyle = frameCol;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(112, H - 274);
+      ctx.lineTo(W - 112, H - 274);
+      ctx.stroke();
+
+      ctx.font = '700 32px "Noto Serif SC", "Songti SC", serif';
+      ctx.fillStyle = isIvory ? "#1c1814" : (isGinza ? "#f6e7c8" : "#f2f6fb");
+      ctx.fillText("《本垒失守》", 112, H - 210);
+
+      ctx.font = '500 23px "Inter", "PingFang SC", sans-serif';
+      ctx.fillStyle = isIvory ? "#6d6255" : (isGinza ? "#b09d84" : "#98acc4");
+      var epTxt = currentEpLabel.length > 32 ? currentEpLabel.slice(0, 32) + "…" : currentEpLabel;
+      ctx.fillText(epTxt, 112, H - 162);
+
+      ctx.font = '600 20px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = accentCol;
+      ctx.fillText("挖矿小企鹅 X @goupenguin  ·  goupenguin.github.io/deepread-studio", 112, H - 114);
+
+      // Authentic Collector Stamp / Wax Medallion at Bottom-Right!
+      if (isIvory) {
+        // Traditional Vermilion Square Chop Seal「熔」
+        var sx = W - 196, sy = H - 238, ss = 82;
+        ctx.save();
+        ctx.fillStyle = "#a62922";
+        ctx.fillRect(sx, sy, ss, ss);
+        ctx.strokeStyle = "#f5eee0";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(sx + 6, sy + 6, ss - 12, ss - 12);
+        ctx.fillStyle = "#faf6ee";
+        ctx.font = '700 44px "Noto Serif SC", "Songti SC", serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("守", sx + ss / 2, sy + ss / 2 + 2);
+        ctx.restore();
+      } else if (isGinza) {
+        // Sculpted Glossy Crimson Wax Seal Medallion
+        var wx = W - 156, wy = H - 196, wr = 44;
+        ctx.save();
+        var wg = ctx.createRadialGradient(wx - 12, wy - 14, 6, wx, wy, wr + 6);
+        wg.addColorStop(0, "#b82924");
+        wg.addColorStop(0.55, "#7e1512");
+        wg.addColorStop(1, "#440807");
+        ctx.beginPath();
+        ctx.arc(wx, wy, wr + 4, 0, Math.PI * 2);
+        ctx.fillStyle = wg;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(wx, wy, wr - 7, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255, 212, 188, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "rgba(248, 224, 198, 0.78)";
+        ctx.font = '700 28px "Noto Serif SC", serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("守", wx, wy + 1);
+        ctx.restore();
+      } else {
+        // Minimalist Tokyo Architectural Emblem Seal
+        var tx = W - 156, ty = H - 196;
+        ctx.save();
+        ctx.strokeStyle = "rgba(227, 149, 90, 0.62)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(tx, ty, 38, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#e3955a";
+        ctx.font = '600 18px ui-monospace, Menlo, monospace';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("45F", tx, ty - 7);
+        ctx.fillStyle = "#b8cde4";
+        ctx.font = '500 13px ui-monospace, Menlo, monospace';
+        ctx.fillText("TOKYO", tx, ty + 12);
+        ctx.restore();
+      }
+    }
+
+    function openQuoteCard(text) {
+      if (!qModal) return;
+      qText = (text || "").trim().slice(0, 260);
+      if (!qText) return;
+      drawQuoteCard();
+      qModal.classList.add("open");
+      qModal.setAttribute("aria-hidden", "false");
+    }
+    function closeQuoteCard() {
+      if (!qModal) return;
+      qModal.classList.remove("open");
+      qModal.setAttribute("aria-hidden", "true");
+    }
+    if (qClose) qClose.addEventListener("click", closeQuoteCard);
+    if (qModal) qModal.addEventListener("click", function (e) {
+      if (e.target === qModal) closeQuoteCard();
+    });
+    document.querySelectorAll("[data-qcard-style]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        qStyle = btn.getAttribute("data-qcard-style") || "dark";
+        document.querySelectorAll("[data-qcard-style]").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        drawQuoteCard();
+      });
+    });
+    if (qDl) {
+      qDl.addEventListener("click", function () {
+        if (!qCanvas) return;
+        var a = document.createElement("a");
+        a.href = qCanvas.toDataURL("image/png");
+        a.download = "benlei-shishou-quote-card.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+    }
+    if (qCopy) {
+      qCopy.addEventListener("click", function () {
+        var str = "“" + qText + "”\n——《本垒失守：大谷翔平如何被最信任的贴身翻译从私人账户掏空 1,697 万美元》（" + currentEpLabel + "）\n出品：挖矿小企鹅 https://x.com/goupenguin\n在线阅读：https://goupenguin.github.io/deepread-studio/mizuhara/";
+        copyText(str, function () {
+          var old = qCopy.textContent;
+          qCopy.textContent = "✓ 已复制";
+          setTimeout(function () { qCopy.textContent = old; }, 1800);
+        });
+      });
+    }
+
+    // Add quick-clip & card buttons to every blockquote in article
+    var articleBody = document.getElementById("articleBody");
+    if (articleBody) {
+      articleBody.querySelectorAll("blockquote").forEach(function (bq) {
+        var txt = (bq.textContent || "").trim();
+        if (txt.length < 14 || txt.indexOf("汇率说明") !== -1) return;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bq-clip-btn";
+        btn.textContent = "＋ 摘录金句";
+        btn.addEventListener("click", function () {
+          openNoteModal(txt);
+        });
+        bq.appendChild(btn);
+
+        var cbtn = document.createElement("button");
+        cbtn.type = "button";
+        cbtn.className = "bq-clip-btn";
+        cbtn.style.marginLeft = "6px";
+        cbtn.textContent = "生成分享卡";
+        cbtn.addEventListener("click", function () {
+          openQuoteCard(txt);
+        });
+        bq.appendChild(cbtn);
+      });
+
+      // Floating dual-action text-selection pill (Note + Share Card)
+      var selNoteBtn = document.getElementById("selPopNote");
+      var selCardBtn = document.getElementById("selPopCard");
+
+      function hideSelectionPop() {
+        if (selPop) {
+          selPop.classList.remove("visible");
+          selPop.setAttribute("aria-hidden", "true");
+        }
+      }
+
+      function checkSelection() {
+        if (!selPop) return;
+        var sel = window.getSelection ? window.getSelection() : null;
+        if (!sel || sel.isCollapsed || !sel.rangeCount) {
+          hideSelectionPop();
+          return;
+        }
+        var txt = sel.toString().trim();
+        if (txt.length < 8 || !articleBody.contains(sel.anchorNode)) {
+          hideSelectionPop();
+          return;
+        }
+        pendingQuote = txt.slice(0, 600);
+        var rect = sel.getRangeAt(0).getBoundingClientRect();
+        var top = Math.max(12, rect.top - 48);
+        var left = Math.min(window.innerWidth - 230, Math.max(12, rect.left + rect.width / 2 - 108));
+        selPop.style.top = top + "px";
+        selPop.style.left = left + "px";
+        selPop.classList.add("visible");
+        selPop.setAttribute("aria-hidden", "false");
+      }
+
+      document.addEventListener("mouseup", checkSelection);
+      document.addEventListener("touchend", function () {
+        setTimeout(checkSelection, 120);
+      });
+
+      if (selPop) {
+        selPop.addEventListener("mousedown", function (e) { e.preventDefault(); });
+      }
+      if (selNoteBtn) {
+        selNoteBtn.addEventListener("click", function () {
+          hideSelectionPop();
+          if (pendingQuote) openNoteModal(pendingQuote);
+        });
+      }
+      if (selCardBtn) {
+        selCardBtn.addEventListener("click", function () {
+          hideSelectionPop();
+          if (pendingQuote) openQuoteCard(pendingQuote);
+        });
+      }
+      window.addEventListener("scroll", hideSelectionPop, { passive: true });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        var md = buildMarkdown(loadBookmarks());
+        copyText(md, function () {
+          var old = copyBtn.textContent;
+          copyBtn.textContent = "✓ 已复制 Markdown";
+          setTimeout(function () { copyBtn.textContent = old; }, 2000);
+        });
+      });
+    }
+
+    if (dlBtn) {
+      dlBtn.addEventListener("click", function () {
+        var md = buildMarkdown(loadBookmarks());
+        var blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "benlei-shishou-notes.md";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        if (!loadBookmarks().length) return;
+        if (window.confirm("确定清空所有本地保存的书签与笔记吗？")) {
+          saveBookmarks([]);
+        }
+      });
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        closeDrawer();
+        closeNoteModal();
+        closeQuoteCard();
+      }
+    });
+
+    renderDrawer();
+  }
+
+  /* =========================================================
+   * STATIC FULL-TEXT SEARCH MODAL (search_index.json + Ctrl/Cmd+K)
+   * ========================================================= */
+  function initSearch() {
+    var modal = document.getElementById("searchModal");
+    var input = document.getElementById("searchInput");
+    var meta = document.getElementById("searchMeta");
+    var resultsEl = document.getElementById("searchResults");
+    var closeBtn = document.getElementById("searchClose");
+    if (!modal || !input) return;
+
+    var indexCache = null;
+    var activeIdx = 0;
+    var lastHits = [];
+
+    function highlight(text, terms) {
+      var safe = escHtml(text);
+      terms.forEach(function (t) {
+        if (!t) return;
+        var pat = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        safe = safe.replace(new RegExp("(" + pat + ")", "gi"), "<mark>$1</mark>");
+      });
+      return safe;
+    }
+
+    function makeSnippet(text, terms) {
+      if (!text) return "";
+      var low = text.toLowerCase();
+      var pos = -1;
+      for (var i = 0; i < terms.length; i++) {
+        var idx = low.indexOf(terms[i].toLowerCase());
+        if (idx !== -1 && (pos === -1 || idx < pos)) pos = idx;
+      }
+      var start = pos > 40 ? pos - 38 : 0;
+      var slice = text.slice(start, start + 150);
+      return (start > 0 ? "…" : "") + highlight(slice, terms) + (start + 150 < text.length ? "…" : "");
+    }
+
+    function ensureIndex(cb) {
+      if (indexCache) return cb(indexCache);
+      meta.textContent = "正在加载全站索引...";
+      fetch("./search_index.json")
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          indexCache = data && Array.isArray(data.entries) ? data.entries : [];
+          cb(indexCache);
+        })
+        .catch(function () {
+          meta.textContent = "本地直接双击文件可能限制索引加载，请在站点地址或本地 HTTP 服务中打开以使用全文搜索。";
+        });
+    }
+
+    function runQuery() {
+      var q = (input.value || "").trim();
+      ensureIndex(function (entries) {
+        if (!q) {
+          lastHits = entries.slice(0, 8);
+          meta.textContent = "已索引 " + entries.length + " 个章节切片 · 试试搜索“5848”“0373”“Jay Min”“195,113”“鲍耶”";
+          renderHits(lastHits, []);
+          return;
+        }
+        var terms = q.split(/\s+/).filter(Boolean);
+        var scored = [];
+        entries.forEach(function (item) {
+          var hayTitle = (item.title + " " + item.heading + " " + item.badge).toLowerCase();
+          var hayText = (item.text || "").toLowerCase();
+          var score = 0;
+          var matchedAll = true;
+          for (var i = 0; i < terms.length; i++) {
+            var t = terms[i].toLowerCase();
+            var inTitle = hayTitle.indexOf(t) !== -1;
+            var inText = hayText.indexOf(t) !== -1;
+            if (!inTitle && !inText) {
+              matchedAll = false;
+              break;
+            }
+            if (inTitle) score += 8;
+            if (inText) score += 3;
+          }
+          if (matchedAll && score > 0) scored.push({ item: item, score: score });
+        });
+        scored.sort(function (a, b) { return b.score - a.score; });
+        lastHits = scored.slice(0, 24).map(function (x) { return x.item; });
+        activeIdx = 0;
+        meta.textContent = "找到 " + scored.length + " 处相关匹配" + (scored.length > 24 ? "（展示前 24 条）" : "");
+        renderHits(lastHits, terms);
+      });
+    }
+
+    function renderHits(list, terms) {
+      if (!list.length) {
+        resultsEl.innerHTML = '<div style="padding:28px;text-align:center;color:var(--muted);font-size:14px;">没有找到匹配内容，换个关键词试试。</div>';
+        return;
+      }
+      var html = "";
+      list.forEach(function (it, idx) {
+        html +=
+          '<a class="search-item' + (idx === activeIdx ? " active" : "") + '" href="' + escHtml(it.url) + '" data-sidx="' + idx + '">' +
+          '  <div class="search-item-top">' +
+          '    <span class="search-badge">' + escHtml(it.badge) + "</span>" +
+          '    <span class="search-item-title">' + highlight(it.title, terms) + "</span>" +
+          "  </div>" +
+          '  <div class="search-item-sub">' + escHtml(it.volume) + " · " + highlight(it.heading, terms) + "</div>" +
+          '  <div class="search-item-snip">' + makeSnippet(it.text, terms) + "</div>" +
+          "</a>";
+      });
+      resultsEl.innerHTML = html;
+      resultsEl.querySelectorAll(".search-item").forEach(function (a) {
+        a.addEventListener("click", closeModal);
+      });
+    }
+
+    function openModal() {
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      setTimeout(function () { input.focus(); input.select(); }, 20);
+      runQuery();
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    document.querySelectorAll("[data-open-search]").forEach(function (btn) {
+      btn.addEventListener("click", openModal);
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal) closeModal();
+    });
+    input.addEventListener("input", runQuery);
+
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (modal.classList.contains("open")) closeModal(); else openModal();
+        return;
+      }
+      if (!modal.classList.contains("open")) return;
+      if (e.key === "Escape") {
+        closeModal();
+      } else if (e.key === "ArrowDown" && lastHits.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % lastHits.length;
+        syncActive();
+      } else if (e.key === "ArrowUp" && lastHits.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + lastHits.length) % lastHits.length;
+        syncActive();
+      } else if (e.key === "Enter" && lastHits[activeIdx]) {
+        e.preventDefault();
+        window.location.href = lastHits[activeIdx].url;
+      }
+    });
+
+    function syncActive() {
+      resultsEl.querySelectorAll(".search-item").forEach(function (el, idx) {
+        el.classList.toggle("active", idx === activeIdx);
+        if (idx === activeIdx) el.scrollIntoView({ block: "nearest" });
+      });
+    }
+  }
+
+  /* =========================================================
+   * WAR ROOM DASHBOARD (docs/dashboard.html)
+   * ========================================================= */
+  /* =========================================================
+   * BOOK 2 INTERACTIVE EXHIBITS (对读 Tab Switcher)
+   * ========================================================= */
+  function initDashboard() {}
+  var SANDBOX_REGISTRY = {};
+
+  function initExhibits() {
+    document.querySelectorAll("[data-exhibit]").forEach(function (box) {
+      var tabs = Array.prototype.slice.call(box.querySelectorAll('[role="tab"]'));
+      var panels = Array.prototype.slice.call(box.querySelectorAll('[role="tabpanel"]'));
+      if (!tabs.length) return;
+      function activate(idx) {
+        tabs.forEach(function (btn, i) {
+          var on = i === idx;
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+          btn.setAttribute("tabindex", on ? "0" : "-1");
+        });
+        panels.forEach(function (pan, i) { pan.hidden = i !== idx; });
+      }
+      tabs.forEach(function (btn, idx) {
+        btn.addEventListener("click", function () { activate(idx); });
+        btn.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowRight") { e.preventDefault(); var n = (idx + 1) % tabs.length; activate(n); tabs[n].focus(); }
+          else if (e.key === "ArrowLeft") { e.preventDefault(); var pr = (idx - 1 + tabs.length) % tabs.length; activate(pr); tabs[pr].focus(); }
+        });
+      });
+      activate(0);
+    });
+  }
+
+  function initVisitorStats() {
+    var body = document.body;
+    var badge = document.getElementById("pageStatBadge");
+    var pvEl = document.getElementById("statPageViews");
+    var onlineWrap = document.getElementById("statOnlineWrap");
+    var onlineEl = document.getElementById("statOnlineNow");
+    var siteStatEl = document.getElementById("footerSiteStat");
+    var sitePvEl = document.getElementById("statSiteViews");
+    if (!badge || !pvEl) return;
+
+    var apiUrl = (body.getAttribute("data-stats-api") || "").trim();
+    var statKey = body.getAttribute("data-stat-key") || "index";
+
+    function fmtNum(n) {
+      var num = Number(n);
+      if (!isFinite(num) || num <= 0) return "";
+      return num.toLocaleString("en-US");
+    }
+
+    function showStats(pageViews, siteViews, onlineNow) {
+      var pvTxt = fmtNum(pageViews);
+      if (pvTxt) {
+        pvEl.textContent = pvTxt;
+        badge.classList.remove("is-hidden");
+      }
+      var svTxt = fmtNum(siteViews);
+      if (svTxt && siteStatEl && sitePvEl) {
+        sitePvEl.textContent = svTxt;
+        siteStatEl.classList.remove("is-hidden");
+      }
+      var onTxt = fmtNum(onlineNow);
+      if (onTxt && onlineWrap && onlineEl) {
+        onlineEl.textContent = onTxt;
+        onlineWrap.classList.remove("is-hidden");
+        badge.classList.remove("is-hidden");
+      }
+    }
+
+    // Mode 1: Custom Cloudflare Worker (Cumulative Views + Live Concurrent Readers)
+    if (apiUrl) {
+      var sid = "";
+      try {
+        sid = sessionStorage.getItem("mag-stat-sid") || "";
+        if (!sid) {
+          sid = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+          sessionStorage.setItem("mag-stat-sid", sid);
+        }
+      } catch (e) {
+        sid = "s" + Math.random().toString(36).slice(2, 10);
+      }
+
+      var hitFlagKey = "mag-stat-hit-" + statKey;
+      var alreadyHit = false;
+      try { alreadyHit = sessionStorage.getItem(hitFlagKey) === "1"; } catch (e) {}
+
+      function pingWorker(isHit) {
+        var sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
+        var q = apiUrl + sep + "page=" + encodeURIComponent(statKey) +
+          "&sid=" + encodeURIComponent(sid) +
+          "&hit=" + (isHit ? "1" : "0");
+        fetch(q, { method: "GET", mode: "cors", cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !data.ok) return;
+            if (isHit) {
+              try { sessionStorage.setItem(hitFlagKey, "1"); } catch (e) {}
+            }
+            showStats(data.pageViews, data.siteViews, data.onlineNow);
+          })
+          .catch(function () {});
+      }
+
+      pingWorker(!alreadyHit);
+      setInterval(function () {
+        if (document.visibilityState === "visible") {
+          pingWorker(false);
+        }
+      }, 45000);
+
+      // Report episode completion funnel (once per session when reaching 88%)
+      window.addEventListener("mag-ep-finished", function () {
+        var finKey = "mag-stat-fin-" + statKey;
+        var doneFin = false;
+        try { doneFin = sessionStorage.getItem(finKey) === "1"; } catch (e) {}
+        if (doneFin) return;
+        try { sessionStorage.setItem(finKey, "1"); } catch (e) {}
+        var sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
+        var q = apiUrl + sep + "page=" + encodeURIComponent(statKey) +
+          "&sid=" + encodeURIComponent(sid) + "&hit=0&finish=1";
+        fetch(q, { method: "GET", mode: "cors", cache: "no-store" }).catch(function () {});
+      });
+      return;
+    }
+
+    // Mode 2: Busuanzi Zero-Config Fallback (Real Cumulative Per-Page & Site PV)
+    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+
+    var sink = document.createElement("div");
+    sink.style.display = "none";
+    sink.setAttribute("aria-hidden", "true");
+    sink.innerHTML =
+      '<span id="busuanzi_value_page_pv"></span>' +
+      '<span id="busuanzi_value_site_pv"></span>';
+    document.body.appendChild(sink);
+
+    var tries = 0;
+    var poll = setInterval(function () {
+      tries += 1;
+      var pEl = document.getElementById("busuanzi_value_page_pv");
+      var sEl = document.getElementById("busuanzi_value_site_pv");
+      var pv = pEl ? Number((pEl.textContent || "").replace(/,/g, "").trim()) : 0;
+      var sv = sEl ? Number((sEl.textContent || "").replace(/,/g, "").trim()) : 0;
+      if (pv > 0 || sv > 0) {
+        showStats(pv, sv, 0);
+        clearInterval(poll);
+      } else if (tries >= 30) {
+        clearInterval(poll);
+      }
+    }, 300);
+
+    var sc = document.createElement("script");
+    sc.async = true;
+    sc.src = "https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js";
+    sc.onerror = function () { clearInterval(poll); };
+    document.head.appendChild(sc);
+  }
+
+  /* =========================================================
+   * LUXURY SKEUOMORPHIC WALNUT BOOKSHELF & 60FPS SPRING PHYSICS
+   * ========================================================= */
+  function initStudyBookshelf() {}
+
+  function initReaderAtmosphereAndPageTurn() {
+    var root = document.documentElement;
+    var modes = ["pure", "warm", "rain"];
+    var labels = { pure: "纯净", warm: "暖光", rain: "冬雨" };
+    var prefersReduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
+
+    var cur = root.getAttribute("data-ambient") || "pure";
+    if (modes.indexOf(cur) < 0) cur = "pure";
+
+    function syncAmbButtons() {
+      var txt = labels[cur] || "纯净";
+      document.querySelectorAll("[data-amb-label]").forEach(function (el) { el.textContent = txt; });
+    }
+    // Only a wide window in winter-rain mode needs a renderer. A late decode
+    // after a theme change, a fold or a slow connection cannot reopen the pane.
+    const glassHost = document.getElementById("readerAmbientRain");
+    const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
+    let rendererLoad, rainSurface, rainImage, generation = 0;
+    function loadGlass() {
+      if (window.StudyRain) return Promise.resolve(window.StudyRain);
+      if (!rendererLoad) rendererLoad = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "rain-glass.js";
+        script.onload = () => resolve(window.StudyRain);
+        script.onerror = () => { script.remove(); rendererLoad = null; reject(); };
+        document.head.appendChild(script);
+      });
+      return rendererLoad;
+    }
+    function syncGlass(active) {
+      const key = ++generation;
+      if (!active || !glassHost || motionQuery.matches) {
+        rainSurface?.configure(null);
+        return;
+      }
+      if (!rainImage) {
+        rainImage = new Image();
+        rainImage.src = "../assets/study/bg_tokyo_neon.jpg";
+      }
+      Promise.all([loadGlass(), rainImage.decode()]).then(([api]) => {
+        if (key !== generation || !api) return;
+        rainSurface ||= api.makeSurface(glassHost, true);
+        rainSurface.configure(rainImage, false);
+      }).catch(() => {
+        if (key === generation) { rainImage = null; rainSurface?.configure(null); }
+      });
+    }
+    function syncRoomPlate() {
+      var theme = root.getAttribute("data-theme");
+      var scene = root.getAttribute("data-room") || "tokyo";
+      var light = root.getAttribute("data-room-light") || "on";
+      var amb = root.getAttribute("data-ambient") || "warm";
+      var wide = window.innerWidth > 960;
+      var save = navigator.connection && navigator.connection.saveData;
+      if (!wide || save || amb === "pure" || (amb !== "rain" && theme !== "dark" && theme !== "oled")) {
+        syncGlass(false);
+        root.removeAttribute("data-room-photo");
+        return;
+      }
+      var file = "bg_locker_warm.jpg";
+      if (amb === "rain") file = "bg_tokyo_neon.jpg";
+      else if (scene === "locker") file = light === "off" ? "bg_locker_dim.jpg" : "bg_locker_warm.jpg";
+      else if (scene === "mayfair") file = light === "off" ? "bg_mayfair_dim.jpg" : "bg_mayfair_warm.jpg";
+      else if (scene === "manhattan") file = light === "off" ? "bg_manhattan_dim.jpg" : "bg_manhattan_warm.jpg";
+      else file = light === "off" ? "bg_tokyo_neon.jpg" : "bg_tokyo_warm.jpg";
+      root.style.setProperty("--room-plate", "url('../assets/study/" + file + "')");
+      root.setAttribute("data-room-photo", "1");
+      syncGlass(amb === "rain");
+    }
+    syncAmbButtons();
+    syncRoomPlate();
+    window.addEventListener("mag-theme-change", syncRoomPlate);
+    let resizeFrame = 0;
+    window.addEventListener("resize", () => {
+      if (resizeFrame) return;
+      resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; syncRoomPlate(); });
+    }, {passive:true});
+    navigator.connection?.addEventListener?.("change", syncRoomPlate);
+    motionQuery.addEventListener?.("change", () => {
+      prefersReduced = motionQuery.matches;
+      syncRoomPlate();
+    });
+    {
+      var roomPlate = document.getElementById("roomPlate");
+      var roomTick = false;
+      window.addEventListener("scroll", function () {
+        if (prefersReduced || !roomPlate || root.getAttribute("data-room-photo") !== "1" || roomTick) return;
+        roomTick = true;
+        requestAnimationFrame(function () {
+          roomTick = false;
+          if (document.hidden) return;
+          var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          var p = Math.max(0, Math.min(1, (window.scrollY || 0) / max));
+          roomPlate.style.setProperty("--room-y", (36 + p * 10).toFixed(2) + "%");
+        });
+      }, { passive: true });
+    }
+
+    var ICO_MUTE = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11.2 6.2l2.5 3.6M13.7 6.2l-2.5 3.6"/></svg>';
+    var ICO_SOUND = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11 5.8a3.2 3.2 0 0 1 0 4.4"/><path d="M12.7 4.2a5.4 5.4 0 0 1 0 7.6"/></svg>';
+
+    const readingSound = window.StudySound?.attach(document.getElementById("readerAudioToggle"), ICO_SOUND, ICO_MUTE);
+
+    function syncAmbSegs() {
+      document.querySelectorAll("[data-set-ambient]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-ambient") === cur);
+      });
+    }
+    syncAmbSegs();
+    document.querySelectorAll("[data-set-ambient]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-set-ambient") || "warm";
+        if (modes.indexOf(next) < 0) return;
+        cur = next;
+        root.setAttribute("data-ambient", cur);
+        try { localStorage.setItem("b2-mag-ambient", cur); } catch (e) {}
+        syncAmbButtons(); syncAmbSegs(); syncRoomPlate(); readingSound?.scene();
+      });
+    });
+    document.querySelectorAll("[data-cycle-ambient]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = (modes.indexOf(cur) + 1) % modes.length;
+        cur = modes[idx];
+        root.setAttribute("data-ambient", cur);
+        try { localStorage.setItem("b2-mag-ambient", cur); } catch (e) {}
+        syncAmbButtons();
+        syncRoomPlate();
+        readingSound?.scene();
+      });
+    });
+
+    // Living Woven Crimson Silk Bookmark Ribbon (Desktop >= 1120px only!)
+    var ribbon = document.getElementById("silkRibbon");
+    if (ribbon) {
+      var updateRibbonLen = function () {
+        if (window.innerWidth < 1120) return;
+        var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var pct = Math.max(0, Math.min(1, (window.scrollY || 0) / docH));
+        ribbon.style.height = Math.round(68 + pct * 124) + "px";
+      };
+      updateRibbonLen();
+      window.addEventListener("scroll", updateRibbonLen, { passive: true });
+      ribbon.addEventListener("click", function () {
+        ribbon.classList.add("is-pulled");
+        setTimeout(function () { ribbon.classList.remove("is-pulled"); }, 320);
+        // Find the paragraph closest to top third of viewport and open bookmark modal cleanly!
+        var paras = document.querySelectorAll("#articleBody p");
+        var bestText = "";
+        var targetY = window.innerHeight * 0.28;
+        var bestDist = 1e9;
+        for (var i = 0; i < paras.length; i++) {
+          var t = (paras[i].textContent || "").trim();
+          if (t.length < 18) continue;
+          var r = paras[i].getBoundingClientRect();
+          var dist = Math.abs(r.top - targetY);
+          if (dist < bestDist) { bestDist = dist; bestText = t; }
+        }
+        var quickBtn = document.querySelector("[data-quick-note]");
+        if (bestText && document.getElementById("noteQuotePreview")) {
+          var np = document.getElementById("noteQuotePreview");
+          np.textContent = "“" + bestText.slice(0, 140) + (bestText.length > 140 ? "…" : "") + "”";
+        }
+        if (quickBtn) quickBtn.click();
+      });
+    }
+
+    // Crisp 240ms Physical Page-Turn Micro-Transition between episode links!
+    var curtain = document.getElementById("pageTurnCurtain");
+    if (curtain) {
+      document.addEventListener("click", function (e) {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        var href = a.getAttribute("href") || "";
+        if (!/^ep\d{2}\.html$/.test(href) && href !== "index.html") return;
+        if (a.target === "_blank") return;
+        e.preventDefault();
+        readingSound?.play({type:"page", rate:1.18});
+        if (prefersReduced) { window.location.href = href; return; }
+        var isPrev = (a.textContent || "").indexOf("上") >= 0;
+        if (isPrev) {
+          curtain.classList.add("is-prev");
+          void curtain.offsetWidth;
+          curtain.classList.add("is-go");
+        } else {
+          curtain.classList.add("is-next");
+        }
+        setTimeout(function () { window.location.href = href; }, 230);
+      });
+    }
+  }
+
+  function boot() {
+    initShell();
+    initAaPanel();
+    initTriCurrencySwitcher();
+    initInlineEntities();
+    initReadingProgress();
+    initBookmarks();
+    initSearch();
+    initDashboard();
+    initVisitorStats();
+    initStudyBookshelf();
+    initExhibits();
+    initReaderAtmosphereAndPageTurn();
+
+    Object.keys(SANDBOX_REGISTRY).forEach(function (key) {
+      var mount = document.getElementById("sandbox-" + key);
+      if (mount) SANDBOX_REGISTRY[key](mount);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+
+document.addEventListener("click",function(e){var a=e.target.closest("a[href='../index.html']");if(a){try{localStorage.setItem("dr-study-scene","locker");}catch(_){}}});

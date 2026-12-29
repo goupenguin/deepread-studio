@@ -1,5 +1,5 @@
 {
-  "publisher": "深度阅读书架",
+  "publisher": "天价赌局 · 深度阅读书架",
   "active_slug": "tokeru-daio-paper",
   "books": [
     {
@@ -7,9 +7,9 @@
       "issue": "创刊 01 号",
       "protagonist": "井川意高",
       "source_book": "《熔ける》＋《熔ける 再び》",
-      "title": "熔ける：百亿日元是如何融化在牌桌上的",
-      "short_title": "熔ける：百亿深渊",
-      "subtitle": "东大三代目、4.5 小时 1.88 万美元赌成 2750 万美元，最终挪用 106.8 亿日元（=1.335 亿美元=9.08 亿人民币）入狱、复赌归零并痛失家族企业。",
+      "title": "百亿深渊",
+      "short_title": "百亿深渊",
+      "subtitle": "大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上",
       "neuro_focus": "筹码痛感脱敏 × 熬夜脑岛宕机 × 前景理论参照点锁定 × 多巴胺剪刀差",
       "status": "published",
       "status_label": "已完结 · 全 4 卷 24 集",
@@ -46,26 +46,37 @@
       ]
     },
     {
-      "slug": "mystery-02",
-      "issue": "第 02 号 · 待揭晓",
-      "protagonist": "神秘档案 NO.02",
-      "source_book": "绝密一手卷宗 · 整理中",
-      "title": "未公开档案：下一场百亿级失控",
-      "short_title": "神秘档案 02",
-      "subtitle": "第二册主角与一手底本暂不剧透。同样无简体中文精读本，将从全新视角切入极端博弈下的大脑失衡与真实人性。",
-      "neuro_focus": "即将解锁全新赌博心理学 × 神经科学实验模块",
-      "status": "upcoming",
-      "status_label": "悬念封存 · 即将上架",
-      "volumes_count": 0,
-      "planned_episodes": 0,
-      "fx_base": "随刊公布",
-      "cover_image": "",
+      "slug": "mizuhara-homeplate",
+      "issue": "第 02 号",
+      "protagonist": "水原一平",
+      "source_book": "美国加州中区联邦法院 16 份公开案卷（189 页）",
+      "title": "本垒失守：大谷翔平如何被最信任的贴身翻译从私人账户掏空 1,697 万美元",
+      "short_title": "本垒失守",
+      "subtitle": "大谷翔平最信任的贴身翻译，从尾号 5848 工资户冒名打通 24 通银行电话、累计下注约 19,000 次、盗转 1,697.5 万美元（=25.46 亿日元=1.22 亿元人民币），最终获刑 57 个月。",
+      "neuro_focus": "脑岛痛觉消音 × 50% 悬念多巴胺峰值 × 渴望/快感剪刀差 × ACC 追损失灵 × 奖赏钝化",
+      "status": "published",
+      "status_label": "已完结 · 全 2 卷 8 章",
+      "volumes_count": 2,
+      "planned_episodes": 8,
+      "fx_base": "1 美元 = 150 日元 = 7.20 人民币",
+      "cover_image": "./assets/book_cover_homeplate.png",
       "cover_theme": "cover-theme-2",
-      "entry_url": "",
-      "dashboard_url": "",
-      "rendered_episodes": 0,
-      "sandboxes_count": 0,
-      "volumes": []
+      "entry_url": "mizuhara/index.html",
+      "dashboard_url": "mizuhara/index.html",
+      "rendered_episodes": 8,
+      "sandboxes_count": 3,
+      "volumes": [
+        {
+          "vol_id": "vol1",
+          "title": "第 01–04 章：第一卷｜球场边的暗账",
+          "cover_image": ""
+        },
+        {
+          "vol_id": "vol2",
+          "title": "第 05–08 章：第二卷｜证物、谎言与落槌",
+          "cover_image": ""
+        }
+      ]
     },
     {
       "slug": "mystery-03",

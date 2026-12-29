@@ -1,0 +1,396 @@
+// Shared by the study and the reader. No AudioContext or audio fetch until opt-in.
+(() => {
+  "use strict";
+  // Start and length in ms, with quiet pads between individual foley takes.
+  const cues = {
+    slosh:[[80,672],[832,560],[1472,675],[2227,640]],
+    ice:[[2947,204],[3231,385],[3696,412],[4188,423],[4751,631]],
+    card:[[5462,282],[5824,417]], page:[[6321,677],[7078,740],[7898,503]],
+    seal:[[8481,293],[8854,305]],
+    dice:[[9239,256],[9575,232],[9887,230],[10197,210]],
+    tick:[[10487,80],[10647,87],[10814,88]],
+    lamp:[[10982,100],[11357,101]], chip:[[11162,115],[11538,141]],
+    slide:[[11759,280],[12119,280]], roll:[[12479,4188]]
+  };
+  const levels = {slosh:.30, ice:.36, card:.32, page:.33, seal:.31, dice:.27,
+    tick:.32, lamp:.2, chip:.27, slide:.17, roll:.25};
+  const pan = {card:-.18, roll:-.56, tick:-.56, slide:.56, chip:.56, lamp:-.52};
+  const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
+
+  // Soft, filtered air and a separate field of short impacts on each pane.
+  // Render once on demand, then let the audio thread loop it behind the room.
+  function rainBuffer(ctx) {
+    const hz=24000, n=hz*11;
+    const buf=ctx.createBuffer(2,n,hz);
+    for(let ch=0;ch<2;ch++){
+      const data=buf.getChannelData(ch);
+      let low=0, high=0, behindGlass=0;
+      for(let i=0;i<n;i++) {
+        high+=.32*(2*Math.random()-1-high);
+        low+=.028*(high-low);
+        behindGlass+=.51*(high-behindGlass);
+        data[i]=.18*(behindGlass-low)+.11*low;
+      }
+      for(let j=0;j<710;j++) {
+        const at=Math.floor(Math.random()*n), decay=110+Math.random()*430;
+        const damp=Math.exp(-1/decay),speed=.12+Math.random()*.36;
+        let energy=.03+.45*Math.random()**4;
+        let tap=0;
+        for(let k=0;k<decay*4;k++) {
+          tap+=speed*(Math.random()*2-1-tap);
+          data[(at+k)%n]+=energy*tap*Math.min(k/18,1);
+          energy*=damp;
+        }
+      }
+    }
+    return buf;
+  }
+
+  // High-floor winter air murmur behind thick skyscraper glass (Manhattan).
+  // Kept compact (4s @ 16kHz, ~1ms synthesis) and pre-cached on idle to avoid
+  // audio-thread underruns on 192kHz devices during scene transitions.
+  let cachedSnow, cachedClub;
+  function snowBuffer(ctx) {
+    if (cachedSnow && cachedSnow.sampleRate === 16000) return cachedSnow;
+    const hz=16000, n=hz*4;
+    const buf=ctx.createBuffer(2,n,hz);
+    for(let ch=0;ch<2;ch++){
+      const data=buf.getChannelData(ch);
+      let low=0, mid=0, gust=0;
+      for(let i=0;i<n;i++){
+        const t=i/hz;
+        const swell=.60+.32*Math.sin(Math.PI*2*t/4+(ch?1.1:0))+.12*Math.sin(Math.PI*2*t/2);
+        const w=2*Math.random()-1;
+        low+=.012*(w-low);
+        mid+=.058*(low-mid);
+        gust+=.0026*(mid-gust);
+        data[i]=(.24*(mid-gust)+.11*low)*swell;
+      }
+      const fade=1600;
+      for(let k=0;k<fade;k++){
+        const a=k/fade;
+        data[k]=data[k]*a+data[n-fade+k]*(1-a);
+      }
+    }
+    cachedSnow=buf;
+    return buf;
+  }
+
+  // Hushed timber & distant hearth ember warmth (Mayfair club study).
+  function clubBuffer(ctx) {
+    if (cachedClub && cachedClub.sampleRate === 16000) return cachedClub;
+    const hz=16000, n=hz*4;
+    const buf=ctx.createBuffer(2,n,hz);
+    for(let ch=0;ch<2;ch++){
+      const data=buf.getChannelData(ch);
+      let warm=0, deep=0;
+      for(let i=0;i<n;i++){
+        const w=2*Math.random()-1;
+        warm+=.032*(w-warm);
+        deep+=.006*(warm-deep);
+        data[i]=.14*deep+.05*(warm-deep);
+      }
+      for(let j=0;j<10;j++){
+        const at=Math.floor(Math.random()*(n-1200)), decay=65+Math.random()*150;
+        const damp=Math.exp(-1/decay);
+        let energy=.018+.058*Math.random()**3, lp=0;
+        const span=Math.min(1100,Math.floor(decay*3));
+        for(let k=0;k<span;k++){
+          lp+=.32*(2*Math.random()-1-lp);
+          data[at+k]+=energy*lp*Math.min(k/8,1);
+          energy*=damp;
+        }
+      }
+      const fade=1600;
+      for(let k=0;k<fade;k++){
+        const a=k/fade;
+        data[k]=data[k]*a+data[n-fade+k]*(1-a);
+      }
+    }
+    cachedClub=buf;
+    return buf;
+  }
+
+  function attach(button, onIcon, offIcon) {
+    if(!button) return;
+    const reader=button.id==="readerAudioToggle";
+    const title=button.title;
+    const Context=window.AudioContext||window.webkitAudioContext;
+    let ctx,master,desk,room,rain,snow,club,bank,enabled=false,loading=false;
+    let sleepTimer,version=0;
+    const voices=new Set(),previous=new Map();
+    const active=()=>enabled&&!document.hidden;
+    const current=()=>{
+      if(reader) return document.documentElement.dataset.ambient;
+      const sc=document.body.dataset.scene;
+      return sc==="tokyo"?"rain":sc==="manhattan"?"snow":sc==="mayfair"?"club":"warm";
+    };
+    function status() {
+      button.setAttribute("aria-pressed",String(enabled));
+      button.setAttribute("aria-busy",String(enabled&&loading));
+      button.classList.toggle(reader?"is-on":"active",enabled);
+      button.innerHTML=enabled?onIcon:offIcon;
+      button.title=title;
+    }
+    function ramp(param,to,seconds) {
+      param.cancelScheduledValues(ctx.currentTime);
+      param.setTargetAtTime(to,ctx.currentTime,seconds);
+    }
+    function init() {
+      ctx=new Context({latencyHint:"interactive"});
+      const guard=ctx.createDynamicsCompressor();
+      guard.threshold.value=-13;
+      guard.ratio.value=4;
+      guard.knee.value=9;
+      guard.attack.value=.003;
+      guard.release.value=.16;
+      guard.connect(ctx.destination);
+      master=ctx.createGain();
+      master.gain.value=0;
+      master.connect(guard);
+      desk=ctx.createGain();
+      desk.gain.value=reader ? .74 : 1;
+      desk.connect(master);
+      // Two subdued early reflections. The desk remains in the foreground.
+      for(const [lag,amount] of [[.017,.083],[.032,.049]]) {
+        const delay=ctx.createDelay(.05),wall=ctx.createBiquadFilter(),send=ctx.createGain();
+        delay.delayTime.value=lag;
+        wall.frequency.value=3200;
+        send.gain.value=amount;
+        desk.connect(delay).connect(wall).connect(send).connect(master);
+      }
+    }
+    function bed(buffer) {
+      const source=ctx.createBufferSource(),volume=ctx.createGain();
+      source.buffer=buffer;
+      source.loop=true;
+      volume.gain.value=0;
+      source.connect(volume).connect(master);
+      source.start(0,Math.random()*buffer.duration);
+      return volume.gain;
+    }
+    // A short, muffled front followed by several low rolling reflections.
+    let thunderTimer;
+    function stopThunder() {
+      clearTimeout(thunderTimer);
+      for(const v of voices)if(v.type==="thunder")end(v);
+    }
+    function thunder() {
+      if(reader||!active()||!ctx||current()!=="rain")return;
+      stopThunder();
+      thunderTimer=setTimeout(()=>{
+        if(!active()||current()!=="rain"||ctx.state!=="running")return;
+        const hz=16000, buffer=ctx.createBuffer(1,hz*5,hz);
+        const data=buffer.getChannelData(0);
+        let air=0, bass=0, floor=0;
+        for(let i=0;i<data.length;i++){
+          const t=i/hz;
+          air+=.17*(Math.random()*2-1-air);
+          bass+=.055*(air-bass);
+          floor+=.015*(bass-floor);
+          const roll=1+.32*Math.sin(8*t)+.19*Math.sin(17*t);
+          data[i]=Math.min(1,t*14,5-t)*(.16*air*Math.exp(-5*t)
+            +.41*(bass-floor)*roll*Math.exp(-.76*t));
+        }
+        const source=ctx.createBufferSource(),level=ctx.createGain();
+        source.buffer=buffer;
+        source.playbackRate.value=.85+Math.random()*.24;
+        source.connect(level).connect(master);
+        const voice={source,type:"thunder",gain:level.gain};
+        voices.add(voice);
+        source.onended=()=>{voices.delete(voice);source.disconnect();level.disconnect()};
+        source.start();
+      },1200+Math.random()*1800);
+    }
+    function scene() {
+      if(!active()||!ctx) return;
+      const mode=current();
+      if(mode==="rain"&&!rain)rain=bed(rainBuffer(ctx));
+      if(mode==="snow"&&!snow)snow=bed(snowBuffer(ctx));
+      if(mode==="club"&&!club)club=bed(clubBuffer(ctx));
+      if(rain)ramp(rain,mode==="rain" ? (reader ? .078 : .129) : 0,.26);
+      if(snow)ramp(snow,mode==="snow" ? .074 : 0,.32);
+      if(club)ramp(club,mode==="club" ? .068 : 0,.32);
+      if(room)ramp(room,mode==="pure" ? 0 : (reader ? .015 : mode==="snow" ? .020 : .026),.34);
+    }
+    // AAA darkroom power-down / scene-entry envelope using OscillatorNode
+    // (leaves buffer-based foley telemetry untouched).
+    function transition(phase, withLamp=true) {
+      if(!active()||!ctx) return;
+      const t=ctx.currentTime;
+      if(phase==="out") {
+        stopThunder();
+        if(withLamp) play({type:"lamp",rate:.91,gain:.92});
+        if(rain) ramp(rain,.002,.11);
+        if(snow) ramp(snow,.002,.11);
+        if(club) ramp(club,.002,.11);
+        if(room) ramp(room,.003,.11);
+        try {
+          const osc=ctx.createOscillator(), flt=ctx.createBiquadFilter(), g=ctx.createGain();
+          osc.type="sine";
+          osc.frequency.setValueAtTime(66,t);
+          osc.frequency.exponentialRampToValueAtTime(29,t+.34);
+          flt.type="lowpass";
+          flt.frequency.value=135;
+          g.gain.setValueAtTime(.0001,t);
+          g.gain.linearRampToValueAtTime(.072,t+.035);
+          g.gain.exponentialRampToValueAtTime(.0001,t+.36);
+          osc.connect(flt).connect(g).connect(master);
+          osc.onended=()=>{osc.disconnect();flt.disconnect();g.disconnect()};
+          osc.start(t);
+          osc.stop(t+.37);
+        } catch(_) {}
+      } else if(phase==="in") {
+        scene();
+        if(withLamp) {
+          play({type:"lamp",rate:1.07,gain:.88});
+          try {
+            const osc=ctx.createOscillator(), g=ctx.createGain();
+            osc.type="triangle";
+            osc.frequency.setValueAtTime(46,t);
+            osc.frequency.exponentialRampToValueAtTime(62,t+.21);
+            g.gain.setValueAtTime(.0001,t);
+            g.gain.linearRampToValueAtTime(.026,t+.04);
+            g.gain.exponentialRampToValueAtTime(.0001,t+.23);
+            osc.connect(g).connect(master);
+            osc.onended=()=>{osc.disconnect();g.disconnect()};
+            osc.start(t);
+            osc.stop(t+.24);
+          } catch(_) {}
+        }
+      }
+    }
+    async function decode(name) {
+      const response=await fetch("assets/study/study-"+name+".mp3");
+      if(!response.ok)throw Error("Audio unavailable");
+      return ctx.decodeAudioData(await response.arrayBuffer());
+    }
+    function load() {
+      if(loading||bank)return;
+      loading=true;
+      status();
+      decode("foley").then(buffer=>{
+        bank=buffer;
+        if(!navigator.connection?.saveData && active())loadRoom();
+        if(!reader && ctx) {
+          const warmIdle = window.requestIdleCallback || (fn => setTimeout(fn, 120));
+          warmIdle(() => { if(ctx){ snowBuffer(ctx); clubBuffer(ctx); } });
+        }
+      }).catch(()=>{
+        enabled=false;
+        pause();
+        button.title="声音未载入，点按重试";
+      }).finally(()=>{
+        loading=false;
+        button.setAttribute("aria-busy","false");
+      });
+    }
+    let roomLoading=false;
+    function loadRoom() {
+      if(room||roomLoading||navigator.connection?.saveData)return;
+      roomLoading=true;
+      decode("room").then(buffer=>{room=bed(buffer);scene()})
+        .catch(()=>{}).finally(()=>{roomLoading=false});
+    }
+    function end(voice) {
+      if(!voices.delete(voice))return;
+      ramp(voice.gain,0,.009);
+      voice.source.stop(ctx.currentTime+.045);
+    }
+    function play(detail) {
+      if(!active()||!ctx||!bank)return;
+      const d=typeof detail==="string"?{type:detail}:detail;
+      if(!d||!Object.hasOwn(cues,d.type))return;
+      const type=d.type, takes=cues[type];
+      if(d.stop||type==="roll"||type==="slosh"){
+        for(const v of voices)if(v.type===type)end(v);
+      }
+      if(d.stop)return;
+      if(voices.size>=14)end(voices.values().next().value);
+      let i=Math.floor(Math.random()*takes.length);
+      if(takes.length>1&&previous.get(type)===i)i=(i+1+Math.floor(Math.random()*(takes.length-1)))%takes.length;
+      previous.set(type,i);
+      const [offset,len]=takes[i], t=ctx.currentTime;
+      // Navigation happens after 230 ms. Bring the leading fold forward so
+      // the rustle peaks before the new chapter replaces this document.
+      const lead=reader&&type==="page" ? 156 : 0;
+      const source=ctx.createBufferSource(),level=ctx.createGain();
+      source.buffer=bank;
+      source.connect(level);
+      if(ctx.createStereoPanner) {
+        const position=ctx.createStereoPanner();
+        position.pan.value=clamp(d.pan??pan[type]??0,-1,1);
+        level.connect(position).connect(desk);
+      } else level.connect(desk);
+      const volume=clamp(d.gain??1,0,1)*levels[type]*(.935+Math.random()*.065);
+      let stopAfter=0;
+      if(type==="roll") {
+        const time=clamp(d.duration??3,1.5,4.6);
+        const rate=Math.min(1.42,len*.001/time);
+        source.playbackRate.setValueAtTime(rate*1.14,t);
+        source.playbackRate.linearRampToValueAtTime(rate*.72,t+time);
+        level.gain.setValueAtTime(0,t);
+        level.gain.linearRampToValueAtTime(volume,t+.065);
+        level.gain.linearRampToValueAtTime(volume*.67,t+time*.65);
+        level.gain.linearRampToValueAtTime(0,t+time);
+        stopAfter=time;
+      } else if(lead) {
+        source.playbackRate.value=d.rate;
+        level.gain.setValueAtTime(0,t);
+        level.gain.linearRampToValueAtTime(volume,t+.012);
+        level.gain.setValueAtTime(volume,t+.143);
+        level.gain.linearRampToValueAtTime(0,t+.214);
+        stopAfter=.214;
+      } else {
+        level.gain.value=volume;
+        source.playbackRate.value=clamp((d.rate??1)*(.975+Math.random()*.05),.55,1.55);
+      }
+      const voice={source,type,gain:level.gain};
+      voices.add(voice);
+      source.onended=()=>{voices.delete(voice);source.disconnect();level.disconnect()};
+      source.start(t,(offset+lead)*.001,(len-lead)*.001);
+      if(stopAfter)source.stop(t+stopAfter);
+    }
+    function pause() {
+      stopThunder();
+      version++;
+      status();
+      if(!ctx)return;
+      for(const v of voices)end(v);
+      ramp(master.gain,0,.012);
+      clearTimeout(sleepTimer);
+      sleepTimer=setTimeout(()=>{ctx.suspend().catch(()=>{})},85);
+    }
+    function resume() {
+      if(!active())return;
+      const token=++version;
+      clearTimeout(sleepTimer);
+      try {
+        if(!ctx)init();
+        ctx.resume().catch(()=>{if(token===version){enabled=false;pause()}});
+        status();
+        ramp(master.gain,1,.05);
+        scene();
+        if(!bank)load();
+        else loadRoom();
+      } catch(_) {
+        enabled=false;
+        pause();
+        button.title="浏览器未能启动音频";
+      }
+    }
+    status();
+    if(!Context){button.disabled=true;return}
+    button.addEventListener("click",()=>{
+      enabled=!enabled;
+      if(enabled)resume();
+      else pause();
+    });
+    document.addEventListener("desk-sound",event=>play(event.detail));
+    document.addEventListener("visibilitychange",()=>document.hidden?pause():resume());
+    window.addEventListener("pagehide",pause);
+    window.addEventListener("pageshow",resume);
+    return {scene,play,thunder,stopThunder,transition};
+  }
+  window.StudySound={attach};
+})();

@@ -3,13 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>私人书房 · 失控的大脑：全球超级赌徒档案 · 小企鹅</title>
+<title>私人书房 · 天价赌局：全球真实豪赌与崩盘实录 · 挖矿小企鹅</title>
+<meta name="description" content="《天价赌局》系列私人书房：第一册《百亿深渊》与第二册《本垒失守》全本免费在线精读，含成瘾神经科学大脑解剖交互课件与公开司法档案。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="私人书房 · 天价赌局：全球真实豪赌与崩盘实录 · 挖矿小企鹅">
+<meta property="og:description" content="第一册《百亿深渊》与第二册《本垒失守》已启封：真实豪赌崩盘档案 × 大脑解剖交互课件。出品：挖矿小企鹅 @goupenguin">
+<meta property="og:url" content="https://goupenguin.github.io/deepread-studio/">
+<meta property="og:image" content="https://goupenguin.github.io/deepread-studio/assets/book_cover_homeplate.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@goupenguin">
+<meta name="twitter:title" content="私人书房 · 天价赌局：全球真实豪赌与崩盘实录 · 挖矿小企鹅">
+<meta name="twitter:description" content="第一册《百亿深渊》× 第二册《本垒失守》：真实崩盘档案与成瘾神经科学深度解剖。">
+<meta name="twitter:image" content="https://goupenguin.github.io/deepread-studio/assets/book_cover_homeplate.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@500;600;700;900&display=swap">
 <link rel="prefetch" href="bookshelf.html">
+<link rel="prefetch" href="mizuhara/index.html">
 <link rel="prefetch" href="style.css">
 <link rel="preload" as="image" href="./assets/study/book01_tokeru_real.webp" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/study/book02_homeplate_real.webp" fetchpriority="high">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -300,20 +313,27 @@
   body[data-scene="tokyo"] .hs-chips::before,
   body[data-scene="manhattan"] .hs-chips::before { left:56%; width:104%; height:82%; }
 
-  /* ---------- CURATED BOOKS STAGE ON THE HAND-STITCHED ITALIAN SADDLE-LEATHER BLOTTER ---------- */
+  /* ---------- CURATED BOOKS STAGE (UNIFIED ~11.2 PX/CM PHYSICAL DESK RULER) ---------- */
   .books-stage {
     pointer-events:none;
     position: absolute;
-    left: 22.6%;
-    bottom: 15.3%;
-    width: 44.2%;
-    height: 32%;
+    left: 20.3%;
+    bottom: 14.8%;
+    width: 52.8%;
+    height: 38.4%;
     z-index: 19;
     display: flex;
     align-items: flex-end;
     justify-content: flex-start;
-    gap: 2.3%;
+    gap: 1.55%;
     perspective: 1500px;
+  }
+  body[data-scene="ginza"] .books-stage,
+  body[data-scene="mayfair"] .books-stage {
+    left: 18.8%;
+    width: 49.0%;
+    height: 35.6%;
+    gap: 1.35%;
   }
 
   .book-slot {
@@ -332,17 +352,17 @@
   .book-slot:focus-visible { outline: none; }
 
   .book-slot.hero-book {
-    width: 24.0%;
-    margin-bottom: -3.6%;
-    margin-right: 2.5%;
+    width: 24.8%;
+    margin-bottom: -3.4%;
+    margin-right: 1.2%;
     z-index: 6;
   }
   .book-slot.hero-book .book-img { width: 100%; height: auto; }
 
   .book-slot.sealed-book {
-    height: 78.5%;
+    height: 83.2%;
     width: auto;
-    margin-bottom: 1.9%;
+    margin-bottom: 1.6%;
     z-index: 4;
   }
   .book-slot.sealed-book .book-img { height: 100%; width: auto; }
@@ -800,28 +820,28 @@
     transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1);
   }
   body[data-scene="ginza"] .editorial-head {
-    top: 14.3%;
+    top: 12.2%;
     left: 50%;
     transform: translateX(-50%);
     text-align: center;
     width: 34%;
   }
   body[data-scene="tokyo"] .editorial-head {
-    top: 12.0%;
+    top: 10.4%;
     left: 31.0%;
     transform: translateX(0);
     text-align: left;
     width: 30%;
   }
   body[data-scene="manhattan"] .editorial-head {
-    top: 9.8%;
+    top: 8.8%;
     left: 31.0%;
     transform: translateX(0);
     text-align: left;
     width: 30%;
   }
   body[data-scene="mayfair"] .editorial-head {
-    top: 12.2%;
+    top: 10.6%;
     left: 30.2%;
     transform: translateX(0);
     text-align: left;
@@ -1066,9 +1086,9 @@
     background:linear-gradient(to bottom, #0d0b09 2.9%,transparent 9%,transparent 90%,#0d0b09 97%);
     z-index:8;
   }
-  body[data-format="tall"] .books-stage { gap:2.1%; }
-  body[data-format="tall"] .book-slot.hero-book { width:27.5%; margin-bottom:-4%; }
-  body[data-format="tall"] .books-stage .sealed-book { height:74%; }
+  body[data-format="tall"] .books-stage { gap:1.5%; }
+  body[data-format="tall"] .book-slot.hero-book { width:25.8%; margin-bottom:-3.6%; }
+  body[data-format="tall"] .books-stage .sealed-book { height:80%; }
   body[data-format="tall"] .editorial-head {
     top:var(--title-y); text-align:center; width:64%; left:50%;
     transform:translate(-50%, -50%); transition:none;
@@ -1141,16 +1161,20 @@
       background:linear-gradient(to bottom,#08080763,transparent 22%,transparent 69%,#060503b5 100%);
     }
     .bottom-bar .hint-pill { display:none; }
-    body[data-format="tall"] .books-stage { left:22%; width:45.6%; gap:2%; }
-    body[data-format="tall"] .books-stage .hero-book { width:29.5%; margin-right:1%; }
-    body[data-format="tall"] .books-stage .sealed-book { height:auto; width:21%; flex:none; }
+    body[data-format="tall"] .books-stage { left:18.0%; width:53.5%; gap:1.6%; }
+    body[data-scene="ginza"][data-format="tall"] .books-stage,
+    body[data-scene="mayfair"][data-format="tall"] .books-stage { left:18.0%; width:49.5%; }
+    body[data-format="tall"] .books-stage .hero-book { width:28.5%; margin-right:0.8%; }
+    body[data-format="tall"] .books-stage .sealed-book { height:auto; width:21.8%; flex:none; }
     body[data-format="tall"] .sealed-book .book-img { width:100%; height:auto; }
     body[data-format="tall"] .book-slot.is-picked { transform:translateY(-4px) scale(1.055); z-index:8; }
   }
   @media (max-aspect-ratio: 2/3) {
-    body[data-format="tall"] .books-stage { left:19%; width:50%; }
-    body[data-format="tall"] .books-stage .hero-book { width:33%; margin-right:1%; }
-    body[data-format="tall"] .books-stage .sealed-book { width:20%; }
+    body[data-format="tall"] .books-stage { left:14.0%; width:58.5%; }
+    body[data-scene="ginza"][data-format="tall"] .books-stage,
+    body[data-scene="mayfair"][data-format="tall"] .books-stage { left:15.0%; width:52.8%; }
+    body[data-format="tall"] .books-stage .hero-book { width:31.5%; margin-right:0.8%; }
+    body[data-format="tall"] .books-stage .sealed-book { width:20.8%; }
     body[data-format="tall"] .editorial-head { width:90%; }
     body[data-format="tall"] .editorial-head h1 { font-size:clamp(25px,6.8vw,34px); }
     body[data-format="tall"] .editorial-head .kicker { letter-spacing:.22em; }
@@ -1205,6 +1229,72 @@
   @media (prefers-reduced-motion:reduce) {
     *, *::before, *::after { animation:none !important; transition:none !important; }
   }
+  /* ---------- BOOK 2 MIDNIGHT LOCKER ROOM PROPS & SCENE ISOLATION ---------- */
+  body[data-scene="locker"] #hsLamp,
+  body[data-scene="locker"] #hsWhisky,
+  body[data-scene="locker"] #hsChips,
+  body[data-scene="locker"] .caustic-pulse,
+  body[data-scene="locker"] .desk-play,
+  body[data-scene="locker"] .desk-dice,
+  body[data-scene="locker"] .desk-whisky,
+  body[data-scene="locker"] .desk-chips,
+  body[data-scene="locker"] [class*="desk-"],
+  body[data-scene="locker"] #deskWheel,
+  body[data-scene="locker"] #deskCards,
+  body[data-scene="locker"] #hsDice {
+    display: none !important;
+    pointer-events: none !important;
+  }
+  body:not([data-scene="locker"]) .locker-props,
+  body:not([data-scene="locker"]) .locker-intercept {
+    display: none !important;
+    pointer-events: none !important;
+  }
+  body[data-scene="locker"] .room-art[data-plate="tall"] .scene-bg[class*="bg-ginza"],
+  body[data-scene="locker"] .room-art[data-plate="tall"] canvas.detail {
+    top: 0 !important;
+  }
+  .locker-props { position: absolute; inset: 0; z-index: 18; pointer-events: none; }
+  .locker-hs { position: absolute; background: transparent; border: 0; padding: 0; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; overflow: visible; }
+  .locker-hs:focus-visible { outline: 1.5px solid rgba(228,194,130,0.72); outline-offset: 4px; border-radius: 8px; }
+  .locker-phone::before { content: ""; position: absolute; inset: -28% -10%; }
+  .locker-ball::before { content: ""; position: absolute; inset: -44%; border-radius: 50%; }
+  .locker-hs::after { content: ""; position: absolute; pointer-events: none; mix-blend-mode: screen; transition: opacity 0.24s ease, transform 0.24s ease; }
+  .locker-lamp::after { left: 16%; top: 10%; width: 68%; height: 36%; border-radius: 50%; filter: blur(4px); background: radial-gradient(ellipse at 50% 48%, rgba(255,236,178,0.64) 0%, rgba(246,190,98,0.24) 44%, transparent 72%); animation: propShimmer 5.2s ease-in-out -0.2s infinite; }
+  body[data-light="off"] .locker-lamp::after { top: 2%; height: 22%; background: radial-gradient(ellipse at 50% 42%, rgba(196,222,252,0.42) 0%, rgba(142,184,236,0.16) 46%, transparent 72%); }
+  .locker-phone::after { inset: 10% 12%; border-radius: 10px; filter: blur(2.5px); background: radial-gradient(ellipse at 50% 48%, rgba(204,232,255,0.72) 0%, rgba(138,194,250,0.26) 44%, transparent 74%); animation: propShimmer 5.2s ease-in-out -2.85s infinite; }
+  .locker-ball::after { inset: 2%; border-radius: 50%; filter: blur(2px); background: radial-gradient(circle at 40% 34%, rgba(255,246,218,0.86) 0%, rgba(248,202,122,0.38) 40%, rgba(235,176,92,0.10) 64%, transparent 76%); animation: propShimmer 5.2s ease-in-out -3.95s infinite; }
+  body[data-light="off"] .locker-ball::after { background: radial-gradient(circle at 40% 34%, rgba(224,240,255,0.80) 0%, rgba(164,204,248,0.36) 42%, rgba(128,176,232,0.08) 64%, transparent 76%); }
+  .locker-ball.is-tossing::after { opacity: 0 !important; }
+  .locker-hs:hover::after, .locker-hs:focus-visible::after { animation: none; opacity: 0.96; transform: scale(1.08); }
+  .locker-lamp { left: 4.9%; top: 36.8%; width: 17.1%; height: 36.8%; }
+  .locker-phone { left: 68.0%; top: 75.4%; width: 11.6%; height: 11.9%; }
+  .locker-ball { left: 84.90%; top: 71.69%; width: 4.46%; height: 7.94%; }
+  .locker-props.is-tall .locker-lamp { left: 4.9%; top: 47.13%; width: 17.1%; height: 13.80%; }
+  .locker-props.is-tall .locker-phone { left: 68.0%; top: 61.61%; width: 11.6%; height: 4.46%; }
+  .locker-props.is-tall .locker-ball { left: 84.90%; top: 60.22%; width: 4.46%; height: 2.98%; }
+  .locker-glint { position: absolute; left: 68%; top: 28%; width: 9px; height: 9px; border-radius: 50%; background: #f5d18c; box-shadow: 0 0 0 0 rgba(245,209,140,0.7), 0 0 14px rgba(245,209,140,0.9); animation: lockerPulse 2.8s ease-out infinite; transition: opacity 0.45s ease; }
+  body.lamp-discovered .locker-glint { opacity: 0; animation: none; }
+  .phone-screen-glow { position: absolute; left: 14%; top: 14%; width: 72%; height: 68%; border-radius: 6px; transform: perspective(260px) rotateX(46deg) rotateZ(18deg) skewX(-14deg); background: radial-gradient(ellipse at 52% 48%, rgba(164,212,255,0.56), rgba(102,166,232,0.14) 68%, transparent 100%); opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+  .phone-screen-glow.is-awake { animation: phoneWake 1.9s cubic-bezier(0.22,1,0.36,1); }
+  .phone-pulse-dot { position: absolute; left: 52%; top: 46%; width: 8px; height: 8px; border-radius: 50%; background: rgba(168,216,255,0.92); box-shadow: 0 0 0 0 rgba(140,200,255,0.65), 0 0 10px rgba(140,200,255,0.9); animation: phoneDotPulse 3.2s ease-out infinite; transition: opacity 0.4s ease; }
+  body.phone-discovered .phone-pulse-dot { opacity: 0; animation: none; }
+  @keyframes lockerPulse { 0% { box-shadow: 0 0 0 0 rgba(245,209,140,0.65), 0 0 14px rgba(245,209,140,0.9); } 70% { box-shadow: 0 0 0 13px rgba(245,209,140,0), 0 0 8px rgba(245,209,140,0.5); } 100% { box-shadow: 0 0 0 0 rgba(245,209,140,0), 0 0 14px rgba(245,209,140,0.9); } }
+  @keyframes phoneDotPulse { 0% { box-shadow: 0 0 0 0 rgba(140,200,255,0.65), 0 0 10px rgba(140,200,255,0.9); } 68% { box-shadow: 0 0 0 12px rgba(140,200,255,0), 0 0 6px rgba(140,200,255,0.4); } 100% { box-shadow: 0 0 0 0 rgba(140,200,255,0), 0 0 10px rgba(140,200,255,0.9); } }
+  @keyframes phoneWake { 0% { opacity: 0; } 14% { opacity: 0.95; } 70% { opacity: 0.48; } 100% { opacity: 0; } }
+  .ball-pocket-shadow { position: absolute; inset: -8%; border-radius: 50%; background: radial-gradient(circle at 52% 54%, #190d07 0%, #130905 68%, rgba(16,9,5,0.96) 84%, transparent 100%); opacity: 0; pointer-events: none; transition: opacity 0.05s ease; }
+  body[data-light="off"] .ball-pocket-shadow { background: radial-gradient(circle at 52% 54%, #090b10 0%, #07080c 64%, rgba(7,9,14,0.95) 80%, transparent 100%); }
+  .ball-pocket-shadow.is-airborne { opacity: 1 !important; }
+  .ball-sprite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; pointer-events: none; will-change: transform; filter: drop-shadow(0 12px 18px rgba(0,0,0,0.52)); }
+  .ball-sprite.is-airborne { opacity: 1; }
+  body[data-light="off"] .ball-sprite { filter: brightness(0.62) saturate(0.75) hue-rotate(8deg) drop-shadow(0 12px 18px rgba(0,0,0,0.72)); }
+  .locker-intercept { position: absolute; left: 74.5%; bottom: 40%; transform: translate(-50%,10px); z-index: 30; width: min(340px,78vw); padding: 12px 16px; border-radius: 10px; background: rgba(11,15,22,0.86); border: 1px solid rgba(154,200,245,0.28); backdrop-filter: blur(12px); box-shadow: 0 18px 44px rgba(0,0,0,0.56); color: #eaf2fa; opacity: 0; pointer-events: none; transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22,1,0.36,1); }
+  @media (max-width: 860px) { .locker-intercept { left: 50%; bottom: 38%; } }
+  .locker-intercept.is-show { opacity: 1; transform: translate(-50%,0); }
+  .locker-intercept .li-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; font: 600 10.5px/1.3 "Inter", ui-monospace, monospace; letter-spacing: 0.08em; }
+  .locker-intercept .li-tag { color: #8ec5f8; }
+  .locker-intercept .li-time { color: rgba(210,224,238,0.56); font-weight: 400; }
+  .locker-intercept .li-body { font: 400 13.5px/1.6 "Noto Serif SC", "Songti SC", serif; color: #f0f5fa; }
 
 </style>
 <link rel="stylesheet" href="desk-play.css">
@@ -1214,8 +1304,8 @@
 <div class="viewport">
   <div class="stage-world" id="stageWorld">
     <div class="room-art">
-    <img class="scene-bg bg-ginza-warm" id="bgGinzaWarm" data-src="./assets/study/bg_ginza_warm.jpg" alt="" decoding="async">
-    <img class="scene-bg bg-ginza-dim"  id="bgGinzaDim"  data-src="./assets/study/bg_ginza_dim.jpg"  alt="" decoding="async">
+    <img class="scene-bg bg-ginza-warm" id="bgGinzaWarm" data-src="./assets/study/bg_locker_warm.jpg" alt="" decoding="async">
+    <img class="scene-bg bg-ginza-dim"  id="bgGinzaDim"  data-src="./assets/study/bg_locker_dim.jpg"  alt="" decoding="async">
     <img class="scene-bg bg-tokyo-warm" id="bgTokyoWarm" data-src="./assets/study/bg_tokyo_warm.jpg" alt="" fetchpriority="high" decoding="async">
     <img class="scene-bg bg-tokyo-neon" id="bgTokyoNeon" data-src="./assets/study/bg_tokyo_neon.jpg" alt="" decoding="async">
     <img class="scene-bg bg-mayfair-warm" id="bgMayfairWarm" data-src="./assets/study/bg_mayfair_warm.jpg" alt="" decoding="async">
@@ -1235,42 +1325,42 @@
 
     <!-- Exhibition Title Framed Inside Center Wall / Window Bay -->
     <header class="editorial-head">
-      <div class="kicker">PRIVATE ARCHIVE · SERIES 01</div>
-      <h1>失控的大脑<span class="sub-title">全球超级赌徒档案</span></h1>
-      <p>四桩真实崩塌档案 · 心理学、神经科学与博弈论深度精读</p>
+      <div class="kicker">PRIVATE ARCHIVE · SERIES</div>
+      <h1>天价赌局<span class="sub-title">全球真实豪赌与崩盘实录</span></h1>
+      <p>真实崩盘与博弈档案 · 心理学、神经科学与司法卷宗深度精读</p>
     </header>
 
     <!-- 4 Independent Studio-Photographed Hardcover Books on the Saddle-Leather Desk Blotter -->
     <main class="books-stage" aria-label="书房藏书">
-      <button type="button" class="book-slot hero-book" data-idx="0" style="--book-mask: url('./assets/study/book01_tokeru_real.webp');" aria-label="翻开阅读《熔ける：百亿日元是如何融化在牌桌上的》">
+      <button type="button" class="book-slot hero-book" data-idx="0" style="--book-mask: url('./assets/study/book01_tokeru_real.webp');" aria-label="翻开阅读《百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上》">
         <span class="book-cast" aria-hidden="true"></span>
         <span class="book-ao" aria-hidden="true"></span>
         <img class="book-reflection" src="./assets/study/book01_tokeru_real.webp" alt="" aria-hidden="true">
-        <img class="book-img" src="./assets/study/book01_tokeru_real.webp" alt="熔ける：百亿深渊" fetchpriority="high">
+        <img class="book-img" src="./assets/study/book01_tokeru_real.webp" alt="百亿深渊" fetchpriority="high">
         <span class="book-foil-sheen" aria-hidden="true"></span>
       </button>
 
-      <button type="button" class="book-slot sealed-book" data-idx="1" style="--book-mask: url('./assets/study/book02_navy_real.webp');" aria-label="未启封档案 02">
+      <button type="button" class="book-slot hero-book" data-idx="1" style="--book-mask: url('./assets/study/book02_homeplate_real.webp');" aria-label="翻开阅读《本垒失守：大谷翔平如何被最信任的贴身翻译从私人账户掏空 1,697 万美元》">
         <span class="book-cast" aria-hidden="true"></span>
         <span class="book-ao" aria-hidden="true"></span>
-        <img class="book-reflection" src="./assets/study/book02_navy_real.webp" alt="" loading="lazy" aria-hidden="true">
-        <img class="book-img" src="./assets/study/book02_navy_real.webp" alt="未启封档案 02" loading="lazy">
+        <img class="book-reflection" src="./assets/study/book02_homeplate_real.webp" alt="" aria-hidden="true">
+        <img class="book-img" src="./assets/study/book02_homeplate_real.webp" alt="本垒失守" fetchpriority="high">
         <span class="book-foil-sheen" aria-hidden="true"></span>
       </button>
 
-      <button type="button" class="book-slot sealed-book" data-idx="2" style="--book-mask: url('./assets/study/book03_emerald_real.webp');" aria-label="未启封档案 03">
+      <button type="button" class="book-slot sealed-book" data-idx="2" style="--book-mask: url('./assets/study/book03_teaser_real.webp');" aria-label="未启封档案 03">
         <span class="book-cast" aria-hidden="true"></span>
         <span class="book-ao" aria-hidden="true"></span>
-        <img class="book-reflection" src="./assets/study/book03_emerald_real.webp" alt="" loading="lazy" aria-hidden="true">
-        <img class="book-img" src="./assets/study/book03_emerald_real.webp" alt="未启封档案 03" loading="lazy">
+        <img class="book-reflection" src="./assets/study/book03_teaser_real.webp" alt="" loading="lazy" aria-hidden="true">
+        <img class="book-img" src="./assets/study/book03_teaser_real.webp" alt="未启封档案 03" loading="lazy">
         <span class="book-foil-sheen" aria-hidden="true"></span>
       </button>
 
-      <button type="button" class="book-slot sealed-book" data-idx="3" style="--book-mask: url('./assets/study/book04_oxblood_real.webp');" aria-label="未启封档案 04">
+      <button type="button" class="book-slot sealed-book" data-idx="3" style="--book-mask: url('./assets/study/book04_teaser_real.webp');" aria-label="未启封档案 04">
         <span class="book-cast" aria-hidden="true"></span>
         <span class="book-ao" aria-hidden="true"></span>
-        <img class="book-reflection" src="./assets/study/book04_oxblood_real.webp" alt="" loading="lazy" aria-hidden="true">
-        <img class="book-img" src="./assets/study/book04_oxblood_real.webp" alt="未启封档案 04" loading="lazy">
+        <img class="book-reflection" src="./assets/study/book04_teaser_real.webp" alt="" loading="lazy" aria-hidden="true">
+        <img class="book-img" src="./assets/study/book04_teaser_real.webp" alt="未启封档案 04" loading="lazy">
         <span class="book-foil-sheen" aria-hidden="true"></span>
       </button>
     </main>
@@ -1306,13 +1396,13 @@
   <a class="brand" href="index.html">
     <strong>PRIVATE ARCHIVE</strong>
     <span class="brand-sep">/</span>
-    <span>小企鹅 @goupenguin</span>
+    <span>挖矿小企鹅 @goupenguin</span>
   </a>
 
   <div class="controls-center">
     <div class="pill-group scene-pills" role="group" aria-label="切换书房空间">
       <button type="button" class="ctrl-btn active" data-set-scene="tokyo"><svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2C8 2.2 4.2 6.8 4.2 9.5a3.8 3.8 0 0 0 7.6 0C11.8 6.8 8 2.2 8 2.2Z"/><path d="M6.4 10.2a1.7 1.7 0 0 0 1.4 1.3"/></svg><span class="lbl-full">东京雨夜</span><span class="lbl-short">东京</span></button>
-      <button type="button" class="ctrl-btn" data-set-scene="ginza"><svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5C3 4.8 5.2 3 8 3s5 1.8 5 4.5H3Z"/><path d="M8 7.5V13"/><path d="M5.2 13h5.6"/></svg><span class="lbl-full">银座暗房</span><span class="lbl-short">银座</span></button>
+      <button type="button" class="ctrl-btn" data-set-scene="locker"><svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5C3 4.8 5.2 3 8 3s5 1.8 5 4.5H3Z"/><path d="M8 7.5V13"/><path d="M5.2 13h5.6"/></svg><span class="lbl-full">深夜更衣室</span><span class="lbl-short">更衣室</span></button>
       <button type="button" class="ctrl-btn" data-set-scene="mayfair"><svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 4.8V8l2.2 1.4"/></svg><span class="lbl-full">梅费尔</span><span class="lbl-short">伦敦</span></button>
       <button type="button" class="ctrl-btn" data-set-scene="manhattan"><svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2v11.6M3.2 5.2l9.6 5.6M12.8 5.2l-9.6 5.6"/></svg><span class="lbl-full">曼哈顿</span><span class="lbl-short">纽约</span></button>
     </div>
@@ -1336,11 +1426,11 @@
 <footer class="bottom-bar">
   <div class="book-caption" id="bookCaption">
     <span class="cap-no" id="capNo">PLATE 01</span>
-    <span class="cap-title" id="capTitle">熔ける：百亿日元是如何融化在牌桌上的</span>
+    <span class="cap-title" id="capTitle">百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上</span>
     <span class="cap-meta" id="capMeta">24 集 · 12.7 万字 · 12 互动实验 · 点击翻开阅读</span>
   </div>
   <a class="shelf-action" id="shelfAction" href="bookshelf.html" rel="noopener noreferrer">翻开阅读</a>
-  <div class="hint-pill">拨轮盘 · 翻牌 · 晃酒杯 · 掷骰子</div>
+  <div class="hint-pill">拨轮盘 · 搓牌 · 晃酒杯 · 掷骰子</div>
 </footer>
 
 <!-- Whisper Toast -->
@@ -1350,12 +1440,12 @@
 <div class="book-open-theater" id="bookOpenTheater" aria-hidden="true">
   <div class="open-book-rig">
     <div class="open-book-flyleaf">
-      <div class="flyleaf-no">PLATE 01 · PRIVATE ARCHIVE</div>
-      <div class="flyleaf-title">熔ける</div>
-      <div class="flyleaf-sub">百亿日元是如何融化在牌桌上的</div>
+      <div class="flyleaf-no" id="flyleafNo">PLATE 01 · 天价赌局</div>
+      <div class="flyleaf-title" id="flyleafTitle">百亿深渊</div>
+      <div class="flyleaf-sub" id="flyleafSub">大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上</div>
     </div>
     <div class="open-book-cover-leaf">
-      <img src="./assets/study/book01_tokeru_real.webp" alt="">
+      <img id="flyleafCoverImg" src="./assets/study/book01_tokeru_real.webp" alt="">
     </div>
   </div>
 </div>
@@ -1367,7 +1457,7 @@
 (function () {
   "use strict";
 
-  var BOOKS_META = [{"id": "book01", "no": "PLATE 01", "scene": "tokyo", "title": "熔ける：百亿日元是如何融化在牌桌上的", "meta": "24 集 · 12.7 万字 · 12 互动实验 · 点击翻开阅读", "live": true, "href": "bookshelf.html"}, {"id": "book02", "no": "ARCHIVE 02", "scene": "ginza", "title": "未启封档案 · NO. 02（午夜普鲁士蓝亚麻精装）", "meta": "银座暗房 · 火漆封存中 · 关注 @goupenguin 第一时间获取", "live": false, "href": ""}, {"id": "book03", "no": "ARCHIVE 03", "scene": "mayfair", "title": "未启封档案 · NO. 03（英伦墨绿亚麻 · 罗盘火漆精装）", "meta": "伦敦梅费尔 · 火漆封存中 · 关注 @goupenguin 追更新册", "live": false, "href": ""}, {"id": "book04", "no": "ARCHIVE 04", "scene": "manhattan", "title": "未启封档案 · NO. 04（典藏酒褐小牛皮 · 双环丝绳火漆）", "meta": "曼哈顿雪夜 · 火漆封存中 · 关注 @goupenguin 追更新册", "live": false, "href": ""}];
+  var BOOKS_META = [{"id": "book01", "no": "PLATE 01", "scene": "tokyo", "title": "百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上", "meta": "24 集 · 12.7 万字 · 12 互动实验 · 点击翻开阅读", "live": true, "href": "bookshelf.html", "cover": "./assets/study/book01_tokeru_real.webp", "flyTitle": "百亿深渊", "flySub": "大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上"}, {"id": "book02", "no": "PLATE 02", "scene": "locker", "title": "本垒失守：大谷翔平如何被最信任的贴身翻译从私人账户掏空 1,697 万美元", "meta": "8 章 · 3.7 万字 · 3 组大脑解剖课件 · 13 页联邦法庭原页 · 点击翻开阅读", "live": true, "href": "mizuhara/index.html", "cover": "./assets/study/book02_homeplate_real.webp", "flyTitle": "本垒失守", "flySub": "大谷翔平如何被最信任的贴身翻译从私人账户掏空 1,697 万美元"}, {"id": "book03", "no": "ARCHIVE 03", "scene": "mayfair", "title": "未启封档案 · NO. 03（伦敦 1995 · 英伦墨绿亚麻火漆精装）", "meta": "伦敦梅费尔 · 火漆封存中 · 关注 @goupenguin 追更新册", "live": false, "href": ""}, {"id": "book04", "no": "ARCHIVE 04", "scene": "manhattan", "title": "未启封档案 · NO. 04（华尔街 2021 · 典藏酒褐小牛皮火漆精装）", "meta": "曼哈顿雪夜 · 火漆封存中 · 关注 @goupenguin 追更新册", "live": false, "href": ""}];
   var X_URL = "https://x.com/goupenguin";
   var X_HANDLE = "@goupenguin";
   var SVG_MUTE = "<svg class=\"ui-ico\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6.2h2.6L9 3.4v9.2L5.6 9.8H3V6.2Z\"/><path d=\"M11.5 6.2l2.6 3.6M14.1 6.2l-2.6 3.6\"/></svg>";
@@ -1404,16 +1494,16 @@
   const txKickerEl = document.getElementById("txKicker");
   const txRoomEl = document.getElementById("txRoom");
   const txSubEl = document.getElementById("txSub");
-  const BOOK_SCENES = ["tokyo", "ginza", "mayfair", "manhattan"];
+  const BOOK_SCENES = ["tokyo", "locker", "mayfair", "manhattan"];
   const SCENE_INFO = {
     tokyo:     { idx: 0, tz: 9,  kicker: "PLATE 01  //  35.6586° N · TOKYO",     room: "东京雨夜",   sub: "港区高空 · 冬夜暴雨与霓虹折射",       clock: "TOKYO {t} JST · WINTER RAIN" },
-    ginza:     { idx: 1, tz: 9,  kicker: "ARCHIVE 02  //  35.6712° N · GINZA",   room: "银座暗房",   sub: "地下胡桃木沙龙 · 隔绝声响的密室",     clock: "GINZA {t} JST · PRIVATE SALON" },
+    locker:    { idx: 1, tz: -8, kicker: "PLATE 02  //  CLUBHOUSE · MIDNIGHT",   room: "深夜更衣室", sub: "赛后空荡的球员更衣室 · 5848 暗账",     clock: "LA {t} PST · CLUBHOUSE" },
     mayfair:   { idx: 2, tz: 0,  kicker: "ARCHIVE 03  //  51.5090° N · MAYFAIR", room: "梅费尔夜雾", sub: "伦敦私人俱乐部 · 绿罩银行灯与雾夜钟楼", clock: "LONDON {t} GMT · WINTER FOG" },
     manhattan: { idx: 3, tz: -5, kicker: "ARCHIVE 04  //  40.7074° N · WALL ST", room: "曼哈顿雪夜", sub: "装饰艺术摩天楼 · 午夜风雪与金融峡谷",   clock: "NEW YORK {t} EST · MIDNIGHT SNOW" }
   };
   const plates = {
     tokyo:     { on: "bgTokyoWarm",     off: "bgTokyoNeon" },
-    ginza:     { on: "bgGinzaWarm",     off: "bgGinzaDim" },
+    locker:    { on: "bgGinzaWarm",     off: "bgGinzaDim" },
     mayfair:   { on: "bgMayfairWarm",   off: "bgMayfairDim" },
     manhattan: { on: "bgManhattanWarm", off: "bgManhattanDim" }
   };
@@ -1430,8 +1520,9 @@
   try {
     const theme = localStorage.getItem("mag-theme");
     if (theme === "sepia" || (theme === "light" && localStorage.getItem("mag-theme-gen") === "night")) body.dataset.paper = "light";
-    const scene = localStorage.getItem("dr-study-scene");
+    let scene = localStorage.getItem("dr-study-scene");
     const light = localStorage.getItem("dr-study-light");
+    if (scene === "ginza") scene = "locker";
     if (scene && Object.prototype.hasOwnProperty.call(plates, scene)) body.dataset.scene = scene;
     if (light === "on" || light === "off") {
       body.dataset.light = light;
@@ -1564,6 +1655,8 @@
       b.classList.toggle("active", b.getAttribute("data-set-light") === lt);
       b.setAttribute("aria-pressed", b.getAttribute("data-set-light") === lt);
     });
+    var hp = document.querySelector(".hint-pill");
+    if (hp) hp.textContent = sc === "locker" ? "点台灯 · 看手机案卷 · 抛接棒球" : "拨轮盘 · 搓牌 · 晃酒杯 · 掷骰子";
     updateJstClock();
   }
   syncButtons();
@@ -1731,7 +1824,7 @@
         ? (nxt === "off" ? "已熄银行灯 · 切入梅费尔雾夜冷光" : "已开绿罩银行灯 · 英伦俱乐部暖影")
         : sc === "manhattan"
         ? (nxt === "off" ? "已熄台灯 · 切入曼哈顿午夜风雪天际线" : "已开装饰艺术台灯 · 暖金胡桃桌面")
-        : (nxt === "off" ? "已熄顶灯 · 切入深夜黄铜台灯微光" : "已开画廊顶灯 · 银座全光影");
+        : (nxt === "off" ? "更衣室已熄灯 · 仅余球场微光" : "更衣室暖灯已亮");
       showToast(msg, 2200);
     });
   }
@@ -1758,12 +1851,22 @@
 
   // ---------- 3D PHYSICAL BOOK-OPENING CHOREOGRAPHY INTO THE CONTENTS ----------
   var isOpening = false;
-  function launchBookOpen(href) {
+  function launchBookOpen(href, meta) {
     if (isOpening) return;
     isOpening = true;
     audio?.play("page");
     if (!prefersReduced) openLeanTarget = 1.055;
     var theater = document.getElementById("bookOpenTheater");
+    if (meta) {
+      var fNo = document.getElementById("flyleafNo");
+      var fTi = document.getElementById("flyleafTitle");
+      var fSub = document.getElementById("flyleafSub");
+      var fImg = document.getElementById("flyleafCoverImg");
+      if (fNo) fNo.textContent = (meta.no || "PLATE") + " · 天价赌局";
+      if (fTi) fTi.textContent = meta.flyTitle || meta.title;
+      if (fSub) fSub.textContent = meta.flySub || "";
+      if (fImg && meta.cover) fImg.src = meta.cover;
+    }
     if (!theater || prefersReduced) {
       window.location.href = href;
       return;
@@ -1839,7 +1942,7 @@
         return;
       }
       if (meta.live && meta.href) {
-        launchBookOpen(meta.href);
+        launchBookOpen(meta.href, meta);
       } else {
         audio?.play("seal");
         slot.classList.remove("is-recoil");
@@ -1874,7 +1977,7 @@
   action.addEventListener("click", event => {
     if (!BOOKS_META[picked].live) return;
     event.preventDefault();
-    launchBookOpen(BOOKS_META[picked].href);
+    launchBookOpen(BOOKS_META[picked].href, BOOKS_META[picked]);
   });
   let dragStart;
   const shelf = document.querySelector(".books-stage");
@@ -1996,7 +2099,7 @@
     var sc = body.getAttribute("data-scene");
     if (now - lastFrameMs < 40) return;
     lastFrameMs = now;
-    if ((sc === "ginza" || body.getAttribute("data-light") === "on") && !prefersReduced && dCtx) {
+    if ((sc === "locker" || body.getAttribute("data-light") === "on") && !prefersReduced && dCtx) {
       dCtx.clearRect(0, 0, 1440, 810);
       var lt = body.getAttribute("data-light");
       for (var m = 0; m < dustMotes.length; m++) {
@@ -2055,5 +2158,6 @@
 <script src="desk-dice.js"></script>
 <script src="archive-art.js"></script>
 <script src="desk-play.js"></script>
+<script src="desk-locker.js"></script>
 </body>
 </html>

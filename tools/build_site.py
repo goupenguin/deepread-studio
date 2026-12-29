@@ -42,11 +42,12 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 from bookshelf_template import render_sanctuary_bookshelf_html  # noqa: E402
+from build_book2_public import build_book2_public  # noqa: E402
 
 DEFAULT_BOOK_DIR = ROOT / "examples" / "tokeru-daio-paper"
 DEFAULT_OUT_DIR = ROOT / "docs"
 REPO_URL = "https://github.com/goupenguin/deepread-studio"
-AUTHOR_NAME = "小企鹅"
+AUTHOR_NAME = "挖矿小企鹅"
 AUTHOR_X_HANDLE = "@goupenguin"
 AUTHOR_X_URL = "https://x.com/goupenguin"
 
@@ -55,8 +56,8 @@ AUTHOR_X_URL = "https://x.com/goupenguin"
 # Once you deploy `worker/stats-worker.js`, paste e.g. "https://deepread-stats.<subdomain>.workers.dev/api/stats"
 STATS_API_URL = "https://deepread-stats.freshfeed.workers.dev/api/stats"
 
-SERIES_TITLE = "失控的大脑：全球超级赌徒档案"
-SERIES_SUBTITLE = "非虚构长文精读 × 赌博心理学 × 神经科学交叉拆解书系"
+SERIES_TITLE = "天价赌局：全球真实豪赌与崩盘实录"
+SERIES_SUBTITLE = "真实崩盘档案 × 赌博心理学 × 神经科学交叉精读书系"
 
 # Minimalist 1.25px monochrome editorial SVG icons (matching sanctuary bookshelf visual language)
 UI_SHELF_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3h3v10h-3zM6.5 3h3v10h-3zM10.5 3.6l2.6-.5 1.4 9.6-2.6.5z"/></svg>'
@@ -76,9 +77,9 @@ BOOKS_CATALOG: list[dict[str, Any]] = [
         "issue": "创刊 01 号",
         "protagonist": "井川意高",
         "source_book": "《熔ける》＋《熔ける 再び》",
-        "title": "熔ける：百亿日元是如何融化在牌桌上的",
-        "short_title": "熔ける：百亿深渊",
-        "subtitle": "东大三代目、4.5 小时 1.88 万美元赌成 2750 万美元，最终挪用 106.8 亿日元（=1.335 亿美元=9.08 亿人民币）入狱、复赌归零并痛失家族企业。",
+        "title": "百亿深渊",
+        "short_title": "百亿深渊",
+        "subtitle": "大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上",
         "neuro_focus": "筹码痛感脱敏 × 熬夜脑岛宕机 × 前景理论参照点锁定 × 多巴胺剪刀差",
         "status": "published",
         "status_label": "已完结 · 全 4 卷 24 集",
@@ -91,23 +92,23 @@ BOOKS_CATALOG: list[dict[str, Any]] = [
         "dashboard_url": "dashboard.html",
     },
     {
-        "slug": "mystery-02",
-        "issue": "第 02 号 · 待揭晓",
-        "protagonist": "神秘档案 NO.02",
-        "source_book": "绝密一手卷宗 · 整理中",
-        "title": "未公开档案：下一场百亿级失控",
-        "short_title": "神秘档案 02",
-        "subtitle": "第二册主角与一手底本暂不剧透。同样无简体中文精读本，将从全新视角切入极端博弈下的大脑失衡与真实人性。",
-        "neuro_focus": "即将解锁全新赌博心理学 × 神经科学实验模块",
-        "status": "upcoming",
-        "status_label": "悬念封存 · 即将上架",
-        "volumes_count": 0,
-        "planned_episodes": 0,
-        "fx_base": "随刊公布",
-        "cover_image": "",
+        "slug": "mizuhara-homeplate",
+        "issue": "第 02 号",
+        "protagonist": "水原一平",
+        "source_book": "美国加州中区联邦法院 16 份公开案卷（189 页）",
+        "title": "本垒失守：大谷翔平如何被最信任的贴身翻译从私人账户掏空 1,697 万美元",
+        "short_title": "本垒失守",
+        "subtitle": "大谷翔平最信任的贴身翻译，从尾号 5848 工资户冒名打通 24 通银行电话、累计下注约 19,000 次、盗转 1,697.5 万美元（=25.46 亿日元=1.22 亿元人民币），最终获刑 57 个月。",
+        "neuro_focus": "脑岛痛觉消音 × 50% 悬念多巴胺峰值 × 渴望/快感剪刀差 × ACC 追损失灵 × 奖赏钝化",
+        "status": "published",
+        "status_label": "已完结 · 全 2 卷 8 章",
+        "volumes_count": 2,
+        "planned_episodes": 8,
+        "fx_base": "1 美元 = 150 日元 = 7.20 人民币",
+        "cover_image": "./assets/book_cover_homeplate.png",
         "cover_theme": "cover-theme-2",
-        "entry_url": "",
-        "dashboard_url": "",
+        "entry_url": "mizuhara/index.html",
+        "dashboard_url": "mizuhara/index.html",
     },
     {
         "slug": "mystery-03",
@@ -814,7 +815,7 @@ def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
         f'<a class="nav-item nav-home-study{" active" if active_key == "bookshelf" else ""}" href="index.html">'
         '<span class="nav-num">← 首页</span><span class="nav-label">返回私人书房</span></a>',
         f'<a class="nav-item{" active" if active_key == "index" else ""}" href="bookshelf.html">'
-        '<span class="nav-num">目录</span><span class="nav-label">01 号 · 《熔ける》封面</span></a>',
+        '<span class="nav-num">目录</span><span class="nav-label">01 号 · 《百亿深渊》封面</span></a>',
     ]
 
     # Group episodes by volume for crisp navigation
@@ -843,7 +844,7 @@ def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
         '<div class="sidebar-head">'
         '<a class="brand" href="bookshelf.html">'
         '<span class="brand-kicker">创刊 01 号 · 非虚构深度连载</span>'
-        '<span class="brand-title">熔ける · 大王制纸百亿崩塌实录</span>'
+        '<span class="brand-title">百亿深渊 · 大王制纸百亿崩塌实录</span>'
         "</a>"
         '<button type="button" class="sidebar-close" id="sidebarClose" aria-label="关闭目录">✕</button>'
         "</div>"
@@ -930,6 +931,14 @@ def _render_shell(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>{html.escape(page_title)}</title>
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="{html.escape(SERIES_TITLE, quote=True)}">
+  <meta property="og:title" content="{html.escape(page_title, quote=True)}">
+  <meta property="og:image" content="https://goupenguin.github.io/deepread-studio/assets/book_cover_abyss.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="{AUTHOR_X_HANDLE}">
+  <meta name="twitter:title" content="{html.escape(page_title, quote=True)}">
+  <meta name="twitter:image" content="https://goupenguin.github.io/deepread-studio/assets/book_cover_abyss.png">
 {'<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(root){animation-duration:340ms}}</style>' if page_kind == 'index' else ''}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -981,7 +990,7 @@ def _render_shell(
         var roomLight = 'on';
         var rs = localStorage.getItem('dr-study-scene');
         var rl = localStorage.getItem('dr-study-light');
-        if (rs === 'ginza' || rs === 'tokyo' || rs === 'mayfair' || rs === 'manhattan') roomScene = rs;
+        if (rs === 'locker' || rs === 'ginza' || rs === 'tokyo' || rs === 'mayfair' || rs === 'manhattan') roomScene = rs === 'ginza' ? 'locker' : rs;
         if (rl === 'on' || rl === 'off') roomLight = rl;
         root.setAttribute('data-room', roomScene);
         root.setAttribute('data-room-light', roomLight);
@@ -992,7 +1001,7 @@ def _render_shell(
         if (wideRoom && !saveRoom && ambNow !== 'pure' && (themeNow === 'dark' || themeNow === 'oled')) {{
           var plate = 'bg_tokyo_warm.jpg';
           if (ambNow === 'rain') plate = 'bg_tokyo_neon.jpg';
-          else if (roomScene === 'ginza') plate = roomLight === 'off' ? 'bg_ginza_dim.jpg' : 'bg_ginza_warm.jpg';
+          else if (roomScene === 'locker') plate = roomLight === 'off' ? 'bg_locker_dim.jpg' : 'bg_locker_warm.jpg';
           else if (roomScene === 'mayfair') plate = roomLight === 'off' ? 'bg_mayfair_dim.jpg' : 'bg_mayfair_warm.jpg';
           else if (roomScene === 'manhattan') plate = roomLight === 'off' ? 'bg_manhattan_dim.jpg' : 'bg_manhattan_warm.jpg';
           else plate = roomLight === 'off' ? 'bg_tokyo_neon.jpg' : 'bg_tokyo_warm.jpg';
@@ -1020,7 +1029,7 @@ def _render_shell(
       <button type="button" class="dt-btn" id="desktopSidebarToggle" aria-label="展开或收起目录栏">
         {UI_MENU_SVG}<span class="dt-lbl" id="desktopSidebarLabel">目录</span>
       </button>
-      <a class="dt-crumb" href="bookshelf.html">熔ける</a>
+      <a class="dt-crumb" href="bookshelf.html">百亿深渊</a>
       <span class="dt-pct" id="desktopPct" aria-hidden="true"></span>
     </div>
     <div class="dt-right">
@@ -1054,7 +1063,7 @@ def _render_shell(
       <a class="icon-btn mobile-study-btn" href="index.html" aria-label="返回私人书房" title="返回私人书房">← 书房</a>
       <button type="button" class="icon-btn" id="menuToggle" aria-label="打开章节目录">{UI_MENU_SVG} 目录</button>
     </div>
-    <a class="mobile-brand" href="bookshelf.html">熔ける</a>
+    <a class="mobile-brand" href="bookshelf.html">百亿深渊</a>
     <div class="mobile-actions">
       <a class="icon-btn icon-x-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" aria-label="关注作者 X {AUTHOR_X_HANDLE}" title="X {AUTHOR_X_HANDLE}">{X_SVG}</a>
       <button type="button" class="icon-btn" data-open-search aria-label="全站搜索">{UI_SEARCH_SVG}</button>
@@ -1416,14 +1425,14 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
     if has_real_book:
         cover_media_html = (
             f'<a class="hero-cover-art is-physical-book" href="{first_href}" title="点击翻开阅读第 01 集">'
-            '<img src="./assets/study/book01_tokeru_real.png" alt="熔ける：百亿深渊实体精装书" loading="eager">'
+            '<img src="./assets/study/book01_tokeru_real.png" alt="《百亿深渊》实体精装书" loading="eager">'
             '<span class="hero-book-shadow" aria-hidden="true"></span>'
             "</a>"
         )
     elif has_book_cover:
         cover_media_html = (
             '<div class="hero-cover-art">'
-            '<img src="./assets/book_cover_abyss.png" alt="熔ける：百亿深渊封面" loading="eager">'
+            '<img src="./assets/book_cover_abyss.png" alt="《百亿深渊》封面" loading="eager">'
             "</div>"
         )
     else:
@@ -1435,7 +1444,8 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
         <header class="{hero_cls}">
           <div class="hero-copy">
             <div class="cover-eyebrow">创刊 01 号 · 四卷 24 集非虚构深度精读</div>
-            <h1 class="cover-title">熔ける：百亿日元是如何融化在牌桌上的</h1>
+            <h1 class="cover-title">百亿深渊</h1>
+            <p class="cover-subtitle">大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上</p>
             <p class="cover-lead">
               东大毕业的大王制纸三代目井川意高，曾在 4 个半小时把 1.88 万美元赌成 2750 万美元，
               最终却挪用 7 家子公司 106.8 亿日元（=1.335 亿美元=9.08 亿人民币）入狱、复赌归零并彻底失去家族企业。
@@ -1492,7 +1502,7 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
     """
 
     return _render_shell(
-        page_title="熔ける：百亿日元是如何融化在牌桌上的 · 非虚构深度连载",
+        page_title="百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上 · 非虚构深度连载",
         episodes=episodes,
         active_key="index",
         main_html=main_html,
@@ -1508,10 +1518,10 @@ def render_dashboard_page(episodes: list[EpisodeDoc]) -> str:
 <head>
   <meta charset="utf-8">
   <meta http-equiv="refresh" content="0; url=bookshelf.html">
-  <title>正在前往正文目录 · 熔ける</title>
+  <title>正在前往正文目录 · 百亿深渊</title>
 </head>
 <body>
-  <p>正在前往 <a href="bookshelf.html">《熔ける》全书目录</a>…</p>
+  <p>正在前往 <a href="bookshelf.html">《百亿深渊》全书目录</a>…</p>
   <script>window.location.replace("bookshelf.html");</script>
 </body>
 </html>
@@ -1590,7 +1600,7 @@ def render_episode_page(
         next_card_html = f"""
         <section class="next-ep-card finale" aria-label="全书终章">
           <div class="next-ep-kicker">全 4 卷 · 24 集阅读收官</div>
-          <h3 class="next-ep-title">你已读完《熔ける》十五年完整档案</h3>
+          <h3 class="next-ep-title">你已读完《百亿深渊》十五年完整档案</h3>
           <p class="next-ep-excerpt">可以在右上角书签抽屉里一键导出个人笔记，或回到私人书房等待下一本神秘档案启封；新书上架也会第一时间发在 X。</p>
           <div class="next-ep-foot">
             <a class="hero-cta" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_NAME}（{AUTHOR_X_HANDLE}）追更下一本 →</a>
@@ -1669,7 +1679,7 @@ def render_episode_page(
     """
 
     return _render_shell(
-        page_title=f"EP {ep.ep_num:02d}｜{ep.display_title} · 熔ける",
+        page_title=f"EP {ep.ep_num:02d}｜{ep.display_title} · 百亿深渊",
         episodes=episodes,
         active_key=ep.ep_key,
         main_html=main_html,
@@ -2221,10 +2231,20 @@ a:hover { text-decoration: underline; }
 
 .cover-title {
   font-family: var(--font-serif);
-  font-size: clamp(27px, 3.8vw, 39px);
-  line-height: 1.28;
-  margin: 0 0 16px;
-  letter-spacing: -0.01em;
+  font-size: clamp(28px, 3.8vw, 40px);
+  font-weight: 700;
+  line-height: 1.26;
+  margin: 0 0 10px;
+  letter-spacing: 0.04em;
+}
+
+.cover-subtitle {
+  margin: 0 0 18px;
+  font-family: var(--font-serif);
+  font-size: clamp(16.5px, 1.9vw, 21px);
+  font-weight: 500;
+  line-height: 1.58;
+  color: var(--accent);
 }
 
 .cover-lead {
@@ -6877,7 +6897,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     }
 
     function buildMarkdown(arr) {
-      var lines = ["# 《熔ける》个人阅读摘录与笔记", "整理出品：小企鹅（https://x.com/goupenguin） · https://goupenguin.github.io/deepread-studio/", ""];
+      var lines = ["# 《百亿深渊》个人阅读摘录与笔记", "整理出品：小企鹅（https://x.com/goupenguin） · https://goupenguin.github.io/deepread-studio/", ""];
       if (!arr.length) {
         lines.push("（暂无摘录）");
         return lines.join("\n");
@@ -7174,7 +7194,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
 
       ctx.font = '700 32px "Noto Serif SC", "Songti SC", serif';
       ctx.fillStyle = isIvory ? "#1c1814" : (isGinza ? "#f6e7c8" : "#f2f6fb");
-      ctx.fillText("《熔ける：百亿日元是如何融化在牌桌上的》", 112, H - 210);
+      ctx.fillText("《百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上》", 112, H - 210);
 
       ctx.font = '500 23px "Inter", "PingFang SC", sans-serif';
       ctx.fillStyle = isIvory ? "#6d6255" : (isGinza ? "#b09d84" : "#98acc4");
@@ -7199,7 +7219,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         ctx.font = '700 44px "Noto Serif SC", "Songti SC", serif';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("熔", sx + ss / 2, sy + ss / 2 + 2);
+        ctx.fillText("渊", sx + ss / 2, sy + ss / 2 + 2);
         ctx.restore();
       } else if (isGinza) {
         // Sculpted Glossy Crimson Wax Seal Medallion
@@ -7222,7 +7242,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         ctx.font = '700 28px "Noto Serif SC", serif';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("熔", wx, wy + 1);
+        ctx.fillText("渊", wx, wy + 1);
         ctx.restore();
       } else {
         // Minimalist Tokyo Architectural Emblem Seal
@@ -7284,7 +7304,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     }
     if (qCopy) {
       qCopy.addEventListener("click", function () {
-        var str = "“" + qText + "”\n——《熔ける：百亿日元是如何融化在牌桌上的》（" + currentEpLabel + "）\n整理出品：小企鹅 https://x.com/goupenguin\n在线阅读：https://goupenguin.github.io/deepread-studio/";
+        var str = "“" + qText + "”\n——《百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上》（" + currentEpLabel + "）\n整理出品：小企鹅 https://x.com/goupenguin\n在线阅读：https://goupenguin.github.io/deepread-studio/";
         copyText(str, function () {
           var old = qCopy.textContent;
           qCopy.textContent = "✓ 已复制";
@@ -9656,13 +9676,13 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
 
     # Build extensible docs/library.json
     library_payload = {
-        "publisher": "深度阅读书架",
+        "publisher": "天价赌局 · 深度阅读书架",
         "active_slug": BOOKS_CATALOG[0]["slug"],
         "books": [
             {
                 **b,
-                "rendered_episodes": len(episodes) if b["status"] == "published" else 0,
-                "sandboxes_count": sum(1 for e in episodes if e.has_sandbox) if b["status"] == "published" else 0,
+                "rendered_episodes": len(episodes) if b["slug"] == "tokeru-daio-paper" else (b["planned_episodes"] if b["status"] == "published" else 0),
+                "sandboxes_count": sum(1 for e in episodes if e.has_sandbox) if b["slug"] == "tokeru-daio-paper" else (3 if b["slug"] == "mizuhara-homeplate" else 0),
                 "volumes": [
                     {
                         "vol_id": v["vol_id"],
@@ -9671,8 +9691,15 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
                     }
                     for v in VOLUMES_CATALOG
                 ]
-                if b["status"] == "published"
-                else [],
+                if b["slug"] == "tokeru-daio-paper"
+                else (
+                    [
+                        {"vol_id": "vol1", "title": "第 01–04 章：第一卷｜球场边的暗账", "cover_image": ""},
+                        {"vol_id": "vol2", "title": "第 05–08 章：第二卷｜证物、谎言与落槌", "cover_image": ""},
+                    ]
+                    if b["slug"] == "mizuhara-homeplate"
+                    else []
+                ),
             }
             for b in BOOKS_CATALOG
         ],
@@ -9682,7 +9709,7 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
     search_payload = _build_search_index(episodes)
 
     # Write static assets & data JSON
-    for script in ("study-sound.js", "rain-glass.js", "study-atmosphere.js", "desk-chips.js", "desk-whisky.js", "study-detail.js", "desk-dice.js", "archive-art.js", "desk-play.js", "desk-play.css"):
+    for script in ("study-sound.js", "rain-glass.js", "study-atmosphere.js", "desk-chips.js", "desk-whisky.js", "study-detail.js", "desk-dice.js", "archive-art.js", "desk-play.js", "desk-play.css", "desk-locker.js", "brain-labs.js", "brain-labs.css"):
         shutil.copy2(Path(__file__).with_name(script), out_dir / script)
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     (out_dir / "style.css").write_text(STYLE_CSS.strip() + "\n", encoding="utf-8")
@@ -9707,6 +9734,10 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
     for idx, ep in enumerate(episodes):
         ep_html = render_episode_page(ep, episodes, idx, book_entities=book_entities)
         (out_dir / ep.out_filename).write_text(ep_html, encoding="utf-8")
+
+    # Build Book 2 (《本垒失守》) cleanly into docs/mizuhara/
+    if (ROOT / "examples" / "mizuhara-homeplate" / "book2_data.json").is_file():
+        build_book2_public(out_dir)
 
     sandbox_hits = sum(1 for ep in episodes if ep.has_sandbox)
     print(f"[OK] Built static magazine platform at: {out_dir}")

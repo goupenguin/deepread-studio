@@ -533,10 +533,20 @@ a:hover { text-decoration: underline; }
 
 .cover-title {
   font-family: var(--font-serif);
-  font-size: clamp(27px, 3.8vw, 39px);
-  line-height: 1.28;
-  margin: 0 0 16px;
-  letter-spacing: -0.01em;
+  font-size: clamp(28px, 3.8vw, 40px);
+  font-weight: 700;
+  line-height: 1.26;
+  margin: 0 0 10px;
+  letter-spacing: 0.04em;
+}
+
+.cover-subtitle {
+  margin: 0 0 18px;
+  font-family: var(--font-serif);
+  font-size: clamp(16.5px, 1.9vw, 21px);
+  font-weight: 500;
+  line-height: 1.58;
+  color: var(--accent);
 }
 
 .cover-lead {

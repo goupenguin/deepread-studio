@@ -1,0 +1,488 @@
+/* =====================================================================
+ * DeepRead Studio — Interactive Brain Anatomy & Keynote/PPT Lecture Labs
+ * ===================================================================== */
+.brain-ppt-lab {
+  margin: 36px 0;
+}
+.bp-shell {
+  background: var(--surface-alt, #161412);
+  border: 1px solid var(--border, rgba(215, 178, 122, 0.22));
+  border-radius: 14px;
+  padding: 20px 22px 22px;
+  box-shadow: var(--shadow-sm, 0 12px 32px rgba(0, 0, 0, 0.26));
+}
+.bp-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border, rgba(215, 178, 122, 0.18));
+}
+.bp-badge {
+  display: inline-block;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--accent, #d9b174);
+  background: var(--accent-soft, rgba(217, 177, 116, 0.14));
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+.bp-title {
+  margin: 0 !important;
+  font-family: var(--font-serif, serif) !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  line-height: 1.45 !important;
+  color: var(--ink, #ede4d4) !important;
+}
+.bp-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 6px;
+  flex-shrink: 0;
+}
+.bp-dot-btn {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: var(--border-strong, rgba(215, 178, 122, 0.34));
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+.bp-dot-btn.is-cur {
+  width: 24px;
+  background: var(--accent, #d9b174);
+}
+
+.bp-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.12fr);
+  gap: 18px;
+  align-items: stretch;
+}
+@media (max-width: 780px) {
+  .bp-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .bp-shell {
+    padding: 16px 14px 18px;
+  }
+  .bp-head {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+/* Left Panel: Anatomical Sagittal Brain Stage */
+.bp-svg-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(ellipse at 50% 45%, rgba(28, 36, 48, 0.55) 0%, rgba(12, 14, 18, 0.85) 100%);
+  border: 1px solid var(--border, rgba(215, 178, 122, 0.18));
+  border-radius: 10px;
+  padding: 12px 10px 10px;
+  color: #cfd8e3;
+  overflow: hidden;
+}
+html[data-theme="light"] .bp-svg-stage,
+html[data-theme="sepia"] .bp-svg-stage {
+  background: radial-gradient(ellipse at 50% 45%, #1c222d 0%, #10141c 100%);
+  color: #d8e0ea;
+}
+.bp-mode-pill {
+  align-self: flex-start;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #f0d7a8;
+  background: rgba(12, 15, 22, 0.72);
+  border: 1px solid rgba(224, 192, 134, 0.32);
+  border-radius: 6px;
+  padding: 4px 9px;
+  margin-bottom: 4px;
+}
+.bp-brain-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+.bp-cortex-fill {
+  fill: rgba(154, 178, 206, 0.10);
+  stroke: rgba(182, 204, 228, 0.42);
+  stroke-width: 1.5;
+}
+.bp-cerebellum {
+  fill: rgba(140, 162, 188, 0.10);
+  stroke: rgba(176, 198, 222, 0.38);
+  stroke-width: 1.3;
+}
+.bp-stem {
+  fill: rgba(132, 152, 176, 0.11);
+  stroke: rgba(168, 190, 214, 0.35);
+  stroke-width: 1.25;
+}
+.bp-callosum {
+  fill: rgba(214, 226, 240, 0.12);
+  stroke: rgba(210, 224, 242, 0.36);
+  stroke-width: 1.1;
+}
+.bp-region {
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.bp-region:hover {
+  filter: brightness(1.22);
+}
+.bp-region:focus-visible {
+  outline: none;
+  filter: brightness(1.32);
+}
+@keyframes bpFlow {
+  from { stroke-dashoffset: 36; }
+  to   { stroke-dashoffset: 0; }
+}
+.bp-tract-dopa {
+  animation: bpFlow 1.6s linear infinite;
+}
+.bp-tract-brake.is-broken {
+  opacity: 0.25 !important;
+}
+.bp-labels text {
+  font-family: var(--font-sans, sans-serif);
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(13, 17, 24, 0.92);
+  stroke-width: 3.6px;
+  stroke-linejoin: round;
+}
+.bp-svg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 11px;
+  color: rgba(214, 224, 236, 0.78);
+}
+.bp-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+.bp-dot.dopa { background: #ff5c44; box-shadow: 0 0 8px rgba(255, 92, 68, 0.75); }
+.bp-dot.brake { background: #6cc4ff; box-shadow: 0 0 8px rgba(108, 196, 255, 0.65); }
+.bp-click-hint {
+  margin-left: auto;
+  color: rgba(228, 198, 146, 0.78);
+}
+
+/* Right Panel: Keynote / PPT Presentation Slide */
+.bp-slide-pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bp-slide-card {
+  flex: 1;
+  background: var(--surface, #1d1a16);
+  border: 1px solid var(--border, rgba(215, 178, 122, 0.20));
+  border-radius: 10px;
+  padding: 16px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bp-slide-kicker {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--accent, #d9b174);
+}
+.bp-slide-title {
+  margin: 0 !important;
+  font-family: var(--font-serif, serif) !important;
+  font-size: 16.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.48 !important;
+  color: var(--ink, #efe7d9) !important;
+}
+.bp-slide-text {
+  margin: 0 !important;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 13.5px !important;
+  line-height: 1.72 !important;
+  color: var(--ink-soft, #cbbda8);
+}
+.bp-ctrl-box {
+  background: var(--surface-alt, rgba(0, 0, 0, 0.18));
+  border: 1px solid var(--border, rgba(215, 178, 122, 0.16));
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bp-slider-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 12.5px;
+  color: var(--ink-soft, #cbbda8);
+}
+.bp-slider-row strong {
+  color: var(--accent, #e4be82);
+  font-variant-numeric: tabular-nums;
+}
+.bp-range {
+  width: 100%;
+  accent-color: var(--accent, #d9b174);
+  cursor: pointer;
+}
+.bp-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.bp-meter {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 12px;
+  color: var(--ink-soft, #cbbda8);
+}
+.bp-meter b {
+  float: right;
+  font-weight: 600;
+  color: var(--ink, #efe7d9);
+}
+.bp-bar {
+  margin-top: 4px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border, rgba(255, 255, 255, 0.10));
+  overflow: hidden;
+  clear: both;
+}
+.bp-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.22s ease;
+}
+.bp-bar i.is-hot { background: linear-gradient(90deg, #ff7b47, #ff3d2e); }
+.bp-bar i.is-cool { background: linear-gradient(90deg, #4fa8e8, #6fd6ff); }
+.bp-bar i.is-warn { background: linear-gradient(90deg, #f3a847, #ff5e3a); }
+.bp-bar i.is-muted { background: #64748b; }
+
+.bp-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bp-chip {
+  appearance: none;
+  flex: 1 1 140px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border, rgba(215, 178, 122, 0.24));
+  background: var(--surface-alt, rgba(255, 255, 255, 0.03));
+  color: var(--ink-soft, #cbbda8);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.bp-chip:hover {
+  border-color: var(--accent, #d9b174);
+  color: var(--ink, #f4ece0);
+}
+.bp-chip.is-on {
+  background: var(--accent-soft, rgba(217, 177, 116, 0.16));
+  border-color: var(--accent, #d9b174);
+  color: var(--accent, #e8c387);
+  font-weight: 600;
+}
+
+.bp-callout {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 12.8px;
+  line-height: 1.66;
+  border-left: 3px solid var(--accent, #d9b174);
+  background: var(--surface-alt, rgba(255, 255, 255, 0.03));
+  color: var(--ink, #ece4d6);
+}
+.bp-callout.is-danger { border-left-color: #e64538; }
+.bp-callout.is-safe { border-left-color: #4db890; }
+
+.bp-gate-grid,
+.bp-cycle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.bp-gate-btn,
+.bp-cycle-btn {
+  appearance: none;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border, rgba(215, 178, 122, 0.22));
+  background: var(--surface-alt, rgba(255, 255, 255, 0.03));
+  color: var(--ink, #ece4d6);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 12.5px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bp-gate-btn em {
+  font-style: normal;
+  font-size: 11px;
+  color: #e66a5c;
+}
+.bp-gate-btn.is-direct {
+  border-color: rgba(77, 184, 144, 0.65);
+  background: rgba(77, 184, 144, 0.10);
+}
+.bp-gate-btn.is-direct em { color: #54cca0; }
+.bp-cycle-btn.is-cur {
+  border-color: #e64538;
+  background: rgba(230, 69, 56, 0.14);
+  font-weight: 600;
+}
+
+.bp-mini-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  color: var(--ink, #ece4d6);
+}
+.bp-table {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.bp-trow {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--surface-alt, rgba(255, 255, 255, 0.03));
+  font-family: var(--font-sans, sans-serif);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.bp-trow b { color: var(--accent, #e4be82); font-weight: 600; }
+.bp-trow span { color: var(--ink, #ece4d6); }
+
+.bp-ussg-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 12px;
+  color: var(--ink-soft, #cbbda8);
+}
+@media (max-width: 520px) {
+  .bp-ussg-list { grid-template-columns: minmax(0, 1fr); }
+}
+.bp-ussg-list label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--surface-alt, rgba(255, 255, 255, 0.03));
+  cursor: pointer;
+}
+.bp-ussg-list b {
+  margin-left: auto;
+  color: var(--accent, #e4be82);
+  font-variant-numeric: tabular-nums;
+}
+.bp-ussg-res {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--accent-soft, rgba(217, 177, 116, 0.14));
+  border: 1px solid rgba(217, 177, 116, 0.34);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 13px;
+  color: var(--ink, #f4ece0);
+}
+.bp-ussg-res strong { color: var(--accent, #f0cc8f); }
+
+.bp-cite {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border, rgba(215, 178, 122, 0.18));
+  font-family: var(--font-sans, sans-serif);
+  font-size: 11.5px;
+  color: var(--muted, #8f8270);
+}
+
+.bp-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.bp-nav-btn {
+  appearance: none;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border, rgba(215, 178, 122, 0.28));
+  background: var(--surface, #1d1a16);
+  color: var(--ink, #efe7d9);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.bp-nav-btn:hover:not(:disabled) {
+  border-color: var(--accent, #d9b174);
+  color: var(--accent, #e8c387);
+}
+.bp-nav-btn.is-primary:not(:disabled) {
+  background: var(--accent-soft, rgba(217, 177, 116, 0.16));
+  border-color: rgba(217, 177, 116, 0.45);
+  color: var(--accent, #ecc78a);
+}
+.bp-nav-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+.bp-page-num {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--muted, #8f8270);
+}
