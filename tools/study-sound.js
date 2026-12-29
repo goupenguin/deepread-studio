@@ -47,49 +47,67 @@
   }
 
   // High-floor winter air murmur behind thick skyscraper glass (Manhattan).
+  // Kept compact (4s @ 16kHz, ~1ms synthesis) and pre-cached on idle to avoid
+  // audio-thread underruns on 192kHz devices during scene transitions.
+  let cachedSnow, cachedClub;
   function snowBuffer(ctx) {
-    const hz=24000, n=hz*10;
+    if (cachedSnow && cachedSnow.sampleRate === 16000) return cachedSnow;
+    const hz=16000, n=hz*4;
     const buf=ctx.createBuffer(2,n,hz);
     for(let ch=0;ch<2;ch++){
       const data=buf.getChannelData(ch);
       let low=0, mid=0, gust=0;
       for(let i=0;i<n;i++){
         const t=i/hz;
-        const swell=.58+.42*Math.sin(Math.PI*2*t/10+(ch?1.1:0))*.7+.18*Math.sin(Math.PI*2*t/3.33);
+        const swell=.60+.32*Math.sin(Math.PI*2*t/4+(ch?1.1:0))+.12*Math.sin(Math.PI*2*t/2);
         const w=2*Math.random()-1;
-        low+=.0085*(w-low);
-        mid+=.042*(low-mid);
-        gust+=.0018*(mid-gust);
+        low+=.012*(w-low);
+        mid+=.058*(low-mid);
+        gust+=.0026*(mid-gust);
         data[i]=(.24*(mid-gust)+.11*low)*swell;
       }
+      const fade=1600;
+      for(let k=0;k<fade;k++){
+        const a=k/fade;
+        data[k]=data[k]*a+data[n-fade+k]*(1-a);
+      }
     }
+    cachedSnow=buf;
     return buf;
   }
 
   // Hushed timber & distant hearth ember warmth (Mayfair club study).
   function clubBuffer(ctx) {
-    const hz=24000, n=hz*9;
+    if (cachedClub && cachedClub.sampleRate === 16000) return cachedClub;
+    const hz=16000, n=hz*4;
     const buf=ctx.createBuffer(2,n,hz);
     for(let ch=0;ch<2;ch++){
       const data=buf.getChannelData(ch);
       let warm=0, deep=0;
       for(let i=0;i<n;i++){
         const w=2*Math.random()-1;
-        warm+=.022*(w-warm);
-        deep+=.004*(warm-deep);
+        warm+=.032*(w-warm);
+        deep+=.006*(warm-deep);
         data[i]=.14*deep+.05*(warm-deep);
       }
-      for(let j=0;j<26;j++){
-        const at=Math.floor(Math.random()*n), decay=90+Math.random()*240;
+      for(let j=0;j<10;j++){
+        const at=Math.floor(Math.random()*(n-1200)), decay=65+Math.random()*150;
         const damp=Math.exp(-1/decay);
-        let energy=.018+.065*Math.random()**3, lp=0;
-        for(let k=0;k<decay*3;k++){
-          lp+=.26*(2*Math.random()-1-lp);
-          data[(at+k)%n]+=energy*lp*Math.min(k/10,1);
+        let energy=.018+.058*Math.random()**3, lp=0;
+        const span=Math.min(1100,Math.floor(decay*3));
+        for(let k=0;k<span;k++){
+          lp+=.32*(2*Math.random()-1-lp);
+          data[at+k]+=energy*lp*Math.min(k/8,1);
           energy*=damp;
         }
       }
+      const fade=1600;
+      for(let k=0;k<fade;k++){
+        const a=k/fade;
+        data[k]=data[k]*a+data[n-fade+k]*(1-a);
+      }
     }
+    cachedClub=buf;
     return buf;
   }
 
@@ -254,6 +272,10 @@
       decode("foley").then(buffer=>{
         bank=buffer;
         if(!navigator.connection?.saveData && active())loadRoom();
+        if(!reader && ctx) {
+          const warmIdle = window.requestIdleCallback || (fn => setTimeout(fn, 120));
+          warmIdle(() => { if(ctx){ snowBuffer(ctx); clubBuffer(ctx); } });
+        }
       }).catch(()=>{
         enabled=false;
         pause();
