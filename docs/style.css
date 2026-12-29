@@ -4012,7 +4012,7 @@ html[data-theme="oled"] body[data-vol="vol4"] { --accent: #7cb0e8; --accent-soft
 /* Mobile Performance & Touch Comfort Safeguards */
 @media (max-width: 960px) {
   .reader-ambient-rain { display: none !important; }
-  .folio-label { font-size: 10.5px; letter-spacing: 0.14em; }
+  .folio-label { font-size: 10.5px; letter-spacing: 0.08em; white-space: normal; text-align: center; line-height: 1.45; }
   .article-body p.has-dropcap::first-letter { font-size: 2.95em; padding: 4px 8px 0 0; }
 }
 
@@ -4039,7 +4039,8 @@ html[data-theme="oled"][data-ambient="rain"] body {
 html[data-theme="dark"] body::before,
 html[data-theme="oled"] body::before { opacity: 0.05; }
 
-.layout { position: relative; z-index: 2; }
+.layout { position: relative; }
+.layout > .main { position: relative; z-index: 2; }
 
 html[data-theme="dark"] .desktop-topbar,
 html[data-theme="oled"] .desktop-topbar {

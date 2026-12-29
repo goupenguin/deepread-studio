@@ -4012,7 +4012,7 @@ html[data-theme="oled"] body[data-vol="vol4"] { --accent: #7cb0e8; --accent-soft
 /* Mobile Performance & Touch Comfort Safeguards */
 @media (max-width: 960px) {
   .reader-ambient-rain { display: none !important; }
-  .folio-label { font-size: 10.5px; letter-spacing: 0.14em; }
+  .folio-label { font-size: 10.5px; letter-spacing: 0.08em; white-space: normal; text-align: center; line-height: 1.45; }
   .article-body p.has-dropcap::first-letter { font-size: 2.95em; padding: 4px 8px 0 0; }
 }
 
@@ -4039,7 +4039,8 @@ html[data-theme="oled"][data-ambient="rain"] body {
 html[data-theme="dark"] body::before,
 html[data-theme="oled"] body::before { opacity: 0.05; }
 
-.layout { position: relative; z-index: 2; }
+.layout { position: relative; }
+.layout > .main { position: relative; z-index: 2; }
 
 html[data-theme="dark"] .desktop-topbar,
 html[data-theme="oled"] .desktop-topbar {
@@ -4432,11 +4433,17 @@ html[data-theme="light"] .tri-amt, html[data-theme="sepia"] .tri-amt { border-bo
 }
 
 /* Sidebar Clean Vertical Stack & Book 2 Portrait Hero Grid */
-.sidebar-head { display: flex; flex-direction: column; gap: 8px; padding: 20px 18px 16px; border-bottom: 1px solid var(--border); }
-.sidebar-head .brand-title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; color: var(--ink); text-decoration: none; letter-spacing: 0.04em; }
+.sidebar-head { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px 16px 14px; border-bottom: 1px solid var(--border); }
+.sidebar-head .brand-title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; color: var(--ink); text-decoration: none; letter-spacing: 0.04em; padding-right: 28px; }
 .sidebar-head .brand-sub { font-size: 12px; color: var(--muted); }
-.sidebar-progress { margin-top: 6px; }
-.sidebar-progress-top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
+.sidebar-head .sidebar-close { position: absolute; top: 14px; right: 12px; }
+.aa-sound-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; }
+.aa-sound-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink-soft);
+  font-size: 12.5px; cursor: pointer; transition: all 0.15s ease;
+}
+.aa-sound-btn:hover, .aa-sound-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .sidebar-body { display: flex; flex-direction: column; gap: 2px; padding: 14px 12px 24px; }
 .sidebar-body .nav-group-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--accent); padding: 12px 10px 6px; opacity: 0.85; }
 .sidebar-body .nav-link {

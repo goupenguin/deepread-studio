@@ -682,7 +682,7 @@
       var pct = totalEps > 0 ? Math.min(100, Math.round((count / totalEps) * 100)) : 0;
 
       document.querySelectorAll("[data-read-summary]").forEach(function (el) {
-        el.textContent = "已读 " + count + " / " + totalEps + " 集";
+        el.textContent = "已读 " + count + " / " + totalEps + " 章";
       });
       document.querySelectorAll("[data-read-bar]").forEach(function (el) {
         el.style.width = pct + "%";
@@ -701,7 +701,7 @@
           var ic = btn.querySelector(".read-chip-icon");
           var tx = btn.querySelector(".read-chip-text");
           if (ic) ic.textContent = done ? "✓" : "○";
-          if (tx) tx.textContent = done ? "本集已读" : "标记本集已读";
+          if (tx) tx.textContent = done ? "本章已读" : "标记本章已读";
         });
         var ft = document.getElementById("epFinishTitle");
         var fs = document.getElementById("epFinishSub");

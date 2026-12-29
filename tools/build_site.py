@@ -357,10 +357,13 @@ def _render_inline(text: str) -> str:
 
     escaped = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)", _repl_img, escaped)
 
-    # Links [label](url)
+    # Links [label](url) — auto-normalize internal ./epXX_*.md links to epXX.html
     def _repl_link(m: re.Match[str]) -> str:
         label = m.group(1)
         href = html.unescape(m.group(2)).strip()
+        m_ep_md = re.match(r"^(?:\./)?ep0*(\d+)(?:_[^#?]*)?\.md(#.*)?$", href, re.IGNORECASE)
+        if m_ep_md:
+            href = f"ep{int(m_ep_md.group(1)):02d}.html{m_ep_md.group(2) or ''}"
         is_ext = href.startswith(("http://", "https://"))
         extra = ' target="_blank" rel="noopener noreferrer"' if is_ext else ""
         return f'<a href="{html.escape(href, quote=True)}"{extra}>{label}</a>'
@@ -816,6 +819,8 @@ def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
         '<span class="nav-num">← 首页</span><span class="nav-label">返回私人书房</span></a>',
         f'<a class="nav-item{" active" if active_key == "index" else ""}" href="bookshelf.html">'
         '<span class="nav-num">目录</span><span class="nav-label">01 号 · 《百亿深渊》封面</span></a>',
+        '<a class="nav-item" href="mizuhara/index.html">'
+        '<span class="nav-num">02 号</span><span class="nav-label">翻看第二册《本垒失守》</span></a>',
     ]
 
     # Group episodes by volume for crisp navigation
@@ -843,7 +848,7 @@ def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
         '<aside class="sidebar" id="sidebar" aria-label="章节目录">'
         '<div class="sidebar-head">'
         '<a class="brand" href="bookshelf.html">'
-        '<span class="brand-kicker">创刊 01 号 · 非虚构深度连载</span>'
+        '<span class="brand-kicker">天价赌局 · VOL. I</span>'
         '<span class="brand-title">百亿深渊 · 大王制纸百亿崩塌实录</span>'
         "</a>"
         '<button type="button" class="sidebar-close" id="sidebarClose" aria-label="关闭目录">✕</button>'
@@ -1371,11 +1376,12 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
 
             cards: list[str] = []
             for ep in vol_eps:
-                sandbox_tag = (
-                    f'<span class="card-pill">{html.escape(SANDBOX_CATALOG[ep.ep_key]["title"])}</span>'
-                    if ep.has_sandbox
-                    else ""
-                )
+                pills_html = ""
+                if ep.ep_key in ("ep01", "ep06", "ep18"):
+                    pills_html += '<span class="card-pill">3D 大脑解剖课件</span>'
+                if ep.has_sandbox:
+                    pills_html += f'<span class="card-pill">{html.escape(SANDBOX_CATALOG[ep.ep_key]["title"])}</span>'
+                sandbox_tag = pills_html
                 cards.append(
                     f'<a class="episode-card" href="{ep.out_filename}" data-ep-card="{ep.ep_key}">'
                     '<div class="episode-card-top">'
@@ -1446,7 +1452,7 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
       <div class="cover-wrap">
         <header class="{hero_cls}">
           <div class="hero-copy">
-            <div class="cover-eyebrow">创刊 01 号 · 四卷 24 集非虚构深度精读</div>
+            <div class="cover-eyebrow">天价赌局 · VOL. I · 四卷 24 集</div>
             <h1 class="cover-title">百亿深渊</h1>
             <p class="cover-subtitle">大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上</p>
             <p class="cover-lead">
@@ -1459,6 +1465,8 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
               <span><strong>{total_eps} 集</strong> · 每集约 10 分钟</span>
               <span>·</span>
               <span><strong>{total_chars // 10000} 万字</strong> 原创精读</span>
+              <span>·</span>
+              <span><strong>3 组</strong> 大脑解剖互动课件</span>
               <span>·</span>
               <span><strong>{sandbox_count} 个</strong> 互动实验台</span>
               <span>·</span>
@@ -1604,11 +1612,14 @@ def render_episode_page(
         <section class="next-ep-card finale" aria-label="全书终章">
           <div class="next-ep-kicker">全 4 卷 · 24 集阅读收官</div>
           <h3 class="next-ep-title">你已读完《百亿深渊》十五年完整档案</h3>
-          <p class="next-ep-excerpt">可以在右上角书签抽屉里一键导出个人笔记，或回到私人书房等待下一本神秘档案启封；新书上架也会第一时间发在 X。</p>
+          <p class="next-ep-excerpt">同系列第二册《本垒失守：大谷翔平如何被最信任的贴身翻译从私人账户掏空 1,697 万美元》现已启封上线，可继续连读；也可在右上角书签抽屉里一键导出你的个人笔记。</p>
           <div class="next-ep-foot">
-            <a class="hero-cta" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_NAME}（{AUTHOR_X_HANDLE}）追更下一本 →</a>
+            <a class="hero-cta" href="mizuhara/index.html">继续读第二册《本垒失守》 →</a>
             <a class="hero-cta secondary" href="index.html">回到私人书房</a>
             <button type="button" class="hero-cta ghost" data-open-bookmarks>导出我的笔记</button>
+          </div>
+          <div class="next-ep-subtle">
+            <a class="text-link-btn author-x-inline" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG} 关注 {AUTHOR_NAME}（{AUTHOR_X_HANDLE}）追更下一本</a>
           </div>
         </section>"""
 
@@ -5731,7 +5742,7 @@ html[data-theme="oled"] body[data-vol="vol4"] { --accent: #7cb0e8; --accent-soft
 /* Mobile Performance & Touch Comfort Safeguards */
 @media (max-width: 960px) {
   .reader-ambient-rain { display: none !important; }
-  .folio-label { font-size: 10.5px; letter-spacing: 0.14em; }
+  .folio-label { font-size: 10.5px; letter-spacing: 0.08em; white-space: normal; text-align: center; line-height: 1.45; }
   .article-body p.has-dropcap::first-letter { font-size: 2.95em; padding: 4px 8px 0 0; }
 }
 
@@ -5758,7 +5769,8 @@ html[data-theme="oled"][data-ambient="rain"] body {
 html[data-theme="dark"] body::before,
 html[data-theme="oled"] body::before { opacity: 0.05; }
 
-.layout { position: relative; z-index: 2; }
+.layout { position: relative; }
+.layout > .main { position: relative; z-index: 2; }
 
 html[data-theme="dark"] .desktop-topbar,
 html[data-theme="oled"] .desktop-topbar {
@@ -6923,7 +6935,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     }
 
     function buildMarkdown(arr) {
-      var lines = ["# 《百亿深渊》个人阅读摘录与笔记", "整理出品：小企鹅（https://x.com/goupenguin） · https://goupenguin.github.io/deepread-studio/", ""];
+      var lines = ["# 《百亿深渊》个人阅读摘录与笔记", "出品：挖矿小企鹅（https://x.com/goupenguin） · https://goupenguin.github.io/deepread-studio/", ""];
       if (!arr.length) {
         lines.push("（暂无摘录）");
         return lines.join("\n");
@@ -7184,7 +7196,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       var accentCol = isIvory ? "#9b2b22" : (isGinza ? "#d8ae66" : "#e3955a");
       ctx.font = '600 22px ui-monospace, Menlo, monospace';
       ctx.fillStyle = accentCol;
-      ctx.fillText("EX LIBRIS  ·  PRIVATE ARCHIVE  ·  SERIES 01", 112, 144);
+      ctx.fillText("EX LIBRIS  ·  天价赌局  ·  VOL. I", 112, 144);
 
       ctx.strokeStyle = frameCol;
       ctx.lineWidth = 1.2;
@@ -7229,7 +7241,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
 
       ctx.font = '600 20px ui-monospace, Menlo, monospace';
       ctx.fillStyle = accentCol;
-      ctx.fillText("小企鹅 X @goupenguin  ·  goupenguin.github.io/deepread-studio", 112, H - 114);
+      ctx.fillText("挖矿小企鹅 X @goupenguin  ·  goupenguin.github.io/deepread-studio", 112, H - 114);
 
       // Authentic Collector Stamp / Wax Medallion at Bottom-Right!
       if (isIvory) {
@@ -7330,7 +7342,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     }
     if (qCopy) {
       qCopy.addEventListener("click", function () {
-        var str = "“" + qText + "”\n——《百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上》（" + currentEpLabel + "）\n整理出品：小企鹅 https://x.com/goupenguin\n在线阅读：https://goupenguin.github.io/deepread-studio/";
+        var str = "“" + qText + "”\n——《百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上》（" + currentEpLabel + "）\n出品：挖矿小企鹅 https://x.com/goupenguin\n在线阅读：https://goupenguin.github.io/deepread-studio/";
         copyText(str, function () {
           var old = qCopy.textContent;
           qCopy.textContent = "✓ 已复制";

@@ -910,7 +910,7 @@
     }
 
     function buildMarkdown(arr) {
-      var lines = ["# 《百亿深渊》个人阅读摘录与笔记", "整理出品：小企鹅（https://x.com/goupenguin） · https://goupenguin.github.io/deepread-studio/", ""];
+      var lines = ["# 《百亿深渊》个人阅读摘录与笔记", "出品：挖矿小企鹅（https://x.com/goupenguin） · https://goupenguin.github.io/deepread-studio/", ""];
       if (!arr.length) {
         lines.push("（暂无摘录）");
         return lines.join("\n");
@@ -1171,7 +1171,7 @@
       var accentCol = isIvory ? "#9b2b22" : (isGinza ? "#d8ae66" : "#e3955a");
       ctx.font = '600 22px ui-monospace, Menlo, monospace';
       ctx.fillStyle = accentCol;
-      ctx.fillText("EX LIBRIS  ·  PRIVATE ARCHIVE  ·  SERIES 01", 112, 144);
+      ctx.fillText("EX LIBRIS  ·  天价赌局  ·  VOL. I", 112, 144);
 
       ctx.strokeStyle = frameCol;
       ctx.lineWidth = 1.2;
@@ -1216,7 +1216,7 @@
 
       ctx.font = '600 20px ui-monospace, Menlo, monospace';
       ctx.fillStyle = accentCol;
-      ctx.fillText("小企鹅 X @goupenguin  ·  goupenguin.github.io/deepread-studio", 112, H - 114);
+      ctx.fillText("挖矿小企鹅 X @goupenguin  ·  goupenguin.github.io/deepread-studio", 112, H - 114);
 
       // Authentic Collector Stamp / Wax Medallion at Bottom-Right!
       if (isIvory) {
@@ -1317,7 +1317,7 @@
     }
     if (qCopy) {
       qCopy.addEventListener("click", function () {
-        var str = "“" + qText + "”\n——《百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上》（" + currentEpLabel + "）\n整理出品：小企鹅 https://x.com/goupenguin\n在线阅读：https://goupenguin.github.io/deepread-studio/";
+        var str = "“" + qText + "”\n——《百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上》（" + currentEpLabel + "）\n出品：挖矿小企鹅 https://x.com/goupenguin\n在线阅读：https://goupenguin.github.io/deepread-studio/";
         copyText(str, function () {
           var old = qCopy.textContent;
           qCopy.textContent = "✓ 已复制";
