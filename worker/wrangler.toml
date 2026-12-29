@@ -2,9 +2,12 @@ name = "deepread-stats"
 main = "stats-worker.js"
 compatibility_date = "2026-12-01"
 
-# Create KV once with:
-#   npx wrangler kv namespace create READER_STATS
-# Then paste the returned id below before running `npx wrangler deploy`:
+# Existing cumulative counts are imported once. The Worker never updates KV.
 [[kv_namespaces]]
 binding = "READER_STATS"
 id = "6fcbeaf4bfa3444da6bc5a388388790b"
+
+[[d1_databases]]
+binding = "READING_DB"
+database_name = "deepread-reading-log"
+database_id = "f2345021-cc71-4fc3-9eb0-551427770f08"
