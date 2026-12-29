@@ -5,8 +5,10 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   // Centre of the liquid, inside radius, and ice silhouette on each exposure.
   const profiles = {
-    tokyo: [[1071.5,534,42],[821,920,32]],
-    ginza: [[975,549,52],[747,967,40]]
+    tokyo:     [[1071.5,534,42],[821,920,32]],
+    ginza:     [[975,549,52],[747,967,40]],
+    mayfair:   [[971,551,52],[740,933,40]],
+    manhattan: [[1072,532,42],[817,918,32]]
   };
   const motions = ["tap","double","swirl","shake"];
   let current;
@@ -28,9 +30,12 @@
     if (!photo?.naturalWidth || room.querySelector(".is-under")) return;
     const choices=motions.filter(name => name!==glass.dataset.motion);
     const motion=choices[Math.floor(Math.random()*choices.length)];
-    const tokyo = photo.id.startsWith("bgTokyo");
+    const kind = photo.id.startsWith("bgTokyo") ? "tokyo" :
+      photo.id.startsWith("bgManhattan") ? "manhattan" :
+      photo.id.startsWith("bgMayfair") ? "mayfair" : "ginza";
+    const tokyo = kind === "tokyo" || kind === "manhattan";
     const w = photo.naturalWidth, h = photo.naturalHeight;
-    const [x,y,r] = profiles[tokyo ? "tokyo" : "ginza"][Number(h>w)];
+    const [x,y,r] = profiles[kind][Number(h>w)];
     const rect = photo.getBoundingClientRect();
     const impulse = event.detail && event.clientX > rect.left + rect.width*x/w ? -1 : 1;
     if (current?.valid()) {

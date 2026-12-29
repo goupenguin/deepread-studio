@@ -46,17 +46,67 @@
     return buf;
   }
 
+  // High-floor winter air murmur behind thick skyscraper glass (Manhattan).
+  function snowBuffer(ctx) {
+    const hz=24000, n=hz*10;
+    const buf=ctx.createBuffer(2,n,hz);
+    for(let ch=0;ch<2;ch++){
+      const data=buf.getChannelData(ch);
+      let low=0, mid=0, gust=0;
+      for(let i=0;i<n;i++){
+        const t=i/hz;
+        const swell=.58+.42*Math.sin(Math.PI*2*t/10+(ch?1.1:0))*.7+.18*Math.sin(Math.PI*2*t/3.33);
+        const w=2*Math.random()-1;
+        low+=.0085*(w-low);
+        mid+=.042*(low-mid);
+        gust+=.0018*(mid-gust);
+        data[i]=(.24*(mid-gust)+.11*low)*swell;
+      }
+    }
+    return buf;
+  }
+
+  // Hushed timber & distant hearth ember warmth (Mayfair club study).
+  function clubBuffer(ctx) {
+    const hz=24000, n=hz*9;
+    const buf=ctx.createBuffer(2,n,hz);
+    for(let ch=0;ch<2;ch++){
+      const data=buf.getChannelData(ch);
+      let warm=0, deep=0;
+      for(let i=0;i<n;i++){
+        const w=2*Math.random()-1;
+        warm+=.022*(w-warm);
+        deep+=.004*(warm-deep);
+        data[i]=.14*deep+.05*(warm-deep);
+      }
+      for(let j=0;j<26;j++){
+        const at=Math.floor(Math.random()*n), decay=90+Math.random()*240;
+        const damp=Math.exp(-1/decay);
+        let energy=.018+.065*Math.random()**3, lp=0;
+        for(let k=0;k<decay*3;k++){
+          lp+=.26*(2*Math.random()-1-lp);
+          data[(at+k)%n]+=energy*lp*Math.min(k/10,1);
+          energy*=damp;
+        }
+      }
+    }
+    return buf;
+  }
+
   function attach(button, onIcon, offIcon) {
     if(!button) return;
     const reader=button.id==="readerAudioToggle";
     const title=button.title;
     const Context=window.AudioContext||window.webkitAudioContext;
-    let ctx,master,desk,room,rain,bank,enabled=false,loading=false;
+    let ctx,master,desk,room,rain,snow,club,bank,enabled=false,loading=false;
     let sleepTimer,version=0;
     const voices=new Set(),previous=new Map();
     const active=()=>enabled&&!document.hidden;
-    const current=()=>reader?document.documentElement.dataset.ambient:
-      (document.body.dataset.scene==="tokyo"?"rain":"warm");
+    const current=()=>{
+      if(reader) return document.documentElement.dataset.ambient;
+      const sc=document.body.dataset.scene;
+      return sc==="tokyo"?"rain":sc==="manhattan"?"snow":sc==="mayfair"?"club":"warm";
+    };
     function status() {
       button.setAttribute("aria-pressed",String(enabled));
       button.setAttribute("aria-busy",String(enabled&&loading));
@@ -138,8 +188,59 @@
       if(!active()||!ctx) return;
       const mode=current();
       if(mode==="rain"&&!rain)rain=bed(rainBuffer(ctx));
+      if(mode==="snow"&&!snow)snow=bed(snowBuffer(ctx));
+      if(mode==="club"&&!club)club=bed(clubBuffer(ctx));
       if(rain)ramp(rain,mode==="rain" ? (reader ? .078 : .129) : 0,.26);
-      if(room)ramp(room,mode==="pure" ? 0 : (reader ? .015 : .026),.34);
+      if(snow)ramp(snow,mode==="snow" ? .074 : 0,.32);
+      if(club)ramp(club,mode==="club" ? .068 : 0,.32);
+      if(room)ramp(room,mode==="pure" ? 0 : (reader ? .015 : mode==="snow" ? .020 : .026),.34);
+    }
+    // AAA darkroom power-down / scene-entry envelope using OscillatorNode
+    // (leaves buffer-based foley telemetry untouched).
+    function transition(phase, withLamp=true) {
+      if(!active()||!ctx) return;
+      const t=ctx.currentTime;
+      if(phase==="out") {
+        stopThunder();
+        if(withLamp) play({type:"lamp",rate:.91,gain:.92});
+        if(rain) ramp(rain,.002,.11);
+        if(snow) ramp(snow,.002,.11);
+        if(club) ramp(club,.002,.11);
+        if(room) ramp(room,.003,.11);
+        try {
+          const osc=ctx.createOscillator(), flt=ctx.createBiquadFilter(), g=ctx.createGain();
+          osc.type="sine";
+          osc.frequency.setValueAtTime(66,t);
+          osc.frequency.exponentialRampToValueAtTime(29,t+.34);
+          flt.type="lowpass";
+          flt.frequency.value=135;
+          g.gain.setValueAtTime(.0001,t);
+          g.gain.linearRampToValueAtTime(.072,t+.035);
+          g.gain.exponentialRampToValueAtTime(.0001,t+.36);
+          osc.connect(flt).connect(g).connect(master);
+          osc.onended=()=>{osc.disconnect();flt.disconnect();g.disconnect()};
+          osc.start(t);
+          osc.stop(t+.37);
+        } catch(_) {}
+      } else if(phase==="in") {
+        scene();
+        if(withLamp) {
+          play({type:"lamp",rate:1.07,gain:.88});
+          try {
+            const osc=ctx.createOscillator(), g=ctx.createGain();
+            osc.type="triangle";
+            osc.frequency.setValueAtTime(46,t);
+            osc.frequency.exponentialRampToValueAtTime(62,t+.21);
+            g.gain.setValueAtTime(.0001,t);
+            g.gain.linearRampToValueAtTime(.026,t+.04);
+            g.gain.exponentialRampToValueAtTime(.0001,t+.23);
+            osc.connect(g).connect(master);
+            osc.onended=()=>{osc.disconnect();g.disconnect()};
+            osc.start(t);
+            osc.stop(t+.24);
+          } catch(_) {}
+        }
+      }
     }
     async function decode(name) {
       const response=await fetch("assets/study/study-"+name+".mp3");
@@ -267,7 +368,7 @@
     document.addEventListener("visibilitychange",()=>document.hidden?pause():resume());
     window.addEventListener("pagehide",pause);
     window.addEventListener("pageshow",resume);
-    return {scene,play,thunder,stopThunder};
+    return {scene,play,thunder,stopThunder,transition};
   }
   window.StudySound={attach};
 })();

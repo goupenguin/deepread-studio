@@ -10,7 +10,9 @@
   left:14.7%;top:83.6%;width:11%;aspect-ratio:2.42;touch-action:none;cursor:grab;
   filter:drop-shadow(-1px 3px 2px #0e0604a6) drop-shadow(-4px 6px 6px #190b0466);
 }
-body[data-scene="ginza"] #deskWheel {left:9.6%;top:81.3%;width:9.1%}
+body[data-scene="ginza"] #deskWheel,
+body[data-scene="mayfair"] #deskWheel {left:9.6%;top:81.3%;width:9.1%}
+body[data-scene="manhattan"] #deskWheel {left:13.5%;top:85.8%;width:10.2%}
 #deskWheel:active {cursor:grabbing}
 #deskWheel canvas {filter:brightness(.87) saturate(.71) blur(min(.38px,.028vw))}
 #deskWheel::before {
@@ -52,7 +54,9 @@ body[data-light="off"] #deskWheel canvas {filter:brightness(.54) saturate(.58) b
 #deskWheel.stopped::after,.desk-toy:not(.open):focus-visible::after {opacity:1}
 @media (max-aspect-ratio:6/5), (max-width:820px) {
   #deskWheel {left:11.7%;width:14.5%;top:84.4%}
-  body[data-scene="ginza"] #deskWheel {left:12.5%;width:13.5%;top:84.3%}
+  body[data-scene="ginza"] #deskWheel,
+  body[data-scene="mayfair"] #deskWheel {left:12.5%;width:13.5%;top:84.3%}
+  body[data-scene="manhattan"] #deskWheel {left:12.2%;width:14.0%;top:86.2%}
   #deskCards {left:42%;top:86.2%;width:11.2%;--tilt:75deg}
   #deskCards::before {content:"";position:absolute;inset:-7px -4px}
   #deskWheel::after {left:68%}

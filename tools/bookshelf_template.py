@@ -10,6 +10,8 @@ import json
 # 1.25px Architectural Monochrome SVG Icons (Zero cartoon OS emojis in luxury UI!)
 ICO_SALON = '<svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5C3 4.8 5.2 3 8 3s5 1.8 5 4.5H3Z"/><path d="M8 7.5V13"/><path d="M5.2 13h5.6"/></svg>'
 ICO_RAIN = '<svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2C8 2.2 4.2 6.8 4.2 9.5a3.8 3.8 0 0 0 7.6 0C11.8 6.8 8 2.2 8 2.2Z"/><path d="M6.4 10.2a1.7 1.7 0 0 0 1.4 1.3"/></svg>'
+ICO_CLUB = '<svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 4.8V8l2.2 1.4"/></svg>'
+ICO_SNOW = '<svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2v11.6M3.2 5.2l9.6 5.6M12.8 5.2l-9.6 5.6"/></svg>'
 ICO_LAMP_ON = '<svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.7"/><path d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1"/></svg>'
 ICO_MOON = '<svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.8 9.8A5.2 5.2 0 0 1 6.2 3.2a5.2 5.2 0 1 0 6.6 6.6Z"/></svg>'
 ICO_MUTE = '<svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.6L9 3.4v9.2L5.6 9.8H3V6.2Z"/><path d="M11.5 6.2l2.6 3.6M14.1 6.2l-2.6 3.6"/></svg>'
@@ -41,6 +43,7 @@ def render_sanctuary_bookshelf_html(
             {
                 "id": "book01",
                 "no": "PLATE 01",
+                "scene": "tokyo",
                 "title": "熔ける：百亿日元是如何融化在牌桌上的",
                 "meta": f"{episode_count or 24} 集 · {chars_wan} 万字 · {sandbox_count or 12} 互动实验 · 点击翻开阅读",
                 "live": True,
@@ -49,24 +52,27 @@ def render_sanctuary_bookshelf_html(
             {
                 "id": "book02",
                 "no": "ARCHIVE 02",
+                "scene": "ginza",
                 "title": "未启封档案 · NO. 02（午夜普鲁士蓝亚麻精装）",
-                "meta": "火漆封存中 · 即将启封 · 关注 " + author_x_handle + " 第一时间获取",
+                "meta": "银座暗房 · 火漆封存中 · 关注 " + author_x_handle + " 第一时间获取",
                 "live": False,
                 "href": "",
             },
             {
                 "id": "book03",
                 "no": "ARCHIVE 03",
+                "scene": "mayfair",
                 "title": "未启封档案 · NO. 03（英伦墨绿亚麻 · 罗盘火漆精装）",
-                "meta": "火漆封存中 · 筹备中 · 关注 " + author_x_handle + " 追更新册",
+                "meta": "伦敦梅费尔 · 火漆封存中 · 关注 " + author_x_handle + " 追更新册",
                 "live": False,
                 "href": "",
             },
             {
                 "id": "book04",
                 "no": "ARCHIVE 04",
+                "scene": "manhattan",
                 "title": "未启封档案 · NO. 04（典藏酒褐小牛皮 · 双环丝绳火漆）",
-                "meta": "火漆封存中 · 筹备中 · 关注 " + author_x_handle + " 追更新册",
+                "meta": "曼哈顿雪夜 · 火漆封存中 · 关注 " + author_x_handle + " 追更新册",
                 "live": False,
                 "href": "",
             },
@@ -213,7 +219,33 @@ def render_sanctuary_bookshelf_html(
     transition: opacity 0.9s ease;
   }}
   body[data-scene="ginza"] canvas#dustCanvas,
-  body[data-scene="tokyo"][data-light="on"] canvas#dustCanvas {{ opacity: 1; }}
+  body[data-light="on"] canvas#dustCanvas {{ opacity: 1; }}
+
+  /* Warm Tungsten Lamp Ignition Bloom on Scene Entry */
+  .lamp-ignition-bloom {{
+    position: absolute;
+    left: 2%;
+    top: 24%;
+    width: 34%;
+    height: 62%;
+    z-index: 17;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 36% 44%, rgba(255, 214, 136, 0.56) 0%, rgba(246, 172, 74, 0.20) 42%, transparent 74%);
+    mix-blend-mode: screen;
+    opacity: 0;
+  }}
+  body[data-scene="mayfair"] .lamp-ignition-bloom {{
+    background: radial-gradient(ellipse at 36% 48%, rgba(255, 216, 132, 0.52) 0%, rgba(164, 214, 152, 0.14) 46%, transparent 74%);
+  }}
+  .lamp-ignition-bloom.is-igniting {{
+    animation: lampFilamentBloom 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  }}
+  @keyframes lampFilamentBloom {{
+    0% {{ opacity: 0; transform: scale(0.86); }}
+    28% {{ opacity: 0.72; transform: scale(1.05); }}
+    100% {{ opacity: 0; transform: scale(1.12); }}
+  }}
 
   /* Whisky Caustic Shimmer Pulse Overlay */
   .caustic-pulse {{
@@ -231,7 +263,8 @@ def render_sanctuary_bookshelf_html(
     transition: opacity 0.45s ease, transform 0.6s ease;
     animation: causticBreathe 5.8s ease-in-out infinite;
   }}
-  body[data-scene="tokyo"] .caustic-pulse {{ left: 74.5%; top: 62%; }}
+  body[data-scene="tokyo"] .caustic-pulse,
+  body[data-scene="manhattan"] .caustic-pulse {{ left: 74.5%; top: 62%; }}
   .caustic-pulse.is-clink {{
     opacity: 0.85 !important;
     transform: scale(1.18);
@@ -278,15 +311,19 @@ def render_sanctuary_bookshelf_html(
     transform: translate(-50%, -100%) translateY(0);
   }}
   .hs-lamp {{ left: 5%; top: 36%; width: 17%; height: 42%; }}
-  body[data-scene="tokyo"] .hs-lamp {{ left: 6.5%; top: 22%; width: 18%; height: 55%; }}
+  body[data-scene="tokyo"] .hs-lamp,
+  body[data-scene="manhattan"] .hs-lamp {{ left: 5.5%; top: 23%; width: 19.5%; height: 54%; }}
   .hs-whisky {{ left: 68%; top: 61%; width: 10%; height: 24%; }}
-  body[data-scene="tokyo"] .hs-whisky {{ left: 75.5%; top: 61%; width: 9%; height: 22%; }}
+  body[data-scene="tokyo"] .hs-whisky,
+  body[data-scene="manhattan"] .hs-whisky {{ left: 75.5%; top: 61%; width: 9%; height: 22%; }}
   /* The loose chip sits below and to the left of the stack. Keep both
      reachable without intercepting the glass or the adjacent dice. */
-  .hs-chips {{ left:76.6%; top:79%; width:5.45%; height:10%; z-index:21; padding:0; }}
-  .hs-chips::before {{ content:""; position:absolute; left:45%; top:-70%; width:100%; height:85%; }}
-  body[data-scene="tokyo"] .hs-chips {{ left:81.6%; width:4.95%; }}
-  body[data-scene="tokyo"] .hs-chips::before {{ left:58%; width:106%; }}
+  .hs-chips {{ left:76.4%; top:79%; width:5.45%; height:10%; z-index:21; padding:0; }}
+  .hs-chips::before {{ content:""; position:absolute; left:42%; top:-70%; width:98%; height:78%; }}
+  body[data-scene="tokyo"] .hs-chips,
+  body[data-scene="manhattan"] .hs-chips {{ left:81.4%; width:4.95%; }}
+  body[data-scene="tokyo"] .hs-chips::before,
+  body[data-scene="manhattan"] .hs-chips::before {{ left:56%; width:104%; height:82%; }}
 
   /* ---------- CURATED BOOKS STAGE ON THE HAND-STITCHED ITALIAN SADDLE-LEATHER BLOTTER ---------- */
   .books-stage {{
@@ -339,6 +376,26 @@ def render_sanctuary_bookshelf_html(
   .book-slot.hero-book:focus-visible {{ z-index: 12; }}
   .book-slot.sealed-book:hover,
   .book-slot.sealed-book:focus-visible {{ z-index: 10; }}
+  .book-slot.is-active-book::after {{
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -11px;
+    width: 26px;
+    height: 2px;
+    border-radius: 2px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, #e8c27e, transparent);
+    box-shadow: 0 0 10px rgba(232, 194, 126, 0.72);
+    pointer-events: none;
+    z-index: 9;
+  }}
+  .book-slot.hero-book.is-active-book::after {{ bottom: -4px; }}
+  body[data-scene="tokyo"] .book-slot.is-active-book::after,
+  body[data-scene="manhattan"] .book-slot.is-active-book::after {{
+    background: linear-gradient(90deg, transparent, #c7dff8, transparent);
+    box-shadow: 0 0 10px rgba(176, 212, 248, 0.72);
+  }}
   .book-slot.is-recoil {{
     animation: waxRecoil 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
   }}
@@ -379,7 +436,9 @@ def render_sanctuary_bookshelf_html(
   .book-slot.sealed-book .book-cast {{ bottom: -10px; }}
   .book-slot.hero-book .book-cast {{ bottom: 4.5%; right: -38%; height: 30px; }}
   .book-slot:hover .book-cast {{ opacity: 0.46; transform: translateY(10px) scale(1.06); }}
-  body[data-scene="tokyo"][data-light="off"] .book-cast {{
+  body[data-scene="tokyo"][data-light="off"] .book-cast,
+  body[data-scene="manhattan"][data-light="off"] .book-cast,
+  body[data-scene="mayfair"][data-light="off"] .book-cast {{
     left: -12%; right: -12%;
     background: radial-gradient(ellipse at 50% 50%, rgba(2, 4, 8, 0.76) 0%, rgba(2, 4, 8, 0.25) 62%, transparent 100%);
   }}
@@ -437,7 +496,9 @@ def render_sanctuary_bookshelf_html(
     opacity: 0.82;
     transition: opacity 0.6s ease;
   }}
-  body[data-scene="tokyo"][data-light="off"] .book-foil-sheen {{
+  body[data-scene="tokyo"][data-light="off"] .book-foil-sheen,
+  body[data-scene="manhattan"][data-light="off"] .book-foil-sheen,
+  body[data-scene="mayfair"][data-light="off"] .book-foil-sheen {{
     background:
       radial-gradient(circle 160px at var(--sheen-x, 50%) var(--sheen-y, 30%), rgba(188, 222, 255, 0.24), transparent 70%),
       linear-gradient(
@@ -484,6 +545,109 @@ def render_sanctuary_bookshelf_html(
   }}
   body[data-scene="tokyo"][data-light="off"] .sealed-book:nth-child(4) .book-img {{
     filter: brightness(0.72) contrast(1.12) saturate(0.92) drop-shadow(4px -2px 14px rgba(255, 138, 60, 0.34)) drop-shadow(0 -3px 12px rgba(115, 175, 245, 0.24));
+  }}
+  body[data-scene="mayfair"][data-light="on"] .book-img {{
+    filter: brightness(0.91) contrast(1.05) sepia(0.08) drop-shadow(11px 9px 15px rgba(3, 5, 3, 0.70));
+  }}
+  body[data-scene="mayfair"][data-light="on"] .hero-book .book-img {{
+    filter: brightness(0.96) contrast(1.06) sepia(0.05) drop-shadow(12px 10px 16px rgba(3, 5, 3, 0.74));
+  }}
+  body[data-scene="mayfair"][data-light="off"] .book-img {{
+    filter: brightness(0.67) contrast(1.13) saturate(0.85) hue-rotate(-6deg) drop-shadow(0 -3px 13px rgba(112, 170, 180, 0.28)) drop-shadow(7px 10px 18px rgba(2, 6, 7, 0.88));
+  }}
+  body[data-scene="mayfair"][data-light="off"] .hero-book .book-img {{
+    filter: brightness(0.72) contrast(1.12) saturate(0.88) drop-shadow(0 -3px 13px rgba(118, 178, 188, 0.30)) drop-shadow(7px 10px 18px rgba(2, 6, 7, 0.88));
+  }}
+  body[data-scene="manhattan"][data-light="on"] .book-img {{
+    filter: brightness(0.90) contrast(1.06) saturate(0.95) drop-shadow(0 -2px 10px rgba(145, 186, 232, 0.20)) drop-shadow(11px 10px 16px rgba(2, 4, 8, 0.74));
+  }}
+  body[data-scene="manhattan"][data-light="on"] .hero-book .book-img {{
+    filter: brightness(0.96) contrast(1.06) drop-shadow(-2px -2px 10px rgba(255, 208, 142, 0.24)) drop-shadow(12px 12px 18px rgba(2, 4, 8, 0.78));
+  }}
+  body[data-scene="manhattan"][data-light="off"] .book-img {{
+    filter: brightness(0.68) contrast(1.13) saturate(0.88) drop-shadow(0 -3px 14px rgba(142, 188, 242, 0.32)) drop-shadow(6px 10px 18px rgba(2, 4, 10, 0.88));
+  }}
+  body[data-scene="manhattan"][data-light="off"] .hero-book .book-img {{
+    filter: brightness(0.74) contrast(1.12) saturate(0.90) drop-shadow(0 -3px 14px rgba(152, 196, 248, 0.34)) drop-shadow(6px 10px 18px rgba(2, 4, 10, 0.88));
+  }}
+
+  /* ---------- AAA GAME LIGHTS-OUT ROOM TRANSITION SHUTTER ---------- */
+  .scene-blackout {{
+    position: fixed;
+    inset: 0;
+    z-index: 34;
+    pointer-events: none;
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #040303;
+    transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity;
+  }}
+  .scene-blackout .tx-iris {{
+    position: absolute;
+    inset: -8%;
+    background: radial-gradient(ellipse 56% 52% at 32% 62%, rgba(8, 6, 5, 0.78) 0%, #030202 68%, #020101 100%);
+    opacity: 0.96;
+  }}
+  .scene-blackout.is-closing {{
+    opacity: 1;
+    transition: opacity 0.21s cubic-bezier(0.4, 0, 0.2, 1);
+  }}
+  .scene-blackout.is-lifting {{
+    opacity: 0;
+    transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }}
+  .tx-card {{
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 24px;
+    transform: translateY(7px) scale(0.985);
+    opacity: 0;
+    transition: opacity 0.18s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }}
+  .scene-blackout.is-closing .tx-card {{
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition-delay: 0.04s;
+  }}
+  .scene-blackout.is-lifting .tx-card {{
+    opacity: 0;
+    transform: translateY(-5px) scale(1.015);
+    transition-duration: 0.22s;
+  }}
+  .tx-kicker {{
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.32em;
+    color: rgba(218, 180, 116, 0.84);
+    margin-bottom: 11px;
+  }}
+  .scene-blackout[data-target="tokyo"] .tx-kicker,
+  .scene-blackout[data-target="manhattan"] .tx-kicker {{ color: rgba(182, 210, 240, 0.86); }}
+  .scene-blackout[data-target="mayfair"] .tx-kicker {{ color: rgba(164, 208, 186, 0.86); }}
+  .tx-rule {{
+    width: 56px;
+    height: 1px;
+    margin: 0 auto 12px;
+    background: linear-gradient(90deg, transparent, rgba(226, 192, 134, 0.55), transparent);
+  }}
+  .tx-room {{
+    font-size: clamp(20px, 2.1vw, 30px);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: #f6efe4;
+    padding-left: 0.22em;
+    margin-bottom: 6px;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
+  }}
+  .tx-sub {{
+    font-family: "Inter", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    color: rgba(244, 237, 226, 0.54);
   }}
 
   /* ---------- CINEMA OVERLAY UI (Fixed to Viewport — 1.25px Architectural Luxury Style!) ---------- */
@@ -559,12 +723,19 @@ def render_sanctuary_bookshelf_html(
     color: #f6e1b8;
     box-shadow: inset 0 0 0 1px rgba(226, 188, 122, 0.42);
   }}
-  body[data-scene="tokyo"] .ctrl-btn.active {{
+  body[data-scene="tokyo"] .ctrl-btn.active,
+  body[data-scene="manhattan"] .ctrl-btn.active {{
     background: rgba(132, 172, 214, 0.20);
     color: #e4f0ff;
     box-shadow: inset 0 0 0 1px rgba(164, 202, 238, 0.38);
   }}
+  body[data-scene="mayfair"] .ctrl-btn.active {{
+    background: rgba(108, 168, 138, 0.22);
+    color: #e2f5ea;
+    box-shadow: inset 0 0 0 1px rgba(142, 198, 168, 0.38);
+  }}
   .ctrl-btn.icon-only {{ padding: 5px 9px; }}
+  .ctrl-btn .lbl-short {{ display: none; }}
 
   .topbar-right {{
     display: flex;
@@ -578,7 +749,9 @@ def render_sanctuary_bookshelf_html(
     letter-spacing: 0.14em;
     color: rgba(226, 196, 146, 0.72);
   }}
-  body[data-scene="tokyo"] .jst-clock {{ color: rgba(186, 210, 234, 0.78); }}
+  body[data-scene="tokyo"] .jst-clock,
+  body[data-scene="manhattan"] .jst-clock {{ color: rgba(186, 210, 234, 0.78); }}
+  body[data-scene="mayfair"] .jst-clock {{ color: rgba(174, 212, 192, 0.78); }}
   .stat-pill {{
     display: inline-flex;
     align-items: center;
@@ -620,6 +793,25 @@ def render_sanctuary_bookshelf_html(
     text-align: left;
     width: 30%;
   }}
+  body[data-scene="manhattan"] .editorial-head {{
+    top: 9.8%;
+    left: 31.0%;
+    transform: translateX(0);
+    text-align: left;
+    width: 30%;
+  }}
+  body[data-scene="mayfair"] .editorial-head {{
+    top: 12.2%;
+    left: 30.2%;
+    transform: translateX(0);
+    text-align: left;
+    width: 31%;
+  }}
+  body[data-scene="manhattan"] .editorial-head p,
+  body[data-scene="mayfair"] .editorial-head p {{
+    color: rgba(246, 240, 230, 0.80);
+    text-shadow: 0 1px 6px rgba(2, 5, 10, 0.98), 0 4px 18px rgba(2, 5, 10, 0.95), 0 0 32px rgba(2, 5, 10, 0.88);
+  }}
   .kicker {{
     font-family: ui-monospace, Menlo, monospace;
     font-size: clamp(9px, 0.72vw, 11px);
@@ -629,7 +821,9 @@ def render_sanctuary_bookshelf_html(
     margin-bottom: 10px;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
   }}
-  body[data-scene="tokyo"] .kicker {{ color: #bdd4ec; }}
+  body[data-scene="tokyo"] .kicker,
+  body[data-scene="manhattan"] .kicker {{ color: #bdd4ec; }}
+  body[data-scene="mayfair"] .kicker {{ color: #b5d8c6; }}
   .editorial-head h1 {{
     font-size: clamp(24px, 2.25vw, 38px);
     font-weight: 700;
@@ -678,7 +872,9 @@ def render_sanctuary_bookshelf_html(
     font-family: ui-monospace, Menlo, monospace;
     font-size: 11px; letter-spacing: 0.22em; color: #d8ac62;
   }}
-  body[data-scene="tokyo"] .cap-no {{ color: #bcd5ee; }}
+  body[data-scene="tokyo"] .cap-no,
+  body[data-scene="manhattan"] .cap-no {{ color: #bcd5ee; }}
+  body[data-scene="mayfair"] .cap-no {{ color: #b4d8c5; }}
   .cap-title {{ font-size: 16.5px; font-weight: 700; letter-spacing: 0.02em; color: #f6efe4; }}
   .cap-meta {{
     font-family: "PingFang SC", "Microsoft YaHei UI", sans-serif;
@@ -817,8 +1013,19 @@ def render_sanctuary_bookshelf_html(
   @media (min-aspect-ratio:19/10) {{
     .room-art {{ mask-image:linear-gradient(to right,transparent,black 6%,black 94%,transparent); }}
   }}
-  .rain-window {{ position:absolute; inset:0; z-index:6; pointer-events:none; }}
-  .shelf-action {{ display:none; }}
+  .rain-window, .atmo-window {{ position:absolute; inset:0; z-index:6; pointer-events:none; }}
+  .shelf-action {{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:6px 15px; border-radius:999px;
+    border:1px solid rgba(226, 192, 134, 0.34);
+    color:#f6e1b9; background:rgba(28, 21, 14, 0.74);
+    backdrop-filter:blur(10px);
+    font:600 12px/1.4 "Inter","PingFang SC",sans-serif;
+    letter-spacing:.08em; pointer-events:auto; text-decoration:none;
+    white-space:nowrap; transition:border-color .22s ease, background .22s ease;
+  }}
+  .shelf-action:hover {{ border-color:rgba(238, 206, 148, 0.68); background:rgba(46, 34, 21, 0.86); }}
+  .shelf-action::after {{ content:"→"; font:14px/1 Georgia,serif; }}
   .book-slot:focus-visible {{ outline:1px solid #e1c38d; outline-offset:5px; }}
   .book-slot .book-img {{ max-width:100%; }}
   .book-slot.hero-book {{ flex-shrink:0; }}
@@ -845,6 +1052,7 @@ def render_sanctuary_bookshelf_html(
   body[data-format="tall"] .editorial-head {{
     top:var(--title-y); text-align:center; width:64%; left:50%;
     transform:translate(-50%, -50%); transition:none;
+    padding:0; background:none;
   }}
   body[data-format="tall"] .editorial-head h1 {{
     font-size:clamp(25px,4.6vw,42px); letter-spacing:.13em;
@@ -928,16 +1136,24 @@ def render_sanctuary_bookshelf_html(
     body[data-format="tall"] .editorial-head .kicker {{ letter-spacing:.22em; }}
     .bottom-bar {{ bottom:max(6vh,env(safe-area-inset-bottom)); }}
   }}
+  @media (max-width:740px) {{
+    .ctrl-btn .lbl-full {{ display:none; }}
+    .ctrl-btn .lbl-short {{ display:inline; }}
+    .scene-pills .ctrl-btn .ui-ico {{ display:none; }}
+    .scene-pills .ctrl-btn {{ padding-inline:8px; }}
+  }}
   @media (max-width:480px) {{
     .topbar {{ padding-inline:12px; }}
     .brand {{ font-size:9px; }}
-    .ctrl-btn {{ padding-inline:8px; font-size:11.5px; gap:4px; }}
-    .controls-center {{ gap:5px; }}
+    .ctrl-btn {{ padding-inline:7px; font-size:11.5px; gap:4px; }}
+    .scene-pills .ctrl-btn {{ padding-inline:6.5px; }}
+    .controls-center {{ gap:4px; }}
     .ui-ico {{ width:12px; height:12px; }}
     .cap-title {{ font-size:14.5px; }}
   }}
   @media (max-width:365px) {{
-    .ctrl-btn {{ padding-inline:7px; }}
+    .ctrl-btn {{ padding-inline:6px; font-size:11px; }}
+    .scene-pills .ctrl-btn {{ padding-inline:5.5px; }}
     .ctrl-btn:not(.icon-only) .ui-ico, .stat-pill {{ display:none; }}
     .cap-title {{ font-size:13px; }}
   }}
@@ -982,13 +1198,19 @@ def render_sanctuary_bookshelf_html(
     <img class="scene-bg bg-ginza-dim"  id="bgGinzaDim"  data-src="./assets/study/bg_ginza_dim.jpg"  alt="" decoding="async">
     <img class="scene-bg bg-tokyo-warm" id="bgTokyoWarm" data-src="./assets/study/bg_tokyo_warm.jpg" alt="" fetchpriority="high" decoding="async">
     <img class="scene-bg bg-tokyo-neon" id="bgTokyoNeon" data-src="./assets/study/bg_tokyo_neon.jpg" alt="" decoding="async">
+    <img class="scene-bg bg-mayfair-warm" id="bgMayfairWarm" data-src="./assets/study/bg_mayfair_warm.jpg" alt="" decoding="async">
+    <img class="scene-bg bg-mayfair-dim"  id="bgMayfairDim"  data-src="./assets/study/bg_mayfair_dim.jpg"  alt="" decoding="async">
+    <img class="scene-bg bg-manhattan-warm" id="bgManhattanWarm" data-src="./assets/study/bg_manhattan_warm.jpg" alt="" decoding="async">
+    <img class="scene-bg bg-manhattan-dim"  id="bgManhattanDim"  data-src="./assets/study/bg_manhattan_dim.jpg"  alt="" decoding="async">
 
     <!-- Real-Time Optical Layers -->
     <div class="storm-flash" id="stormFlash" aria-hidden="true"></div>
     <div class="rain-window" id="rainGlCanvas" aria-hidden="true" hidden></div>
+    <div class="atmo-window" id="atmoCanvas" aria-hidden="true" hidden></div>
     <div class="tower-beacon" aria-hidden="true"></div>
     </div>
     <canvas id="dustCanvas" width="1440" height="810" aria-hidden="true"></canvas>
+    <div class="lamp-ignition-bloom" id="lampIgnitionBloom" aria-hidden="true"></div>
     <div class="caustic-pulse" id="causticPulse" aria-hidden="true"></div>
 
     <!-- Exhibition Title Framed Inside Center Wall / Window Bay -->
@@ -1048,7 +1270,18 @@ def render_sanctuary_bookshelf_html(
 
 <div class="cinema-vignette" aria-hidden="true"></div>
 
-<!-- Top Controls (1.25px Champagne-Gold Monochrome SVG Icons + Live Tokyo JST Clock) -->
+<!-- AAA Lights-Out Spatial Transition Shutter -->
+<div class="scene-blackout" id="sceneBlackout" aria-hidden="true">
+  <div class="tx-iris"></div>
+  <div class="tx-card">
+    <div class="tx-kicker" id="txKicker">PLATE 01  //  TOKYO</div>
+    <div class="tx-rule"></div>
+    <div class="tx-room" id="txRoom">东京雨夜</div>
+    <div class="tx-sub" id="txSub">港区高空 · 冬夜暴雨与霓虹折射</div>
+  </div>
+</div>
+
+<!-- Top Controls (1.25px Champagne-Gold Monochrome SVG Icons + Live World Clock) -->
 <nav class="topbar" aria-label="书房控制台">
   <a class="brand" href="index.html">
     <strong>PRIVATE ARCHIVE</strong>
@@ -1057,9 +1290,11 @@ def render_sanctuary_bookshelf_html(
   </a>
 
   <div class="controls-center">
-    <div class="pill-group" role="group" aria-label="切换书房空间">
-      <button type="button" class="ctrl-btn" data-set-scene="ginza">{ICO_SALON}<span>银座</span></button>
-      <button type="button" class="ctrl-btn active" data-set-scene="tokyo">{ICO_RAIN}<span>东京雨夜</span></button>
+    <div class="pill-group scene-pills" role="group" aria-label="切换书房空间">
+      <button type="button" class="ctrl-btn active" data-set-scene="tokyo">{ICO_RAIN}<span class="lbl-full">东京雨夜</span><span class="lbl-short">东京</span></button>
+      <button type="button" class="ctrl-btn" data-set-scene="ginza">{ICO_SALON}<span class="lbl-full">银座暗房</span><span class="lbl-short">银座</span></button>
+      <button type="button" class="ctrl-btn" data-set-scene="mayfair">{ICO_CLUB}<span class="lbl-full">梅费尔</span><span class="lbl-short">伦敦</span></button>
+      <button type="button" class="ctrl-btn" data-set-scene="manhattan">{ICO_SNOW}<span class="lbl-full">曼哈顿</span><span class="lbl-short">纽约</span></button>
     </div>
     <div class="pill-group" role="group" aria-label="切换书房光影">
       <button type="button" class="ctrl-btn active" data-set-light="on">{ICO_LAMP_ON}<span>暖灯</span></button>
@@ -1106,6 +1341,7 @@ def render_sanctuary_bookshelf_html(
 </div>
 
 <script src="rain-glass.js"></script>
+<script src="study-atmosphere.js"></script>
 <script src="study-sound.js"></script>
 <script>
 (function () {{
@@ -1141,14 +1377,31 @@ def render_sanctuary_bookshelf_html(
   const isMobileView = () => window.innerWidth <= 960 || matchMedia("(pointer: coarse)").matches;
   const rainHost = document.getElementById("rainGlCanvas");
   const rain = window.StudyRain?.makeSurface(rainHost, false);
+  const atmoHost = document.getElementById("atmoCanvas");
+  const atmo = window.StudyAtmosphere?.makeSurface(atmoHost);
+  const blackoutEl = document.getElementById("sceneBlackout");
+  const bloomEl = document.getElementById("lampIgnitionBloom");
+  const txKickerEl = document.getElementById("txKicker");
+  const txRoomEl = document.getElementById("txRoom");
+  const txSubEl = document.getElementById("txSub");
+  const BOOK_SCENES = ["tokyo", "ginza", "mayfair", "manhattan"];
+  const SCENE_INFO = {{
+    tokyo:     {{ idx: 0, tz: 9,  kicker: "PLATE 01  //  35.6586° N · TOKYO",     room: "东京雨夜",   sub: "港区高空 · 冬夜暴雨与霓虹折射",       clock: "TOKYO {{t}} JST · WINTER RAIN" }},
+    ginza:     {{ idx: 1, tz: 9,  kicker: "ARCHIVE 02  //  35.6712° N · GINZA",   room: "银座暗房",   sub: "地下胡桃木沙龙 · 隔绝声响的密室",     clock: "GINZA {{t}} JST · PRIVATE SALON" }},
+    mayfair:   {{ idx: 2, tz: 0,  kicker: "ARCHIVE 03  //  51.5090° N · MAYFAIR", room: "梅费尔夜雾", sub: "伦敦私人俱乐部 · 绿罩银行灯与雾夜钟楼", clock: "LONDON {{t}} GMT · WINTER FOG" }},
+    manhattan: {{ idx: 3, tz: -5, kicker: "ARCHIVE 04  //  40.7074° N · WALL ST", room: "曼哈顿雪夜", sub: "装饰艺术摩天楼 · 午夜风雪与金融峡谷",   clock: "NEW YORK {{t}} EST · MIDNIGHT SNOW" }}
+  }};
   const plates = {{
-    tokyo: {{ on: "bgTokyoWarm", off: "bgTokyoNeon" }},
-    ginza: {{ on: "bgGinzaWarm", off: "bgGinzaDim" }}
+    tokyo:     {{ on: "bgTokyoWarm",     off: "bgTokyoNeon" }},
+    ginza:     {{ on: "bgGinzaWarm",     off: "bgGinzaDim" }},
+    mayfair:   {{ on: "bgMayfairWarm",   off: "bgMayfairDim" }},
+    manhattan: {{ on: "bgManhattanWarm", off: "bgManhattanDim" }}
   }};
   let stamp = 0;
   let tall = false;
   let activeImage;
   let activePath = "";
+  let preferredLight = "on";
   const roomArt = document.querySelector(".room-art");
   const unavailable = new Set();
   // Keep the covers usable even if the backdrop takes several seconds to load.
@@ -1159,19 +1412,43 @@ def render_sanctuary_bookshelf_html(
     if (theme === "sepia" || (theme === "light" && localStorage.getItem("mag-theme-gen") === "night")) body.dataset.paper = "light";
     const scene = localStorage.getItem("dr-study-scene");
     const light = localStorage.getItem("dr-study-light");
-    if (scene === "ginza" || scene === "tokyo") body.dataset.scene = scene;
-    if (light === "on" || light === "off") body.dataset.light = light;
+    if (scene && Object.prototype.hasOwnProperty.call(plates, scene)) body.dataset.scene = scene;
+    if (light === "on" || light === "off") {{
+      body.dataset.light = light;
+      preferredLight = light;
+    }}
   }} catch (_) {{}}
 
+  function platePath(scene, light) {{
+    const plate = document.getElementById(plates[scene][light]);
+    const portrait = tall && !unavailable.has(plate.id);
+    return {{ plate, portrait, path: plate.dataset.src.replace(".jpg", portrait ? "_tall.webp" : ".jpg") }};
+  }}
+
+  function preloadPlate(scene, light) {{
+    const info = platePath(scene, light);
+    if (info.plate.getAttribute("src") === info.path && info.plate.complete && info.plate.naturalWidth) {{
+      return Promise.resolve(info.plate);
+    }}
+    const img = new Image();
+    img.src = info.path;
+    return img.decode().then(() => {{
+      if (!info.plate.getAttribute("src")) info.plate.src = info.path;
+      return img;
+    }}, () => null);
+  }}
+
   function hydrateActiveRoom() {{
-    const scene = body.dataset.scene;
+    const scene = Object.prototype.hasOwnProperty.call(plates, body.dataset.scene) ? body.dataset.scene : "tokyo";
     const plate = document.getElementById(plates[scene][body.dataset.light]);
     const portrait = tall && !unavailable.has(plate.id);
     const path = plate.dataset.src.replace(".jpg", portrait ? "_tall.webp" : ".jpg");
     const key = ++stamp;
     if (scene !== "tokyo") rain?.configure(null);
+    if (scene !== "manhattan" && scene !== "mayfair") atmo?.configure(null);
     if (activeImage === plate && activePath === path) {{
       if (scene === "tokyo") rain?.configure(plate, portrait);
+      else if (scene === "manhattan" || scene === "mayfair") atmo?.configure(scene, portrait);
       return;
     }}
 
@@ -1199,7 +1476,7 @@ def render_sanctuary_bookshelf_html(
         const previous = activeImage;
         previous.classList.add("is-under");
         const mix = photo.animate([{{opacity:0}},{{opacity:1}}], {{
-          duration:720, easing:"cubic-bezier(.22,1,.36,1)"
+          duration:520, easing:"cubic-bezier(.22,1,.36,1)"
         }});
         mix.onfinish = () => previous.classList.remove("is-under");
       }}
@@ -1208,6 +1485,7 @@ def render_sanctuary_bookshelf_html(
       clearTimeout(revealTimer);
       body.classList.add("is-developed");
       if (scene === "tokyo") rain?.configure(photo, portrait);
+      else if (scene === "manhattan" || scene === "mayfair") atmo?.configure(scene, portrait);
     }}
     if (plate.getAttribute("src") === path && plate.complete && plate.naturalWidth) {{
       show(plate);
@@ -1240,18 +1518,17 @@ def render_sanctuary_bookshelf_html(
   }}, {{ passive: true }});
   resizeStageWorld();
 
-  // Tokyo time. The weather is a scene, not a live temperature reading.
+  // Live city time matching each study's world timezone.
   function updateJstClock() {{
     if (!jstClock) return;
+    var sc = body.getAttribute("data-scene") || "tokyo";
+    var info = SCENE_INFO[sc] || SCENE_INFO.tokyo;
     var now = new Date();
     var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
-    var jst = new Date(utcMs + 9 * 3600000);
-    var hh = String(jst.getHours()).padStart(2, "0");
-    var mm = String(jst.getMinutes()).padStart(2, "0");
-    var isTokyo = body.getAttribute("data-scene") === "tokyo";
-    jstClock.textContent = isTokyo
-      ? ("TOKYO " + hh + ":" + mm + " JST · WINTER RAIN")
-      : ("GINZA " + hh + ":" + mm + " JST · PRIVATE SALON");
+    var local = new Date(utcMs + info.tz * 3600000);
+    var hh = String(local.getHours()).padStart(2, "0");
+    var mm = String(local.getMinutes()).padStart(2, "0");
+    jstClock.textContent = info.clock.replace("{{t}}", hh + ":" + mm);
   }}
   updateJstClock();
   setInterval(updateJstClock, 15000);
@@ -1283,20 +1560,135 @@ def render_sanctuary_bookshelf_html(
 
   const audio = window.StudySound?.attach(document.getElementById("audioToggle"), SVG_SOUND, SVG_MUTE);
 
-  // ---------- SCENE & LIGHTING SWITCHES ----------
+  // ---------- AAA GAME LIGHTS-OUT SCENE & BOOK TRANSITION ENGINE ----------
+  let txStamp = 0;
+  const txTimers = [];
+  function clearTxTimers() {{
+    while (txTimers.length) clearTimeout(txTimers.pop());
+  }}
+  function igniteLampBloom() {{
+    if (!bloomEl || prefersReduced) return;
+    bloomEl.classList.remove("is-igniting");
+    void bloomEl.offsetWidth;
+    bloomEl.classList.add("is-igniting");
+  }}
+
+  function switchBookAndScene(targetIdx, targetScene) {{
+    if (!Object.prototype.hasOwnProperty.call(plates, targetScene)) targetScene = "tokyo";
+    const tx = ++txStamp;
+    clearTxTimers();
+    chooseBook(targetIdx);
+    const curScene = body.getAttribute("data-scene") || "tokyo";
+    try {{ localStorage.setItem("dr-study-scene", targetScene); }} catch (_) {{}}
+
+    if (curScene === targetScene) {{
+      if (blackoutEl) blackoutEl.classList.remove("is-closing", "is-lifting");
+      openLeanTarget = 1;
+      if (body.getAttribute("data-light") !== preferredLight) {{
+        body.setAttribute("data-light", preferredLight);
+        hydrateActiveRoom();
+      }}
+      syncButtons();
+      audio?.scene();
+      scheduleStorm();
+      return;
+    }}
+
+    stopStorm();
+
+    if (prefersReduced || !blackoutEl) {{
+      blackoutEl?.classList.remove("is-closing", "is-lifting");
+      body.setAttribute("data-scene", targetScene);
+      body.setAttribute("data-light", preferredLight);
+      try {{ localStorage.setItem("dr-study-light", preferredLight); }} catch (_) {{}}
+      hydrateActiveRoom();
+      syncButtons();
+      audio?.scene();
+      scheduleStorm();
+      return;
+    }}
+
+    const info = SCENE_INFO[targetScene] || SCENE_INFO.tokyo;
+    if (txKickerEl) txKickerEl.textContent = info.kicker;
+    if (txRoomEl) txRoomEl.textContent = info.room;
+    if (txSubEl) txSubEl.textContent = info.sub;
+    blackoutEl.dataset.target = targetScene;
+
+    // Act I: Physically extinguish the current room's desk lamp & close darkroom shutter
+    const wasLit = body.getAttribute("data-light") === "on";
+    audio?.transition("out", wasLit);
+    if (wasLit) {{
+      body.setAttribute("data-light", "off");
+      hydrateActiveRoom();
+    }}
+    openLeanTarget = 1.042;
+    blackoutEl.classList.remove("is-lifting");
+    blackoutEl.classList.add("is-closing");
+
+    const readyDark = preloadPlate(targetScene, "off");
+    if (preferredLight === "on") preloadPlate(targetScene, "on");
+
+    // Act II: Cut spatial coordinates inside full pitch-darkness
+    let entered = false;
+    function enterNewSpace() {{
+      if (entered || tx !== txStamp) return;
+      entered = true;
+      body.setAttribute("data-scene", targetScene);
+      body.setAttribute("data-light", "off");
+      hydrateActiveRoom();
+      syncButtons();
+      scheduleStorm();
+      openLean = 1.046;
+      openLeanTarget = 1;
+
+      txTimers.push(setTimeout(function () {{
+        if (tx !== txStamp) return;
+        blackoutEl.classList.remove("is-closing");
+        blackoutEl.classList.add("is-lifting");
+
+        // Act III: Nocturnal silhouette beat, then ignite the new room's desk lamp
+        txTimers.push(setTimeout(function () {{
+          if (tx !== txStamp) return;
+          const targetLight = preferredLight;
+          try {{ localStorage.setItem("dr-study-light", targetLight); }} catch (_) {{}}
+          if (targetLight === "on") {{
+            body.setAttribute("data-light", "on");
+            hydrateActiveRoom();
+            syncButtons();
+            igniteLampBloom();
+            audio?.transition("in", true);
+          }} else {{
+            syncButtons();
+            audio?.transition("in", false);
+          }}
+        }}, 145));
+
+        txTimers.push(setTimeout(function () {{
+          if (tx === txStamp) blackoutEl.classList.remove("is-lifting");
+        }}, 420));
+      }}, 42));
+    }}
+
+    const minBlackout = new Promise(resolve => txTimers.push(setTimeout(resolve, 215)));
+    const maxWait = new Promise(resolve => txTimers.push(setTimeout(resolve, 370)));
+    Promise.race([Promise.all([minBlackout, readyDark]), maxWait]).then(enterNewSpace);
+  }}
+
   function setScene(sc) {{
-    body.setAttribute("data-scene", sc);
-    try {{ localStorage.setItem("dr-study-scene", sc); }} catch (e) {{}}
-    hydrateActiveRoom();
-    syncButtons();
-    audio?.scene();
-    scheduleStorm();
+    const info = SCENE_INFO[sc] || SCENE_INFO.tokyo;
+    switchBookAndScene(info.idx, sc);
   }}
   function setLight(lt) {{
-    body.setAttribute("data-light", lt);
-    try {{ localStorage.setItem("dr-study-light", lt); }} catch (e) {{}}
+    preferredLight = lt === "off" ? "off" : "on";
+    try {{ localStorage.setItem("dr-study-light", preferredLight); }} catch (e) {{}}
+    if (blackoutEl && blackoutEl.classList.contains("is-closing")) {{
+      syncButtons();
+      return;
+    }}
+    body.setAttribute("data-light", preferredLight);
     hydrateActiveRoom();
     syncButtons();
+    if (preferredLight === "on") igniteLampBloom();
     audio?.play("lamp");
   }}
 
@@ -1312,8 +1704,13 @@ def render_sanctuary_bookshelf_html(
     hsLamp.addEventListener("click", function () {{
       var nxt = body.getAttribute("data-light") === "on" ? "off" : "on";
       setLight(nxt);
-      var msg = body.getAttribute("data-scene") === "tokyo"
+      var sc = body.getAttribute("data-scene");
+      var msg = sc === "tokyo"
         ? (nxt === "off" ? "已关台灯 · 切入东京冬夜纯霓虹雨景" : "已开台灯 · 暖金桌面光影")
+        : sc === "mayfair"
+        ? (nxt === "off" ? "已熄银行灯 · 切入梅费尔雾夜冷光" : "已开绿罩银行灯 · 英伦俱乐部暖影")
+        : sc === "manhattan"
+        ? (nxt === "off" ? "已熄台灯 · 切入曼哈顿午夜风雪天际线" : "已开装饰艺术台灯 · 暖金胡桃桌面")
         : (nxt === "off" ? "已熄顶灯 · 切入深夜黄铜台灯微光" : "已开画廊顶灯 · 银座全光影");
       showToast(msg, 2200);
     }});
@@ -1396,8 +1793,31 @@ def render_sanctuary_bookshelf_html(
       }});
     }}
 
+    slot.addEventListener("mouseleave", function () {{
+      if (window.innerWidth / window.innerHeight > 1.2) {{
+        var curMeta = BOOKS_META[picked] || BOOKS_META[0];
+        if (capNo) capNo.textContent = curMeta.no;
+        if (capTitle) capTitle.textContent = curMeta.title.split("（")[0];
+        if (capMeta) capMeta.textContent = curMeta.live ? curMeta.meta.split(" · 点击")[0] : curMeta.meta;
+      }}
+    }});
+
+    slot.addEventListener("keydown", function (e) {{
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {{
+        e.preventDefault();
+        var nxtIdx = (idx + (e.key === "ArrowRight" ? 1 : -1) + bookSlots.length) % bookSlots.length;
+        bookSlots[nxtIdx]?.focus();
+        switchBookAndScene(nxtIdx, BOOKS_META[nxtIdx]?.scene || BOOK_SCENES[nxtIdx]);
+      }}
+    }});
+
     slot.addEventListener("click", function () {{
-      chooseBook(idx);
+      var targetScene = meta.scene || BOOK_SCENES[idx] || "tokyo";
+      var curScene = body.getAttribute("data-scene") || "tokyo";
+      if (idx !== picked || curScene !== targetScene) {{
+        switchBookAndScene(idx, targetScene);
+        return;
+      }}
       if (meta.live && meta.href) {{
         launchBookOpen(meta.href);
       }} else {{
@@ -1415,19 +1835,22 @@ def render_sanctuary_bookshelf_html(
 
   // A fold keeps the same four books, selected volume and working controls.
   const action = document.getElementById("shelfAction");
-  let picked = 0;
+  let picked = (SCENE_INFO[body.dataset.scene] || SCENE_INFO.tokyo).idx;
   function chooseBook(index) {{
     picked = (index + bookSlots.length) % bookSlots.length;
     const meta = BOOKS_META[picked];
-    bookSlots.forEach((book, i) => book.classList.toggle("is-picked", i === picked && picked > 0));
+    bookSlots.forEach((book, i) => {{
+      book.classList.toggle("is-picked", i === picked && picked > 0);
+      book.classList.toggle("is-active-book", i === picked);
+    }});
     capNo.textContent = meta.no;
     capTitle.textContent = meta.title.split("（")[0];
-    capMeta.textContent = meta.live ? meta.meta.split(" · 点击")[0] : "火漆封存中";
+    capMeta.textContent = meta.live ? meta.meta.split(" · 点击")[0] : "火漆封存中 · 再次点按试触封蜡";
     action.textContent = meta.live ? "翻开阅读" : "关注新书";
     action.href = meta.live ? meta.href : X_URL;
     action.target = meta.live ? "_self" : "_blank";
   }}
-  chooseBook(0);
+  chooseBook(picked);
   action.addEventListener("click", event => {{
     if (!BOOKS_META[picked].live) return;
     event.preventDefault();
@@ -1444,7 +1867,8 @@ def render_sanctuary_bookshelf_html(
     const dy = event.changedTouches[0].clientY - dragStart.clientY;
     if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy) * 1.3) {{
       event.preventDefault();
-      chooseBook(picked + (dx < 0 ? 1 : -1));
+      const nextIdx = (picked + (dx < 0 ? 1 : -1) + bookSlots.length) % bookSlots.length;
+      switchBookAndScene(nextIdx, BOOKS_META[nextIdx]?.scene || BOOK_SCENES[nextIdx]);
     }}
     dragStart = null;
   }}, {{ passive:false }});
@@ -1552,7 +1976,7 @@ def render_sanctuary_bookshelf_html(
     var sc = body.getAttribute("data-scene");
     if (now - lastFrameMs < 40) return;
     lastFrameMs = now;
-    if ((sc === "ginza" || (sc === "tokyo" && body.getAttribute("data-light") === "on")) && !prefersReduced && dCtx) {{
+    if ((sc === "ginza" || body.getAttribute("data-light") === "on") && !prefersReduced && dCtx) {{
       dCtx.clearRect(0, 0, 1440, 810);
       var lt = body.getAttribute("data-light");
       for (var m = 0; m < dustMotes.length; m++) {{

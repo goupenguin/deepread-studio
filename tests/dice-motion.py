@@ -5,7 +5,10 @@ import re
 from playwright.sync_api import sync_playwright
 
 SOURCE = Path(__file__).resolve().parents[1] / "tools" / "desk-dice.js"
-ROOMS = ["bgGinzaWarm", "bgGinzaDim", "bgTokyoWarm", "bgTokyoNeon"]
+ROOMS = [
+    "bgGinzaWarm", "bgGinzaDim", "bgTokyoWarm", "bgTokyoNeon",
+    "bgMayfairWarm", "bgMayfairDim", "bgManhattanWarm", "bgManhattanDim"
+]
 
 def photo_url(room, tall):
     stem = re.sub("[A-Z]", lambda m: "_" + m[0].lower(), room)
@@ -78,7 +81,7 @@ with sync_playwright() as pw:
             photo.src = url;
             await photo.decode();
             photo.parentNode.dataset.plate = id;
-        }""", [ROOMS[i % 4], photo_url(ROOMS[i % 4], i % 8 >= 4)])
+        }""", [ROOMS[i % len(ROOMS)], photo_url(ROOMS[i % len(ROOMS)], i % 16 >= 8)])
         assert motion == button.get_attribute("data-motion")
         assert not page.evaluate("sounds.length")
         page.clock.run_for(1000)

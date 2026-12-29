@@ -21,12 +21,16 @@
 
   // Centres in decoded image pixels. Tall photographs include extra floor and ceiling.
   const centres = {
-    ginza: [[[1132,620],[1178,631]], [[865.5,1020],[899.5,1028.5]]],
-    tokyo: [[[1183,633],[1223.5,623.5]], [[907,996],[938,989]]]
+    ginza:     [[[1132,620],[1178,631]],     [[865.5,1020],[899.5,1028.5]]],
+    tokyo:     [[[1183,633],[1223.5,623.5]], [[907,996],[938,989]]],
+    mayfair:   [[[1130,621],[1179,626]],     [[861,986],[898,990]]],
+    manhattan: [[[1183,630],[1223,621]],     [[901,993],[932,986]]]
   };
   const ivory = {
-    bgGinzaWarm:[249,227,194], bgGinzaDim:[222,199,170],
-    bgTokyoWarm:[235,175,112], bgTokyoNeon:[176,156,137]
+    bgGinzaWarm:[249,227,194],     bgGinzaDim:[222,199,170],
+    bgTokyoWarm:[235,175,112],     bgTokyoNeon:[176,156,137],
+    bgMayfairWarm:[242,216,178],   bgMayfairDim:[172,178,166],
+    bgManhattanWarm:[242,202,154], bgManhattanDim:[166,178,186]
   };
   let photo, points, tint, patch, start, rolling = false;
   let values, flights, raf;
@@ -36,13 +40,16 @@
     tint = ivory[photo?.id];
     button.hidden = !tint || !photo.naturalWidth;
     if (button.hidden) { finish(); return; }
-    const tokyo = photo.id.startsWith("bgTokyo");
+    const kind = photo.id.startsWith("bgTokyo") ? "tokyo" :
+      photo.id.startsWith("bgManhattan") ? "manhattan" :
+      photo.id.startsWith("bgMayfair") ? "mayfair" : "ginza";
+    const tokyo = kind === "tokyo" || kind === "manhattan";
     const tall = photo.naturalHeight > photo.naturalWidth;
-    const pair = centres[tokyo ? "tokyo" : "ginza"][+tall];
+    const pair = centres[kind][+tall];
     const x = (pair[0][0]+pair[1][0])/2, y = (pair[0][1]+pair[1][1])/2;
     const scale = 1344/photo.naturalWidth;
     points = pair.map(([a,b]) => [(a-x)*scale, (b-y)*scale]);
-    const top = tall ? .890625 + (tokyo ? 0 : .0228*8/3) : 0;
+    const top = tall ? .890625 + (kind === "ginza" ? .0228*8/3 : 0) : 0;
     Object.assign(button.style, {
       left: x*scale/13.44+"%", top: (y*scale/756-top)*100+"%",
       transform:"translate(-50%,-50%)", width:"7.15%", height:"max(24px,7.4%)"
@@ -84,7 +91,7 @@
     if (tokyo) {
       const reflection = p.createLinearGradient(0,0,0,23);
       reflection.addColorStop(0,"transparent");
-      reflection.addColorStop(1,photo.id === "bgTokyoWarm" ? "rgba(52,23,8,.85)" : "rgba(26,16,14,.79)");
+      reflection.addColorStop(1,(photo.id === "bgTokyoWarm" || photo.id === "bgManhattanWarm") ? "rgba(52,23,8,.85)" : "rgba(26,16,14,.79)");
       p.fillStyle = reflection;
       p.fillRect(-54,0,108,28);
     }

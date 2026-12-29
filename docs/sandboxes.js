@@ -3506,6 +3506,8 @@
       var file = "bg_tokyo_warm.jpg";
       if (amb === "rain") file = "bg_tokyo_neon.jpg";
       else if (scene === "ginza") file = light === "off" ? "bg_ginza_dim.jpg" : "bg_ginza_warm.jpg";
+      else if (scene === "mayfair") file = light === "off" ? "bg_mayfair_dim.jpg" : "bg_mayfair_warm.jpg";
+      else if (scene === "manhattan") file = light === "off" ? "bg_manhattan_dim.jpg" : "bg_manhattan_warm.jpg";
       else file = light === "off" ? "bg_tokyo_neon.jpg" : "bg_tokyo_warm.jpg";
       root.style.setProperty("--room-plate", "url('./assets/study/" + file + "')");
       root.setAttribute("data-room-photo", "1");

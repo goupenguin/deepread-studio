@@ -55,7 +55,7 @@
         var roomLight = 'on';
         var rs = localStorage.getItem('dr-study-scene');
         var rl = localStorage.getItem('dr-study-light');
-        if (rs === 'ginza' || rs === 'tokyo') roomScene = rs;
+        if (rs === 'ginza' || rs === 'tokyo' || rs === 'mayfair' || rs === 'manhattan') roomScene = rs;
         if (rl === 'on' || rl === 'off') roomLight = rl;
         root.setAttribute('data-room', roomScene);
         root.setAttribute('data-room-light', roomLight);
@@ -67,6 +67,8 @@
           var plate = 'bg_tokyo_warm.jpg';
           if (ambNow === 'rain') plate = 'bg_tokyo_neon.jpg';
           else if (roomScene === 'ginza') plate = roomLight === 'off' ? 'bg_ginza_dim.jpg' : 'bg_ginza_warm.jpg';
+          else if (roomScene === 'mayfair') plate = roomLight === 'off' ? 'bg_mayfair_dim.jpg' : 'bg_mayfair_warm.jpg';
+          else if (roomScene === 'manhattan') plate = roomLight === 'off' ? 'bg_manhattan_dim.jpg' : 'bg_manhattan_warm.jpg';
           else plate = roomLight === 'off' ? 'bg_tokyo_neon.jpg' : 'bg_tokyo_warm.jpg';
           root.style.setProperty('--room-plate', "url('./assets/study/" + plate + "')");
           root.setAttribute('data-room-photo', '1');

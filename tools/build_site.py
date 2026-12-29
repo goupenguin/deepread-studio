@@ -980,7 +980,7 @@ def _render_shell(
         var roomLight = 'on';
         var rs = localStorage.getItem('dr-study-scene');
         var rl = localStorage.getItem('dr-study-light');
-        if (rs === 'ginza' || rs === 'tokyo') roomScene = rs;
+        if (rs === 'ginza' || rs === 'tokyo' || rs === 'mayfair' || rs === 'manhattan') roomScene = rs;
         if (rl === 'on' || rl === 'off') roomLight = rl;
         root.setAttribute('data-room', roomScene);
         root.setAttribute('data-room-light', roomLight);
@@ -992,6 +992,8 @@ def _render_shell(
           var plate = 'bg_tokyo_warm.jpg';
           if (ambNow === 'rain') plate = 'bg_tokyo_neon.jpg';
           else if (roomScene === 'ginza') plate = roomLight === 'off' ? 'bg_ginza_dim.jpg' : 'bg_ginza_warm.jpg';
+          else if (roomScene === 'mayfair') plate = roomLight === 'off' ? 'bg_mayfair_dim.jpg' : 'bg_mayfair_warm.jpg';
+          else if (roomScene === 'manhattan') plate = roomLight === 'off' ? 'bg_manhattan_dim.jpg' : 'bg_manhattan_warm.jpg';
           else plate = roomLight === 'off' ? 'bg_tokyo_neon.jpg' : 'bg_tokyo_warm.jpg';
           root.style.setProperty('--room-plate', "url('./assets/study/" + plate + "')");
           root.setAttribute('data-room-photo', '1');
@@ -9436,6 +9438,8 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       var file = "bg_tokyo_warm.jpg";
       if (amb === "rain") file = "bg_tokyo_neon.jpg";
       else if (scene === "ginza") file = light === "off" ? "bg_ginza_dim.jpg" : "bg_ginza_warm.jpg";
+      else if (scene === "mayfair") file = light === "off" ? "bg_mayfair_dim.jpg" : "bg_mayfair_warm.jpg";
+      else if (scene === "manhattan") file = light === "off" ? "bg_manhattan_dim.jpg" : "bg_manhattan_warm.jpg";
       else file = light === "off" ? "bg_tokyo_neon.jpg" : "bg_tokyo_warm.jpg";
       root.style.setProperty("--room-plate", "url('./assets/study/" + file + "')");
       root.setAttribute("data-room-photo", "1");
@@ -9638,7 +9642,7 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
     search_payload = _build_search_index(episodes)
 
     # Write static assets & data JSON
-    for script in ("study-sound.js", "rain-glass.js", "desk-chips.js", "desk-whisky.js", "study-detail.js", "desk-dice.js", "archive-art.js", "desk-play.js", "desk-play.css"):
+    for script in ("study-sound.js", "rain-glass.js", "study-atmosphere.js", "desk-chips.js", "desk-whisky.js", "study-detail.js", "desk-dice.js", "archive-art.js", "desk-play.js", "desk-play.css"):
         shutil.copy2(Path(__file__).with_name(script), out_dir / script)
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     (out_dir / "style.css").write_text(STYLE_CSS.strip() + "\n", encoding="utf-8")

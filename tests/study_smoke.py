@@ -51,8 +51,6 @@ def shelf(browser):
     p.wait_for_function("draws > 3")
     assert {name for name in assets if name.startswith("bg_")} == {"bg_tokyo_warm_tall.webp"}, assets
     assert p.locator(".book-slot").count() == 4
-    p.locator("[data-idx='2']").tap()
-    assert "03" in p.inner_text("#capTitle")
     for w, h in [(390,844),(632,828),(820,920),(1024,850),(844,390),(1440,810),
                  (320,700),(360,740),(680,680),(632,828)]:
         p.set_viewport_size({"width": w, "height": h})
@@ -84,7 +82,35 @@ def shelf(browser):
         assert .06 < check["beadRatio"] < .23 and .23 < check["beaconRatio"] < .32, (w,h,check)
         assert abs(check["edge"] - (863/1536 if tall else 457/756)) < .002, check
         assert check["area"] < 632000, check
-        assert "03" in p.inner_text("#capTitle")
+
+    # AAA lights-out transitions across all 4 books -> 4 distinct scenes
+    p.locator("[data-idx='1']").tap()
+    assert "02" in p.inner_text("#capNo")
+    p.wait_for_selector("#bgGinzaWarm.is-shown")
+    assert p.locator("#rainGlCanvas").is_hidden() and p.locator("#atmoCanvas").is_hidden()
+    assert "GINZA" in p.inner_text("#jstClock")
+    # Second tap on an already-selected sealed book tests the wax seal toast
+    p.locator("[data-idx='1']").tap()
+    p.wait_for_selector("#studyToast.is-show")
+
+    p.locator("[data-idx='2']").tap()
+    assert "03" in p.inner_text("#capTitle")
+    p.wait_for_selector("#bgMayfairWarm.is-shown")
+    p.wait_for_function("!document.getElementById('atmoCanvas').hidden")
+    assert p.locator("#rainGlCanvas").is_hidden() and "LONDON" in p.inner_text("#jstClock")
+
+    p.locator("[data-idx='3']").tap()
+    assert "04" in p.inner_text("#capTitle")
+    p.wait_for_selector("#bgManhattanWarm.is-shown")
+    p.wait_for_function("!document.getElementById('atmoCanvas').hidden")
+    assert "NEW YORK" in p.inner_text("#jstClock")
+
+    # Switching back to Book 01 restores Tokyo Winter Rain before opening
+    p.locator("[data-idx='0']").tap()
+    p.wait_for_selector("#bgTokyoWarm.is-shown")
+    p.wait_for_function("!document.getElementById('rainGlCanvas').hidden")
+    assert p.locator("#atmoCanvas").is_hidden() and "TOKYO" in p.inner_text("#jstClock")
+
     # Hold the next image decode, not the entire page, while changing shape.
     p.evaluate("""()=>{window.decodeImage=Image.prototype.decode;
       Image.prototype.decode=function(){return new Promise(resolve=>{
@@ -98,9 +124,11 @@ def shelf(browser):
     p.wait_for_function("document.querySelector('.room-art').dataset.plate==='wide'")
     p.set_viewport_size({"width":632,"height":828})
     p.wait_for_function("document.querySelector('.room-art').dataset.plate==='tall'")
-    p.evaluate("""()=>{for(let i=0;i<8;i++){
+    p.evaluate("""()=>{for(let i=0;i<6;i++){
         document.querySelector('[data-set-scene="ginza"]').click();
         document.querySelector('[data-set-light="on"]').click();
+        document.querySelector('[data-set-scene="mayfair"]').click();
+        document.querySelector('[data-set-scene="manhattan"]').click();
         document.querySelector('[data-set-scene="tokyo"]').click();
         document.querySelector('[data-set-light="off"]').click();
     }}""")
@@ -166,7 +194,7 @@ def fallbacks(browser):
 
 def desk(browser):
     for width, height in [(1440,810),(632,828),(390,844)]:
-        for scene in ("tokyo", "ginza"):
+        for scene in ("tokyo", "ginza", "mayfair", "manhattan"):
             for light in ("on", "off"):
                 p = open_page(browser, viewport={"width":width,"height":height}, device_scale_factor=2)
                 p.add_init_script(f"""localStorage.setItem('dr-study-scene','{scene}');
@@ -179,17 +207,24 @@ def desk(browser):
                 hit=p.evaluate("""()=>{
                     const photo=document.querySelector('.scene-bg.is-shown');
                     const b=photo.getBoundingClientRect(), tall=photo.naturalWidth===1024;
-                    const targets=document.body.dataset.scene==='tokyo'?
-                      (tall?[[821,920],[860,985],[896,962],[907,996],[938,989]]:
-                       [[1072,534],[1124,621],[1170,585],[1183,633],[1223,624]]) :
-                      (tall?[[747,967],[811,1028],[834,998],[866,1020],[900,1029]]:
-                       [[975,549],[1060,631],[1090,584],[1132,620],[1178,631]]);
-                    return targets.map(([x,y])=>document.elementFromPoint(
+                    const sc=document.body.dataset.scene;
+                    const table={
+                      tokyo: tall?[[821,920],[860,985],[896,962],[907,996],[938,989]]:
+                                  [[1072,534],[1124,621],[1170,585],[1183,633],[1223,624]],
+                      manhattan: tall?[[817,918],[856,985],[891,959],[901,993],[932,986]]:
+                                      [[1072,532],[1123,619],[1169,585],[1183,630],[1223,621]],
+                      mayfair: tall?[[740,933],[805,998],[827,959],[861,986],[898,990]]:
+                                    [[971,551],[1057,636],[1086,585],[1130,621],[1179,626]],
+                      ginza: tall?[[747,967],[811,1028],[834,998],[866,1020],[900,1029]]:
+                                  [[975,549],[1060,631],[1090,584],[1132,620],[1178,631]]
+                    };
+                    return table[sc].map(([x,y])=>document.elementFromPoint(
                       b.x+x*b.width/photo.naturalWidth,b.y+y*b.height/photo.naturalHeight
                     )?.closest('button')?.id);
                 }""")
                 assert hit==["hsWhisky","hsChips","hsChips","hsDice","hsDice"],(width,scene,light,hit)
                 p.evaluate("hsWhisky.click(); hsChips.click()")
+                expected_canvases = 3 if scene in ("mayfair", "manhattan") and width > 0 else 2
                 assert p.locator(".room-art > canvas:not(.detail)").count()==2, (scene,light,width,errors)
                 p.evaluate("hsWhisky.click()")
                 assert p.locator(".whisky-motion").count() == 1

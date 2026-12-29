@@ -5,7 +5,10 @@ import re
 from playwright.sync_api import sync_playwright
 
 SOURCE = Path(__file__).resolve().parents[1] / "tools" / "desk-whisky.js"
-ROOMS = ["bgGinzaWarm", "bgGinzaDim", "bgTokyoWarm", "bgTokyoNeon"]
+ROOMS = [
+    "bgGinzaWarm", "bgGinzaDim", "bgTokyoWarm", "bgTokyoNeon",
+    "bgMayfairWarm", "bgMayfairDim", "bgManhattanWarm", "bgManhattanDim"
+]
 
 def photo_url(room, tall):
     stem = re.sub("[A-Z]", lambda m: "_" + m[0].lower(), room)
@@ -49,8 +52,14 @@ with sync_playwright() as pw:
             }""", [room,photo_url(room,tall),tall])
             page.clock.run_for(192)
             assert page.evaluate("sounds.map(s=>s.type)")==["slosh","ice"],room
-            x,y,r = (((821,920,32) if tall else (1071.5,534,42)) if "Tokyo" in room
-                     else ((747,967,40) if tall else (975,549,52)))
+            if "Tokyo" in room:
+                x,y,r = (821,920,32) if tall else (1071.5,534,42)
+            elif "Manhattan" in room:
+                x,y,r = (817,918,32) if tall else (1072,532,42)
+            elif "Mayfair" in room:
+                x,y,r = (740,933,40) if tall else (971,551,52)
+            else:
+                x,y,r = (747,967,40) if tall else (975,549,52)
             for width in (360,704,1200):
                 assert page.evaluate("""([x,y,r,width])=>{
                   photo.parentNode.style.width=width+"px";
