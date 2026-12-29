@@ -705,21 +705,26 @@
       c.strokeStyle = "#e5c17e";
       c.lineWidth = 2.4;
       c.beginPath();
-      c.moveTo(0, -46);
-      c.lineTo(46, 0);
-      c.lineTo(0, 46);
-      c.lineTo(-46, 0);
+      c.moveTo(0, -52);
+      c.lineTo(38, -14);
+      c.lineTo(0, 24);
+      c.lineTo(-38, -14);
       c.closePath();
       c.stroke();
       c.strokeStyle = "rgba(182, 54, 58, 0.72)";
       c.lineWidth = 1.3;
       c.beginPath();
-      c.arc(0, 0, 26, 0, Math.PI * 2);
+      c.arc(0, -14, 20, 0, Math.PI * 2);
       c.stroke();
-      c.fillStyle = "#f6e5c0";
-      c.font = "bold 13.5px ui-monospace, Georgia, serif";
+      c.fillStyle = "rgba(246, 229, 192, 0.88)";
+      c.font = "bold 13px Georgia, serif";
       c.textAlign = "center";
-      c.fillText(tagMap[item.kind] || "EXHIBIT", 0, 5);
+      c.textBaseline = "middle";
+      c.fillText("★", 0, -14);
+      c.textBaseline = "alphabetic";
+      c.fillStyle = "#f6e5c0";
+      c.font = "bold 12.5px ui-monospace, Georgia, serif";
+      c.fillText(tagMap[item.kind] || "EXHIBIT", 0, 48);
     }
     c.restore();
 
