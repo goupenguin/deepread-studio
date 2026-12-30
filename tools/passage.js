@@ -37,17 +37,27 @@
       }
     }
   } catch (_) {}
-  addEventListener("pagereveal",e=>{
-    const fx=e.viewTransition;
+  function observeTransition(event) {
+    const fx=event.viewTransition;
     if (!fx) return;
+    // A second navigation or a change to reduced motion can cancel the
+    // snapshot. The browser still navigates, but rejects the ready promise.
+    fx.ready.catch(error=>{
+      if (!["AbortError","InvalidStateError","TimeoutError"].includes(error.name)) throw error;
+    });
     if (reduce.matches) {fx.skipTransition();return;}
+    return fx;
+  }
+  addEventListener("pagereveal",e=>{
+    const fx=observeTransition(e);
+    if (!fx) return;
     const from=window.navigation?.activation?.from?.url;
     if (from) setArrival(new URL(from).pathname);
     // Let the native view transition handle the incoming frame only once.
     delete doc.dataset.plainArrival;
     fx.finished.finally(()=>delete doc.dataset.arrival).catch(()=>{});
   });
-  addEventListener("pageswap",e=>{if(reduce.matches)e.viewTransition?.skipTransition();});
+  addEventListener("pageswap",observeTransition);
   const warmed=new Set([...document.querySelectorAll('link[rel="prefetch"]')].map(l=>l.href));
   function warm(url){
     if (!url || document.hidden || warmed.size>9 || warmed.has(url.href) ||

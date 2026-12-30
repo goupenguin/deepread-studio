@@ -24,9 +24,12 @@ def setup(browser, width=390, reduced=False):
                          reduced_motion="reduce" if reduced else "no-preference")
     p.route("**/*",serve)
     p.set_default_timeout(8500)
-    p.add_init_script("""window.contact=[];window.fx=[];
+    p.add_init_script("""window.contact=[];window.fx=[];window.revealReady=[];
       Object.defineProperty(navigator,'vibrate',{value:ms=>contact.push(ms)});
-      addEventListener('pagereveal',e=>fx.push(!!e.viewTransition));
+      addEventListener('pagereveal',e=>{
+        fx.push(!!e.viewTransition);
+        if (e.viewTransition) revealReady.push(!!window.StudyPassage);
+      });
       const decode=Image.prototype.decode;
       Image.prototype.decode=async function(){
         if(window.delayLocker&&/bg_locker.*warm/.test(this.src))await new Promise(done=>setTimeout(done,650));
@@ -86,6 +89,18 @@ def archive(browser, errors):
     p.locator("#hsLockerLamp").click()
     p.wait_for_function("document.body.dataset.light==='off' && !!document.querySelector('#bgGinzaDim.is-shown')")
     assert p.locator("#hsLockerLamp").get_attribute("aria-pressed")=="false"
+    # Simulate the reduced workload used after a slow run of frames. An
+    # unblended, opaque illumination map would replace the entire illustration.
+    for light_render in (True, False):
+        assert p.evaluate("""on=>{
+          document.body.toggleAttribute('data-light-render',on);
+          const books=[...document.querySelectorAll('.book-slot')];
+          return books.length===4 && books.every(b=>{
+            const layer=sel=>getComputedStyle(b.querySelector(sel)).mixBlendMode;
+            return b.querySelector('img.book-img').naturalWidth>0 &&
+              layer('.book-light-shade')==='multiply' && layer('.book-light-wash')==='soft-light';
+          });
+        }""",light_render)
     p.locator("#openCaseFile").click()
     p.locator('#caseFile a[href*="daio-loans"]').click()
     p.wait_for_selector("#daio-loans[open]")
@@ -134,6 +149,10 @@ def journey(browser, errors, reduced):
     p.wait_for_url(BASE+'ep03.html')
     p.wait_for_timeout(490)
     assert not p.locator('.page-turn-curtain').count()
+    if p.evaluate("HTMLScriptElement.supports?.('module') && 'blocking' in HTMLScriptElement.prototype"):
+        assert all(p.evaluate("revealReady")), "transition code arrived after first paint"
+    if browser.browser_type.name=="chromium" and not reduced:
+        assert p.evaluate("fx.includes(true)"), "no native transition on chapter change"
     assert len(p.context.pages)==1
     if reduced:
         assert not p.evaluate('document.querySelector("html").hasAttribute("data-plain-arrival")')

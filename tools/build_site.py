@@ -921,7 +921,7 @@ def _render_shell(
   <meta name="twitter:title" content="{html.escape(page_title, quote=True)}">
   <meta name="twitter:image" content="https://goupenguin.github.io/deepread-studio/assets/{og_image}">
   <link rel="stylesheet" href="passage.css">
-  <script src="passage.js" defer></script>
+  <script src="passage.js" defer blocking="render"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="manifest" href="shelf.webmanifest">

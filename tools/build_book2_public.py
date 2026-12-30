@@ -557,7 +557,7 @@ def render_shell_head(page_title: str, page_desc: str, canonical_path: str, page
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{escape(page_title)}</title>
   <link rel="stylesheet" href="../passage.css">
-  <script src="../passage.js" defer></script>
+  <script src="../passage.js" defer blocking="render"></script>
   <meta name="description" content="{escape(page_desc, quote=True)}">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="{escape(SERIES_FULL, quote=True)}">

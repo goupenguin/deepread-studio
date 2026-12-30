@@ -1173,7 +1173,7 @@ def render_sanctuary_bookshelf_html(
 <link rel="stylesheet" href="desk-play.css?v=tx3e">
 <link rel="stylesheet" href="study-title.css">
 <link rel="stylesheet" href="passage.css">
-<script src="passage.js" defer></script>
+<script src="passage.js" defer blocking="render"></script>
 <link rel="stylesheet" href="evidence-share.css">
 </head>
 <body data-scene="tokyo" data-light="on" data-stats-api="{api_esc}">

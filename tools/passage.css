@@ -1,6 +1,8 @@
 /* Same-origin navigation. Keep the previous frame opaque while the next one
    comes into focus. The browser owns navigation, history and scroll restoration. */
-@view-transition { navigation:auto }
+@media (prefers-reduced-motion:no-preference) {
+  @view-transition { navigation:auto }
+}
 ::view-transition-group(root){animation-duration:270ms;animation-timing-function:cubic-bezier(.32,0,.16,1)}
 ::view-transition-old(root),::view-transition-new(root){height:100%;width:100%;object-fit:cover;mix-blend-mode:normal;backface-visibility:hidden}
 ::view-transition-old(root){animation:none}
@@ -14,7 +16,10 @@
 @keyframes dr-prev{from{opacity:0;transform:translate3d(-12px,0,0)}to{opacity:1;transform:none}}
 @keyframes dr-unfold{from{opacity:0;transform:scale(.982)}to{opacity:1;transform:none}}
 @keyframes dr-return{from{opacity:0;transform:scale(1.022)}to{opacity:1;transform:none}}
-html[data-plain-arrival] body{animation:dr-enter .19s ease-out both}
+/* Browsers without a retained snapshot cannot crossfade. Stay readable even
+   on the first paint instead of fading a fully transparent body over black. */
+@keyframes dr-settle{from{opacity:.88}to{opacity:1}}
+html[data-plain-arrival] body{animation:dr-settle .19s ease-out both}
 @media(prefers-reduced-motion:reduce){
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),html[data-plain-arrival] body{animation:none!important}
   ::view-transition-old(root){opacity:0}

@@ -110,8 +110,10 @@ body.is-unbinding .book-slot.is-active-book{opacity:0;transition:none}
 @media(prefers-reduced-motion:reduce){.case-file[open]{animation:none}}
 /* Keep the room, weather and animated interactions on slower displays.
    Remove only the continuous glints, compositing passes and chasing shadows. */
-body[data-light-render] .stage-world * {mix-blend-mode:normal}
-body[data-light-render] :is(.tower-beacon,.lamp-bloom,.caustic-pulse) {animation:none}
+/* The opaque light map on a book needs multiply to preserve the cover art.
+   Limit the cheaper blend to the translucent effects outside the covers. */
+body[data-light-render] :is(.storm-flash,.lamp-ignition-bloom,.caustic-pulse,.footlight-beam,.phone-screen-glow) {mix-blend-mode:normal}
+body[data-light-render] :is(.tower-beacon,.lamp-ignition-bloom,.caustic-pulse) {animation:none}
 body[data-light-render] .book-slot::before {animation:none}
 body[data-light-render] .book-slot:not(:hover) .book-img {transition-property:transform,opacity}
 body[data-light-render] .open-book-cover-leaf img {filter:none}
