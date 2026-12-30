@@ -141,7 +141,29 @@ def check(p, folder, browser="chromium"):
         # Shut down the origin itself to test a cold launch without an HTTP fallback.
         server.shutdown()
         server.server_close()
-        ctx = fixture(engine.launch_persistent_context(folder, offline=(browser=="chromium"), **cfg))
+        # Cabin Wi-Fi can look online even though no site is reachable. The browser
+        # may check sw.js for updates, but no book resource should need the network.
+        if browser in ("chromium", "webkit"):
+            cabin = fixture(engine.launch_persistent_context(folder, **cfg))
+            trial = cabin.pages[0] if cabin.pages else cabin.new_page()
+            trial.on("pageerror", lambda e: errors.append(str(e)))
+            trial.on("requestfailed", lambda r: errors.append((r.url,r.failure))
+                     if r.url.startswith(root) and r.url != root+"sw.js" and
+                     str(r.failure) not in ("NS_BINDING_ABORTED","net::ERR_ABORTED") else None)
+            trial.goto(root+"offline.html")
+            ready(trial,"均可离线")
+            assert trial.evaluate("navigator.onLine") and trial.locator("#prefer").is_checked()
+            for path in ("ep14.html","mizuhara/ep03.html"):
+                assert trial.goto(root+path).ok
+                trial.wait_for_selector("#articleBody")
+                trial.locator(".article-header [data-diary]").click()
+                trial.wait_for_selector("#readerDiary")
+            cabin.close()
+            assert not errors,errors
+            print(browser,"unreachable origin with Wi-Fi on, offline priority, both volumes OK")
+
+        flight_mode = browser in ("chromium", "webkit")
+        ctx = fixture(engine.launch_persistent_context(folder, offline=flight_mode, **cfg))
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("requestfailed", lambda r: errors.append((r.url, r.failure)) if r.url.startswith(root)
@@ -152,7 +174,8 @@ def check(p, folder, browser="chromium"):
         page.locator("#check").click()
         ready(page,"校验通过")
         assert page.locator("#prefer").is_checked()
-        if browser == "chromium":
+        if flight_mode:
+            assert not page.evaluate("navigator.onLine")
             page.locator("#prefer").uncheck()
         ready(page, "均可离线")
         pages = ["","index.html","bookshelf.html","mizuhara/","mizuhara/index.html"]
