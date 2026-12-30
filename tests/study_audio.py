@@ -4,13 +4,30 @@ from study_smoke import BASE, assets, errors, open_page, sync_playwright
 PROBE = """() => {
   window.plays=[]; window.events=[]; window.probe={blocks:0,peak:0};
   document.addEventListener("desk-sound",e=>events.push(e.detail));
+  // Trace just the looping tracks and their common gain, leaving Web Audio
+  // to schedule the ramps and compute the actual values on its own clock.
+  const links=new WeakMap(),ramps=new WeakMap();
+  const ramp=AudioParam.prototype.linearRampToValueAtTime;
+  AudioParam.prototype.linearRampToValueAtTime=function(to,end) {
+    if(window.testAudio)ramps.set(this,{to,end,duration:end-testAudio.currentTime});
+    return ramp.call(this,to,end);
+  };
+  const beds=[];
+  window.ambience=()=>beds.map(param=>({value:param.value,...ramps.get(param)}));
   const start=AudioBufferSourceNode.prototype.start,connect=AudioNode.prototype.connect;
   AudioBufferSourceNode.prototype.start=function(...values){
+    if(this.loop){
+      const volume=links.get(this), bus=links.get(volume);
+      if(!beds.length)beds.push(bus.gain);
+      if(beds[0]!==bus.gain)throw Error("Ambience did not reach the same mix");
+      beds.push(volume.gain);
+    }
     plays.push({loop:this.loop, length:this.buffer.duration, offset:values[1],
                 rate:this.playbackRate.value, time:this.context.currentTime});
     return start.apply(this,values);
   };
   AudioNode.prototype.connect=function(...args){
+    links.set(this,args[0]);
     if(args[0]===this.context.destination&&!window.testAudio) {
       const ctx=window.testAudio=this.context;
       const tap=ctx.createScriptProcessor(2048,2,2);
@@ -110,8 +127,57 @@ def check(browser):
     assert not errors,errors
     print("PASS default mute, real output, impacts, suspension, room switch, page turn and data saver")
 
+def expect_mix(p, expected):
+    # First entry is the ambient bus. The rest follow track creation order.
+    p.wait_for_function("""values=>{
+      const mix=ambience();
+      return mix.length===values.length && mix.every((g,i)=>
+        Math.abs(g.to-values[i])<.0001 && testAudio.currentTime>g.end &&
+        Math.abs(g.value-values[i])<.0001);
+    }""",arg=expected)
+    mix=p.evaluate("ambience()")
+    assert all(abs(g["duration"]-.4)<.015 for g in mix),mix
+
+
+def check_crossfades(browser):
+    p=open_page(browser,viewport={"width":1280,"height":800})
+    p.add_init_script("("+PROBE+")()")
+    p.goto(BASE+"index.html")
+    p.wait_for_selector(".scene-bg.is-shown")
+    p.locator("#audioToggle").click()
+    expect_mix(p,[1,.129,.026])
+    for index, levels in [
+        (1,[1,0,.026]),            # locker room
+        (2,[1,0,.026,.068]),       # Mayfair
+        (3,[1,0,.020,0,.074]),     # Manhattan
+        (0,[1,.129,.026,0,0]),     # the original Tokyo rain loop
+    ]:
+        p.locator(f'.book-slot[data-idx="{index}"]').click()
+        expect_mix(p,levels)
+        assert p.evaluate("probe.peak>0 && probe.peak<1")
+    assert p.evaluate("plays.filter(x=>x.loop).length===4")
+    # Keep the opt-in from the study and choose rain for both readers.
+    p.evaluate("""()=>{
+      localStorage.setItem("mag-ambient-gen","warm-default");
+      for(const prefix of ["","b2-"])localStorage.setItem(prefix+"mag-ambient","rain");
+    }""")
+    for chapter, part in [("ep01","sec-1"),("mizuhara/ep01","c1s01"),
+                          ("mizuhara/ep02","c2s04"),("mizuhara/ep05","c5s04")]:
+        p.goto(BASE+chapter+".html")
+        p.wait_for_function("readerAudioToggle.getAttribute('aria-pressed')==='true'")
+        p.locator("#"+part).evaluate("h=>h.scrollIntoView({block:'center',behavior:'instant'})")
+        expect_mix(p,[10**(-3/20),.078,.015])
+        p.evaluate("scrollTo({top:document.body.scrollHeight,behavior:'instant'})")
+        expect_mix(p,[1,.078,.015])
+        assert p.evaluate("probe.peak>.001")
+    p.close()
+    assert not errors,errors
+    print("PASS 400 ms room fades, same-tab opt-in and -3 dB ambience at four sections")
+
+
 if __name__=="__main__":
     with sync_playwright() as pw:
         browser=pw.chromium.launch(headless=True,args=["--enable-unsafe-swiftshader"])
         check(browser)
+        check_crossfades(browser)
         browser.close()
