@@ -771,6 +771,7 @@
       } catch (e) { return null; }
     }
 
+    var journey = window.DeepReadJourney;
     if (pageKind === "index") {
       var last = loadLastRead();
       var heroCta = document.getElementById("heroPrimaryCta");
@@ -780,8 +781,8 @@
       if (heroBox && (readCount > 0 || (last && last.epUrl))) {
         heroBox.classList.remove("is-hidden");
       }
-      if (last && last.epUrl && heroCta) {
-        var shortNum = (last.epKey || "").toUpperCase().replace("EP", "第 ") + " 集";
+      if (last && /^ep\d{2}\.html$/.test(last.epUrl) && heroCta) {
+        var shortNum = (last.epKey || "").toUpperCase().replace("EP", "第 ") + (journey.activeBook === "b2" ? " 章" : " 集");
         var pctBadge = last.pct && last.pct > 5 && last.pct < 95 ? " · 读至 " + last.pct + "%" : "";
         heroCta.href = last.epUrl + "?resume=1";
         heroCta.textContent = "继续阅读：" + shortNum + pctBadge + " →";
@@ -797,6 +798,7 @@
       var savePosTimer = null;
 
       function saveScrollPos() {
+        if (journey.looking()) return;
         var doc = document.documentElement;
         var scrollTop = doc.scrollTop || document.body.scrollTop;
         var maxScroll = doc.scrollHeight - doc.clientHeight;
@@ -808,6 +810,7 @@
           epLabel: epLabel,
           pct: pct,
           scrollTop: Math.round(scrollTop),
+          anchor: window.ReaderAnchor.here(),
           updatedAt: Date.now()
         };
         try {
@@ -817,13 +820,16 @@
       }
 
       // Restore exact scroll position when returning to an in-progress episode
-      if (!window.location.hash) {
+      if (!window.location.hash && !journey.pending()) {
         try {
           var savedRaw = localStorage.getItem("mag-pos-" + currentEp);
           var savedPos = savedRaw ? JSON.parse(savedRaw) : null;
           if (savedPos && savedPos.pct >= 6 && savedPos.pct <= 92 && savedPos.scrollTop > 220) {
             setTimeout(function () {
-              window.scrollTo({ top: savedPos.scrollTop, behavior: "auto" });
+              if (journey.looking()) return;
+              if (!savedPos.anchor || !window.ReaderAnchor.jump(savedPos.anchor, "", "")) {
+                window.scrollTo({ top: savedPos.scrollTop, behavior: "instant" });
+              }
               var toast = document.getElementById("resumeToast");
               var msg = document.getElementById("resumeToastMsg");
               var topBtn = document.getElementById("resumeToastTop");
@@ -843,8 +849,13 @@
         } catch (e) {}
       }
 
+      window.addEventListener("reader-keep-place", saveScrollPos);
+      window.addEventListener("pagehide", function () {
+        if (savePosTimer) { clearTimeout(savePosTimer); saveScrollPos(); }
+      });
       window.addEventListener("scroll", function () {
         clearTimeout(savePosTimer);
+        if (journey.looking()) { clearTimeout(dwellTimer); dwellTimer = null; return; }
         savePosTimer = setTimeout(saveScrollPos, 320);
 
         if (autoMarked || isRead(currentEp)) return;
@@ -856,7 +867,7 @@
           if (!dwellTimer) {
             dwellTimer = setTimeout(function () {
               dwellTimer = null;
-              if (document.visibilityState !== "visible") return;
+              if (document.visibilityState !== "visible" || journey.looking()) return;
               autoMarked = true;
               setRead(currentEp, true);
               window.dispatchEvent(new CustomEvent("mag-ep-finished", { detail: { epKey: currentEp } }));
@@ -894,6 +905,7 @@
 
     var share = window.DeepReadShare;
     var pendingQuote = "";
+    var selectionAnchor = null, noteAnchor = null, noteTab = "";
     var currentEpLabel = document.body.getAttribute("data-ep-label") || "全案阅读笔记";
     var currentEpUrl = document.body.getAttribute("data-ep-url") || "bookshelf.html";
 
@@ -959,6 +971,23 @@
           "</div>";
       });
       listEl.innerHTML = html;
+      listEl.querySelectorAll(".bm-card").forEach(function (card, index) {
+        var entry = arr[index];
+        var src = card.querySelector(".bm-src");
+        if (!/^ep\d{2}\.html$/.test(entry.epUrl)) { src.removeAttribute("href"); return; }
+        var jump = document.createElement("button");
+        jump.className = "bm-jump";
+        jump.type = "button";
+        jump.textContent = "查看原句";
+        card.querySelector(".bm-time").appendChild(jump);
+        card.addEventListener("click", function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.target.closest(".bm-del,.bm-share") ||
+              (!e.target.closest(".bm-src,.bm-jump") && window.getSelection()?.toString())) return;
+          e.preventDefault();
+          closeDrawer();
+          window.DeepReadJourney.open(entry.epUrl,entry.quote,entry.anchor,entry.tab);
+        });
+      });
       listEl.querySelectorAll(".bm-share").forEach(function (btn, index) {
         btn.addEventListener("click", function () {
           var entry = arr[index];
@@ -996,7 +1025,9 @@
       }
     }
 
-    function openNoteModal(quoteText) {
+    function openNoteModal(quoteText, anchor) {
+      noteAnchor = anchor || null;
+      noteTab = window.DeepReadJourney.activeTab();
       if (!noteModal) return;
       noteQuoteIn.value = quoteText || "";
       noteCommentIn.value = "";
@@ -1050,7 +1081,9 @@
           id: "bm_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
           epLabel: currentEpLabel,
           epUrl: currentEpUrl,
-          quote: q.slice(0, 600),
+          quote: Array.from(q).slice(0, 600).join(""),
+          anchor: noteAnchor,
+          tab: noteTab,
           note: n.slice(0, 400),
           createdAt: ts
         });
@@ -1401,6 +1434,7 @@
           return;
         }
         pendingQuote = Array.from(txt).slice(0, 600).join("");
+        selectionAnchor = window.ReaderAnchor.capture();
         var rect = sel.getRangeAt(0).getBoundingClientRect();
         selPop.classList.add("visible");
         var width = selPop.offsetWidth, height = selPop.offsetHeight;
@@ -1429,7 +1463,7 @@
       if (selNoteBtn) {
         selNoteBtn.addEventListener("click", function () {
           hideSelectionPop();
-          if (pendingQuote) openNoteModal(pendingQuote);
+          if (pendingQuote) openNoteModal(pendingQuote, selectionAnchor);
         });
       }
       if (selCardBtn) {
@@ -1547,7 +1581,7 @@
       ensureIndex(function (entries) {
         if (!q) {
           lastHits = entries.slice(0, 8);
-          meta.textContent = "已索引 " + entries.length + " 个章节与作战室切片 · 试试搜索“赤平制纸”“可转债”“水原一平”“华克山庄”";
+          meta.textContent = "已索引 " + entries.length + " 个小节 · 试试搜索“赤平制纸”“可转债”“水原一平”“华克山庄”";
           renderHits(lastHits, []);
           return;
         }
@@ -1579,7 +1613,17 @@
       });
     }
 
+    function visitHit(item, terms) {
+      closeModal();
+      if (!item) return;
+      var snippet = (item.text || "").toLowerCase();
+      var first = terms.filter(function(t) {return snippet.includes(t.toLowerCase());})
+        .sort(function(a,b) {return snippet.indexOf(a.toLowerCase()) - snippet.indexOf(b.toLowerCase());})[0];
+      window.DeepReadJourney.open(item.url, first || (terms.length && item.url.includes("#") ? terms[0] : ""));
+    }
+
     function renderHits(list, terms) {
+      activeIdx = 0;
       if (!list.length) {
         resultsEl.innerHTML = '<div style="padding:28px;text-align:center;color:var(--muted);font-size:14px;">没有找到匹配内容，换个关键词试试。</div>';
         return;
@@ -1598,7 +1642,11 @@
       });
       resultsEl.innerHTML = html;
       resultsEl.querySelectorAll(".search-item").forEach(function (a) {
-        a.addEventListener("click", closeModal);
+        a.addEventListener("click", function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          visitHit(list[Number(a.dataset.sidx)], terms);
+        });
       });
     }
 
@@ -1642,7 +1690,7 @@
         syncActive();
       } else if (e.key === "Enter" && lastHits[activeIdx]) {
         e.preventDefault();
-        window.location.href = lastHits[activeIdx].url;
+        visitHit(lastHits[activeIdx], input.value.trim().split(/\s+/).filter(Boolean));
       }
     });
 
@@ -3616,6 +3664,7 @@
     initAaPanel();
     initTriCurrencySwitcher();
     initInlineEntities();
+    window.DeepReadJourney.init();
     initReadingProgress();
     initBookmarks();
     initSearch();

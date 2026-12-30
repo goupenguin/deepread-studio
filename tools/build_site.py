@@ -629,7 +629,7 @@ def _strip_md_for_search(text: str) -> str:
 
 
 def _build_search_index(episodes: list[EpisodeDoc]) -> dict[str, Any]:
-    """Build static full-text search index across all episodes + War Room dossiers."""
+    """Full chapter text, with section links into the published reader."""
     entries: list[dict[str, Any]] = []
 
     # Episode entries sliced by H2 section for pinpoint anchor jumps
@@ -655,7 +655,7 @@ def _build_search_index(episodes: list[EpisodeDoc]) -> dict[str, Any]:
                     "title": ep.display_title,
                     "heading": cur_heading,
                     "url": url,
-                    "text": plain[:1400],
+                    "text": plain,
                 }
             )
 
@@ -676,34 +676,6 @@ def _build_search_index(episodes: list[EpisodeDoc]) -> dict[str, Any]:
                 buf.append(line)
         if buf or sec_idx == 0:
             _flush()
-
-    # War Room key records (characters & fund flow)
-    war_entries = [
-        ("井川意高 · 人物档案", "大王制纸前会长 106.8 亿日元 55.3 亿起诉 4 年实刑 华克山庄 3000 万到 9 亿归零 自媒体", "dashboard.html#war-network"),
-        ("井川髙雄 · 人物档案", "父亲 创业二代掌门 爱媛铁腕家风 抵股还债 退出大王制纸经营权", "dashboard.html#war-network"),
-        ("井川俊高 · 人物档案", "叔父 前社长 家族裂痕 接班矛盾 股权分散", "dashboard.html#war-network"),
-        ("佐光正义 · 人物档案", "继任社长 职业经理人 去家族化 300 亿日元可转债 稀释北越持股", "dashboard.html#war-network"),
-        ("北越纪州制纸 · 机构档案", "战略股东 持股 21% 权益法 20% 红线 可转债商战 合并僵局", "dashboard.html#war-network"),
-        ("澳门叠码仔 K 氏 · 人物档案", "贵宾厅中介 洗码信贷 电话授信 筹码脱敏", "dashboard.html#war-network"),
-        ("堀江贵文 · 人物档案", "长野刑务所 狱友 直播门 精英坠落 出狱对话", "dashboard.html#war-network"),
-        ("水原一平 · 对照档案", "大谷翔平翻译 1700 万美元 挪用银行账户 赊账赌球 联邦监狱 57 个月", "dashboard.html#war-network"),
-        ("7 家法定子公司 106.8 亿日元流向", "爱璐儿纸业科技 27.5 亿 大王纸品加工 24.5 亿 大宫制纸 22.8 亿 磐城大王制纸 22.5 亿 爱璐儿特克赛尔 5.5 亿 赤平制纸 3.0 亿 富士纸业供应 1.0 亿", "dashboard.html#war-flow"),
-        ("2010–2026 十五年全案时间轴", "2010 年 5 月 2011 年 9 月 赤平制纸引爆 东京地检特搜部 2013 年服刑 2016 年出狱 华克山庄 可转债商战 2024 水原一平", "dashboard.html#war-timeline"),
-    ]
-    for idx, (title, txt, url) in enumerate(war_entries, 1):
-        entries.append(
-            {
-                "id": f"war:{idx}",
-                "type": "dashboard",
-                "ep_key": "dashboard",
-                "badge": "作战室",
-                "volume": "全案总控台",
-                "title": title,
-                "heading": title,
-                "url": url,
-                "text": txt,
-            }
-        )
 
     return {
         "book": BOOKS_CATALOG[0]["title"],
@@ -951,7 +923,7 @@ def _render_shell(
   <meta name="twitter:creator" content="{AUTHOR_X_HANDLE}">
   <meta name="twitter:title" content="{html.escape(page_title, quote=True)}">
   <meta name="twitter:image" content="https://goupenguin.github.io/deepread-studio/assets/{og_image}">
-{'<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(root){animation-duration:340ms}}</style>' if page_kind == 'index' else ''}
+{'<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(root){animation-duration:340ms}}</style>' if page_kind == 'index' else '<style>@view-transition{navigation:auto}::view-transition-group(root){animation-duration:0s}</style>'}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="manifest" href="shelf.webmanifest">
@@ -1209,6 +1181,8 @@ def _render_shell(
   <script src="study-sound.js" defer></script>
   <script src="reading-clock.js" defer></script>
   <script src="reader-share.js" defer></script>
+  <script src="reader-anchor.js" defer></script>
+  <script src="reader-journey.js" defer></script>
   <script src="sandboxes.js" defer></script>
 {'<script src="lab-scenes.js" defer></script>' if show_lab else ''}
   <script src="brain-labs.js" defer></script>
@@ -4325,6 +4299,16 @@ html[data-font="editorial"] .article-body blockquote {
 .reader-pockets a,.reader-pockets button {background:none;color:var(--ink-soft);border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 0;min-height:40px;text-decoration:none;font:inherit;white-space:nowrap;}
 .reader-pockets a:hover,.reader-pockets button:hover {color:var(--accent);text-decoration:underline;text-underline-offset:4px;}
 .sidebar .reader-pockets {flex:none;margin:0 16px;border-bottom:1px solid var(--border);justify-content:space-around;gap:2px;font-size:12px;}
+.reader-return {position:fixed;z-index:889;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 13px;border:1px solid #cfa87470;border-radius:19px;background:#211d19;color:#fff3da;box-shadow:0 6px 24px #0003;font:13px/1.45 var(--font-sans);}
+.reader-return button,.bm-jump {background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0 5px;min-height:42px;}
+.reader-return button:last-child {color:#e2c28a;font-size:12px;}
+.reader-return span {width:100%;padding:5px 4px 0;text-align:center;font-size:12px;}
+.bm-card:has(.bm-jump) {cursor:pointer;}
+.bm-card .bm-time {flex-wrap:wrap;}
+.bm-jump {color:var(--accent);font-size:12px;min-height:36px;}
+@media(max-width: 760px) {
+  #articleBody > p {hanging-punctuation:first;}
+}
 /* Resume Toast */
 .resume-toast {
   position: fixed;
@@ -6746,6 +6730,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       } catch (e) { return null; }
     }
 
+    var journey = window.DeepReadJourney;
     if (pageKind === "index") {
       var last = loadLastRead();
       var heroCta = document.getElementById("heroPrimaryCta");
@@ -6755,8 +6740,8 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       if (heroBox && (readCount > 0 || (last && last.epUrl))) {
         heroBox.classList.remove("is-hidden");
       }
-      if (last && last.epUrl && heroCta) {
-        var shortNum = (last.epKey || "").toUpperCase().replace("EP", "第 ") + " 集";
+      if (last && /^ep\d{2}\.html$/.test(last.epUrl) && heroCta) {
+        var shortNum = (last.epKey || "").toUpperCase().replace("EP", "第 ") + (journey.activeBook === "b2" ? " 章" : " 集");
         var pctBadge = last.pct && last.pct > 5 && last.pct < 95 ? " · 读至 " + last.pct + "%" : "";
         heroCta.href = last.epUrl + "?resume=1";
         heroCta.textContent = "继续阅读：" + shortNum + pctBadge + " →";
@@ -6772,6 +6757,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       var savePosTimer = null;
 
       function saveScrollPos() {
+        if (journey.looking()) return;
         var doc = document.documentElement;
         var scrollTop = doc.scrollTop || document.body.scrollTop;
         var maxScroll = doc.scrollHeight - doc.clientHeight;
@@ -6783,6 +6769,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
           epLabel: epLabel,
           pct: pct,
           scrollTop: Math.round(scrollTop),
+          anchor: window.ReaderAnchor.here(),
           updatedAt: Date.now()
         };
         try {
@@ -6792,13 +6779,16 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       }
 
       // Restore exact scroll position when returning to an in-progress episode
-      if (!window.location.hash) {
+      if (!window.location.hash && !journey.pending()) {
         try {
           var savedRaw = localStorage.getItem("mag-pos-" + currentEp);
           var savedPos = savedRaw ? JSON.parse(savedRaw) : null;
           if (savedPos && savedPos.pct >= 6 && savedPos.pct <= 92 && savedPos.scrollTop > 220) {
             setTimeout(function () {
-              window.scrollTo({ top: savedPos.scrollTop, behavior: "auto" });
+              if (journey.looking()) return;
+              if (!savedPos.anchor || !window.ReaderAnchor.jump(savedPos.anchor, "", "")) {
+                window.scrollTo({ top: savedPos.scrollTop, behavior: "instant" });
+              }
               var toast = document.getElementById("resumeToast");
               var msg = document.getElementById("resumeToastMsg");
               var topBtn = document.getElementById("resumeToastTop");
@@ -6818,8 +6808,13 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         } catch (e) {}
       }
 
+      window.addEventListener("reader-keep-place", saveScrollPos);
+      window.addEventListener("pagehide", function () {
+        if (savePosTimer) { clearTimeout(savePosTimer); saveScrollPos(); }
+      });
       window.addEventListener("scroll", function () {
         clearTimeout(savePosTimer);
+        if (journey.looking()) { clearTimeout(dwellTimer); dwellTimer = null; return; }
         savePosTimer = setTimeout(saveScrollPos, 320);
 
         if (autoMarked || isRead(currentEp)) return;
@@ -6831,7 +6826,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
           if (!dwellTimer) {
             dwellTimer = setTimeout(function () {
               dwellTimer = null;
-              if (document.visibilityState !== "visible") return;
+              if (document.visibilityState !== "visible" || journey.looking()) return;
               autoMarked = true;
               setRead(currentEp, true);
               window.dispatchEvent(new CustomEvent("mag-ep-finished", { detail: { epKey: currentEp } }));
@@ -6869,6 +6864,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
 
     var share = window.DeepReadShare;
     var pendingQuote = "";
+    var selectionAnchor = null, noteAnchor = null, noteTab = "";
     var currentEpLabel = document.body.getAttribute("data-ep-label") || "全案阅读笔记";
     var currentEpUrl = document.body.getAttribute("data-ep-url") || "bookshelf.html";
 
@@ -6934,6 +6930,23 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
           "</div>";
       });
       listEl.innerHTML = html;
+      listEl.querySelectorAll(".bm-card").forEach(function (card, index) {
+        var entry = arr[index];
+        var src = card.querySelector(".bm-src");
+        if (!/^ep\d{2}\.html$/.test(entry.epUrl)) { src.removeAttribute("href"); return; }
+        var jump = document.createElement("button");
+        jump.className = "bm-jump";
+        jump.type = "button";
+        jump.textContent = "查看原句";
+        card.querySelector(".bm-time").appendChild(jump);
+        card.addEventListener("click", function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.target.closest(".bm-del,.bm-share") ||
+              (!e.target.closest(".bm-src,.bm-jump") && window.getSelection()?.toString())) return;
+          e.preventDefault();
+          closeDrawer();
+          window.DeepReadJourney.open(entry.epUrl,entry.quote,entry.anchor,entry.tab);
+        });
+      });
       listEl.querySelectorAll(".bm-share").forEach(function (btn, index) {
         btn.addEventListener("click", function () {
           var entry = arr[index];
@@ -6971,7 +6984,9 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       }
     }
 
-    function openNoteModal(quoteText) {
+    function openNoteModal(quoteText, anchor) {
+      noteAnchor = anchor || null;
+      noteTab = window.DeepReadJourney.activeTab();
       if (!noteModal) return;
       noteQuoteIn.value = quoteText || "";
       noteCommentIn.value = "";
@@ -7025,7 +7040,9 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
           id: "bm_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
           epLabel: currentEpLabel,
           epUrl: currentEpUrl,
-          quote: q.slice(0, 600),
+          quote: Array.from(q).slice(0, 600).join(""),
+          anchor: noteAnchor,
+          tab: noteTab,
           note: n.slice(0, 400),
           createdAt: ts
         });
@@ -7376,6 +7393,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
           return;
         }
         pendingQuote = Array.from(txt).slice(0, 600).join("");
+        selectionAnchor = window.ReaderAnchor.capture();
         var rect = sel.getRangeAt(0).getBoundingClientRect();
         selPop.classList.add("visible");
         var width = selPop.offsetWidth, height = selPop.offsetHeight;
@@ -7404,7 +7422,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       if (selNoteBtn) {
         selNoteBtn.addEventListener("click", function () {
           hideSelectionPop();
-          if (pendingQuote) openNoteModal(pendingQuote);
+          if (pendingQuote) openNoteModal(pendingQuote, selectionAnchor);
         });
       }
       if (selCardBtn) {
@@ -7522,7 +7540,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       ensureIndex(function (entries) {
         if (!q) {
           lastHits = entries.slice(0, 8);
-          meta.textContent = "已索引 " + entries.length + " 个章节与作战室切片 · 试试搜索“赤平制纸”“可转债”“水原一平”“华克山庄”";
+          meta.textContent = "已索引 " + entries.length + " 个小节 · 试试搜索“赤平制纸”“可转债”“水原一平”“华克山庄”";
           renderHits(lastHits, []);
           return;
         }
@@ -7554,7 +7572,17 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       });
     }
 
+    function visitHit(item, terms) {
+      closeModal();
+      if (!item) return;
+      var snippet = (item.text || "").toLowerCase();
+      var first = terms.filter(function(t) {return snippet.includes(t.toLowerCase());})
+        .sort(function(a,b) {return snippet.indexOf(a.toLowerCase()) - snippet.indexOf(b.toLowerCase());})[0];
+      window.DeepReadJourney.open(item.url, first || (terms.length && item.url.includes("#") ? terms[0] : ""));
+    }
+
     function renderHits(list, terms) {
+      activeIdx = 0;
       if (!list.length) {
         resultsEl.innerHTML = '<div style="padding:28px;text-align:center;color:var(--muted);font-size:14px;">没有找到匹配内容，换个关键词试试。</div>';
         return;
@@ -7573,7 +7601,11 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       });
       resultsEl.innerHTML = html;
       resultsEl.querySelectorAll(".search-item").forEach(function (a) {
-        a.addEventListener("click", closeModal);
+        a.addEventListener("click", function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          visitHit(list[Number(a.dataset.sidx)], terms);
+        });
       });
     }
 
@@ -7617,7 +7649,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         syncActive();
       } else if (e.key === "Enter" && lastHits[activeIdx]) {
         e.preventDefault();
-        window.location.href = lastHits[activeIdx].url;
+        visitHit(lastHits[activeIdx], input.value.trim().split(/\s+/).filter(Boolean));
       }
     });
 
@@ -9591,6 +9623,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     initAaPanel();
     initTriCurrencySwitcher();
     initInlineEntities();
+    window.DeepReadJourney.init();
     initReadingProgress();
     initBookmarks();
     initSearch();

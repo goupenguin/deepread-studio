@@ -552,8 +552,8 @@ def adapt_book2_sandboxes(src_js: Path, dst_js: Path, full_title: str, title: st
         ('el.textContent = "已读 " + count + " / " + totalEps + " 集";', 'el.textContent = "已读 " + count + " / " + totalEps + " 章";'),
         ('if (tx) tx.textContent = done ? "本集已读" : "标记本集已读";', 'if (tx) tx.textContent = done ? "本章已读" : "标记本章已读";'),
         (
-            'meta.textContent = "已索引 " + entries.length + " 个章节与作战室切片 · 试试搜索“赤平制纸”“可转债”“水原一平”“华克山庄”";',
-            'meta.textContent = "已索引 " + entries.length + " 个章节切片 · 试试搜索“5848”“0373”“Jay Min”“195,113”“鲍耶”";',
+            'meta.textContent = "已索引 " + entries.length + " 个小节 · 试试搜索“赤平制纸”“可转债”“水原一平”“华克山庄”";',
+            'meta.textContent = "已索引 " + entries.length + " 个小节 · 试试搜索“5848”“0373”“Jay Min”“195,113”“鲍耶”";',
         ),
         ('if (!/^ep\\d{2}\\.html$/.test(href) && href !== "bookshelf.html") return;', 'if (!/^ep\\d{2}\\.html$/.test(href) && href !== "index.html") return;'),
         ('var totalEps = Number(body.getAttribute("data-total-eps") || "24") || 24;', 'var totalEps = Number(body.getAttribute("data-total-eps") || "8") || 8;'),
@@ -788,6 +788,7 @@ def render_shell_head(page_title: str, page_desc: str, canonical_path: str, page
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{escape(page_title)}</title>
+  <style>@view-transition{{navigation:auto}}::view-transition-group(root){{animation-duration:0s}}</style>
   <meta name="description" content="{escape(page_desc, quote=True)}">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="{escape(SERIES_FULL, quote=True)}">
@@ -1164,6 +1165,9 @@ def build_book2_public(docs_dir: Path) -> None:
             lab_inserted = True
 
         flush_search()
+        for ref_id, heading, markup in ((f"take{n}", "阅读提示", ch["how"]), (f"ref{n}", "案卷出处与注释", ch["refs"])):
+            cur_sec_id, cur_sec_heading, cur_sec_buf = ref_id, heading, [plain(markup)]
+            flush_search()
         body_chunks.append(f'<section class="footnotes-box" id="take{n}">{external_links(ch["how"])}</section>')
         ref_count = ch["refs"].count("<li>")
         body_chunks.append(
@@ -1300,6 +1304,8 @@ def build_book2_public(docs_dir: Path) -> None:
   <script src="./rain-glass.js"></script>
   <script src="../reading-clock.js"></script>
   <script src="../reader-share.js"></script>
+  <script src="../reader-anchor.js"></script>
+  <script src="../reader-journey.js"></script>
   <script src="./sandboxes.js"></script>
   <script src="../evidence-share.js" defer></script>
   <script src="./brain-labs.js"></script>
@@ -1353,7 +1359,7 @@ def build_book2_public(docs_dir: Path) -> None:
             <p class="cover-subtitle">{escape(subtitle)}</p>
             <p class="cover-lead">基于 16 份、189 页美国加州中区联邦法院公开案卷与多篇神经科学原典写成：从首尔赛后更衣室倒带，还原六年信任黑箱、24 通冒名电话、一万九千次下注、32.5 万美元球员卡包裹，以及 57 个月联邦实刑与 2025 年 6 月正式入狱。</p>
             <div class="hero-cta-row">
-              <a class="hero-cta" id="primaryReadCta" href="ep01.html">开始读第一章 →</a>
+              <a class="hero-cta" id="heroPrimaryCta" href="ep01.html">开始读第一章 →</a>
               <a class="hero-cta secondary" href="../index.html">← 返回私人书房</a>
             </div>
             {reader_nav("../")}
@@ -1391,6 +1397,8 @@ def build_book2_public(docs_dir: Path) -> None:
   <script src="./rain-glass.js"></script>
   <script src="../reading-clock.js"></script>
   <script src="../reader-share.js"></script>
+  <script src="../reader-anchor.js"></script>
+  <script src="../reader-journey.js"></script>
   <script src="./sandboxes.js"></script>
 </body>
 </html>
