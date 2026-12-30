@@ -870,6 +870,8 @@ def _render_shell(
     prev_ep_url: str = "",
 ) -> str:
     sidebar_html = _render_sidebar(episodes, active_key)
+    og_image = f"og/vol1-{active_key}.jpg" if ep_meta else "book_cover_abyss.png"
+    show_lab = active_key in SANDBOX_CATALOG
     total_eps = len(episodes)
     ep_attrs = ""
     if ep_meta:
@@ -916,11 +918,11 @@ def _render_shell(
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="{html.escape(SERIES_TITLE, quote=True)}">
   <meta property="og:title" content="{html.escape(page_title, quote=True)}">
-  <meta property="og:image" content="https://goupenguin.github.io/deepread-studio/assets/book_cover_abyss.png">
+  <meta property="og:image" content="https://goupenguin.github.io/deepread-studio/assets/{og_image}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="{AUTHOR_X_HANDLE}">
   <meta name="twitter:title" content="{html.escape(page_title, quote=True)}">
-  <meta name="twitter:image" content="https://goupenguin.github.io/deepread-studio/assets/book_cover_abyss.png">
+  <meta name="twitter:image" content="https://goupenguin.github.io/deepread-studio/assets/{og_image}">
 {'<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(root){animation-duration:340ms}}</style>' if page_kind == 'index' else '<style>@view-transition{navigation:auto}::view-transition-group(root){animation-duration:0s}</style>'}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -930,6 +932,7 @@ def _render_shell(
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="brain-labs.css">
   <link rel="stylesheet" href="reader-pockets.css">
+{'<link rel="stylesheet" href="lab-scenes.css">' if show_lab else ''}
   <script>
     (function() {{
       try {{
@@ -1185,6 +1188,7 @@ def _render_shell(
   <script src="reader-atlas.js" defer></script>
   <script src="reader-diary.js" defer></script>
   <script src="sandboxes.js" defer></script>
+{'<script src="lab-scenes.js" defer></script>' if show_lab else ''}
   <script src="brain-labs.js" defer></script>
 </body>
 </html>

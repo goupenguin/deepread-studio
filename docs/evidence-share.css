@@ -1,0 +1,486 @@
+/* Book 2 Evidence Share Card UI (Courtroom Proof Slips + Study Desk / Album Baseball Dossier Cards)
+ * Self-contained, offline-safe, touch-friendly (>=44px targets), theme-aware, zero overflow.
+ */
+
+/* --- In-site Deep-Link Landing Clearance & Highlight --- */
+.archive,
+.archive .slip,
+#articleBody [id] {
+  scroll-margin-top: 88px;
+}
+
+@keyframes evLandingPulse {
+  0% {
+    box-shadow: 0 0 0 2px rgba(214, 174, 108, 0.92), 0 10px 28px rgba(214, 174, 108, 0.24);
+    background-color: rgba(214, 174, 108, 0.16);
+  }
+  70% {
+    box-shadow: 0 0 0 2px rgba(214, 174, 108, 0.55), 0 6px 20px rgba(214, 174, 108, 0.12);
+    background-color: rgba(214, 174, 108, 0.08);
+  }
+  100% {
+    box-shadow: 0 0 0 1px rgba(214, 174, 108, 0.22);
+    background-color: transparent;
+  }
+}
+
+.ev-landing-target {
+  border-radius: 8px;
+  outline: 2px solid var(--accent, #c79d58);
+  outline-offset: 4px;
+  animation: evLandingPulse 2.4s ease-out 1;
+}
+
+/* --- Surface A: Courtroom Proof Slip Save Row (docs/mizuhara/ep01-ep08.html) --- */
+.ev-slip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 10px;
+  max-width: 100%;
+}
+
+.ev-slip-hint {
+  font: 400 12px/1.4 var(--font-sans, system-ui, -apple-system, sans-serif);
+  color: var(--muted, var(--ink-soft, #8c8276));
+}
+
+.ev-slip-save-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong, rgba(196, 158, 96, 0.45));
+  background: var(--surface, rgba(24, 20, 16, 0.85));
+  color: var(--ink, #f2eadc);
+  font: 500 13px/1.35 var(--font-sans, system-ui, -apple-system, sans-serif);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  max-width: 100%;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+
+.ev-slip-save-btn:hover,
+.ev-slip-save-btn:focus-visible {
+  border-color: var(--accent, #c79d58);
+  background: var(--accent-soft, rgba(199, 157, 88, 0.16));
+  color: var(--accent, #c79d58);
+  outline: none;
+}
+
+.ev-slip-save-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent, #c79d58);
+}
+
+.ev-slip-save-btn svg,
+.ev-lb-save-btn svg,
+.ev-pair-save-btn svg,
+.ev-nav-save-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Lightbox Save Entry (when inspecting a zoomed courtroom proof image) */
+.ev-lb-save-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 9px 18px;
+  margin-top: 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 198, 138, 0.56);
+  background: rgba(20, 17, 14, 0.84);
+  color: #f6e4c2;
+  font: 500 13.5px/1.3 var(--font-sans, system-ui, -apple-system, sans-serif);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ev-lb-save-btn[hidden] {
+  display: none !important;
+}
+
+.ev-lb-save-btn:hover,
+.ev-lb-save-btn:focus-visible {
+  border-color: #f2d59a;
+  background: rgba(44, 32, 20, 0.94);
+  outline: none;
+}
+
+/* --- Surface B & C: Study Desk Dual Showcase & Expanded Album Baseball Dossier Cards (#squeezeTable) --- */
+#squeezeTable .ev-pair-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px clamp(12px, 3vw, 28px);
+  margin: 2px auto 8px;
+  max-width: min(94vw, 560px);
+}
+
+#squeezeTable .ev-pair-bar[hidden] {
+  display: none !important;
+}
+
+#squeezeTable button.ev-pair-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: min(46vw, 240px);
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(234, 198, 134, 0.52);
+  background: rgba(14, 19, 28, 0.82);
+  color: #f6e2bb;
+  font: 500 12.5px/1.35 "Noto Serif SC", system-ui, sans-serif;
+  letter-spacing: 0.03em;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#squeezeTable button.ev-pair-save-btn:hover,
+#squeezeTable button.ev-pair-save-btn:focus-visible {
+  border-color: #f5d89e;
+  background: rgba(34, 44, 60, 0.94);
+  transform: translateY(-1px);
+}
+
+#squeezeTable nav button.ev-nav-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  border-color: rgba(242, 204, 134, 0.72);
+  background: rgba(26, 36, 52, 0.88);
+  color: #fce6bc;
+  font-weight: 600;
+}
+
+#squeezeTable nav button.ev-nav-save-btn[hidden] {
+  display: none !important;
+}
+
+#squeezeTable nav button.ev-nav-save-btn:hover,
+#squeezeTable nav button.ev-nav-save-btn:focus-visible {
+  border-color: #ffe2a8;
+  background: rgba(42, 56, 78, 0.96);
+}
+
+/* --- Native Top-Layer Preview & Save Modal (#evidenceShareModal) --- */
+#evidenceShareModal {
+  box-sizing: border-box;
+  width: min(468px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 28px);
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-strong, rgba(216, 178, 114, 0.36));
+  border-radius: 18px;
+  background: var(--surface, #141210);
+  color: var(--ink, #f4ece0);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.68);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font: 14px/1.55 var(--font-sans, system-ui, -apple-system, "PingFang SC", sans-serif);
+}
+
+#evidenceShareModal::backdrop {
+  background: rgba(6, 7, 10, 0.66);
+  backdrop-filter: blur(4px);
+}
+
+#evidenceShareModal:not([open]),
+#evidenceShareModal [hidden] {
+  display: none !important;
+}
+
+.ev-modal-shell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ev-modal-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 12px 18px;
+  background: var(--surface, #141210);
+  border-bottom: 1px solid var(--border, rgba(216, 178, 114, 0.18));
+}
+
+.ev-modal-titles {
+  min-width: 0;
+  flex: 1;
+}
+
+.ev-modal-titles h3 {
+  margin: 0;
+  font: 700 17px/1.35 var(--font-serif, "Noto Serif SC", Georgia, serif);
+  color: var(--ink, #f5ede0);
+  overflow-wrap: anywhere;
+}
+
+.ev-modal-meta {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-soft, var(--muted, #b5aa9c));
+  overflow-wrap: anywhere;
+}
+
+.ev-close-btn {
+  appearance: none;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong, rgba(216, 178, 114, 0.34));
+  background: var(--surface-alt, rgba(255, 255, 255, 0.06));
+  color: var(--ink, #f4ece0);
+  font: 500 20px/1 system-ui, sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ev-close-btn:hover,
+.ev-close-btn:focus-visible {
+  border-color: var(--accent, #d8ae66);
+  color: var(--accent, #d8ae66);
+  outline: none;
+}
+
+.ev-modal-body {
+  padding: 12px 16px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ev-skin-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.ev-skin-btn {
+  appearance: none;
+  min-height: 44px;
+  min-width: 88px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(216, 178, 114, 0.28));
+  background: var(--surface-alt, rgba(255, 255, 255, 0.05));
+  color: var(--ink-soft, #cfc5b6);
+  font: 500 13px/1.3 var(--font-sans, system-ui, sans-serif);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ev-skin-btn.is-active {
+  border-color: var(--accent, #d8ae66);
+  background: var(--accent-soft, rgba(216, 174, 102, 0.18));
+  color: var(--ink, #fff4df);
+  font-weight: 600;
+}
+
+.ev-preview-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+}
+
+#evShareCanvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(52dvh, 430px);
+  aspect-ratio: 4 / 5;
+  border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  background: #0e141d;
+}
+
+.ev-loading-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(10, 12, 16, 0.72);
+  color: #f3e2c2;
+  font-size: 13px;
+}
+
+.ev-modal-foot {
+  padding: 10px 16px 16px;
+  border-top: 1px solid var(--border, rgba(216, 178, 114, 0.16));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ev-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.ev-btn {
+  appearance: none;
+  box-sizing: border-box;
+  flex: 1 1 120px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong, rgba(216, 178, 114, 0.34));
+  background: var(--surface-alt, rgba(255, 255, 255, 0.06));
+  color: var(--ink, #f4ece0);
+  text-decoration: none;
+  font: 500 13.5px/1.3 var(--font-sans, system-ui, sans-serif);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  text-align: center;
+}
+
+.ev-btn:hover,
+.ev-btn:focus-visible {
+  border-color: var(--accent, #d8ae66);
+  background: var(--accent-soft, rgba(216, 174, 102, 0.16));
+  outline: none;
+}
+
+.ev-btn.is-primary {
+  flex: 1.4 1 150px;
+  border-color: var(--accent, #d8ae66);
+  background: var(--accent, #c79d58);
+  color: #16110a;
+  font-weight: 700;
+}
+
+.ev-btn.is-primary:hover,
+.ev-btn.is-primary:focus-visible {
+  filter: brightness(1.06);
+  background: var(--accent, #c79d58);
+}
+
+.ev-btn[disabled] {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.ev-status {
+  min-height: 18px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--ink-soft, #c4b8a6);
+  overflow-wrap: anywhere;
+}
+
+.ev-status.is-error {
+  color: #e4786c;
+}
+
+.ev-manual-copy {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong, rgba(216, 178, 114, 0.36));
+  background: var(--surface-alt, rgba(255, 255, 255, 0.06));
+  color: var(--ink, #f4ece0);
+  font: 400 13px/1.4 ui-monospace, Menlo, monospace;
+}
+
+@media (max-width: 480px) {
+  #evidenceShareModal {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 14px;
+  }
+  .ev-modal-head {
+    padding: 12px 12px 10px 14px;
+  }
+  .ev-modal-body {
+    padding: 10px 12px 8px;
+  }
+  .ev-modal-foot {
+    padding: 8px 12px 12px;
+  }
+  #evShareCanvas {
+    max-height: min(46dvh, 360px);
+  }
+  #squeezeTable button.ev-pair-save-btn {
+    max-width: calc(50vw - 20px);
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+  .ev-slip-save-btn {
+    width: 100%;
+  }
+}
+
+@media (max-height: 520px) {
+  #evShareCanvas {
+    max-height: 36dvh;
+  }
+}

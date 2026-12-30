@@ -1401,6 +1401,7 @@ def render_sanctuary_bookshelf_html(
 
 </style>
 <link rel="stylesheet" href="desk-play.css?v=tx3e">
+<link rel="stylesheet" href="evidence-share.css">
 </head>
 <body data-scene="tokyo" data-light="on" data-stats-api="{api_esc}">
 
@@ -2249,6 +2250,7 @@ def render_sanctuary_bookshelf_html(
 <script src="desk-play.js?v=tx3e"></script>
 <script src="desk-locker.js?v=tx3e"></script>
 <script src="study-whisper.js?v=tx3e"></script>
+<script src="evidence-share.js" defer></script>
 </body>
 </html>
 """

@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "description": "Declarative visual plate mapping and source-verified excerpts for DeepRead Studio 1200x630 chapter OG cards. Chapter titles are always loaded live from examples/.",
+  "books": {
+    "vol1": {
+      "book_slug": "tokeru-daio-paper",
+      "series_label": "天价赌局 · VOL. I",
+      "book_short": "百亿深渊",
+      "cover_asset": "tokeru-daio-paper/assets/study/book01_tokeru_real.png",
+      "book_dir": "tokeru-daio-paper",
+      "theme": "obsidian_brass"
+    },
+    "vol2": {
+      "book_slug": "mizuhara-homeplate",
+      "series_label": "天价赌局 · VOL. II",
+      "book_short": "本垒失守",
+      "cover_asset": "tokeru-daio-paper/assets/study/book02_homeplate_real.png",
+      "book_dir": "mizuhara-homeplate",
+      "theme": "stadium_docket",
+      "volumes": [
+        {
+          "vol_id": "vol1",
+          "ep_start": 1,
+          "ep_end": 4,
+          "short_title": "第一卷｜球场边的暗账"
+        },
+        {
+          "vol_id": "vol2",
+          "ep_start": 5,
+          "ep_end": 8,
+          "short_title": "第二卷｜证物、谎言与落槌"
+        }
+      ]
+    }
+  },
+  "chapters": {
+    "vol1-ep01": {
+      "scene": "tokeru-daio-paper/assets/vol1_cover_singapore.jpg",
+      "anchor": [0.62, 0.48],
+      "facts": ["48 小时", "20 亿日元", "2500 万美元"]
+    },
+    "vol1-ep02": {
+      "scene": "tokeru-daio-paper/assets/vol1_cover_singapore.jpg",
+      "anchor": [0.38, 0.56],
+      "facts": ["800 万港币", "3300 万港币", "1%"]
+    },
+    "vol1-ep03": {
+      "scene": "tokeru-daio-paper/assets/study/bg_tokyo_warm.jpg",
+      "anchor": [0.58, 0.42],
+      "facts": ["1200 坪老宅", "1973 年", "1000 万"]
+    },
+    "vol1-ep04": {
+      "scene": "tokeru-daio-paper/assets/book_cover_abyss.png",
+      "anchor": [0.46, 0.36],
+      "crop_box": [0.02, 0.19, 0.96, 0.62],
+      "facts": ["27 岁", "50 万坪", "900 亿"]
+    },
+    "vol1-ep05": {
+      "scene": "tokeru-daio-paper/assets/vol3_cover_boardroom.jpg",
+      "anchor": [0.65, 0.46],
+      "facts": ["2006 年", "42 岁", "王子制纸"]
+    },
+    "vol1-ep06": {
+      "scene": "tokeru-daio-paper/assets/study/bg_ginza_warm.jpg",
+      "anchor": [0.72, 0.58],
+      "facts": ["100 日元", "10 块满钻劳力士"]
+    },
+    "vol1-ep07": {
+      "scene": "tokeru-daio-paper/assets/book_cover_abyss.png",
+      "anchor": [0.52, 0.56],
+      "crop_box": [0.04, 0.21, 0.96, 0.62],
+      "facts": ["106.8 亿日元", "7 家法定子公司", "26 笔"],
+      "quote": "“混账东西！你到底在干什么！”"
+    },
+    "vol1-ep08": {
+      "scene": "tokeru-daio-paper/assets/vol2_cover_courthouse.jpg",
+      "anchor": [0.28, 0.44],
+      "facts": ["106.8 亿日元", "德勤审计"],
+      "quote": "“我们怕井川家。”"
+    },
+    "vol1-ep09": {
+      "scene": "tokeru-daio-paper/assets/vol2_cover_courthouse.jpg",
+      "anchor": [0.68, 0.46],
+      "facts": ["3 亿", "小菅拘置所", "全年仅两起"]
+    },
+    "vol1-ep10": {
+      "scene": "tokeru-daio-paper/assets/vol2_cover_courthouse.jpg",
+      "anchor": [0.55, 0.52],
+      "facts": ["2012 年 10 月 10 日", "4 年实刑", "49.2%"],
+      "quote": "“大王 20 年，从来只有痛苦”"
+    },
+    "vol1-ep11": {
+      "scene": "tokeru-daio-paper/assets/vol2_cover_courthouse.jpg",
+      "anchor": [0.76, 0.54],
+      "facts": ["2815 番", "PFI 民企监狱", "暴瘦 14 公斤"]
+    },
+    "vol1-ep12": {
+      "scene": "tokeru-daio-paper/assets/study/bg_tokyo_neon.jpg",
+      "anchor": [0.62, 0.46],
+      "facts": ["2016.12.14", "48 小时"],
+      "quote": "“井川。明天的假释仪式，你不用参加了。”"
+    },
+    "vol1-ep13": {
+      "scene": "tokeru-daio-paper/assets/vol1_cover_singapore.jpg",
+      "anchor": [0.50, 0.50],
+      "facts": ["18 个月", "3000 万日元", "四天狂翻 9 亿"]
+    },
+    "vol1-ep14": {
+      "scene": "tokeru-daio-paper/assets/study/bg_ginza_dim.jpg",
+      "anchor": [0.70, 0.62],
+      "facts": ["三十天", "9 亿日元", "饱和消退"]
+    },
+    "vol1-ep15": {
+      "scene": "tokeru-daio-paper/assets/vol3_cover_boardroom.jpg",
+      "anchor": [0.60, 0.48],
+      "facts": ["2012 年", "21% 股份", "北越纪州"]
+    },
+    "vol1-ep16": {
+      "scene": "tokeru-daio-paper/assets/vol3_cover_boardroom.jpg",
+      "anchor": [0.42, 0.50],
+      "facts": ["2015 年 9 月", "300 亿", "88 亿"]
+    },
+    "vol1-ep17": {
+      "scene": "tokeru-daio-paper/assets/vol3_cover_boardroom.jpg",
+      "anchor": [0.72, 0.42],
+      "facts": ["2019 年 9 月 19 日", "三回忌遗书"],
+      "quote": "「佐光とは共死にしても構わない」"
+    },
+    "vol1-ep18": {
+      "scene": "tokeru-daio-paper/assets/brain/brain_atlas_dti.webp",
+      "anchor": [0.52, 0.50],
+      "facts": ["大脑三区", "梅奥诊所", "凯利公式"]
+    },
+    "vol1-ep19": {
+      "scene": "tokeru-daio-paper/assets/study/bg_tokyo_neon.jpg",
+      "anchor": [0.66, 0.48],
+      "facts": ["106.8 亿日元", "19,000 次", "相隔十三年"]
+    },
+    "vol1-ep20": {
+      "scene": "tokeru-daio-paper/assets/study/bg_manhattan_warm.jpg",
+      "anchor": [0.64, 0.44],
+      "facts": ["1995 年", "88888", "233 年", "1,600 亿"]
+    },
+    "vol1-ep21": {
+      "scene": "tokeru-daio-paper/assets/vol4_cover_neon_phone.jpg",
+      "anchor": [0.68, 0.44],
+      "facts": ["2022–2026", "30 万订阅", "《井川塾》"]
+    },
+    "vol1-ep22": {
+      "scene": "tokeru-daio-paper/assets/vol4_cover_neon_phone.jpg",
+      "anchor": [0.64, 0.52],
+      "facts": ["2025 年 6 月", "55 万日元"],
+      "quote": "「10人の味方をつくるよりも１人の敵をつくるな」"
+    },
+    "vol1-ep23": {
+      "scene": "tokeru-daio-paper/assets/vol4_cover_neon_phone.jpg",
+      "anchor": [0.74, 0.48],
+      "facts": ["24 小时", "7 种情绪上头", "10 秒"]
+    },
+    "vol1-ep24": {
+      "scene": "tokeru-daio-paper/assets/study/bg_tokyo_warm.jpg",
+      "anchor": [0.66, 0.48],
+      "facts": ["106.8 亿", "6 道“笨规矩”"],
+      "quote": "「一番信用できないのは、自分」"
+    },
+    "vol2-ep01": {
+      "scene": "tokeru-daio-paper/assets/study/bg_locker_warm.jpg",
+      "anchor": [0.56, 0.44],
+      "proof": "mizuhara-homeplate/assets/proofs/line-spoken-0.png",
+      "proof_tag": "联邦庭审速记稿 · EXHIBIT",
+      "quote": "76 天后，美国加州圣安娜联邦法庭上，法官翻到庭审速记稿第 10 页，问这个干了六年翻译的男人：“尽管如此，您需要翻译吗？”",
+      "facts": ["2024 年 3 月 20 日", "76 天后", "9,700 页"]
+    },
+    "vol2-ep02": {
+      "scene": "tokeru-daio-paper/assets/study/bg_locker_warm.jpg",
+      "anchor": [0.70, 0.56],
+      "proof": "mizuhara-homeplate/assets/proofs/line-wire-0.png",
+      "proof_tag": "联邦案卷电汇记录 · EXHIBIT",
+      "quote": "横在两头中间的，只有水原一平一句轻飘飘的“那是他的私人账户”。",
+      "facts": ["5848 账户", "三年半", "24 通冒名电话"]
+    },
+    "vol2-ep03": {
+      "scene": "mizuhara-homeplate/assets/brain/brain_atlas_nature.webp",
+      "anchor": [0.52, 0.50],
+      "proof": "mizuhara-homeplate/assets/proofs/line-last-0.png",
+      "proof_tag": "联邦起诉书短信摘录 · EXHIBIT",
+      "quote": "不到两年半里，他在 35966 账号里点下约 19,000 次下注，把一个活生生的人熬成了只剩赔率跳动的机器。",
+      "facts": ["35966 账号", "约 19,000 次", "4,068 万"]
+    },
+    "vol2-ep04": {
+      "scene": "tokeru-daio-paper/assets/study/bg_locker_warm.jpg",
+      "anchor": [0.64, 0.50],
+      "proof": "mizuhara-homeplate/assets/proofs/line-return-0.png",
+      "proof_tag": "联邦财产返还令 · EXHIBIT",
+      "quote": "一张印着大谷翔平、还留着他亲笔签名的限量棒球卡，从水原一平车里的箱子里翻了出来。",
+      "facts": ["Jay Min", "32.5 万美元", "1,697.5 万"]
+    },
+    "vol2-ep05": {
+      "scene": "tokeru-daio-paper/assets/study/bg_locker_dim.jpg",
+      "anchor": [0.54, 0.44],
+      "proof": "mizuhara-homeplate/assets/proofs/line-signal-0.png",
+      "proof_tag": "联邦案卷通信证据 · EXHIBIT",
+      "quote": "第一次从网上打开这个户头的那一天，刚好撞上地下庄家催水原结账的同一天。",
+      "facts": ["1911", "647519282", "0373"]
+    },
+    "vol2-ep06": {
+      "scene": "tokeru-daio-paper/assets/study/bg_locker_dim.jpg",
+      "anchor": [0.66, 0.52],
+      "proof": "mizuhara-homeplate/assets/proofs/line-paycheck-0.png",
+      "proof_tag": "量刑求情信原件 · EXHIBIT",
+      "quote": "七天后，联邦检察官把六份附件拍在法官桌上：他在加州豪宅区的房租，其实是背着大谷直接刷大谷的借记卡付清的。",
+      "facts": ["四页求情信", "六份附件", "24 小时"]
+    },
+    "vol2-ep07": {
+      "scene": "mizuhara-homeplate/assets/brain/brain_atlas_dti.webp",
+      "anchor": [0.52, 0.50],
+      "proof": "mizuhara-homeplate/assets/proofs/line-term-0.png",
+      "proof_tag": "联邦量刑文件 · EXHIBIT",
+      "quote": "同一个 25 级联邦量刑分，摆在圣安娜第十法庭的桌面上：辩方力争 18 个月，缓刑官建议 48 个月，检方咬死 57 个月。",
+      "facts": ["25 级", "18 个月", "48 个月", "57 个月"]
+    },
+    "vol2-ep08": {
+      "scene": "tokeru-daio-paper/assets/study/bg_locker_dim.jpg",
+      "anchor": [0.58, 0.46],
+      "proof": "mizuhara-homeplate/assets/proofs/line-extend-0.png",
+      "proof_tag": "法官签发延期令 · EXHIBIT",
+      "quote": "3 月 13 日，法官签了一张只有两页纸的命令，把日子往后推了 49 天，定在 5 月 12 日。",
+      "facts": ["2025 年 3 月 13 日", "49 天", "5 月 12 日"]
+    }
+  }
+}

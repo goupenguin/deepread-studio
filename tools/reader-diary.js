@@ -89,8 +89,9 @@
     return {read,notes,labs,total,dates,end,count,complete,partial:a.initial>0};
   }
   function experiment(event) {
-    if (!event.isTrusted || !chapter) return;
-    const target=event.target.closest("button,input,select,[role=button],[role=tab],[data-bp-region],[data-bp-node],[data-bp-go]");
+    const fromCanvas=event.type==="reader-lab-action";
+    if (!chapter || !(fromCanvas ? event.detail?.isTrusted : event.isTrusted)) return;
+    const target=fromCanvas ? event.target : event.target.closest("button,input,select,[role=button],[role=tab],[data-bp-region],[data-bp-node],[data-bp-go]");
     const el=target?.closest("[data-sandbox],[data-brain-lab],[data-exhibit]");
     if (!el || target.closest(".evidence-share,[data-evidence-share]")) return;
     const lab=el.dataset.sandbox, brain=el.dataset.brainLab;
@@ -104,7 +105,7 @@
   }
   if (chapter) {
     if (!json(key,null)) save(load());
-    for (const evt of ["input","change","click"]) document.addEventListener(evt,experiment,true);
+    for (const evt of ["input","change","click","reader-lab-action"]) document.addEventListener(evt,experiment,true);
     // Register after the clock so the final partial second is included.
     window.addEventListener("DOMContentLoaded",()=>window.addEventListener("pagehide",flush));
   }
