@@ -135,6 +135,7 @@
       const found = jump(r);
       if (origin) showReturn(found);
       restoring = false;
+      window.dispatchEvent(new Event("reader-positioned"));
       if (r.back) window.dispatchEvent(new Event("reader-keep-place"));
     };
     // Other scripts populate exhibits and labs during DOMContentLoaded.
@@ -163,5 +164,5 @@
     });
   }
   window.DeepReadJourney = Object.freeze({open, init, activeTab, activeBook, place, restore,
-    looking:() => Boolean(origin || restoring), pending:() => Boolean(pending)});
+    looking:() => Boolean(origin || restoring), pending:() => Boolean(pending), positioning:() => restoring});
 })();

@@ -20,6 +20,24 @@ def last(page, prefix=""):
     return page.evaluate("k=>JSON.parse(localStorage.getItem(k))", prefix+"mag-last-read-v2")
 
 
+def observe_frames(ctx):
+    ctx.add_init_script("""window.framesSeen=[];
+      addEventListener('pagereveal',event=>{
+        const fx=event.viewTransition;
+        if (!fx) return;
+        let finished=false;
+        fx.finished.then(()=>finished=true);
+        fx.ready.then(function sample(){
+          if (finished) return;
+          const style=getComputedStyle(document.documentElement,'::view-transition-new(root)');
+          framesSeen.push([Number(style.opacity),scrollY,style.animationPlayState,
+            document.readyState==="complete",Math.round(performance.now())]);
+          requestAnimationFrame(sample);
+        }).catch(()=>{});
+      });
+    """)
+
+
 def resume(browser, sub, pct, narrow):
     prefix = "b2-" if sub else ""
     ctx = browser.new_context()
@@ -32,20 +50,7 @@ def resume(browser, sub, pct, narrow):
         return serve(route)
 
     ctx.route("**/*", fixture)
-    ctx.add_init_script("""window.framesSeen=[];
-      addEventListener('pagereveal',event=>{
-        const fx=event.viewTransition;
-        if (!fx) return;
-        let finished=false;
-        fx.finished.then(()=>finished=true);
-        fx.ready.then(function sample(){
-          if (finished) return;
-          const style=getComputedStyle(document.documentElement,'::view-transition-new(root)');
-          framesSeen.push([Number(style.opacity),scrollY,style.animationPlayState]);
-          requestAnimationFrame(sample);
-        }).catch(()=>{});
-      });
-    """)
+    observe_frames(ctx)
     page = visit(ctx)
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.goto(BASE+sub+"ep01.html")
@@ -96,9 +101,97 @@ def resume(browser, sub, pct, narrow):
     if narrow and browser.browser_type.name=="chromium":
         frames = page.evaluate("framesSeen")
         assert frames and any(row[2]=="paused" and row[0]==0 for row in frames),frames[:5]
-        assert not any(opacity>.01 and y0==0 for opacity,y0,state in frames),frames[:6]
+        assert not any(opacity>.01 and y0==0 for opacity,y0,*_ in frames),frames[:6]
     assert last(page,prefix)["pct"]==pct and not errors,errors
     print("PASS",browser.browser_type.name,sub or "volume 1",pct,"reflow" if narrow else "near start",flush=True)
+    ctx.close()
+
+
+def lookup_arrival(browser, sub):
+    """Even with slow chapter scripts, the first visible frame must show the quote."""
+    ctx = browser.new_context()
+    observe_frames(ctx)
+    errors = []
+
+    def fixture(route):
+        if route.request.url.endswith("/sandboxes.js"):
+            time.sleep(.38)
+        return serve(route)
+
+    ctx.route("**/*", fixture)
+    page = visit(ctx,390,844)
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.goto(BASE+sub+"ep01.html")
+    page.evaluate("""()=>{const list=document.querySelectorAll('#articleBody > p');
+      list[Math.floor(list.length/2)].scrollIntoView({behavior:'instant',block:'center'})}""")
+    prefix = "b2-" if sub else ""
+    page.wait_for_function("k=>!!localStorage.getItem(k)",arg=prefix+"mag-last-read-v2")
+    start = page.evaluate("scrollY")
+    assert start>200
+    page.evaluate("document.querySelector('.article-header [data-atlas]').click()")
+    page.locator('#readerAtlas [data-all]').click()
+    page.locator('.atlas-list button').nth(1).click()
+    page.locator('#readerAtlas [data-source]').click()
+    page.wait_for_url("**/ep02.html#*")
+    page.wait_for_selector('.reader-return')
+    page.wait_for_selector('#articleBody [data-reader-anchor-hl]')
+
+    def check_frames():
+        page.wait_for_timeout(420)
+        position = page.evaluate("scrollY")
+        assert position>100 and not page.locator("html[data-resuming]").count()
+        if browser.browser_type.name=="chromium":
+            seen = [y for alpha,y,*_ in page.evaluate("framesSeen") if alpha>.01]
+            assert seen and all(abs(y-position)<8 for y in seen),(sub,page.url,position,seen)
+        assert last(page,prefix)["epKey"]=="ep01"
+        return position
+
+    check_frames()
+    page.locator(".reader-return button:first-of-type").click()
+    page.wait_for_url("**/ep01.html")
+    page.wait_for_function("scrollY>100 && !DeepReadJourney.looking()")
+    end = check_frames()
+    assert abs(start-end)<95 and not errors,(start,end,errors)
+    print("PASS",browser.browser_type.name,sub or "volume 1","slow lookup and return",flush=True)
+    ctx.close()
+
+
+def slow_chapter(browser):
+    """Reader setup cannot block a normal page turn or trap the user on failure."""
+    ctx = browser.new_context()
+    observe_frames(ctx)
+    delay = 0
+    def fixture(route):
+        if delay and route.request.url.endswith("/sandboxes.js"):
+            time.sleep(delay)
+        return serve(route)
+    ctx.route("**/*",fixture)
+    page = visit(ctx,390,844)
+    page.goto(BASE+"ep01.html")
+    delay = .55
+    page.locator('a[href="ep02.html"].hero-cta').first.click()
+    page.wait_for_url("**/ep02.html")
+    page.wait_for_timeout(420)
+    ordinary = page.evaluate("framesSeen")
+    assert ordinary and any(a>.01 and not complete for a,_,_,complete,_ in ordinary),ordinary[:6]
+    assert not any(state=="paused" for _,_,state,*_ in ordinary)
+    print("PASS first visit paints before chapter helpers arrive",flush=True)
+
+    delay = 1.85
+    page.evaluate("document.querySelector('.article-header [data-atlas]').click()")
+    page.locator('#readerAtlas [data-all]').click()
+    page.locator('.atlas-list button').nth(2).click()
+    page.locator('#readerAtlas [data-source]').click()
+    page.wait_for_url("**/ep03.html#*")
+    page.wait_for_selector('.reader-return')
+    page.wait_for_selector('#articleBody [data-reader-anchor-hl]')
+    page.wait_for_timeout(410)
+    delayed = page.evaluate("framesSeen")
+    assert delayed and any(a>.01 and not complete for a,_,_,complete,_ in delayed),delayed[-5:]
+    assert not any(a>.01 and y==0 for a,y,*_ in delayed),delayed[-5:]
+    assert not page.locator("html[data-resuming]").count()
+    assert page.evaluate("scrollY>100 && !DeepReadJourney.positioning()")
+    print("PASS bounded wait and late quote",flush=True)
     ctx.close()
 
 
@@ -129,5 +222,9 @@ if __name__=="__main__":
             browser=engine.launch(headless=True)
             for sample in [("",3,False), ("mizuhara/",2,False), ("",77,True), ("mizuhara/",44,True)]:
                 resume(browser,*sample)
+            for sub in ("","mizuhara/"):
+                lookup_arrival(browser,sub)
+            if engine.name=="chromium":
+                slow_chapter(browser)
             other_tabs_and_links(browser)
             browser.close()

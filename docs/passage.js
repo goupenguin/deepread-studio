@@ -42,30 +42,56 @@
   // view only while that work is pending, with a bounded failure path.
   let mounted = doc.readyState==="complete";
   document.addEventListener("DOMContentLoaded",()=>{mounted=true;},{once:true});
+  function needsPosition() {
+    if (here.hash || window.DeepReadJourney?.positioning?.()) return true;
+    if (mounted) return false;
+    const ep=here.pathname.match(/\/(ep\d\d)\.html$/)?.[1];
+    if (!ep) return false;
+    try {
+      // The deferred journey script may not have consumed a return request
+      // yet. A plain turn to an unread chapter should paint immediately.
+      if (sessionStorage.getItem("deepread-lookup:"+new URL(".",here).pathname)) return true;
+      const prefix=here.pathname.includes("/mizuhara/") ? "b2-" : "";
+      const saved=JSON.parse(localStorage.getItem(prefix+"mag-pos-"+ep) || localStorage.getItem(prefix+"mag-last-read-v2"));
+      return saved?.epKey===ep && saved.pct>=1 && saved.pct<=92;
+    } catch (_) {return false;}
+  }
   function holdArrival(fx) {
-    let ready;
-    if (document.body?.dataset.scene) {
+    const study=!!document.body?.dataset.scene;
+    if (study) {
       if (document.querySelector(".scene-bg.is-shown")?.naturalWidth) return;
-      ready="study-room-ready";
-    } else {
-      if (mounted || here.hash || !document.body?.dataset.epUrl) return;
-      const ep = here.pathname.match(/\/(ep\d\d)\.html$/)?.[1];
-      if (!ep) return;
-      const prefix = here.pathname.includes("/mizuhara/") ? "b2-" : "";
-      try {
-        const saved = JSON.parse(localStorage.getItem(prefix+"mag-pos-"+ep) || localStorage.getItem(prefix+"mag-last-read-v2"));
-        if (saved?.epKey!==ep || !(saved.pct>=1 && saved.pct<=92)) return;
-      } catch (_) {return;}
-      ready="DOMContentLoaded";
-    }
-    doc.dataset.resuming="";
+    } else if (!document.body?.dataset.epUrl || !needsPosition()) return;
+
+    // The first volume defers its reader scripts. On a slow connection the
+    // browser can reveal a chapter before the browser fragment, the quote or
+    // the return position has been applied. Keep the previous frame until
+    // the reader has finished positioning, even when there is no saved place.
+    const ready=study ? "study-room-ready" : "DOMContentLoaded";
     function release() {
       clearTimeout(timeout);
-      window.removeEventListener(ready,release);
+      window.removeEventListener(ready,onReady);
+      window.removeEventListener("reader-positioned",release);
       delete doc.dataset.resuming;
     }
-    const timeout=setTimeout(release,1400);
-    window.addEventListener(ready,release,{once:true});
+    function onReady() {
+      if (!study && window.DeepReadJourney?.positioning?.()) {
+        window.addEventListener("reader-positioned",release,{once:true});
+      } else if (!study && here.hash) {
+        // Native fragment scrolling follows the document's load handlers.
+        requestAnimationFrame(()=>requestAnimationFrame(release));
+      } else release();
+    }
+    doc.dataset.resuming="";
+    const timeout=setTimeout(()=>{
+      // Even if the reader scripts stall, a heading in the static HTML
+      // is a better fallback than the chapter title. Full lookup can follow.
+      if (!study && here.hash && !scrollY) {
+        document.getElementById(here.hash.slice(1))?.scrollIntoView({behavior:"instant"});
+      }
+      release();
+    },1400);
+    if (!study && mounted) onReady();
+    else window.addEventListener(ready,onReady,{once:true});
     fx.finished.then(release,release);
   }
   function observeTransition(event) {

@@ -15,6 +15,12 @@ DOCS = Path(os.environ.get("DEEPREAD_DOCS", Path(__file__).resolve().parents[1] 
 PREFIX = "/deepread-studio/"
 
 
+class BookServer(ThreadingHTTPServer):
+    # Python 3.12 queues five connections by default. An HTTP/1.1 browser
+    # can open six at once, dropping a reader script on a busy Windows host.
+    request_queue_size = 64
+
+
 class Handler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
         path = urlsplit(path).path
@@ -49,7 +55,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 @contextmanager
 def site():
-    web = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(DOCS)))
+    web = BookServer(("127.0.0.1", 0), partial(Handler, directory=str(DOCS)))
     web.bad = ""
     thread = Thread(target=web.serve_forever, daemon=True)
     thread.start()

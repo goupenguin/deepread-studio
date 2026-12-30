@@ -1,6 +1,6 @@
 {
- "version": "61d3e34f366aa372",
- "bytes": 23709212,
+ "version": "d74657e99f8e4895",
+ "bytes": 23710767,
  "files": [
   [
    "archive-art.js",
@@ -704,8 +704,8 @@
   ],
   [
    "passage.js",
-   5942,
-   "e54c5654a252d6bb740ed81c0b71261e3ae180ef977c88b88bdaf90a110af363"
+   7408,
+   "813f2aaf4baf2c2836756158c5aa6858be9587974caec6b3baf28e4e0ea0a36b"
   ],
   [
    "rain-glass.js",
@@ -729,8 +729,8 @@
   ],
   [
    "reader-journey.js",
-   7124,
-   "f03b0d96ca6a4f580e7d4971d0ab11833ed493b8ca692ab943703969a97eff9d"
+   7213,
+   "94b9faa41938cc5a04b2c15931810290cc52446e0f5c8815a5b37dd2606d2522"
   ],
   [
    "reader-pockets.css",

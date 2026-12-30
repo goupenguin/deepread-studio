@@ -57,7 +57,16 @@ if __name__=="__main__":
         ctx=fixture(b.new_context(viewport={"width":375,"height":812}))
         page=ctx.new_page()
         issues=[]
-        page.on("pageerror",lambda error:issues.append(str(error)))
+        def report(problem):
+            issues.append(problem)
+            print("Reader error:",problem,flush=True)
+        def failed(request):
+            if request.url.startswith(root) and request.resource_type=="script":
+                report((request.url,request.failure))
+        page.on("requestfailed",failed)
+        page.on("response",lambda r: report((r.url,r.status)) if
+                r.url.startswith(root) and r.request.resource_type=="script" and r.status>=400 else None)
+        page.on("pageerror",lambda error:report(str(error)))
         check(page,root,"",[6,7,4])
         check(page,root,"mizuhara/",[4,5,4])
         assert not issues,issues
