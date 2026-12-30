@@ -341,13 +341,15 @@ def reader(browser):
       && document.elementFromPoint(innerWidth*.5,innerHeight*.5).closest('#articleBody')!==null}""")
     p.evaluate("window.scrollTo(0,0)")
     p.wait_for_timeout(350)
-    p.locator("[data-cycle-ambient]").first.click()
+    p.locator("#desktopTopbar [data-open-aa]").click()
+    p.locator('[data-set-ambient="pure"]').click()
     p.wait_for_selector("#readerAmbientRain", state="hidden")
     assert p.locator("html").get_attribute("data-ambient") == "pure"
-    p.locator("[data-cycle-ambient]").first.click()
+    p.locator('[data-set-ambient="warm"]').click()
     assert p.locator("html").get_attribute("data-ambient") == "warm"
     assert p.evaluate("getComputedStyle(document.querySelector('.room-view')).backgroundImage.includes('mayfair')")
-    p.locator("[data-cycle-ambient]").first.click()
+    p.locator('[data-set-ambient="rain"]').click()
+    p.keyboard.press("Escape")
     p.wait_for_selector("#readerAmbientRain canvas")
     p.set_viewport_size({"width":632, "height":828})
     p.wait_for_function("document.getElementById('readerAmbientRain').hidden")

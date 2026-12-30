@@ -87,7 +87,7 @@
     </div>
     <div class="dt-right">
       <button type="button" class="dt-btn" data-open-search title="全书搜索 (Ctrl+K)" aria-label="全书搜索"><svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.4"/><path d="M10.5 10.5L13.6 13.6"/></svg></button>
-      <button type="button" class="dt-btn" data-open-bookmarks title="我的书签与批注" aria-label="我的书签与批注"><svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 2.6h7.6v11L8 10.7l-3.8 2.9v-11Z"/></svg><span class="bm-badge" data-bm-count data-empty="1">0</span></button>
+      <button type="button" class="dt-btn" data-open-bookmarks title="我的书签与批注" aria-label="我的书签与批注"><svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 2.6h7.6v11L8 10.7l-3.8 2.9v-11Z"/></svg><span class="bm-badge" data-bm-count data-empty="1"></span></button>
       <button type="button" class="dt-btn" data-open-aa title="字体、纸色、币种与伴读氛围"><strong>Aa</strong></button>
     </div>
   </header>
@@ -153,8 +153,7 @@
             <h1 class="article-title">那是他的私人账户</h1>
             <div class="ep-subline">
               <span>约 12 分钟 · 5,030 字</span>
-              <span aria-hidden="true">·</span>
-              <span>点击金额切换币种</span>
+              <span class="ep-currency-tip">点金额切换币种</span>
               <span class="meta-stat is-hidden" id="pageStatBadge"><strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在线</span></span>
               <button type="button" class="ep-read-toggle" data-toggle-read="ep02" title="标记本章已读">
                 <span class="read-chip-icon">○</span> <span class="read-chip-text">标记已读</span>
@@ -240,7 +239,7 @@
     <a class="mb-btn" href="ep01.html" aria-label="上一章">‹ 上章</a>
     <button type="button" class="mb-btn" id="mobileBottomMenu" aria-label="目录"><svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="M2.6 4.2h10.8M2.6 8h10.8M2.6 11.8h10.8"/></svg> 目录</button>
     <button type="button" class="mb-btn" data-open-aa>Aa</button>
-    <button type="button" class="mb-btn" data-open-bookmarks>书签</button>
+    <button type="button" class="mb-btn" data-open-bookmarks aria-label="书签与批注">书签<span class="bm-badge" data-bm-count data-empty="1"></span></button>
     <a class="mb-btn primary" href="ep03.html" aria-label="下一章">下章 ›</a>
   </nav>
   <!-- Aa Reading Comfort Panel (Canonical sandboxes.js IDs + Book 2 Ambient/Audio) -->
@@ -284,12 +283,13 @@
       </div>
     </div>
     <div class="aa-group">
-      <span class="aa-label">金额主显示币种（也可直接点正文金额切换）</span>
+      <span class="aa-label">点正文虚线金额也能切换币种</span>
       <div class="aa-seg-row three">
-        <button type="button" class="aa-seg" data-set-currency="USD">🇺🇸 美元</button>
-        <button type="button" class="aa-seg" data-set-currency="CNY">🇨🇳 人民币</button>
-        <button type="button" class="aa-seg" data-set-currency="JPY">🇯🇵 日元</button>
+        <button type="button" class="aa-seg" data-set-currency="USD">美元</button>
+        <button type="button" class="aa-seg" data-set-currency="CNY">人民币</button>
+        <button type="button" class="aa-seg" data-set-currency="JPY">日元</button>
       </div>
+      <small class="aa-fx-note">本册按 1 美元 = 150 日元 = 7.2 人民币换算，第一册引文沿用原基准。</small>
     </div>
     <div class="aa-group">
       <span class="aa-label">伴读氛围</span>
@@ -300,8 +300,8 @@
       </div>
     </div>
     <div class="aa-group aa-sound-row">
-      <span class="aa-label" style="margin:0">环境白噪音</span>
-      <button type="button" class="aa-sound-btn" id="readerAudioToggle" aria-label="伴读音效开关"><svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11.2 6.2l2.5 3.6M13.7 6.2l-2.5 3.6"/></svg><span>静音</span></button>
+      <span class="aa-label" style="margin:0">环境声与翻页声</span>
+      <button type="button" class="aa-sound-btn" id="readerAudioToggle" aria-label="伴读音效开关"><svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.4L8.6 3.5v9L5.4 9.8H3V6.2Z"/><path d="M11.2 6.2l2.5 3.6M13.7 6.2l-2.5 3.6"/></svg></button>
     </div>
   </div>
   <div class="cur-pop" id="currencyPop" role="status" aria-live="polite"></div>

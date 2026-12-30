@@ -64,8 +64,6 @@ SERIES_SUBTITLE = "真实崩盘档案 × 赌博心理学 × 神经科学交叉�
 
 # Minimalist 1.25px monochrome editorial SVG icons (matching sanctuary bookshelf visual language)
 UI_SHELF_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3h3v10h-3zM6.5 3h3v10h-3zM10.5 3.6l2.6-.5 1.4 9.6-2.6.5z"/></svg>'
-UI_CUR_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="M8 4.8v6.4M6.2 6.4h3.2M6.2 9.2h3.2"/></svg>'
-UI_AMB_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.4C8 2.4 4.4 6.8 4.4 9.4a3.6 3.6 0 0 0 7.2 0C11.6 6.8 8 2.4 8 2.4Z"/></svg>'
 UI_SEARCH_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.4"/><path d="M10.5 10.5L13.6 13.6"/></svg>'
 UI_BM_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 2.6h7.6v11L8 10.7l-3.8 2.9v-11Z"/></svg>'
 UI_MENU_SVG = '<svg class="ed-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="M2.6 4.2h10.8M2.6 8h10.8M2.6 11.8h10.8"/></svg>'
@@ -833,7 +831,7 @@ def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
         f'<span>{UI_SEARCH_SVG} 全站搜索</span><kbd>Ctrl+K</kbd>'
         "</button>"
         '<button type="button" class="tool-pill compact" data-open-bookmarks aria-label="我的书签与笔记">'
-        f'{UI_BM_SVG}<span class="bm-badge" data-bm-count>0</span>'
+        f'{UI_BM_SVG}<span class="bm-badge" data-bm-count data-empty="1"></span>'
         "</button>"
         "</div>"
         '<div class="sidebar-progress">'
@@ -890,26 +888,24 @@ def _render_shell(
         prev_btn = (
             f'<a class="mb-btn" href="{html.escape(prev_ep_url, quote=True)}" aria-label="上一集">‹ 上集</a>'
             if prev_ep_url
-            else '<a class="mb-btn" href="bookshelf.html" aria-label="目录">目录</a>'
+            else '<a class="mb-btn mb-study-btn" href="index.html" aria-label="返回私人书房">← 书房</a>'
         )
         next_btn = (
             f'<a class="mb-btn primary" href="{html.escape(next_ep_url, quote=True)}" aria-label="下一集">下集 ›</a>'
             if next_ep_url
-            else '<a class="mb-btn primary" href="bookshelf.html" aria-label="回目录">终章</a>'
+            else '<a class="mb-btn primary" href="mizuhara/index.html" aria-label="继续读第二册">第二册 ›</a>'
         )
         mobile_bottom_html = f"""
   <nav class="mobile-bottom-bar" id="mobileBottomBar" aria-label="阅读快捷工具栏">
-    <a class="mb-btn mb-study-btn" href="index.html" aria-label="返回私人书房">← 书房</a>
+    {prev_btn}
     <button type="button" class="mb-btn" id="mobileBottomMenu" aria-label="目录">{UI_MENU_SVG} 目录</button>
     <button type="button" class="mb-btn" data-open-aa aria-label="排版与护眼">Aa</button>
-    <button type="button" class="mb-btn" data-cycle-currency aria-label="切换主显示币种"><span data-cur-label>JPY</span></button>
-    <button type="button" class="mb-btn" data-open-bookmarks aria-label="书签">{UI_BM_SVG}<span data-bm-count>0</span></button>
-    {prev_btn}
+    <button type="button" class="mb-btn" data-open-bookmarks aria-label="书签与批注">书签<span class="bm-badge" data-bm-count data-empty="1"></span></button>
     {next_btn}
   </nav>"""
 
     return f"""<!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-ambient="warm" data-font="editorial" data-size="17" data-lh="1.88" data-currency="JPY">
+<html lang="zh-CN" data-theme="dark" data-ambient="warm" data-font="serif" data-size="17" data-lh="1.88" data-currency="JPY">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -1016,35 +1012,17 @@ def _render_shell(
   <!-- Slim Top Reader Utility Bar (Desktop — 1.25px Monochrome Editorial Icons) -->
   <header class="desktop-topbar" id="desktopTopbar">
     <div class="dt-left">
-      <a class="dt-btn dt-shelf-btn" href="index.html" title="返回私人书房首页">← {UI_SHELF_SVG}<span>返回书房</span></a>
+      <a class="dt-btn dt-shelf-btn" href="index.html" title="返回私人书房首页">← 返回书房</a>
       <button type="button" class="dt-btn" id="desktopSidebarToggle" aria-label="展开或收起目录栏">
         {UI_MENU_SVG}<span class="dt-lbl" id="desktopSidebarLabel">目录</span>
       </button>
       <a class="dt-crumb" href="bookshelf.html">百亿深渊</a>
-      <span class="dt-pct" id="desktopPct" aria-hidden="true"></span>
+      <span class="dt-pct is-zero" id="desktopPct" aria-hidden="true"></span>
     </div>
     <div class="dt-right">
-      <button type="button" class="dt-btn" data-cycle-currency title="一键切换正文主显示币种（日元/美元/人民币）">
-        {UI_CUR_SVG}<strong data-cur-label>JPY</strong>
-      </button>
-      <button type="button" class="dt-btn" data-cycle-ambient title="切换沉浸伴读氛围：纯净纸面 / 书房暖光 / 东京冬雨（不干扰正文）">
-        {UI_AMB_SVG}<span data-amb-label>暖光</span>
-      </button>
-      <button type="button" class="dt-btn dt-audio-btn" id="readerAudioToggle" title="开启或静音冬夜细雨伴读声与轻翻页声" aria-label="伴读音效开关">
-        {UI_MUTE_SVG}
-      </button>
-      <button type="button" class="dt-btn" data-open-aa title="字体、字号与护眼背景">
-        <strong>Aa</strong><span>排版</span>
-      </button>
-      <button type="button" class="dt-btn" data-open-search title="全站搜索 (Ctrl+K)">
-        {UI_SEARCH_SVG}<kbd>Ctrl+K</kbd>
-      </button>
-      <button type="button" class="dt-btn" data-open-bookmarks title="我的书签与金句笔记">
-        {UI_BM_SVG}<span class="bm-badge" data-bm-count>0</span>
-      </button>
-      <a class="dt-btn dt-x-pill" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" title="关注作者 X ({AUTHOR_X_HANDLE})">
-        {X_SVG}<span>{AUTHOR_X_HANDLE}</span>
-      </a>
+      <button type="button" class="dt-btn" data-open-search title="全书搜索 (Ctrl+K)" aria-label="全书搜索">{UI_SEARCH_SVG}</button>
+      <button type="button" class="dt-btn" data-open-bookmarks title="我的书签与批注" aria-label="我的书签与批注">{UI_BM_SVG}<span class="bm-badge" data-bm-count data-empty="1"></span></button>
+      <button type="button" class="dt-btn" data-open-aa title="字体、纸色、币种与伴读氛围" aria-label="阅读设置"><strong>Aa</strong></button>
     </div>
   </header>
 
@@ -1056,7 +1034,6 @@ def _render_shell(
     </div>
     <a class="mobile-brand" href="bookshelf.html">百亿深渊</a>
     <div class="mobile-actions">
-      <a class="icon-btn icon-x-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" aria-label="关注作者 X {AUTHOR_X_HANDLE}" title="X {AUTHOR_X_HANDLE}">{X_SVG}</a>
       <button type="button" class="icon-btn" data-open-search aria-label="全站搜索">{UI_SEARCH_SVG}</button>
       <button type="button" class="icon-btn" data-open-aa aria-label="排版与护眼设置">Aa</button>
     </div>
@@ -1126,14 +1103,29 @@ def _render_shell(
       </div>
     </div>
     <div class="aa-group">
-      <span class="aa-label">金额主显示币种（一键换算全文）</span>
+      <span class="aa-label">点正文虚线金额也能切换币种</span>
       <div class="aa-seg-row three">
-        <button type="button" class="aa-seg" data-set-currency="JPY">🇯🇵 日元优先</button>
-        <button type="button" class="aa-seg" data-set-currency="USD">🇺🇸 美元优先</button>
-        <button type="button" class="aa-seg" data-set-currency="CNY">🇨🇳 人民币优先</button>
+        <button type="button" class="aa-seg" data-set-currency="JPY">日元</button>
+        <button type="button" class="aa-seg" data-set-currency="USD">美元</button>
+        <button type="button" class="aa-seg" data-set-currency="CNY">人民币</button>
+      </div>
+      <small class="aa-fx-note">本册按 1 美元 = 80 日元 = 6.8 人民币换算</small>
+    </div>
+    <div class="aa-group">
+      <span class="aa-label">伴读氛围</span>
+      <div class="aa-seg-row three">
+        <button type="button" class="aa-seg" data-set-ambient="warm">暖光</button>
+        <button type="button" class="aa-seg" data-set-ambient="rain">冬雨</button>
+        <button type="button" class="aa-seg" data-set-ambient="pure">纯净</button>
       </div>
     </div>
+    <div class="aa-group aa-sound-row">
+      <span class="aa-label" style="margin:0">环境声与翻页声</span>
+      <button type="button" class="aa-sound-btn" id="readerAudioToggle" aria-label="伴读音效开关">{UI_MUTE_SVG}</button>
+    </div>
   </div>
+
+  <div class="cur-pop" id="currencyPop" role="status" aria-live="polite"></div>
 
   <!-- Inline Character / Entity Popover -->
   <div class="entity-popover" id="entityPopover" role="dialog" aria-hidden="true">
@@ -1405,11 +1397,11 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
 
             {reader_nav()}
             <div class="hero-sub-tools">
-              <button type="button" class="text-link-btn" data-open-aa>Aa 护眼 / 切换美元显示</button>
+              <button type="button" class="text-link-btn" data-open-aa>Aa 排版与币种</button>
               <span aria-hidden="true">·</span>
               <button type="button" class="text-link-btn" data-open-search>{UI_SEARCH_SVG} 全站搜索</button>
               <span aria-hidden="true">·</span>
-              <button type="button" class="text-link-btn" data-open-bookmarks>{UI_BM_SVG} 我的书签（<span data-bm-count>0</span>）</button>
+              <button type="button" class="text-link-btn" data-open-bookmarks>{UI_BM_SVG} 我的书签 <span class="bm-badge" data-bm-count data-empty="1"></span></button>
               <span aria-hidden="true">·</span>
               <a class="text-link-btn" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">关注 X {AUTHOR_X_HANDLE} 追更 →</a>
             </div>
@@ -1487,7 +1479,7 @@ def render_episode_page(
 
     footer_nav = f'<div class="footer-nav">{prev_link}{mid_link}{next_link}</div>'
     sandbox_pill = (
-        '<span class="meta-pill accent">含互动实验台</span>' if ep.has_sandbox else ""
+        f'<a class="ep-lab-link" href="#sandbox-{ep.ep_key}">互动实验 ↓</a>' if ep.has_sandbox else ""
     )
 
     # Ambient right-side section outline rail (desktop wide screens)
@@ -1553,9 +1545,6 @@ def render_episode_page(
         safe_json = json.dumps(book_entities, ensure_ascii=False).replace("</", "<\\/")
         entities_script = f'<script id="bookEntitiesData" type="application/json">{safe_json}</script>'
 
-    vol_roman = {"vol1": "VOL. I", "vol2": "VOL. II", "vol3": "VOL. III", "vol4": "VOL. IV"}.get(ep.vol_id, "VOL. I")
-    vol_clean = ep.vol_short_title.split("｜")[-1] if "｜" in ep.vol_short_title else ep.vol_short_title
-
     # Apply letterpress drop-cap strictly to the first body paragraph starting with a CJK character (never splitting years like "2011"!)
     body_with_dropcap = re.sub(
         r"<p>(?=[\u4e00-\u9fff])",
@@ -1593,36 +1582,21 @@ def render_episode_page(
             <span class="silk-tip" aria-hidden="true">夹入书签</span>
           </button>
 
-          <header class="article-header">
-            <div class="folio-ornament" aria-hidden="true">
-              <span class="folio-rule"></span>
-              <span class="folio-label">{vol_roman} · PLATE {ep.ep_num:02d} &nbsp;◆&nbsp; {html.escape(vol_clean)}</span>
-              <span class="folio-rule"></span>
-            </div>
-            <div class="article-breadcrumb">
-              <a href="bookshelf.html">目录</a>
-              <span>/</span>
+          <header class="article-header is-editorial-clean">
+            <div class="ep-kicker-row">
               <a href="bookshelf.html#{html.escape(ep.vol_id, quote=True)}">{html.escape(ep.vol_short_title)}</a>
-            </div>
-            <div class="article-meta">
-              <span class="meta-pill">EP {ep.ep_num:02d} / {len(episodes):02d}</span>
-              <span class="meta-text">约 {ep.reading_minutes} 分钟 · {ep.char_count:,} 字</span>
+              <span class="ep-kicker-sep">·</span>
+              <span>第 {ep.ep_num:02d} 集</span>
               {sandbox_pill}
-              <span class="meta-stat is-hidden" id="pageStatBadge" title="本页累计阅读统计"><strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在线</span></span>
-              <a class="meta-author-x" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer">{X_SVG}<span>{AUTHOR_X_HANDLE}</span></a>
             </div>
             <h1 class="article-title">{html.escape(ep.display_title)}</h1>
-            <div class="article-actions">
-              <button type="button" class="action-chip" data-cycle-currency title="一键切换全文金额主币种">
-                {UI_CUR_SVG}<span>主币种：</span><strong data-cur-label>JPY</strong>
+            <div class="ep-subline">
+              <span>约 {ep.reading_minutes} 分钟 · {ep.char_count:,} 字</span>
+              <span class="ep-currency-tip">点金额切换币种</span>
+              <button type="button" class="ep-read-toggle" data-toggle-read="{ep.ep_key}" title="标记本集已读">
+                <span class="read-chip-icon">○</span> <span class="read-chip-text">标记已读</span>
               </button>
-              <button type="button" class="action-chip" data-open-aa>
-                <span>Aa 护眼 / 字体</span>
-              </button>
-              <button type="button" class="action-chip" data-toggle-read="{ep.ep_key}">
-                <span class="read-chip-icon">○</span><span class="read-chip-text">标记已读</span>
-              </button>
-              <span class="action-tip">划选任意句子可摘录或生成藏书票金句卡 · 点虚线人名可看档案</span>
+              <span class="meta-stat is-hidden" id="pageStatBadge"><strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在线</span></span>
             </div>
             {reader_nav()}
           </header>
@@ -3723,7 +3697,6 @@ a:hover { text-decoration: underline; }
   .split-hero { grid-template-columns: 1fr !important; gap: 22px !important; }
   .hero-cover-art { max-width: 260px; margin: 0 auto; order: -1; }
   .article-rail { display: none !important; }
-  .mobile-bottom-bar { display: flex; }
 }
 
 /* =========================================================
@@ -3743,9 +3716,11 @@ html[data-lh="2.05"] { --body-lh: 2.05; }
 
 /* 3 Luxury Font Modes: Editorial (Serif Display + Crisp Sans Body) / Book Serif / Clean Sans */
 html[data-font="serif"] .article-body,
-html[data-font="serif"] .cover-lead {
+html[data-font="serif"] .cover-lead,
+html[data-font="serif"] .episode-card-excerpt {
   font-family: var(--font-serif);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.024em;
+  line-break: strict;
 }
 html[data-font="sans"] .cover-title,
 html[data-font="sans"] .article-title,
@@ -3991,19 +3966,31 @@ html[data-font="editorial"] .article-body blockquote {
 
 /* Visual De-Noising for Tri-Currency Amounts */
 .tri-amt {
-  display: inline;
+  cursor: pointer;
+  border-bottom: 1px dotted color-mix(in srgb, var(--accent) 72%, transparent);
+  padding-bottom: 1px;
+  border-radius: 2px;
+  transition: color .16s, border-color .16s, background-color .16s;
+  touch-action: manipulation;
 }
-.tri-amt .amt-main {
-  font-weight: 700;
-  color: var(--ink);
+.tri-amt:hover, .tri-amt:focus-visible {
+  color: var(--accent);
+  border-bottom-color: currentColor;
+  border-bottom-style: solid;
+  background: var(--accent-soft);
 }
-.tri-amt .amt-sub {
-  font-size: 0.82em;
-  font-weight: 400;
-  color: var(--muted);
-  margin-left: 2px;
-  letter-spacing: 0;
+.tri-amt:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tri-amt .amt-main { font-weight: 600; color: inherit; }
+.tri-amt .amt-sub { display: none; }
+.cur-pop {
+  position: fixed; z-index: 160; pointer-events: none; padding: 7px 13px; border-radius: 12px;
+  background: #17130ff7; border: 1px solid #d7b27a66; color: #f2e8d8;
+  font: 12.5px/1.55 var(--font-sans); box-shadow: 0 5px 24px #0806035e;
+  opacity: 0; transform: translate(-50%, 4px); transition: opacity .16s, transform .18s;
+  width: max-content; max-width: calc(100vw - 28px); text-align: center; text-wrap: balance;
 }
+.cur-pop.show { opacity: 1; transform: translate(-50%,0); }
+@media (prefers-reduced-motion: reduce) { .tri-amt, .cur-pop {transition: none} }
 
 /* Inline Character / Entity Dotted Highlight & Floating Mini Dossier */
 .entity-ref {
@@ -4286,6 +4273,7 @@ html[data-font="editorial"] .article-body blockquote {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
+.aa-fx-note { display:block; margin-top:8px; font-size:12px; line-height:1.6; color:var(--muted); }
 .aa-seg-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .aa-seg-row.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .aa-seg {
@@ -5899,6 +5887,85 @@ html[data-theme="oled"][data-ambient="rain"] .reader-ambient-glow {
   }
 }
 
+.desktop-topbar {
+  background: rgba(16, 13, 10, 0.72) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(214, 186, 140, 0.10) !important;
+}
+html[data-theme="light"] .desktop-topbar {
+  background: rgba(250, 248, 244, 0.84) !important;
+  border-bottom-color: var(--border) !important;
+}
+html[data-theme="sepia"] .desktop-topbar {
+  background: rgba(244, 236, 216, 0.86) !important;
+  border-bottom-color: var(--border) !important;
+}
+.desktop-topbar .dt-btn {
+  background: transparent; border-color: transparent; color: var(--ink-soft); padding: 5px 9px;
+}
+.desktop-topbar .dt-btn:hover { background: var(--surface-alt); border-color: var(--border); color: var(--ink); }
+.desktop-topbar .dt-btn.dt-shelf-btn {
+  background: transparent; border-color: rgba(215, 178, 122, 0.28); color: var(--accent); font-weight: 500; padding: 5px 11px;
+}
+.desktop-topbar .dt-btn.dt-shelf-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+.dt-pct:empty, .dt-pct.is-zero { display: none; }
+.bm-badge[data-empty="1"] { display: none !important; }
+
+.article-header.is-editorial-clean { padding-bottom: 24px; margin-bottom: 30px; border-bottom: 1px solid var(--border); }
+.ep-kicker-row {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.16em; color: var(--accent); text-transform: uppercase;
+}
+.ep-kicker-row a { color: var(--accent); text-decoration: none; }
+.ep-kicker-row a:hover { text-decoration: underline; }
+.ep-kicker-sep { opacity: 0.45; }
+.article-header.is-editorial-clean .article-title {
+  font-family: var(--font-serif); font-weight: 600; letter-spacing: 0.04em; line-height: 1.38; margin: 0 0 14px;
+}
+.ep-subline { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ep-subline .ep-read-toggle { appearance: none; background: none; border: none; padding: 0; font: inherit; color: var(--muted); cursor: pointer; margin-left: auto; transition: color 0.15s ease; }
+.ep-subline .ep-read-toggle:hover, .ep-subline .ep-read-toggle.is-read { color: var(--accent); }
+
+
+.ep-lab-link {margin-left:auto;letter-spacing:.05em;white-space:nowrap}
+.ep-kicker-row {flex-wrap:wrap;letter-spacing:.08em}
+.article-header .ep-subline {font-size:12.5px;gap:4px 14px}
+.ep-subline .ep-read-toggle {min-height:34px;white-space:nowrap}
+.ep-subline .meta-stat:not(.is-hidden) {flex-basis:100%}
+.article-body {font-variant-numeric:tabular-nums}
+.article-body p {text-wrap:pretty}
+html[data-font=sans] .article-header.is-editorial-clean .article-title {font-family:var(--font-sans)}
+.desktop-topbar .dt-right .dt-btn {min-width:40px;min-height:40px;justify-content:center}
+.aa-panel {max-height:calc(100vh - 78px);max-height:calc(100dvh - 78px);overflow-y:auto;overscroll-behavior:contain}
+.aa-sound-row {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.aa-sound-btn {display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-alt);color:var(--ink-soft);font-size:13px;cursor:pointer}
+.aa-sound-btn::after {content:"已静音"}
+.aa-sound-btn[aria-pressed=true]::after {content:"已开启"}
+.aa-sound-btn:disabled::after {content:"设备不支持"}
+.aa-sound-btn[aria-pressed=true] {background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+@media (max-width:1024px) {
+  .mobile-bottom-bar {display:flex}
+  .mobile-bottom-bar .mb-btn {min-height:40px}
+  .article-body, .article-header {line-break:strict}
+  .ep-kicker-row .ep-lab-link {min-height:32px;display:inline-flex;align-items:center}
+  .article-header .ep-kicker-row {min-height:32px}
+  .aa-panel {max-height:calc(100dvh - 32px - env(safe-area-inset-bottom))}
+  .article-header.is-editorial-clean {padding-bottom:16px;margin-bottom:22px}
+  .article-header .ep-subline {gap:2px 10px;font-size:12px}
+  .article-header .ep-kicker-row {gap:8px;margin-bottom:12px}
+  .mobile-actions .icon-btn {min-width:38px;min-height:38px}
+}
+@media(max-width:365px) {
+  .article-header .ep-currency-tip {display:none}
+  .mobile-bottom-bar {left:6px;right:6px;gap:0;padding-inline:4px}
+  .mobile-bottom-bar .mb-btn {padding-inline:2px}
+  .mobile-bottom-bar .bm-badge {font-size:10px;min-width:12px;padding:0 2px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .mobile-bottom-bar, .mobile-bar, .desktop-topbar, .sidebar, .main {transition:none!important}
+}
+
 /* The open page keeps the study photograph in the gutters. Text stays on the sheet. Desktop only. */
 .room-plate { display: none; }
 html[data-room-photo="1"] .room-plate {
@@ -6119,7 +6186,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     if (articleBody) {
       articleBody.addEventListener("click", function (e) {
         if (window.innerWidth > 1024) return;
-        if (e.target.closest("a, button, input, select, .entity-ref, .sandbox-card, figure")) return;
+        if (e.target.closest("a, button, input, select, .entity-ref, .tri-amt, .sandbox-card, figure")) return;
         var sel = window.getSelection ? window.getSelection().toString() : "";
         if (sel && sel.trim().length > 0) return;
         setMobileBarsHidden(!navHidden);
@@ -6185,7 +6252,9 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       var pct = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100)) : 0;
       if (bar) bar.style.width = pct.toFixed(2) + "%";
       if (pctEl && document.body.getAttribute("data-page") === "episode") {
-        pctEl.textContent = Math.round(pct) + "%";
+        const r = Math.round(pct);
+        pctEl.textContent = r ? r + "%" : "";
+        pctEl.classList.toggle("is-zero", !r);
       }
       return pct;
     }
@@ -6211,11 +6280,10 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     var panel = document.getElementById("aaPanel");
     var backdrop = document.getElementById("aaBackdrop");
     var closeBtn = document.getElementById("aaClose");
-    var CUR_ORDER = ["JPY", "USD", "CNY"];
 
     function syncActiveStates() {
       var curTheme = root.getAttribute("data-theme") || "dark";
-      var curFont = root.getAttribute("data-font") || "editorial";
+      var curFont = root.getAttribute("data-font") || "serif";
       var curSize = root.getAttribute("data-size") || "17";
       var curLh = root.getAttribute("data-lh") || "1.88";
       var curCurrency = root.getAttribute("data-currency") || "JPY";
@@ -6233,10 +6301,9 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         b.classList.toggle("active", b.getAttribute("data-set-lh") === curLh);
       });
       document.querySelectorAll("[data-set-currency]").forEach(function (b) {
-        b.classList.toggle("active", b.getAttribute("data-set-currency") === curCurrency);
-      });
-      document.querySelectorAll("[data-cur-label]").forEach(function (el) {
-        el.textContent = curCurrency;
+        const active = b.dataset.setCurrency === curCurrency;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed",String(active));
       });
     }
 
@@ -6311,98 +6378,124 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       });
     });
 
-    document.querySelectorAll("[data-cycle-currency]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var cur = root.getAttribute("data-currency") || "JPY";
-        var idx = CUR_ORDER.indexOf(cur);
-        setCurrency(CUR_ORDER[(idx + 1) % CUR_ORDER.length]);
-      });
-    });
-
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") closeAa();
     });
 
     syncActiveStates();
+    return setCurrency;
   }
 
   /* =========================================================
    * TRI-CURRENCY VISUAL DE-NOISING & ONE-CLICK SWITCHER (JPY/USD/CNY)
    * ========================================================= */
-  function initTriCurrencySwitcher() {
-    var body = document.getElementById("articleBody");
+  function initTriCurrencySwitcher(setCurrency) {
+    const body = document.getElementById("articleBody");
     if (!body) return;
 
-    // Matches e.g. "106.8 亿日元（=1.335 亿美元=9.08 亿人民币）" or "约 780 万日元，=9.75 万美元=66.3 万人民币"
-    var TRI_RE = /((?:约\s*)?[\d.,]+(?:\s*[万亿])?\s*日元)\s*[（(]\s*=\s*([^=）)]+?美元)\s*=\s*([^）)]+?人民币)\s*[）)]/g;
-
-    var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null);
-    var nodes = [];
-    var node;
-    while ((node = walker.nextNode())) {
-      if (!node.nodeValue || node.nodeValue.indexOf("美元") === -1) continue;
-      var p = node.parentNode;
-      if (!p || p.closest("code, pre, script, style, .sandbox-card, .tri-amt")) continue;
-      nodes.push(node);
+    // Only collapse amounts with all three values already supplied by the author.
+    // Leave the original SGD/HKD sum, rate notes, and partial conversions intact.
+    const number = String.raw`\d[\d,]*(?:\.\d+)?\s*(?:多)?(?:万亿|[万亿])?`;
+    const sum = "(?:约\\s*)?" + number + "(?:\\s*[至到～]\\s*" + number + ")?\\s*";
+    const pair = "(" + sum + "(?:日元|美元))";
+    const yuan = "(" + sum + "元?人民币)";
+    const triplet = new RegExp(pair + "\\s*(?:[（(]\\s*(=|约合)\\s*" + pair +
+      "\\s*[、=]\\s*" + yuan + "\\s*[）)]|，?\\s*=\\s*" + pair + "\\s*=\\s*" + yuan + ")", "g");
+    const order = ["JPY", "USD", "CNY"];
+    const names = {JPY:"日元", USD:"美元", CNY:"人民币"};
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    const nodes = [], amounts = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.data.includes("人民币") || !node.data.includes("美元")) continue;
+      if (!node.parentElement.closest("a, button, input, textarea, code, pre, script, style, .sandbox-card, .brain-ppt-lab, .tri-amt, .entity-ref, [contenteditable]"))
+        nodes.push(node);
     }
-
-    var amtSpans = [];
-    nodes.forEach(function (textNode) {
-      var val = textNode.nodeValue;
-      TRI_RE.lastIndex = 0;
-      if (!TRI_RE.test(val)) return;
-      TRI_RE.lastIndex = 0;
-      var frag = document.createDocumentFragment();
-      var lastIdx = 0;
-      var m;
-      while ((m = TRI_RE.exec(val)) !== null) {
-        if (m.index > lastIdx) {
-          frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+    for (const node of nodes) {
+      const frag = document.createDocumentFragment();
+      let offset = 0;
+      for (const m of node.data.matchAll(triplet)) {
+        const first = m[1], second = m[3] || m[5], yuanText = m[4] || m[6];
+        const yenFirst = first.endsWith("日元");
+        if (yenFirst === second.endsWith("日元") || (!m[2] && !yenFirst)) continue;
+        const values = {JPY:yenFirst ? first : second, USD:yenFirst ? second : first, CNY:yuanText};
+        // Preserve the manuscript's qualifications when the source sum is hidden.
+        const prefix = first.includes("多") ? "超过 " : first.startsWith("约") || m[2] === "约合" ? "约 " : "";
+        for (const k of order) {
+          if (values[k] !== first && !values[k].startsWith("约")) values[k] = prefix + values[k];
         }
-        var span = document.createElement("span");
+        const span = document.createElement("span");
         span.className = "tri-amt";
-        span.setAttribute("data-jpy", m[1].trim());
-        span.setAttribute("data-usd", m[2].trim());
-        span.setAttribute("data-cny", m[3].trim());
-        var mainEl = document.createElement("span");
-        mainEl.className = "amt-main";
-        var subEl = document.createElement("span");
-        subEl.className = "amt-sub";
-        span.appendChild(mainEl);
-        span.appendChild(subEl);
-        frag.appendChild(span);
-        amtSpans.push(span);
-        lastIdx = m.index + m[0].length;
+        span.setAttribute("role", "button");
+        span.tabIndex = 0;
+        for (const k of order) span.dataset[k.toLowerCase()] = values[k];
+        span.title = "切换币种 · " + order.map(k=>values[k]).join(" / ");
+        const main = document.createElement("span"), other = document.createElement("span");
+        main.className = "amt-main";
+        other.className = "amt-sub";
+        span.append(main, other);
+        frag.append(node.data.slice(offset,m.index), span);
+        amounts.push({span, main, other, values});
+        offset = m.index + m[0].length;
       }
-      if (lastIdx < val.length) {
-        frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+      if (offset) {
+        frag.append(node.data.slice(offset));
+        node.replaceWith(frag);
       }
-      textNode.parentNode.replaceChild(frag, textNode);
-    });
-
-    function applyCurrency(mode) {
-      amtSpans.forEach(function (span) {
-        var jpy = span.getAttribute("data-jpy");
-        var usd = span.getAttribute("data-usd");
-        var cny = span.getAttribute("data-cny");
-        var mainEl = span.querySelector(".amt-main");
-        var subEl = span.querySelector(".amt-sub");
-        if (!mainEl || !subEl) return;
-        if (mode === "USD") {
-          mainEl.textContent = usd;
-          subEl.textContent = "（" + jpy + " · " + cny + "）";
-        } else if (mode === "CNY") {
-          mainEl.textContent = cny;
-          subEl.textContent = "（" + usd + " · " + jpy + "）";
-        } else {
-          mainEl.textContent = jpy;
-          subEl.textContent = "（" + usd + " · " + cny + "）";
-        }
-      });
     }
 
+    const pop = document.getElementById("currencyPop");
+    let popTimer, popY;
+    const next = mode => order[(order.indexOf(mode)+1) % order.length];
+    const selected = () => document.documentElement.dataset.currency;
+    function applyCurrency(mode) {
+      for (const {span, main, other, values} of amounts) {
+        main.textContent = values[mode];
+        // Keep the other amounts searchable by legacy bookmarks and quote links.
+        other.textContent = "（" + order.filter(k=>k!==mode).map(k=>values[k]).join(" · ") + "）";
+        span.setAttribute("aria-label", values[mode] + "，切换为" + names[next(mode)]);
+      }
+    }
+    function dismiss() {
+      clearTimeout(popTimer);
+      pop?.classList.remove("show");
+    }
+    function cycle(target) {
+      const top = target.getBoundingClientRect().top;
+      const mode = next(selected());
+      setCurrency(mode);
+      // A different number of lines above must not move the sum under the finger.
+      const shift = target.getBoundingClientRect().top - top;
+      if (Math.abs(shift) > .5) window.scrollBy({top:shift,behavior:"instant"});
+      if (!pop) return;
+      const rect = target.getBoundingClientRect();
+      pop.textContent = names[mode] + " · " + order.filter(k=>k!==mode).map(k=>target.dataset[k.toLowerCase()]).join(" / ");
+      const w = pop.offsetWidth, h = pop.offsetHeight;
+      const cx = Math.min(document.documentElement.clientWidth - w/2 - 10, Math.max(w/2 + 10, rect.left + rect.width/2));
+      pop.style.left = cx + "px";
+      pop.style.top = (rect.top > h + 66 ? rect.top - h - 9 : rect.bottom + 9) + "px";
+      popY = window.scrollY;
+      pop.classList.add("show");
+      clearTimeout(popTimer);
+      popTimer = setTimeout(dismiss,2400);
+    }
+    body.addEventListener("click", e=>{
+      const target = e.target.closest(".tri-amt");
+      if (!target || e.defaultPrevented || (e.detail && !window.getSelection()?.isCollapsed)) return;
+      cycle(target);
+    });
+    body.addEventListener("keydown", e=>{
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const target = e.target.closest(".tri-amt");
+      if (!target) return;
+      e.preventDefault();
+      if (!e.repeat) cycle(target);
+    });
+    window.addEventListener("scroll", ()=>{ if (Math.abs(window.scrollY-popY)>1) dismiss(); }, {passive:true});
+    window.addEventListener("resize",dismiss,{passive:true});
+    window.addEventListener("pagehide",dismiss);
     onCurrencyUpdated = applyCurrency;
-    applyCurrency(document.documentElement.getAttribute("data-currency") || "JPY");
+    applyCurrency(selected());
   }
 
   /* =========================================================
@@ -6891,7 +6984,8 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     function renderDrawer() {
       var arr = loadBookmarks();
       document.querySelectorAll("[data-bm-count]").forEach(function (el) {
-        el.textContent = String(arr.length);
+        el.textContent = arr.length ? String(arr.length) : "";
+        el.setAttribute("data-empty", arr.length ? "0" : "1");
       });
       if (!listEl) return;
       if (!arr.length) {
@@ -9458,15 +9552,17 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
   function initReaderAtmosphereAndPageTurn() {
     var root = document.documentElement;
     var modes = ["pure", "warm", "rain"];
-    var labels = { pure: "纯净", warm: "暖光", rain: "冬雨" };
     var prefersReduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
 
     var cur = root.getAttribute("data-ambient") || "pure";
     if (modes.indexOf(cur) < 0) cur = "pure";
 
     function syncAmbButtons() {
-      var txt = labels[cur] || "纯净";
-      document.querySelectorAll("[data-amb-label]").forEach(function (el) { el.textContent = txt; });
+      document.querySelectorAll("[data-set-ambient]").forEach(function (btn) {
+        const active = btn.dataset.setAmbient === cur;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed",String(active));
+      });
     }
     // Only a wide window in winter-rain mode needs a renderer. A late decode
     // after a theme change, a fold or a slow connection cannot reopen the pane.
@@ -9558,10 +9654,11 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
 
     const readingSound = window.StudySound?.attach(document.getElementById("readerAudioToggle"), ICO_SOUND, ICO_MUTE);
 
-    document.querySelectorAll("[data-cycle-ambient]").forEach(function (btn) {
+    document.querySelectorAll("[data-set-ambient]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        var idx = (modes.indexOf(cur) + 1) % modes.length;
-        cur = modes[idx];
+        const next = btn.dataset.setAmbient;
+        if (!modes.includes(next) || cur === next) return;
+        cur = next;
         root.setAttribute("data-ambient", cur);
         try { localStorage.setItem("mag-ambient", cur); } catch (e) {}
         syncAmbButtons();
@@ -9609,8 +9706,8 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
 
   function boot() {
     initShell();
-    initAaPanel();
-    initTriCurrencySwitcher();
+    const setCurrency = initAaPanel();
+    initTriCurrencySwitcher(setCurrency);
     initInlineEntities();
     window.DeepReadJourney.init();
     initReadingProgress();

@@ -89,12 +89,14 @@ def check(browser):
         localStorage.setItem("mag-ambient-gen","warm-default");
         Object.defineProperty(navigator.connection,"saveData",{value:true});""")
     p.goto(BASE+"ep01.html")
+    p.locator("#desktopTopbar [data-open-aa]").click()
     p.wait_for_selector("#readerAudioToggle")
     assert not any(name.endswith('.mp3') for name in assets)
     p.locator("#readerAudioToggle").click()
     p.wait_for_function("readerAudioToggle.getAttribute('aria-busy')==='false'&&probe.peak>.001")
     assert assets.count("study-foley.mp3")==1 and "study-room.mp3" not in assets
-    p.locator("[data-cycle-ambient]").first.click()
+    p.locator('[data-set-ambient="pure"]').click()
+    p.keyboard.press("Escape")
     p.wait_for_function("document.documentElement.dataset.ambient==='pure'")
     p.wait_for_timeout(1700)
     p.evaluate("probe.peak=0")

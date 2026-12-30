@@ -174,7 +174,7 @@
     if (articleBody) {
       articleBody.addEventListener("click", function (e) {
         if (window.innerWidth > 1024) return;
-        if (e.target.closest("a, button, input, select, .entity-ref, .sandbox-card, figure")) return;
+        if (e.target.closest("a, button, input, select, .entity-ref, .tri-amt, .sandbox-card, figure")) return;
         var sel = window.getSelection ? window.getSelection().toString() : "";
         if (sel && sel.trim().length > 0) return;
         setMobileBarsHidden(!navHidden);
@@ -240,7 +240,9 @@
       var pct = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100)) : 0;
       if (bar) bar.style.width = pct.toFixed(2) + "%";
       if (pctEl && document.body.getAttribute("data-page") === "episode") {
-        pctEl.textContent = Math.round(pct) + "%";
+        const r = Math.round(pct);
+        pctEl.textContent = r ? r + "%" : "";
+        pctEl.classList.toggle("is-zero", !r);
       }
       return pct;
     }
@@ -266,11 +268,10 @@
     var panel = document.getElementById("aaPanel");
     var backdrop = document.getElementById("aaBackdrop");
     var closeBtn = document.getElementById("aaClose");
-    var CUR_ORDER = ["JPY", "USD", "CNY"];
 
     function syncActiveStates() {
       var curTheme = root.getAttribute("data-theme") || "dark";
-      var curFont = root.getAttribute("data-font") || "editorial";
+      var curFont = root.getAttribute("data-font") || "serif";
       var curSize = root.getAttribute("data-size") || "17";
       var curLh = root.getAttribute("data-lh") || "1.88";
       var curCurrency = root.getAttribute("data-currency") || "JPY";
@@ -288,10 +289,9 @@
         b.classList.toggle("active", b.getAttribute("data-set-lh") === curLh);
       });
       document.querySelectorAll("[data-set-currency]").forEach(function (b) {
-        b.classList.toggle("active", b.getAttribute("data-set-currency") === curCurrency);
-      });
-      document.querySelectorAll("[data-cur-label]").forEach(function (el) {
-        el.textContent = curCurrency;
+        const active = b.dataset.setCurrency === curCurrency;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed",String(active));
       });
     }
 
@@ -366,98 +366,124 @@
       });
     });
 
-    document.querySelectorAll("[data-cycle-currency]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var cur = root.getAttribute("data-currency") || "JPY";
-        var idx = CUR_ORDER.indexOf(cur);
-        setCurrency(CUR_ORDER[(idx + 1) % CUR_ORDER.length]);
-      });
-    });
-
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") closeAa();
     });
 
     syncActiveStates();
+    return setCurrency;
   }
 
   /* =========================================================
    * TRI-CURRENCY VISUAL DE-NOISING & ONE-CLICK SWITCHER (JPY/USD/CNY)
    * ========================================================= */
-  function initTriCurrencySwitcher() {
-    var body = document.getElementById("articleBody");
+  function initTriCurrencySwitcher(setCurrency) {
+    const body = document.getElementById("articleBody");
     if (!body) return;
 
-    // Matches e.g. "106.8 亿日元（=1.335 亿美元=9.08 亿人民币）" or "约 780 万日元，=9.75 万美元=66.3 万人民币"
-    var TRI_RE = /((?:约\s*)?[\d.,]+(?:\s*[万亿])?\s*日元)\s*[（(]\s*=\s*([^=）)]+?美元)\s*=\s*([^）)]+?人民币)\s*[）)]/g;
-
-    var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null);
-    var nodes = [];
-    var node;
-    while ((node = walker.nextNode())) {
-      if (!node.nodeValue || node.nodeValue.indexOf("美元") === -1) continue;
-      var p = node.parentNode;
-      if (!p || p.closest("code, pre, script, style, .sandbox-card, .tri-amt")) continue;
-      nodes.push(node);
+    // Only collapse amounts with all three values already supplied by the author.
+    // Leave the original SGD/HKD sum, rate notes, and partial conversions intact.
+    const number = String.raw`\d[\d,]*(?:\.\d+)?\s*(?:多)?(?:万亿|[万亿])?`;
+    const sum = "(?:约\\s*)?" + number + "(?:\\s*[至到～]\\s*" + number + ")?\\s*";
+    const pair = "(" + sum + "(?:日元|美元))";
+    const yuan = "(" + sum + "元?人民币)";
+    const triplet = new RegExp(pair + "\\s*(?:[（(]\\s*(=|约合)\\s*" + pair +
+      "\\s*[、=]\\s*" + yuan + "\\s*[）)]|，?\\s*=\\s*" + pair + "\\s*=\\s*" + yuan + ")", "g");
+    const order = ["JPY", "USD", "CNY"];
+    const names = {JPY:"日元", USD:"美元", CNY:"人民币"};
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    const nodes = [], amounts = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.data.includes("人民币") || !node.data.includes("美元")) continue;
+      if (!node.parentElement.closest("a, button, input, textarea, code, pre, script, style, .sandbox-card, .brain-ppt-lab, .tri-amt, .entity-ref, [contenteditable]"))
+        nodes.push(node);
     }
-
-    var amtSpans = [];
-    nodes.forEach(function (textNode) {
-      var val = textNode.nodeValue;
-      TRI_RE.lastIndex = 0;
-      if (!TRI_RE.test(val)) return;
-      TRI_RE.lastIndex = 0;
-      var frag = document.createDocumentFragment();
-      var lastIdx = 0;
-      var m;
-      while ((m = TRI_RE.exec(val)) !== null) {
-        if (m.index > lastIdx) {
-          frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+    for (const node of nodes) {
+      const frag = document.createDocumentFragment();
+      let offset = 0;
+      for (const m of node.data.matchAll(triplet)) {
+        const first = m[1], second = m[3] || m[5], yuanText = m[4] || m[6];
+        const yenFirst = first.endsWith("日元");
+        if (yenFirst === second.endsWith("日元") || (!m[2] && !yenFirst)) continue;
+        const values = {JPY:yenFirst ? first : second, USD:yenFirst ? second : first, CNY:yuanText};
+        // Preserve the manuscript's qualifications when the source sum is hidden.
+        const prefix = first.includes("多") ? "超过 " : first.startsWith("约") || m[2] === "约合" ? "约 " : "";
+        for (const k of order) {
+          if (values[k] !== first && !values[k].startsWith("约")) values[k] = prefix + values[k];
         }
-        var span = document.createElement("span");
+        const span = document.createElement("span");
         span.className = "tri-amt";
-        span.setAttribute("data-jpy", m[1].trim());
-        span.setAttribute("data-usd", m[2].trim());
-        span.setAttribute("data-cny", m[3].trim());
-        var mainEl = document.createElement("span");
-        mainEl.className = "amt-main";
-        var subEl = document.createElement("span");
-        subEl.className = "amt-sub";
-        span.appendChild(mainEl);
-        span.appendChild(subEl);
-        frag.appendChild(span);
-        amtSpans.push(span);
-        lastIdx = m.index + m[0].length;
+        span.setAttribute("role", "button");
+        span.tabIndex = 0;
+        for (const k of order) span.dataset[k.toLowerCase()] = values[k];
+        span.title = "切换币种 · " + order.map(k=>values[k]).join(" / ");
+        const main = document.createElement("span"), other = document.createElement("span");
+        main.className = "amt-main";
+        other.className = "amt-sub";
+        span.append(main, other);
+        frag.append(node.data.slice(offset,m.index), span);
+        amounts.push({span, main, other, values});
+        offset = m.index + m[0].length;
       }
-      if (lastIdx < val.length) {
-        frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+      if (offset) {
+        frag.append(node.data.slice(offset));
+        node.replaceWith(frag);
       }
-      textNode.parentNode.replaceChild(frag, textNode);
-    });
-
-    function applyCurrency(mode) {
-      amtSpans.forEach(function (span) {
-        var jpy = span.getAttribute("data-jpy");
-        var usd = span.getAttribute("data-usd");
-        var cny = span.getAttribute("data-cny");
-        var mainEl = span.querySelector(".amt-main");
-        var subEl = span.querySelector(".amt-sub");
-        if (!mainEl || !subEl) return;
-        if (mode === "USD") {
-          mainEl.textContent = usd;
-          subEl.textContent = "（" + jpy + " · " + cny + "）";
-        } else if (mode === "CNY") {
-          mainEl.textContent = cny;
-          subEl.textContent = "（" + usd + " · " + jpy + "）";
-        } else {
-          mainEl.textContent = jpy;
-          subEl.textContent = "（" + usd + " · " + cny + "）";
-        }
-      });
     }
 
+    const pop = document.getElementById("currencyPop");
+    let popTimer, popY;
+    const next = mode => order[(order.indexOf(mode)+1) % order.length];
+    const selected = () => document.documentElement.dataset.currency;
+    function applyCurrency(mode) {
+      for (const {span, main, other, values} of amounts) {
+        main.textContent = values[mode];
+        // Keep the other amounts searchable by legacy bookmarks and quote links.
+        other.textContent = "（" + order.filter(k=>k!==mode).map(k=>values[k]).join(" · ") + "）";
+        span.setAttribute("aria-label", values[mode] + "，切换为" + names[next(mode)]);
+      }
+    }
+    function dismiss() {
+      clearTimeout(popTimer);
+      pop?.classList.remove("show");
+    }
+    function cycle(target) {
+      const top = target.getBoundingClientRect().top;
+      const mode = next(selected());
+      setCurrency(mode);
+      // A different number of lines above must not move the sum under the finger.
+      const shift = target.getBoundingClientRect().top - top;
+      if (Math.abs(shift) > .5) window.scrollBy({top:shift,behavior:"instant"});
+      if (!pop) return;
+      const rect = target.getBoundingClientRect();
+      pop.textContent = names[mode] + " · " + order.filter(k=>k!==mode).map(k=>target.dataset[k.toLowerCase()]).join(" / ");
+      const w = pop.offsetWidth, h = pop.offsetHeight;
+      const cx = Math.min(document.documentElement.clientWidth - w/2 - 10, Math.max(w/2 + 10, rect.left + rect.width/2));
+      pop.style.left = cx + "px";
+      pop.style.top = (rect.top > h + 66 ? rect.top - h - 9 : rect.bottom + 9) + "px";
+      popY = window.scrollY;
+      pop.classList.add("show");
+      clearTimeout(popTimer);
+      popTimer = setTimeout(dismiss,2400);
+    }
+    body.addEventListener("click", e=>{
+      const target = e.target.closest(".tri-amt");
+      if (!target || e.defaultPrevented || (e.detail && !window.getSelection()?.isCollapsed)) return;
+      cycle(target);
+    });
+    body.addEventListener("keydown", e=>{
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const target = e.target.closest(".tri-amt");
+      if (!target) return;
+      e.preventDefault();
+      if (!e.repeat) cycle(target);
+    });
+    window.addEventListener("scroll", ()=>{ if (Math.abs(window.scrollY-popY)>1) dismiss(); }, {passive:true});
+    window.addEventListener("resize",dismiss,{passive:true});
+    window.addEventListener("pagehide",dismiss);
     onCurrencyUpdated = applyCurrency;
-    applyCurrency(document.documentElement.getAttribute("data-currency") || "JPY");
+    applyCurrency(selected());
   }
 
   /* =========================================================
@@ -946,7 +972,8 @@
     function renderDrawer() {
       var arr = loadBookmarks();
       document.querySelectorAll("[data-bm-count]").forEach(function (el) {
-        el.textContent = String(arr.length);
+        el.textContent = arr.length ? String(arr.length) : "";
+        el.setAttribute("data-empty", arr.length ? "0" : "1");
       });
       if (!listEl) return;
       if (!arr.length) {
@@ -3513,15 +3540,17 @@
   function initReaderAtmosphereAndPageTurn() {
     var root = document.documentElement;
     var modes = ["pure", "warm", "rain"];
-    var labels = { pure: "纯净", warm: "暖光", rain: "冬雨" };
     var prefersReduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
 
     var cur = root.getAttribute("data-ambient") || "pure";
     if (modes.indexOf(cur) < 0) cur = "pure";
 
     function syncAmbButtons() {
-      var txt = labels[cur] || "纯净";
-      document.querySelectorAll("[data-amb-label]").forEach(function (el) { el.textContent = txt; });
+      document.querySelectorAll("[data-set-ambient]").forEach(function (btn) {
+        const active = btn.dataset.setAmbient === cur;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed",String(active));
+      });
     }
     // Only a wide window in winter-rain mode needs a renderer. A late decode
     // after a theme change, a fold or a slow connection cannot reopen the pane.
@@ -3613,10 +3642,11 @@
 
     const readingSound = window.StudySound?.attach(document.getElementById("readerAudioToggle"), ICO_SOUND, ICO_MUTE);
 
-    document.querySelectorAll("[data-cycle-ambient]").forEach(function (btn) {
+    document.querySelectorAll("[data-set-ambient]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        var idx = (modes.indexOf(cur) + 1) % modes.length;
-        cur = modes[idx];
+        const next = btn.dataset.setAmbient;
+        if (!modes.includes(next) || cur === next) return;
+        cur = next;
         root.setAttribute("data-ambient", cur);
         try { localStorage.setItem("mag-ambient", cur); } catch (e) {}
         syncAmbButtons();
@@ -3664,8 +3694,8 @@
 
   function boot() {
     initShell();
-    initAaPanel();
-    initTriCurrencySwitcher();
+    const setCurrency = initAaPanel();
+    initTriCurrencySwitcher(setCurrency);
     initInlineEntities();
     window.DeepReadJourney.init();
     initReadingProgress();

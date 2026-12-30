@@ -236,68 +236,11 @@ html[data-font="sans"] .cover-lead {
   line-height: 1.88;
 }
 
-.desktop-topbar {
-  background: rgba(16, 13, 10, 0.72) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(214, 186, 140, 0.10) !important;
-}
-html[data-theme="light"] .desktop-topbar {
-  background: rgba(250, 248, 244, 0.84) !important;
-  border-bottom-color: var(--border) !important;
-}
-html[data-theme="sepia"] .desktop-topbar {
-  background: rgba(244, 236, 216, 0.86) !important;
-  border-bottom-color: var(--border) !important;
-}
-.desktop-topbar .dt-btn {
-  background: transparent; border-color: transparent; color: var(--ink-soft); padding: 5px 9px;
-}
-.desktop-topbar .dt-btn:hover { background: var(--surface-alt); border-color: var(--border); color: var(--ink); }
-.desktop-topbar .dt-btn.dt-shelf-btn {
-  background: transparent; border-color: rgba(215, 178, 122, 0.28); color: var(--accent); font-weight: 500; padding: 5px 11px;
-}
-.desktop-topbar .dt-btn.dt-shelf-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
-.dt-pct:empty, .dt-pct.is-zero { display: none; }
-.bm-badge[data-empty="1"] { display: none !important; }
-
-.article-header.is-editorial-clean { padding-bottom: 24px; margin-bottom: 30px; border-bottom: 1px solid var(--border); }
-.ep-kicker-row {
-  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
-  font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.16em; color: var(--accent); text-transform: uppercase;
-}
-.ep-kicker-row a { color: var(--accent); text-decoration: none; }
-.ep-kicker-row a:hover { text-decoration: underline; }
-.ep-kicker-sep { opacity: 0.45; }
-.article-header.is-editorial-clean .article-title {
-  font-family: var(--font-serif); font-weight: 600; letter-spacing: 0.04em; line-height: 1.38; margin: 0 0 14px;
-}
-.ep-subline { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.ep-subline .ep-read-toggle { appearance: none; background: none; border: none; padding: 0; font: inherit; color: var(--muted); cursor: pointer; margin-left: auto; transition: color 0.15s ease; }
-.ep-subline .ep-read-toggle:hover, .ep-subline .ep-read-toggle.is-read { color: var(--accent); }
-
 .article-body h2 {
   font-family: var(--font-serif) !important; font-weight: 600 !important; letter-spacing: 0.04em;
   margin-top: 2.8em !important; border-bottom: none !important; padding-bottom: 0 !important;
 }
 .article-body h2::before { content: ""; display: block; width: 28px; height: 1px; background: var(--accent); opacity: 0.72; margin-bottom: 14px; }
-
-/* Diegetic Inline Currency Switcher */
-.tri-amt { cursor: pointer; border-bottom: 1px dotted rgba(215, 178, 122, 0.62); padding-bottom: 1px; border-radius: 2px; transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease; }
-html[data-theme="light"] .tri-amt, html[data-theme="sepia"] .tri-amt { border-bottom-color: rgba(159, 47, 34, 0.45); }
-.tri-amt:hover, .tri-amt:focus-visible { color: var(--accent); border-bottom-style: solid; border-bottom-color: var(--accent); background: var(--accent-soft); outline: none; }
-.tri-amt .amt-main { font-weight: 600; color: inherit; }
-.tri-amt .amt-sub { display: none !important; }
-.tri-amt.is-flashing { background: var(--accent-soft); color: var(--accent); }
-.cur-pop {
-  position: fixed; z-index: 160; pointer-events: none; padding: 7px 13px; border-radius: 999px;
-  background: rgba(18, 15, 12, 0.94); border: 1px solid rgba(215, 178, 122, 0.36); color: #f2e8d8;
-  font-family: var(--font-sans); font-size: 12.5px; letter-spacing: 0.02em; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
-  opacity: 0; transform: translate(-50%, 6px); transition: opacity 0.2s ease, transform 0.22s ease;
-  white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis;
-}
-.cur-pop.show { opacity: 1; transform: translate(-50%, 0); }
-.cur-pop strong { color: #e4be82; font-weight: 600; }
 
 .article-rail { opacity: 0.40; transition: opacity 0.25s ease; }
 .article-rail:hover, .article-rail:focus-within { opacity: 1; }
@@ -332,13 +275,6 @@ html[data-theme="light"] .tri-amt, html[data-theme="sepia"] .tri-amt { border-bo
 .sidebar-head .brand-title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; color: var(--ink); text-decoration: none; letter-spacing: 0.04em; padding-right: 28px; }
 .sidebar-head .brand-sub { font-size: 12px; color: var(--muted); }
 .sidebar-head .sidebar-close { position: absolute; top: 14px; right: 12px; }
-.aa-sound-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; }
-.aa-sound-btn {
-  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 8px;
-  border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink-soft);
-  font-size: 12.5px; cursor: pointer; transition: all 0.15s ease;
-}
-.aa-sound-btn:hover, .aa-sound-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .sidebar-body { display: flex; flex-direction: column; gap: 2px; padding: 14px 12px 24px; }
 .sidebar-body .nav-group-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--accent); padding: 12px 10px 6px; opacity: 0.85; }
 .sidebar-body .nav-link {
@@ -426,10 +362,6 @@ html[data-theme="dark"] .archive .figure-trigger img, html[data-theme="oled"] .a
 .refs-box a { word-break: break-word; }
 
 .aa-seg-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.aa-sound-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.aa-sound-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink-soft); font-size: 13px; cursor: pointer; }
-.aa-sound-btn.is-playing { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-@media (max-width: 1024px) { .mobile-bottom-bar { display: flex !important; } }
 """
 
 TAG_RE = re.compile(r"<[^>]+>")
@@ -527,18 +459,7 @@ def adapt_book2_sandboxes(src_js: Path, dst_js: Path, full_title: str, title: st
         ('"mag-lh"', '"b2-mag-lh"'),
         ('"mag-ambient"', '"b2-mag-ambient"'),
         ('"mag-pos-"', '"b2-mag-pos-"'),
-        ('var CUR_ORDER = ["JPY", "USD", "CNY"];', 'var CUR_ORDER = ["USD", "CNY", "JPY"];'),
-        ('var curFont = root.getAttribute("data-font") || "editorial";', 'var curFont = root.getAttribute("data-font") || "serif";'),
         ('var curCurrency = root.getAttribute("data-currency") || "JPY";', 'var curCurrency = root.getAttribute("data-currency") || "USD";'),
-        ('var cur = root.getAttribute("data-currency") || "JPY";', 'var cur = root.getAttribute("data-currency") || "USD";'),
-        (
-            '      if (pctEl && document.body.getAttribute("data-page") === "episode") {\n        pctEl.textContent = Math.round(pct) + "%";\n      }',
-            '      if (pctEl && document.body.getAttribute("data-page") === "episode") {\n        var r = Math.round(pct);\n        pctEl.textContent = r > 0 ? (r + "%") : "";\n        pctEl.classList.toggle("is-zero", r === 0);\n      }',
-        ),
-        (
-            '      document.querySelectorAll("[data-bm-count]").forEach(function (el) {\n        el.textContent = String(arr.length);\n      });',
-            '      document.querySelectorAll("[data-bm-count]").forEach(function (el) {\n        el.textContent = String(arr.length);\n        el.setAttribute("data-empty", arr.length === 0 ? "1" : "0");\n      });',
-        ),
         ('var currentEpUrl = document.body.getAttribute("data-ep-url") || "bookshelf.html";', 'var currentEpUrl = document.body.getAttribute("data-ep-url") || "index.html";'),
         (
             'var lines = ["# 《百亿深渊》个人阅读摘录与笔记", "出品：挖矿小企鹅（https://x.com/goupenguin） · https://goupenguin.github.io/deepread-studio/", ""];',
@@ -568,134 +489,6 @@ def adapt_book2_sandboxes(src_js: Path, dst_js: Path, full_title: str, title: st
     for old, new in replacements:
         if old in js:
             js = js.replace(old, new)
-
-    # Replace initTriCurrencySwitcher with Book 2 USD-first click-in-prose switcher
-    old_tri_start = "  function initTriCurrencySwitcher() {"
-    old_tri_end = "  /* =========================================================\n   * INLINE CHARACTER & ENTITY MINI-DOSSIER POPOVERS"
-    i0 = js.index(old_tri_start)
-    i1 = js.index(old_tri_end)
-    new_tri = """  function initTriCurrencySwitcher() {
-    var body = document.getElementById("articleBody");
-    if (!body) return;
-
-    var TRI_RE = /((?:约\\s*)?[\\d.,]+(?:\\s*[万亿])?\\s*美元)\\s*[（(]\\s*(?:=\\s*([^=）)]+?日元)\\s*=\\s*([^）)]+?人民币)|约合\\s*([^、）)]+?日元)\\s*[、=]\\s*([^）)]+?人民币))\\s*[）)]/g;
-    var ORDER = ["USD", "CNY", "JPY"];
-    var NAMES = { USD: "美元", CNY: "人民币", JPY: "日元" };
-
-    var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null);
-    var nodes = [];
-    var node;
-    while ((node = walker.nextNode())) {
-      if (!node.nodeValue || node.nodeValue.indexOf("人民币") === -1) continue;
-      var p = node.parentNode;
-      if (!p || p.closest("code, pre, script, style, .sandbox-card, .brain-ppt-lab, .tri-amt")) continue;
-      nodes.push(node);
-    }
-
-    var amtSpans = [];
-    nodes.forEach(function (textNode) {
-      var val = textNode.nodeValue;
-      TRI_RE.lastIndex = 0;
-      if (!TRI_RE.test(val)) return;
-      TRI_RE.lastIndex = 0;
-      var frag = document.createDocumentFragment();
-      var lastIdx = 0;
-      var m;
-      while ((m = TRI_RE.exec(val)) !== null) {
-        if (m.index > lastIdx) frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
-        var usd = (m[1] || "").trim();
-        var jpy = (m[2] || m[4] || "").trim();
-        var cny = (m[3] || m[5] || "").trim();
-        var span = document.createElement("span");
-        span.className = "tri-amt";
-        span.setAttribute("role", "button");
-        span.setAttribute("tabindex", "0");
-        span.setAttribute("title", "点击切换币种：" + usd + " / " + cny + " / " + jpy);
-        span.setAttribute("data-usd", usd);
-        span.setAttribute("data-jpy", jpy);
-        span.setAttribute("data-cny", cny);
-        var mainEl = document.createElement("span");
-        mainEl.className = "amt-main";
-        var subEl = document.createElement("span");
-        subEl.className = "amt-sub";
-        span.appendChild(mainEl);
-        span.appendChild(subEl);
-        frag.appendChild(span);
-        amtSpans.push(span);
-        lastIdx = m.index + m[0].length;
-      }
-      if (lastIdx < val.length) frag.appendChild(document.createTextNode(val.slice(lastIdx)));
-      textNode.parentNode.replaceChild(frag, textNode);
-    });
-
-    var pop = document.getElementById("currencyPop");
-    var popTimer = null;
-    function showPop(target, mode) {
-      if (!pop || !target) return;
-      var usd = target.getAttribute("data-usd");
-      var cny = target.getAttribute("data-cny");
-      var jpy = target.getAttribute("data-jpy");
-      var others = mode === "CNY" ? (usd + " · " + jpy) : (mode === "JPY" ? (usd + " · " + cny) : (cny + " · " + jpy));
-      pop.innerHTML = "已切为 <strong>" + NAMES[mode] + "</strong> · " + escHtml(others);
-      var rect = target.getBoundingClientRect();
-      var cx = Math.min(window.innerWidth - 130, Math.max(130, rect.left + rect.width / 2));
-      var top = rect.top - 42;
-      if (top < 58) top = rect.bottom + 10;
-      pop.style.left = cx + "px";
-      pop.style.top = top + "px";
-      pop.classList.add("show");
-      clearTimeout(popTimer);
-      popTimer = setTimeout(function () { pop.classList.remove("show"); }, 2200);
-    }
-
-    function applyCurrency(mode) {
-      amtSpans.forEach(function (span) {
-        var usd = span.getAttribute("data-usd");
-        var jpy = span.getAttribute("data-jpy");
-        var cny = span.getAttribute("data-cny");
-        var mainEl = span.querySelector(".amt-main");
-        var subEl = span.querySelector(".amt-sub");
-        if (!mainEl || !subEl) return;
-        if (mode === "CNY") { mainEl.textContent = cny; subEl.textContent = "（" + usd + " · " + jpy + "）"; }
-        else if (mode === "JPY") { mainEl.textContent = jpy; subEl.textContent = "（" + usd + " · " + cny + "）"; }
-        else { mainEl.textContent = usd; subEl.textContent = "（" + cny + " · " + jpy + "）"; }
-      });
-    }
-
-    function cycleFromInline(target) {
-      var cur = document.documentElement.getAttribute("data-currency") || "USD";
-      var next = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
-      document.documentElement.setAttribute("data-currency", next);
-      try { localStorage.setItem("b2-mag-currency", next); } catch (e) {}
-      document.querySelectorAll("[data-set-currency]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-set-currency") === next); });
-      document.querySelectorAll("[data-cur-label]").forEach(function (el) { el.textContent = next; });
-      applyCurrency(next);
-      target.classList.add("is-flashing");
-      setTimeout(function () { target.classList.remove("is-flashing"); }, 360);
-      showPop(target, next);
-    }
-
-    body.addEventListener("click", function (e) {
-      var amt = e.target.closest(".tri-amt");
-      if (!amt) return;
-      e.stopPropagation();
-      cycleFromInline(amt);
-    });
-    body.addEventListener("keydown", function (e) {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      var amt = e.target.closest(".tri-amt");
-      if (!amt) return;
-      e.preventDefault();
-      cycleFromInline(amt);
-    });
-    window.addEventListener("scroll", function () { if (pop) pop.classList.remove("show"); }, { passive: true });
-
-    onCurrencyUpdated = applyCurrency;
-    applyCurrency(document.documentElement.getAttribute("data-currency") || "USD");
-  }
-
-"""
-    js = js[:i0] + new_tri + js[i1:]
 
     # Strip Book 1's hardcoded ENTITY_PROFILES
     ep_start = js.index("  var ENTITY_PROFILES = [")
@@ -742,30 +535,6 @@ def adapt_book2_sandboxes(src_js: Path, dst_js: Path, full_title: str, title: st
     sb_start = js.index("  function initStudyBookshelf() {")
     atm_start = js.index("  function initReaderAtmosphereAndPageTurn() {")
     js = js[:sb_start] + "  function initStudyBookshelf() {}\n\n" + js[atm_start:]
-
-    # Wire [data-set-ambient] segmented buttons inside Aa panel
-    old_amb_click = '    document.querySelectorAll("[data-cycle-ambient]").forEach(function (btn) {'
-    new_amb_click = (
-        '    function syncAmbSegs() {\n'
-        '      document.querySelectorAll("[data-set-ambient]").forEach(function (b) {\n'
-        '        b.classList.toggle("active", b.getAttribute("data-set-ambient") === cur);\n'
-        '      });\n'
-        '    }\n'
-        '    syncAmbSegs();\n'
-        '    document.querySelectorAll("[data-set-ambient]").forEach(function (btn) {\n'
-        '      btn.addEventListener("click", function () {\n'
-        '        var next = btn.getAttribute("data-set-ambient") || "warm";\n'
-        '        if (modes.indexOf(next) < 0) return;\n'
-        '        cur = next;\n'
-        '        root.setAttribute("data-ambient", cur);\n'
-        '        try { localStorage.setItem("b2-mag-ambient", cur); } catch (e) {}\n'
-        '        syncAmbButtons(); syncAmbSegs(); syncRoomPlate(); readingSound?.scene();\n'
-        '      });\n'
-        '    });\n'
-        '    document.querySelectorAll("[data-cycle-ambient]").forEach(function (btn) {'
-    )
-    if old_amb_click in js:
-        js = js.replace(old_amb_click, new_amb_click, 1)
 
     js = js.replace(
         "    initReaderAtmosphereAndPageTurn();",
@@ -872,7 +641,7 @@ def render_shell_chrome(sidebar_html: str, active_title: str) -> tuple[str, str]
     </div>
     <div class="dt-right">
       <button type="button" class="dt-btn" data-open-search title="全书搜索 (Ctrl+K)" aria-label="全书搜索">{SVG_SEARCH}</button>
-      <button type="button" class="dt-btn" data-open-bookmarks title="我的书签与批注" aria-label="我的书签与批注">{SVG_BM}<span class="bm-badge" data-bm-count data-empty="1">0</span></button>
+      <button type="button" class="dt-btn" data-open-bookmarks title="我的书签与批注" aria-label="我的书签与批注">{SVG_BM}<span class="bm-badge" data-bm-count data-empty="1"></span></button>
       <button type="button" class="dt-btn" data-open-aa title="字体、纸色、币种与伴读氛围"><strong>Aa</strong></button>
     </div>
   </header>
@@ -955,12 +724,13 @@ def render_shell_chrome(sidebar_html: str, active_title: str) -> tuple[str, str]
       </div>
     </div>
     <div class="aa-group">
-      <span class="aa-label">金额主显示币种（也可直接点正文金额切换）</span>
+      <span class="aa-label">点正文虚线金额也能切换币种</span>
       <div class="aa-seg-row three">
-        <button type="button" class="aa-seg" data-set-currency="USD">🇺🇸 美元</button>
-        <button type="button" class="aa-seg" data-set-currency="CNY">🇨🇳 人民币</button>
-        <button type="button" class="aa-seg" data-set-currency="JPY">🇯🇵 日元</button>
+        <button type="button" class="aa-seg" data-set-currency="USD">美元</button>
+        <button type="button" class="aa-seg" data-set-currency="CNY">人民币</button>
+        <button type="button" class="aa-seg" data-set-currency="JPY">日元</button>
       </div>
+      <small class="aa-fx-note">本册按 1 美元 = 150 日元 = 7.2 人民币换算，第一册引文沿用原基准。</small>
     </div>
     <div class="aa-group">
       <span class="aa-label">伴读氛围</span>
@@ -971,8 +741,8 @@ def render_shell_chrome(sidebar_html: str, active_title: str) -> tuple[str, str]
       </div>
     </div>
     <div class="aa-group aa-sound-row">
-      <span class="aa-label" style="margin:0">环境白噪音</span>
-      <button type="button" class="aa-sound-btn" id="readerAudioToggle" aria-label="伴读音效开关">{SVG_MUTE}<span>静音</span></button>
+      <span class="aa-label" style="margin:0">环境声与翻页声</span>
+      <button type="button" class="aa-sound-btn" id="readerAudioToggle" aria-label="伴读音效开关">{SVG_MUTE}</button>
     </div>
   </div>
   <div class="cur-pop" id="currencyPop" role="status" aria-live="polite"></div>
@@ -1212,10 +982,10 @@ def build_book2_public(docs_dir: Path) -> None:
           </div>
         </section>"""
             next_foot = '<a class="footer-btn primary" href="../index.html">← 返回私人书房</a>'
-            mobile_next = '<a class="mb-btn primary" href="index.html" aria-label="本书目录">目录</a>'
+            mobile_next = '<a class="mb-btn primary" href="../index.html" aria-label="返回私人书房">回书房</a>'
 
         prev_foot = f'<a class="footer-btn" href="ep{chapters[idx - 1]["n"]:02d}.html">← 上一章：EP {chapters[idx - 1]["n"]:02d}</a>' if idx > 0 else '<a class="footer-btn" href="index.html">← 本书目录</a>'
-        mobile_prev = f'<a class="mb-btn" href="ep{chapters[idx - 1]["n"]:02d}.html" aria-label="上一章">‹ 上章</a>' if idx > 0 else '<a class="mb-btn" href="index.html" aria-label="本书目录">目录</a>'
+        mobile_prev = f'<a class="mb-btn" href="ep{chapters[idx - 1]["n"]:02d}.html" aria-label="上一章">‹ 上章</a>' if idx > 0 else '<a class="mb-btn mb-study-btn" href="../index.html" aria-label="返回私人书房">← 书房</a>'
 
         rail_links = "".join(f'<a class="rail-link" href="#{hid}" data-rail-target="{hid}">{escape(hlbl)}</a>' for hid, hlbl in ch["heads"])
         pills = []
@@ -1255,8 +1025,7 @@ def build_book2_public(docs_dir: Path) -> None:
             <h1 class="article-title">{escape(ch['title'])}</h1>
             <div class="ep-subline">
               <span>约 {read_min} 分钟 · {zh_chars:,} 字</span>
-              <span aria-hidden="true">·</span>
-              <span>点击金额切换币种</span>
+              <span class="ep-currency-tip">点金额切换币种</span>
               <span class="meta-stat is-hidden" id="pageStatBadge"><strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在线</span></span>
               <button type="button" class="ep-read-toggle" data-toggle-read="{ek}" title="标记本章已读">
                 <span class="read-chip-icon">○</span> <span class="read-chip-text">标记已读</span>
@@ -1297,7 +1066,7 @@ def build_book2_public(docs_dir: Path) -> None:
     {mobile_prev}
     <button type="button" class="mb-btn" id="mobileBottomMenu" aria-label="目录">{SVG_MENU} 目录</button>
     <button type="button" class="mb-btn" data-open-aa>Aa</button>
-    <button type="button" class="mb-btn" data-open-bookmarks>书签</button>
+    <button type="button" class="mb-btn" data-open-bookmarks aria-label="书签与批注">书签<span class="bm-badge" data-bm-count data-empty="1"></span></button>
     {mobile_next}
   </nav>
 {modals_html}
