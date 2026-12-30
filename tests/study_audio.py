@@ -22,7 +22,7 @@ PROBE = """() => {
       if(beds[0]!==bus.gain)throw Error("Ambience did not reach the same mix");
       beds.push(volume.gain);
     }
-    plays.push({loop:this.loop, length:this.buffer.duration, offset:values[1],
+    plays.push({loop:this.loop, length:this.buffer.duration, offset:values[1], wall:Date.now(),
                 rate:this.playbackRate.value, time:this.context.currentTime});
     return start.apply(this,values);
   };
@@ -175,9 +175,87 @@ def check_crossfades(browser):
     print("PASS 400 ms room fades, same-tab opt-in and -3 dB ambience at four sections")
 
 
+def check_paper(browser):
+    for sub in ("", "mizuhara/"):
+        p=open_page(browser,viewport={"width":1280,"height":800})
+        p.add_init_script("("+PROBE+")()")
+        p.add_init_script("""{
+          window.paperKey="dr-paper:"+new URL(".",location.href).pathname;
+          window.paperState=[];
+          const oldRead=Storage.prototype.getItem;
+          Storage.prototype.getItem=function(k){
+            const value=oldRead.call(this,k);
+            if(k===paperKey){
+              const saved=JSON.parse(value);
+              paperState.push([saved&&Date.now()-saved.at,window.testAudio?.state,document.hidden]);
+            }
+            return value;
+          };
+          window.sheetPlays=()=>plays.filter(x=>!x.loop&&x.offset>6.32&&x.offset<8.41);
+          window.tapSheet=()=>{
+            const link=document.querySelector('a.hero-cta[href="ep02.html"]');
+            link.addEventListener('click',e=>e.preventDefault(),{once:true});
+            link.click();
+          };
+          window.turnReady=()=>window.testAudio?.state==='running' &&
+            readerAudioToggle.getAttribute('aria-busy')==='false' && plays.some(x=>x.loop);
+        }""")
+        p.goto(BASE+sub+"ep01.html")
+        p.evaluate("readerAudioToggle.click()")
+        p.wait_for_function("turnReady()")
+        # A slow navigation has already played the main fold. Never replay it.
+        p.evaluate("tapSheet()")
+        p.wait_for_function("sheetPlays().length===1 && testAudio.currentTime-sheetPlays()[0].time>.12")
+        assert not p.evaluate("""()=>{
+          dispatchEvent(new PageTransitionEvent('pagehide'));
+          const saved=sessionStorage.getItem(paperKey);
+          dispatchEvent(new PageTransitionEvent('pageshow'));
+          return saved;
+        }""")
+        p.wait_for_function("turnReady()")
+        # Force an early pagehide, then let the real next document consume it.
+        before, saved = p.evaluate("""()=>{
+          tapSheet();
+          dispatchEvent(new PageTransitionEvent('pagehide'));
+          return [sheetPlays().at(-1),JSON.parse(sessionStorage.getItem(paperKey))];
+        }""")
+        assert saved and saved["to"]=="/"+sub+"ep02.html" and saved["heard"]<75,saved
+        p.goto(BASE+sub+"ep02.html")
+        p.wait_for_function("turnReady()")
+        p.wait_for_function("!sessionStorage.getItem(paperKey)")
+        after=p.evaluate("sheetPlays()")
+        assert len(after)==1 and abs(after[0]["offset"]-before["offset"]-saved["heard"]*.00118)<.0001,(sub,after,saved,p.evaluate("paperState"))
+        assert p.evaluate("!sessionStorage.getItem(paperKey)")
+        # Repeated pageshow, stale metadata and other destinations stay quiet.
+        assert p.evaluate("""async s=>{
+          for(const test of [{...s,at:Date.now()-900},{...s,to:'/other',at:Date.now()},
+                            {...s,heard:120,at:Date.now()},{...s,i:7,at:Date.now()}]){
+            sessionStorage.setItem(paperKey,JSON.stringify(test));
+            dispatchEvent(new PageTransitionEvent('pageshow'));
+            await new Promise(resolve=>setTimeout(resolve,15));
+            if (sessionStorage.getItem(paperKey)) return false;
+          }
+          const room=plays.find(x=>x.loop && Math.abs(x.length-12)<.01);
+          const phase=(room.wall*.001-room.offset)/room.length;
+          return sheetPlays().length===1 && Math.abs(phase-Math.round(phase))<.003;
+        }""", saved)
+        p.evaluate("""s=>{
+          sessionStorage.setItem(paperKey,JSON.stringify({...s,at:Date.now()}));
+          sessionStorage.setItem('dr-opted-sound','0');
+          dispatchEvent(new PageTransitionEvent('pageshow'));
+          readerAudioToggle.click();
+        }""", saved)
+        p.wait_for_function("turnReady()")
+        assert p.evaluate("!sessionStorage.getItem(paperKey) && sheetPlays().length===1")
+        p.close()
+    assert not errors,errors
+    print("PASS interrupted and complete paper turns, same recording, room phase, expiry and destination")
+
+
 if __name__=="__main__":
     with sync_playwright() as pw:
         browser=pw.chromium.launch(headless=True,args=["--enable-unsafe-swiftshader"])
         check(browser)
         check_crossfades(browser)
+        check_paper(browser)
         browser.close()

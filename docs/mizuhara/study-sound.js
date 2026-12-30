@@ -162,13 +162,16 @@
         desk.connect(delay).connect(wall).connect(send).connect(master);
       }
     }
-    function bed(buffer) {
+    function bed(buffer,continuous=false) {
       const source=ctx.createBufferSource(),volume=ctx.createGain();
       source.buffer=buffer;
       source.loop=true;
       volume.gain.value=0;
       source.connect(volume).connect(bedMix);
-      source.start(0,Math.random()*buffer.duration);
+      // Keep the same room recording at the same point on either side
+      // of a page turn. Generated weather layers remain independent.
+      const offset=continuous ? (Date.now()*.001)%buffer.duration : Math.random()*buffer.duration;
+      source.start(0,offset);
       return volume.gain;
     }
     // A short, muffled front followed by several low rolling reflections.
@@ -264,7 +267,7 @@
       status();
       decode("foley").then(buffer=>{
         bank=buffer;
-        if(!navigator.connection?.saveData && active())loadRoom();
+        finishTurn();
         if(!reader && ctx) {
           const warmIdle = window.requestIdleCallback || (fn => setTimeout(fn, 120));
           warmIdle(() => { if(ctx){ snowBuffer(ctx); clubBuffer(ctx); } });
@@ -282,7 +285,7 @@
     function loadRoom() {
       if(room||roomLoading||navigator.connection?.saveData)return;
       roomLoading=true;
-      decode("room").then(buffer=>{room=bed(buffer);scene()})
+      decode("room").then(buffer=>{if(active()){room=bed(buffer,true);scene()}})
         .catch(()=>{}).finally(()=>{roomLoading=false});
     }
     function end(voice) {
@@ -290,7 +293,38 @@
       ramp(voice.gain,0,.009);
       voice.source.stop(ctx.currentTime+.045);
     }
-    function play(detail) {
+    // On fast navigations the old document may be gone before the main
+    // fold (about 100 ms). Transfer only an interrupted, still quiet attack.
+    // No sound, excerpt or URL parameters are stored.
+    const turnKey="dr-paper:"+new URL(".",location.href).pathname;
+    const turnRate=1.18;
+    let turn;
+    function leave() {
+      if (turn && enabled && ctx?.state==="running") {
+        const heard=Math.round((ctx.currentTime-turn.start)*1000);
+        if (heard>=0 && heard<75 && Date.now()-turn.at<500) {
+          try {
+            sessionStorage.setItem(turnKey,JSON.stringify({to:turn.to,i:turn.i,at:Date.now(),heard}));
+          } catch (_) {}
+        }
+      }
+      turn=null;
+      pause();
+    }
+    function finishTurn() {
+      // Either the decoded recording or the device may be ready first.
+      if (!reader || !active() || !bank || ctx.state!=="running") return;
+      let last;
+      try {
+        last=JSON.parse(sessionStorage.getItem(turnKey));
+        if (last) sessionStorage.removeItem(turnKey);
+      } catch (_) {return;}
+      if (!last || last.to!==location.pathname || !Number.isInteger(last.i) || !cues.page[last.i]) return;
+      const age=Date.now()-last.at;
+      if (!Number.isInteger(last.heard) || last.heard<0 || last.heard>=75 || !(age>=0 && age<500)) return;
+      play({type:"page"},last);
+    }
+    function play(detail,continuation) {
       if(!active()||!ctx||!bank)return;
       const d=typeof detail==="string"?{type:detail}:detail;
       if(!d||!Object.hasOwn(cues,d.type))return;
@@ -300,13 +334,17 @@
       }
       if(d.stop)return;
       if(voices.size>=14)end(voices.values().next().value);
-      let i=Math.floor(Math.random()*takes.length);
-      if(takes.length>1&&previous.get(type)===i)i=(i+1+Math.floor(Math.random()*(takes.length-1)))%takes.length;
+      let i=continuation?.i ?? Math.floor(Math.random()*takes.length);
+      if(!continuation && takes.length>1 && previous.get(type)===i) {
+        i=(i+1+Math.floor(Math.random()*(takes.length-1)))%takes.length;
+      }
       previous.set(type,i);
       const [offset,len]=takes[i], t=ctx.currentTime;
-      // Navigation happens after 230 ms. Bring the leading fold forward so
-      // the rustle peaks before the new chapter replaces this document.
-      const lead=reader&&type==="page" ? 156 : 0;
+      const heardMs=continuation?.heard ?? 0, heard=heardMs*.001;
+      const lead=reader&&type==="page" ? 156+heardMs*turnRate : 0;
+      if(lead && d.to && /\/(?:ep\d\d|bookshelf|mizuhara\/index)\.html$/.test(d.to)) {
+        turn={to:d.to,i,at:Date.now(),start:t};
+      }
       const source=ctx.createBufferSource(),level=ctx.createGain();
       source.buffer=bank;
       source.connect(level);
@@ -328,12 +366,12 @@
         level.gain.linearRampToValueAtTime(0,t+time);
         stopAfter=time;
       } else if(lead) {
-        source.playbackRate.value=d.rate;
+        source.playbackRate.value=turnRate;
         level.gain.setValueAtTime(0,t);
         level.gain.linearRampToValueAtTime(volume,t+.012);
-        level.gain.setValueAtTime(volume,t+.143);
-        level.gain.linearRampToValueAtTime(0,t+.214);
-        stopAfter=.214;
+        level.gain.setValueAtTime(volume,t+.143-heard);
+        level.gain.linearRampToValueAtTime(0,t+.214-heard);
+        stopAfter=.214-heard;
       } else {
         level.gain.value=volume;
         source.playbackRate.value=clamp((d.rate??1)*(.975+Math.random()*.05),.55,1.55);
@@ -360,12 +398,14 @@
       clearTimeout(sleepTimer);
       try {
         if(!ctx)init();
-        ctx.resume().catch(()=>{if(token===version){enabled=false;pause()}});
+        ctx.resume().then(()=>{
+          if(token===version)finishTurn();
+        },()=>{if(token===version){enabled=false;pause()}});
         status();
         ramp(master.gain,1,.05);
         scene();
         if(!bank)load();
-        else loadRoom();
+        loadRoom();
       } catch(_) {
         enabled=false;
         pause();
@@ -376,13 +416,17 @@
     if(!Context){button.disabled=true;return}
     button.addEventListener("click",()=>{
       enabled=!enabled;
-      try {sessionStorage.setItem("dr-opted-sound",enabled?"1":"0");} catch (_) {}
+      if (!enabled) turn=null;
+      try {
+        sessionStorage.setItem("dr-opted-sound",enabled?"1":"0");
+        sessionStorage.removeItem(turnKey);
+      } catch (_) {}
       if(enabled)resume();
       else pause();
     });
     document.addEventListener("desk-sound",event=>play(event.detail));
     document.addEventListener("visibilitychange",()=>document.hidden?pause():resume());
-    window.addEventListener("pagehide",pause);
+    window.addEventListener("pagehide",leave);
     // Chrome may fire pageshow while a prepared document still has the
     // previous tab state. Start the mixer only with the current opt-in.
     function restoreSound() {
@@ -391,6 +435,7 @@
         const opt=sessionStorage.getItem("dr-opted-sound");
         if(opt==="1")enabled=true;
         else if(opt==="0")enabled=false;
+        if (!enabled) sessionStorage.removeItem(turnKey);
       } catch (_) {}
       status();
       if (enabled) resume(); else if (ctx) pause();

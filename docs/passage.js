@@ -206,7 +206,9 @@
     const url=sitePage(e.target.closest("a[href]"));
     if (!url) return;
     remember(url.href);
-    if (!document.body.dataset.scene) document.dispatchEvent(new CustomEvent("desk-sound",{detail:{type:"page",rate:1.18}}));
+    if (!document.body.dataset.scene) {
+      document.dispatchEvent(new CustomEvent("desk-sound",{detail:{type:"page",rate:1.18,to:url.pathname}}));
+    }
   },true);
   const idle=window.requestIdleCallback || (fn=>setTimeout(fn,700));
   function warmLinks() {
