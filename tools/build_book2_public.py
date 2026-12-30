@@ -555,7 +555,6 @@ def adapt_book2_sandboxes(src_js: Path, dst_js: Path, full_title: str, title: st
             'meta.textContent = "已索引 " + entries.length + " 个小节 · 试试搜索“赤平制纸”“可转债”“水原一平”“华克山庄”";',
             'meta.textContent = "已索引 " + entries.length + " 个小节 · 试试搜索“5848”“0373”“Jay Min”“195,113”“鲍耶”";',
         ),
-        ('if (!/^ep\\d{2}\\.html$/.test(href) && href !== "bookshelf.html") return;', 'if (!/^ep\\d{2}\\.html$/.test(href) && href !== "index.html") return;'),
         ('var totalEps = Number(body.getAttribute("data-total-eps") || "24") || 24;', 'var totalEps = Number(body.getAttribute("data-total-eps") || "8") || 8;'),
         (
             '      var file = "bg_tokyo_warm.jpg";\n      if (amb === "rain") file = "bg_tokyo_neon.jpg";\n      else if (scene === "ginza") file = light === "off" ? "bg_ginza_dim.jpg" : "bg_ginza_warm.jpg";',
@@ -788,7 +787,8 @@ def render_shell_head(page_title: str, page_desc: str, canonical_path: str, page
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{escape(page_title)}</title>
-  <style>@view-transition{{navigation:auto}}::view-transition-group(root){{animation-duration:0s}}</style>
+  <link rel="stylesheet" href="../passage.css">
+  <script src="../passage.js" defer></script>
   <meta name="description" content="{escape(page_desc, quote=True)}">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="{escape(SERIES_FULL, quote=True)}">
@@ -860,7 +860,6 @@ def render_shell_chrome(sidebar_html: str, active_title: str) -> tuple[str, str]
   </div>
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
   <div class="reader-ambient-glow" aria-hidden="true"></div>
-  <div class="page-turn-curtain" id="pageTurnCurtain" aria-hidden="true"></div>
 
   <header class="desktop-topbar" id="desktopTopbar">
     <div class="dt-left">

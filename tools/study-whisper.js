@@ -16,16 +16,16 @@
 
   const ROOM_TOYS = {
     tokyo: [
-      { key: "cards",  sel: "#deskCards", clue: "桌沿叠着两张未掀底牌" },
+      { key: "cards",  sel: "#deskCards", clue: "桌沿露出了一角牌背" },
       { key: "wheel",  sel: "#deskWheel", clue: "左前轮盘可随手轻拨一局" },
       { key: "whisky", sel: "#hsWhisky",  clue: "水晶杯里的冰球可轻晃听声" },
       { key: "dice",   sel: "#hsDice",    clue: "筹码旁两颗骰子有四种落点" },
       { key: "lamp",   sel: "#hsLamp",    clue: "点左侧台灯罩可切夜雨霓虹" }
     ],
     locker: [
-      { key: "lockerCards", sel: "#lockerCards",  clue: "桌沿球星证物卡可微掀看角" },
-      { key: "lockerCoin",  sel: "#lockerCoin",   clue: "台灯下那枚开赛铜币可轻弹" },
-      { key: "phone",       sel: "#hsPhone",      clue: "黑屏手机里留着八条拦截记录" },
+      { key: "lockerCards", sel: "#lockerCards",  clue: "桌沿还压着两张球星卡" },
+      { key: "lockerCoin",  sel: "#lockerCoin",   clue: "灯下的铜币还有另一面" },
+      { key: "phone",       sel: "#hsPhone",      clue: "那部手机刚刚亮了一下" },
       { key: "ball",        sel: "#hsBall",       clue: "旧皮手套里的棒球可抛可搓" },
       { key: "lockerLamp",  sel: "#hsLockerLamp", clue: "轻触绿罩银行灯可切球场微光" }
     ],
@@ -46,10 +46,10 @@
   };
 
   const ROOM_INVITE = {
-    tokyo:     { idx: 0, text: "点第一册书，回东京暴雨牌桌" },
-    locker:    { idx: 1, text: "点第二册书，切入更衣室五件桌物" },
-    mayfair:   { idx: 2, text: "点第三册封蜡书，切入伦敦雾夜俱乐部" },
-    manhattan: { idx: 3, text: "点第四册封蜡书，切入曼哈顿雪夜书房" }
+    tokyo:     { idx: 0, text: "第一本书里，东京还在下雨" },
+    locker:    { idx: 1, text: "第二本书里，球场还亮着灯" },
+    mayfair:   { idx: 2, text: "第三本书那边起雾了" },
+    manhattan: { idx: 3, text: "第四本书窗外正在下雪" }
   };
 
   let state = { visited: {}, toys: {} };
@@ -87,12 +87,8 @@
     st.textContent =
       "@keyframes emberBreathe{0%,100%{opacity:.22;transform:translateX(-50%) scale(.88)}50%{opacity:.78;transform:translateX(-50%) scale(1.14)}}" +
       "@keyframes spotlightHalo{0%{box-shadow:0 0 0 0 rgba(248,214,142,0);filter:brightness(1)}38%{box-shadow:0 0 26px 6px rgba(248,214,142,.48);filter:brightness(1.22)}100%{box-shadow:0 0 0 0 rgba(248,214,142,0);filter:brightness(1)}}" +
-      ".scene-pills .ctrl-btn{position:relative}" +
-      ".scene-pills .ctrl-btn[data-unvisited='1']::after{content:'';width:4px;height:4px;border-radius:50%;background:#f2cd88;box-shadow:0 0 6px rgba(242,205,136,.85);margin-left:2px;flex-shrink:0;opacity:.75}" +
-      ".hint-pill,.study-whisper-float{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none;transition:border-color .24s ease,color .24s ease,opacity .3s ease}" +
-      ".hint-pill:hover,.study-whisper-float:hover{border-color:rgba(236,200,134,.42);color:#f7e5c2}" +
-      ".study-whisper-float{position:fixed;right:24px;bottom:max(16px,env(safe-area-inset-bottom));z-index:38;padding:6px 13px;border-radius:999px;font:400 11px/1.35 'Inter','PingFang SC',sans-serif;letter-spacing:.06em;color:rgba(238,226,204,.68);background:rgba(8,10,13,.52);border:1px solid rgba(224,190,128,.18);backdrop-filter:blur(10px)}" +
-      "@media(max-width:820px){.study-whisper-float{left:50%;right:auto;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));font-size:10.5px;padding:5px 12px;white-space:nowrap}}" +
+      ".hint-pill{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none;transition:border-color .24s ease,color .24s ease,opacity .3s ease}" +
+      ".hint-pill:hover{border-color:rgba(236,200,134,.42);color:#f7e5c2}" +
       ".toy-dots{display:inline-flex;align-items:center;gap:4.5px}" +
       ".toy-dots i{display:inline-block;width:5px;height:5px;border-radius:50%;border:1px solid rgba(232,196,132,.52);background:transparent;transition:background-color .28s ease,transform .28s ease,box-shadow .28s ease}" +
       ".toy-dots i.is-lit{background:#f0c97d;border-color:#f6da9e;box-shadow:0 0 7px rgba(244,202,122,.72)}" +
@@ -104,22 +100,8 @@
     document.head.appendChild(st);
   }
 
-  // Locate public .hint-pill or mount understated floating whisper pill on minimalist Title Screen
-  let pill = document.querySelector(".hint-pill");
-  const bottomBar = document.querySelector(".bottom-bar");
-  const bottomHidden = !bottomBar || getComputedStyle(bottomBar).display === "none";
-  if (!pill || bottomHidden) {
-    pill = document.createElement("button");
-    pill.type = "button";
-    pill.className = "study-whisper-float";
-    pill.setAttribute("aria-label", "桌面互动线索提示");
-    document.body.appendChild(pill);
-  } else {
-    pill.dataset.whisperManaged = "1";
-    pill.setAttribute("role", "button");
-    pill.setAttribute("tabindex", "0");
-    pill.setAttribute("aria-label", "桌面互动线索提示");
-  }
+  const pill=document.querySelector(".hint-pill");
+  if (!pill) return;
 
   let currentTargetSel = "";
 
@@ -127,12 +109,6 @@
     const sc = curScene();
     state.visited[sc] = 1;
     saveState();
-
-    document.querySelectorAll(".scene-pills [data-set-scene]").forEach(btn => {
-      const s = btn.getAttribute("data-set-scene");
-      if (state.visited[s]) btn.removeAttribute("data-unvisited");
-      else btn.setAttribute("data-unvisited", "1");
-    });
 
     const bookSlots = document.querySelectorAll(".book-slot");
     const footPods = document.querySelectorAll(".footlight-pod");
@@ -181,7 +157,7 @@
     }
 
     return {
-      text: "本间五处桌物已全数触发 · 可随时切书换景",
+      text: "这张桌子上的五件东西，你都碰过了",
       sel: "",
       nextToyKey: ""
     };
@@ -194,6 +170,7 @@
     const seenMap = state.toys[sc] || {};
     const clue = pickClue(sc);
     currentTargetSel = clue.sel;
+    pill.setAttribute("aria-label",clue.text);
 
     const dotsHtml = list.map(t => {
       const lit = !!seenMap[t.key];
@@ -235,17 +212,10 @@
   });
 
   // Wire direct listeners on built-in room hotspots + custom toy discovery events
-  document.getElementById("hsLamp")?.addEventListener("click", () => markToy(curScene(), "lamp"));
+  document.getElementById("hsLamp")?.addEventListener("click", () => markToy(curScene(), curScene()==="locker" ? "lockerLamp" : "lamp"));
   document.getElementById("hsWhisky")?.addEventListener("click", () => markToy(curScene(), "whisky"));
   document.getElementById("hsChips")?.addEventListener("click", () => markToy(curScene(), "dice"));
   document.getElementById("hsDice")?.addEventListener("click", () => markToy(curScene(), "dice"));
-  document.querySelectorAll("[data-set-light]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const sc = curScene();
-      markToy(sc, sc === "locker" ? "lockerLamp" : "lamp");
-    });
-  });
-
   document.addEventListener("study-toy-discovery", e => {
     const toy = e.detail?.toy;
     if (!toy) return;
@@ -266,7 +236,7 @@
   let nudgeCursor = 0;
   setInterval(() => {
     if (document.hidden || reduced.matches) return;
-    if (document.getElementById("squeezeTable")?.open) return;
+    if (document.querySelector("dialog[open]") || body.classList.contains("is-unbinding")) return;
     const sc = curScene();
     const list = ROOM_TOYS[sc] || ROOM_TOYS.tokyo;
     const seenMap = state.toys[sc] || {};

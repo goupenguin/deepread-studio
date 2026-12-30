@@ -73,7 +73,7 @@
     { no: "05", badge: "◆", ink: "#912329", title: "纽波特比奇盯梢", sub: "庄家路边看见遛狗", kind: "lamp",
       verdict: "催债升级", note: "失联数日后庄家把电话追到球星住处街角，信用赊账彻底变成现实威胁。" },
     { no: "06", badge: "◆", ink: "#912329", title: "最后一次额度", sub: "连发三天 Last One", kind: "sms",
-      verdict: "追损失控", note: "前扣带皮层刹车失灵时，“最后一把回本”只是大脑向多巴胺借出的下一笔高利贷。" },
+      verdict: "追损失控", note: "连续三天，他都把这次追加说成最后一次。把三条消息按日期排在一起看。" },
     { no: "07", badge: "★", ink: "#142638", title: "第 24 通录音", sub: "银行电话里的假本人", kind: "wave",
       verdict: "声纹铁证", note: "二十四次致电银行自称账户本人，连球星私人背景问答都能对答如流。" },
     { no: "08", badge: "★", ink: "#142638", title: "0373 验证码", sub: "改绑手机与私人邮箱", kind: "otp",
@@ -89,25 +89,10 @@
   ];
 
   // Lightweight opt-in WebAudio synthesis for locker-room foley (only fires when sound is unmuted)
-  let lockerCtx = null;
-  function getAudioCtx() {
-    if (!document.getElementById("audioToggle")?.classList.contains("is-playing")) return null;
-    try {
-      if (!lockerCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        lockerCtx = new AC();
-      }
-      if (lockerCtx.state === "suspended") lockerCtx.resume().catch(() => {});
-      return lockerCtx;
-    } catch (_) {
-      return null;
-    }
-  }
-
   function playPhonePing() {
-    const ctx = getAudioCtx();
-    if (!ctx) return;
+    const output = window.StudySound?.deskOutput?.();
+    if (!output) return;
+    const ctx = output.context;
     const now = ctx.currentTime;
     const osc1 = ctx.createOscillator();
     const g1 = ctx.createGain();
@@ -117,7 +102,7 @@
     g1.gain.setValueAtTime(0.001, now);
     g1.gain.linearRampToValueAtTime(0.095, now + 0.015);
     g1.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-    osc1.connect(g1).connect(ctx.destination);
+    osc1.connect(g1).connect(output);
     osc1.start(now);
     osc1.stop(now + 0.17);
 
@@ -129,14 +114,15 @@
     g2.gain.setValueAtTime(0.001, now + 0.045);
     g2.gain.linearRampToValueAtTime(0.045, now + 0.065);
     g2.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
-    osc2.connect(g2).connect(ctx.destination);
+    osc2.connect(g2).connect(output);
     osc2.start(now + 0.045);
     osc2.stop(now + 0.36);
   }
 
   function playGloveThud(gainScale = 1, pitch = 155) {
-    const ctx = getAudioCtx();
-    if (!ctx) return;
+    const output = window.StudySound?.deskOutput?.();
+    if (!output) return;
+    const ctx = output.context;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
@@ -146,7 +132,7 @@
     g.gain.setValueAtTime(0.001, now);
     g.gain.linearRampToValueAtTime(0.24 * gainScale, now + 0.008);
     g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-    osc.connect(g).connect(ctx.destination);
+    osc.connect(g).connect(output);
     osc.start(now);
     osc.stop(now + 0.15);
 
@@ -164,13 +150,14 @@
     flt.Q.value = 1.4;
     const gn = ctx.createGain();
     gn.gain.value = 0.15 * gainScale;
-    src.connect(flt).connect(gn).connect(ctx.destination);
+    src.connect(flt).connect(gn).connect(output);
     src.start(now);
   }
 
   function playLeatherRub() {
-    const ctx = getAudioCtx();
-    if (!ctx) return;
+    const output = window.StudySound?.deskOutput?.();
+    if (!output) return;
+    const ctx = output.context;
     const now = ctx.currentTime;
     const len = Math.floor(ctx.sampleRate * 0.24);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -187,13 +174,14 @@
     flt.Q.value = 1.9;
     const gn = ctx.createGain();
     gn.gain.value = 0.11;
-    src.connect(flt).connect(gn).connect(ctx.destination);
+    src.connect(flt).connect(gn).connect(output);
     src.start(now);
   }
 
   function playCoinRing(isSettle) {
-    const ctx = getAudioCtx();
-    if (!ctx) return;
+    const output = window.StudySound?.deskOutput?.();
+    if (!output) return;
+    const ctx = output.context;
     const now = ctx.currentTime;
     const freqs = isSettle ? [1820, 3140] : [2460, 3980, 5620];
     freqs.forEach((f, idx) => {
@@ -205,7 +193,7 @@
       g.gain.setValueAtTime(0.0008, now);
       g.gain.linearRampToValueAtTime((isSettle ? 0.032 : 0.048) / (idx + 1), now + 0.005);
       g.gain.exponentialRampToValueAtTime(0.0005, now + (isSettle ? 0.15 : 0.38));
-      osc.connect(g).connect(ctx.destination);
+      osc.connect(g).connect(output);
       osc.start(now);
       osc.stop(now + (isSettle ? 0.16 : 0.40));
     });
@@ -314,6 +302,15 @@
   let coinState = { side: 0, lift: 0, spinAngle: 0, tiltX: 0.42, driftX: 0, streakSide: -1, streakCount: 0 };
   let coinAnim = 0, coinHideTimer = 0, lastCoinStyle = -1;
 
+  const coinKey="dr-coin-v1";
+  try {
+    if (localStorage.getItem(coinKey)==="1") coinState.side=1;
+  } catch (_) {}
+  function settleCoin(side) {
+    try {localStorage.setItem(coinKey,String(side));} catch (_) {}
+    document.dispatchEvent(new CustomEvent("study-contact",{detail:"coin"}));
+    playCoinRing(true);
+  }
   function drawBrassCoin() {
     if (!cc) return;
     cc.setTransform(1, 0, 0, 1, 0, 0);
@@ -440,7 +437,7 @@
       coinState.lift = 0;
       coinState.driftX = 0;
       drawBrassCoin();
-      playCoinRing(true);
+      settleCoin(nextSide);
       const lbl = nextSide === 0 ? "正面 · 本垒守住" : "反面 · 5848 赊账线";
       coinBtn.dataset.label = lbl + (coinState.streakCount > 1 ? "（连出 " + coinState.streakCount + " 次）" : "");
       coinBtn.classList.add("is-result");
@@ -476,7 +473,7 @@
       } else {
         if (!settledSound) {
           settledSound = true;
-          playCoinRing(true);
+          settleCoin(nextSide);
         }
         const b = (t - 0.78) / 0.22;
         coinState.side = nextSide;
@@ -982,7 +979,10 @@
         if (t < 1) {
           tossAnim = requestAnimationFrame(frame);
         } else {
-          if (st.kind !== "rub") playGloveThud(st.kind === "double" ? 0.85 : 1.0);
+          if (st.kind !== "rub") {
+            playGloveThud(st.kind === "double" ? 0.85 : 1.0);
+            document.dispatchEvent(new CustomEvent("study-contact",{detail:"glove"}));
+          }
           ballSprite.style.transform = "translate3d(0,2.5px,0) scale(1.03,0.96)";
           setTimeout(() => {
             ballSprite.style.transform = "";

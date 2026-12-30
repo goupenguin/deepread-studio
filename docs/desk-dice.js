@@ -56,6 +56,20 @@
   let photo, points, tint, patch, start, rolling = false;
   let values, flights, raf;
   let poses = [4,5].map((value,i) => ({value, x:0, y:0, angle:i ? -.44 : -.5}));
+  const diceKey="dr-dice-v1";
+  let contacted=false;
+  try {
+    const saved=JSON.parse(localStorage.getItem(diceKey));
+    if (Array.isArray(saved) && saved.length===2 && saved.every(p=>
+        Number.isInteger(p?.value) && p.value>=1 && p.value<=6 &&
+        Number.isFinite(p.x) && Math.abs(p.x)<=12 && Number.isFinite(p.y) && Math.abs(p.y)<=8 &&
+        Number.isFinite(p.angle) && Math.abs(p.angle)<=1)) {
+      poses=saved;
+      values=poses.map(p=>p.value);
+      flights=poses.map(p=>({from:p,to:p,arcs:[{time:0,end:1,speed:0}],delay:0,end:1,spin:0,flip:0}));
+      button.setAttribute("aria-label","再掷两颗骰子，正面点数为"+values.join(" 和 "));
+    }
+  } catch (_) {}
   function align() {
     photo = room.querySelector(".scene-bg.is-shown");
     tint = ivory[photo?.id];
@@ -314,6 +328,10 @@
   }
 
   function impact(speed,i) {
+    if (!contacted) {
+      contacted=true;
+      document.dispatchEvent(new CustomEvent("study-contact",{detail:"dice"}));
+    }
     const gain = Math.min(1,.2+speed*2.4);
     document.dispatchEvent(new CustomEvent("desk-sound",{detail:{
       type:"dice",gain,pan:i ? .65 : .46,rate:random(.9,1.12)
@@ -325,6 +343,7 @@
     rolling = false;
     button.classList.remove("is-rolling");
     poses = flights.map(f => f.to);
+    try {localStorage.setItem(diceKey,JSON.stringify(poses));} catch (_) {}
     button._syncHalos?.();
     paint(Infinity);
     button.setAttribute("aria-label","再掷两颗骰子，正面点数为"+values.join(" 和 "));
@@ -356,6 +375,7 @@
     flights = poses.map((p,i) => plan(p,i,kind,lead));
     const constrained = navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4;
     movingTile = constrained || button.clientWidth<80 ? fast : medium;
+    contacted=false;
     rolling = true;
     button.classList.add("is-rolling");
     button.setAttribute("aria-label","正在掷两颗骰子");

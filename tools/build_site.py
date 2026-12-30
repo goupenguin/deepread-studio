@@ -924,7 +924,8 @@ def _render_shell(
   <meta name="twitter:creator" content="{AUTHOR_X_HANDLE}">
   <meta name="twitter:title" content="{html.escape(page_title, quote=True)}">
   <meta name="twitter:image" content="https://goupenguin.github.io/deepread-studio/assets/{og_image}">
-{'<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(root){animation-duration:340ms}}</style>' if page_kind == 'index' else '<style>@view-transition{navigation:auto}::view-transition-group(root){animation-duration:0s}</style>'}
+  <link rel="stylesheet" href="passage.css">
+  <script src="passage.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="manifest" href="shelf.webmanifest">
@@ -1011,7 +1012,6 @@ def _render_shell(
   </div>
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
   <div class="reader-ambient-glow" aria-hidden="true"></div>
-  <div class="page-turn-curtain" id="pageTurnCurtain" aria-hidden="true"></div>
 
   <!-- Slim Top Reader Utility Bar (Desktop — 1.25px Monochrome Editorial Icons) -->
   <header class="desktop-topbar" id="desktopTopbar">
@@ -5546,29 +5546,6 @@ html[data-theme="oled"][data-ambient="warm"] .reader-ambient-glow {
 }
 html[data-ambient="warm"] .reader-ambient-glow { opacity: 1; }
 
-/* Crisp 260ms Physical Page-Turn Micro-Curtain & Seamless Arrival from Bookshelf 3D Open */
-.page-turn-curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 950;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(90deg, rgba(20, 15, 10, 0.14) 0%, var(--bg) 18%, var(--bg) 100%);
-  transform: translateX(100%);
-  transition: transform 0.28s cubic-bezier(0.32, 0.04, 0.2, 1), opacity 0.24s ease;
-}
-.page-turn-curtain.is-next {
-  opacity: 1;
-  transform: translateX(0);
-}
-.page-turn-curtain.is-prev {
-  background: linear-gradient(270deg, rgba(20, 15, 10, 0.14) 0%, var(--bg) 18%, var(--bg) 100%);
-  transform: translateX(-100%);
-}
-.page-turn-curtain.is-prev.is-go {
-  opacity: 1;
-  transform: translateX(0);
-}
 /* ---------- V7 MUSEUM PRINT CRAFT: 1.25px SVG ICONS + 4-VOLUME EMOTIONAL PALETTE + DROP CAP + LIVING SILK RIBBON ---------- */
 .ed-ico {
   width: 14px;
@@ -8418,6 +8395,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     render();
   }
 
+
   /* 6. EP08 (NEW): 企业内控与审计失守模拟器 */
   function initEp08(el) {
     var defenses = [
@@ -9538,7 +9516,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       }
       var file = "bg_tokyo_warm.jpg";
       if (amb === "rain") file = "bg_tokyo_neon.jpg";
-      else if (scene === "ginza") file = light === "off" ? "bg_ginza_dim.jpg" : "bg_ginza_warm.jpg";
+      else if (scene === "locker" || scene === "ginza") file = light === "off" ? "bg_locker_dim.jpg" : "bg_locker_warm.jpg";
       else if (scene === "mayfair") file = light === "off" ? "bg_mayfair_dim.jpg" : "bg_mayfair_warm.jpg";
       else if (scene === "manhattan") file = light === "off" ? "bg_manhattan_dim.jpg" : "bg_manhattan_warm.jpg";
       else file = light === "off" ? "bg_tokyo_neon.jpg" : "bg_tokyo_warm.jpg";
@@ -9627,30 +9605,6 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       });
     }
 
-    // Crisp 240ms Physical Page-Turn Micro-Transition between episode links!
-    var curtain = document.getElementById("pageTurnCurtain");
-    if (curtain) {
-      document.addEventListener("click", function (e) {
-        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
-        if (!a) return;
-        var href = a.getAttribute("href") || "";
-        if (!/^ep\d{2}\.html$/.test(href) && href !== "bookshelf.html") return;
-        if (a.target === "_blank") return;
-        e.preventDefault();
-        readingSound?.play({type:"page", rate:1.18});
-        if (prefersReduced) { window.location.href = href; return; }
-        var isPrev = (a.textContent || "").indexOf("上") >= 0;
-        if (isPrev) {
-          curtain.classList.add("is-prev");
-          void curtain.offsetWidth;
-          curtain.classList.add("is-go");
-        } else {
-          curtain.classList.add("is-next");
-        }
-        setTimeout(function () { window.location.href = href; }, 230);
-      });
-    }
   }
 
   function boot() {

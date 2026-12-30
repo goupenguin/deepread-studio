@@ -61,7 +61,7 @@ def shelf(browser):
         check = p.evaluate("""()=> {
           let rect=s=>document.querySelector(s).getBoundingClientRect();
           let c=document.querySelector('#rainGlCanvas canvas'), b=rect('.scene-bg.is-shown');
-          let a=c.getBoundingClientRect(), title=rect('.editorial-head h1');
+          let a=c.getBoundingClientRect(), title=rect('.study-title');
           const gl=c.getContext('webgl'), prog=gl.getParameter(gl.CURRENT_PROGRAM);
           const sim=gl.getUniform(prog,gl.getUniformLocation(prog,'viewport'));
           const die=b.width*(document.body.dataset.format==='tall'?28/1024:36/1344);
@@ -74,8 +74,8 @@ def shelf(browser):
           return {books,sameWidth:Math.abs(a.width-b.width)<1,
             beadRatio:window.beadWidth*a.width/sim[0]/die,beaconRatio:beacon.width/die,
             edge:(a.bottom-b.top)/b.height, area:c.width*c.height,
-            title:title.top>=rect('.controls-center').bottom-1 && title.bottom<rect('.hero-book[data-idx="0"]').top,
-            bottom:rect('.bottom-bar').bottom<=innerHeight+1,
+            title:(title.top>=rect('.study-nav').bottom-1 || (innerHeight<=480&&title.top>0)) && title.bottom<rect('.hero-book[data-idx="0"]').top,
+            bottom:rect('.study-base').bottom<=innerHeight+1,
             body:document.documentElement.scrollWidth<=innerWidth+1};
         }""")
         assert all(check["books"]) and all(check[k] for k in ("title","bottom","body","sameWidth")), (w,h,check)
@@ -91,7 +91,7 @@ def shelf(browser):
     assert "CLUBHOUSE" in p.inner_text("#jstClock")
 
     p.locator("[data-idx='2']").tap()
-    assert "03" in p.inner_text("#capTitle")
+    assert "03" in p.inner_text("#capNo")
     p.wait_for_selector("#bgMayfairWarm.is-shown")
     p.wait_for_function("!document.getElementById('atmoCanvas').hidden")
     assert p.locator("#rainGlCanvas").is_hidden() and "LONDON" in p.inner_text("#jstClock")
@@ -100,7 +100,7 @@ def shelf(browser):
     p.wait_for_selector("#studyToast.is-show")
 
     p.locator("[data-idx='3']").tap()
-    assert "04" in p.inner_text("#capTitle")
+    assert "04" in p.inner_text("#capNo")
     p.wait_for_selector("#bgManhattanWarm.is-shown")
     p.wait_for_function("!document.getElementById('atmoCanvas').hidden")
     assert "NEW YORK" in p.inner_text("#jstClock")
@@ -125,26 +125,26 @@ def shelf(browser):
     p.set_viewport_size({"width":632,"height":828})
     p.wait_for_function("document.querySelector('.room-art').dataset.plate==='tall'")
     p.evaluate("""()=>{for(let i=0;i<6;i++){
-        document.querySelector('[data-set-scene="locker"]').click();
-        document.querySelector('[data-set-light="on"]').click();
-        document.querySelector('[data-set-scene="mayfair"]').click();
-        document.querySelector('[data-set-scene="manhattan"]').click();
-        document.querySelector('[data-set-scene="tokyo"]').click();
-        document.querySelector('[data-set-light="off"]').click();
+        document.querySelector('[data-idx="1"]').click();
+        if(document.body.dataset.light==='off')document.getElementById('hsLamp').click();
+        document.querySelector('[data-idx="2"]').click();
+        document.querySelector('[data-idx="3"]').click();
+        document.querySelector('[data-idx="0"]').click();
+        if(document.body.dataset.light==='on')document.getElementById('hsLamp').click();
     }}""")
     p.wait_for_selector("#bgTokyoNeon.is-shown")
     p.wait_for_function("!document.getElementById('rainGlCanvas').hidden")
     p.locator("#hsLamp").tap()
     p.wait_for_selector("#bgTokyoWarm.is-shown")
-    p.locator("[data-set-scene='locker']").tap()
+    p.locator("[data-idx='1']").tap()
     p.wait_for_selector("#bgGinzaWarm.is-shown")
     assert p.locator("#rainGlCanvas").is_hidden()
     count = p.evaluate("draws")
     p.wait_for_timeout(300)
     assert count == p.evaluate("draws")
-    p.locator("[data-set-light='off']").tap()
+    p.locator("#hsLockerLamp").tap()
     p.wait_for_selector("#bgGinzaDim.is-shown")
-    p.locator("[data-set-scene='tokyo']").tap()
+    p.locator("[data-idx='0']").tap()
     p.wait_for_selector("#bgTokyoNeon.is-shown")
     p.wait_for_function("n=>draws>n+2", arg=count)
     p.evaluate("""()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});
@@ -292,6 +292,10 @@ def play(browser):
         assert len(set(p.locator(".turned").evaluate_all("els=>els.map(el=>el.getAttribute('aria-label'))")))==2
         assert "52/52" in p.locator(".collect").inner_text()
         p.keyboard.press("Escape")
+        # The actual desk tracks back from the hand. Measure the rotor
+        # only after it is in the viewport at its resting coordinates.
+        p.wait_for_function("""!document.body.classList.contains('is-hand-view') &&
+          !stageWorld.classList.contains('is-returning')""", timeout=2300)
         assert p.locator(".hero-book[data-idx='0']").evaluate("""el=>{
             const b=el.getBoundingClientRect();
             return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
@@ -301,6 +305,7 @@ def play(browser):
         x,y=r["x"]+.5*r["width"],r["y"]+.25*r["height"]
         p.mouse.move(x,y)
         p.mouse.down()
+        assert wheel.evaluate("(e,[x,y])=>e.contains(document.elementFromPoint(x,y))",[x,y])
         p.mouse.move(x+.42*r["width"],y,steps=5)
         p.mouse.up()
         p.wait_for_selector("#deskWheel.stopped",timeout=8000)

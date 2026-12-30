@@ -2450,6 +2450,7 @@
     render();
   }
 
+
   /* 6. EP08 (NEW): 企业内控与审计失守模拟器 */
   function initEp08(el) {
     var defenses = [
@@ -3570,7 +3571,7 @@
       }
       var file = "bg_tokyo_warm.jpg";
       if (amb === "rain") file = "bg_tokyo_neon.jpg";
-      else if (scene === "ginza") file = light === "off" ? "bg_ginza_dim.jpg" : "bg_ginza_warm.jpg";
+      else if (scene === "locker" || scene === "ginza") file = light === "off" ? "bg_locker_dim.jpg" : "bg_locker_warm.jpg";
       else if (scene === "mayfair") file = light === "off" ? "bg_mayfair_dim.jpg" : "bg_mayfair_warm.jpg";
       else if (scene === "manhattan") file = light === "off" ? "bg_manhattan_dim.jpg" : "bg_manhattan_warm.jpg";
       else file = light === "off" ? "bg_tokyo_neon.jpg" : "bg_tokyo_warm.jpg";
@@ -3659,30 +3660,6 @@
       });
     }
 
-    // Crisp 240ms Physical Page-Turn Micro-Transition between episode links!
-    var curtain = document.getElementById("pageTurnCurtain");
-    if (curtain) {
-      document.addEventListener("click", function (e) {
-        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
-        if (!a) return;
-        var href = a.getAttribute("href") || "";
-        if (!/^ep\d{2}\.html$/.test(href) && href !== "bookshelf.html") return;
-        if (a.target === "_blank") return;
-        e.preventDefault();
-        readingSound?.play({type:"page", rate:1.18});
-        if (prefersReduced) { window.location.href = href; return; }
-        var isPrev = (a.textContent || "").indexOf("上") >= 0;
-        if (isPrev) {
-          curtain.classList.add("is-prev");
-          void curtain.offsetWidth;
-          curtain.classList.add("is-go");
-        } else {
-          curtain.classList.add("is-next");
-        }
-        setTimeout(function () { window.location.href = href; }, 230);
-      });
-    }
   }
 
   function boot() {

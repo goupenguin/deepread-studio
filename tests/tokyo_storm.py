@@ -75,8 +75,8 @@ def test_storm():
         page.evaluate("audioToggle.click()")
         assert page.evaluate("!window.pendingBoom")
         page.evaluate("""audioToggle.click();
-            flash(); document.querySelector('[data-set-scene=ginza]').click();
-            document.querySelector('[data-set-scene=tokyo]').click()""")
+            flash(); document.querySelector('[data-idx="1"]').click();
+            document.querySelector('[data-idx="0"]').click()""")
         page.wait_for_function("!rainGlCanvas.hidden")
         assert page.evaluate("!window.pendingBoom")
         page.evaluate("flash()")
@@ -102,7 +102,7 @@ def test_storm():
         page.wait_for_function("booms.length === 1", timeout=4500)
         delay = page.evaluate("booms[0]")
         assert 1190 <= delay < 3500, delay
-        page.evaluate("document.querySelector('[data-set-scene=ginza]').click()")
+        page.locator("[data-idx='1']").click()
         page.wait_for_function("window.ended", timeout=1000)
         assert not errors, errors
         print("Storm OK, thunder delay %.0f ms" % delay)

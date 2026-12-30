@@ -100,8 +100,9 @@ def check(browser):
     p.evaluate("probe.peak=0")
     p.wait_for_timeout(300)
     assert p.evaluate("probe.peak<.001")
-    p.evaluate("""()=>{document.querySelector('a[href="ep02.html"]').click()}""")
-    assert p.evaluate("plays.some(x=>x.offset>=6.32 && x.offset<8.4)")
+    # The browser can navigate immediately. Read the sound event in the same task.
+    assert p.evaluate("""()=>{document.querySelector('a[href="ep02.html"]').click();
+      return plays.some(x=>x.offset>=6.32 && x.offset<8.4)}""")
     p.wait_for_url("**/ep02.html")
     p.close()
     assert not errors,errors

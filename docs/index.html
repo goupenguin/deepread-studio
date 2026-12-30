@@ -140,12 +140,13 @@
     50% { opacity:.96; }
   }
 
-  /* Subtle Warm Desk-Lamp Dust Motes (Ginza desktop only) */
+  /* The dust never leaves this small area of the lamp beam. */
   canvas#dustCanvas {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    left: 5.5556%;
+    top: 39.5062%;
+    width: 27.7778%;
+    height: 41.9753%;
     z-index: 6;
     pointer-events: none;
     opacity: 0;
@@ -823,85 +824,6 @@
     filter: brightness(1.08) contrast(1.09) saturate(1.04) drop-shadow(0 3px 6px rgba(252, 194, 98, 0.24)) drop-shadow(2px -1px 5px rgba(255, 148, 72, 0.18)) drop-shadow(0 9px 16px rgba(1, 3, 8, 0.88));
   }
 
-  /* ---------- AAA GAME LIGHTS-OUT ROOM TRANSITION SHUTTER ---------- */
-  .scene-blackout {
-    position: fixed;
-    inset: 0;
-    z-index: 34;
-    pointer-events: none;
-    opacity: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #040303;
-    transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: opacity;
-  }
-  .scene-blackout .tx-iris {
-    position: absolute;
-    inset: -8%;
-    background: radial-gradient(ellipse 56% 52% at 32% 62%, rgba(8, 6, 5, 0.78) 0%, #030202 68%, #020101 100%);
-    opacity: 0.96;
-  }
-  .scene-blackout.is-closing {
-    opacity: 1;
-    transition: opacity 0.21s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .scene-blackout.is-lifting {
-    opacity: 0;
-    transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .tx-card {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    padding: 0 24px;
-    transform: translateY(7px) scale(0.985);
-    opacity: 0;
-    transition: opacity 0.18s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .scene-blackout.is-closing .tx-card {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    transition-delay: 0.04s;
-  }
-  .scene-blackout.is-lifting .tx-card {
-    opacity: 0;
-    transform: translateY(-5px) scale(1.015);
-    transition-duration: 0.22s;
-  }
-  .tx-kicker {
-    font-family: ui-monospace, Menlo, monospace;
-    font-size: 10.5px;
-    letter-spacing: 0.32em;
-    color: rgba(218, 180, 116, 0.84);
-    margin-bottom: 11px;
-  }
-  .scene-blackout[data-target="tokyo"] .tx-kicker,
-  .scene-blackout[data-target="manhattan"] .tx-kicker { color: rgba(182, 210, 240, 0.86); }
-  .scene-blackout[data-target="mayfair"] .tx-kicker { color: rgba(164, 208, 186, 0.86); }
-  .tx-rule {
-    width: 56px;
-    height: 1px;
-    margin: 0 auto 12px;
-    background: linear-gradient(90deg, transparent, rgba(226, 192, 134, 0.55), transparent);
-  }
-  .tx-room {
-    font-size: clamp(20px, 2.1vw, 30px);
-    font-weight: 700;
-    letter-spacing: 0.22em;
-    color: #f6efe4;
-    padding-left: 0.22em;
-    margin-bottom: 6px;
-    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
-  }
-  .tx-sub {
-    font-family: "Inter", "PingFang SC", "Microsoft YaHei UI", sans-serif;
-    font-size: 11.5px;
-    letter-spacing: 0.14em;
-    color: rgba(244, 237, 226, 0.54);
-  }
-
   /* ---------- CINEMA OVERLAY UI (Fixed to Viewport — 1.25px Architectural Luxury Style!) ---------- */
   .cinema-vignette {
     position: fixed;
@@ -911,240 +833,6 @@
     background:
       linear-gradient(180deg, rgba(5,4,3,0.74) 0%, rgba(5,4,3,0.16) 11%, transparent 25%, transparent 86%, rgba(4,3,2,0.86) 100%),
       radial-gradient(ellipse 92% 88% at 50% 50%, transparent 58%, rgba(4,3,2,0.44) 100%);
-  }
-
-  .topbar {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    height: 58px;
-    padding: 0 38px;
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    font-family: "Inter", "PingFang SC", "Microsoft YaHei UI", sans-serif;
-    font-size: 11.2px;
-    letter-spacing: 0.13em;
-    color: rgba(244, 237, 226, 0.72);
-  }
-  .brand {
-    display: flex; align-items: center; gap: 10px;
-    text-decoration: none; color: inherit;
-    white-space: nowrap;
-  }
-  .brand strong { color: #f8f2e8; font-weight: 600; letter-spacing: 0.18em; }
-  @media (max-width:1480px) { .topbar-right .jst-clock { display:none; } }
-  @media (max-width:460px) { .topbar-right .x-link:not(.flight-link) { display:none; } }
-  .brand-sep { opacity: 0.35; }
-
-  .controls-center {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: nowrap;
-  }
-  .pill-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 3px;
-    border-radius: 999px;
-    background: rgba(10, 9, 8, 0.66);
-    border: 1px solid rgba(226, 192, 134, 0.16);
-    backdrop-filter: blur(14px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44);
-  }
-  .ctrl-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    color: rgba(244, 237, 226, 0.62);
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all 0.28s ease;
-  }
-  .ctrl-btn:hover { color: #fff8ed; }
-  .ctrl-btn.active {
-    background: rgba(214, 174, 108, 0.22);
-    color: #f6e1b8;
-    box-shadow: inset 0 0 0 1px rgba(226, 188, 122, 0.42);
-  }
-  body[data-scene="tokyo"] .ctrl-btn.active,
-  body[data-scene="manhattan"] .ctrl-btn.active {
-    background: rgba(132, 172, 214, 0.20);
-    color: #e4f0ff;
-    box-shadow: inset 0 0 0 1px rgba(164, 202, 238, 0.38);
-  }
-  body[data-scene="mayfair"] .ctrl-btn.active {
-    background: rgba(108, 168, 138, 0.22);
-    color: #e2f5ea;
-    box-shadow: inset 0 0 0 1px rgba(142, 198, 168, 0.38);
-  }
-  .ctrl-btn.icon-only { padding: 5px 9px; }
-  .ctrl-btn .lbl-short { display: none; }
-
-  .topbar-right {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    white-space: nowrap;
-  }
-  .jst-clock {
-    font-family: ui-monospace, Menlo, monospace;
-    font-size: 10.5px;
-    letter-spacing: 0.14em;
-    color: rgba(226, 196, 146, 0.72);
-  }
-  body[data-scene="tokyo"] .jst-clock,
-  body[data-scene="manhattan"] .jst-clock { color: rgba(186, 210, 234, 0.78); }
-  body[data-scene="mayfair"] .jst-clock { color: rgba(174, 212, 192, 0.78); }
-  .stat-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    color: rgba(244, 237, 226, 0.66);
-  }
-  .stat-dot {
-    display: inline-block; width: 5.5px; height: 5.5px; border-radius: 50%;
-    background: #52c987;
-    box-shadow: 0 0 8px rgba(82, 201, 135, 0.8);
-  }
-  .x-link {
-    color: rgba(244, 237, 226, 0.76);
-    text-decoration: none;
-    transition: color 0.2s ease;
-  }
-  .topbar-right .flight-link { position:relative;color:#efd7a9; }
-  .flight-link::before { content:"";position:absolute;inset:-13px -4px; }
-  .x-link:hover { color: #f4cc82; }
-
-  /* Exhibition Header Inside Stage-World */
-  .editorial-head {
-    position: absolute;
-    z-index: 25;
-    pointer-events: none;
-    transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  body[data-scene="ginza"] .editorial-head,
-  body[data-scene="locker"] .editorial-head {
-    top: 12.2%;
-    left: 50%;
-    transform: translateX(-50%);
-    text-align: center;
-    width: 38%;
-  }
-  body[data-scene="tokyo"] .editorial-head {
-    top: 10.4%;
-    left: 31.0%;
-    transform: translateX(0);
-    text-align: left;
-    width: 30%;
-  }
-  body[data-scene="manhattan"] .editorial-head {
-    top: 8.8%;
-    left: 31.0%;
-    transform: translateX(0);
-    text-align: left;
-    width: 30%;
-  }
-  body[data-scene="mayfair"] .editorial-head {
-    top: 10.6%;
-    left: 30.2%;
-    transform: translateX(0);
-    text-align: left;
-    width: 31%;
-  }
-  body[data-scene="manhattan"] .editorial-head p,
-  body[data-scene="mayfair"] .editorial-head p {
-    color: rgba(246, 240, 230, 0.80);
-    text-shadow: 0 1px 6px rgba(2, 5, 10, 0.98), 0 4px 18px rgba(2, 5, 10, 0.95), 0 0 32px rgba(2, 5, 10, 0.88);
-  }
-  .kicker {
-    font-family: ui-monospace, Menlo, monospace;
-    font-size: clamp(9px, 0.72vw, 11px);
-    font-weight: 600;
-    letter-spacing: 0.28em;
-    color: #d6a960;
-    margin-bottom: 10px;
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
-  }
-  body[data-scene="tokyo"] .kicker,
-  body[data-scene="manhattan"] .kicker { color: #bdd4ec; }
-  body[data-scene="mayfair"] .kicker { color: #b5d8c6; }
-  .editorial-head h1 {
-    font-size: clamp(24px, 2.25vw, 38px);
-    font-weight: 700;
-    line-height: 1.28;
-    letter-spacing: 0.05em;
-    color: #f6f0e6;
-    text-shadow: 0 6px 30px rgba(0, 0, 0, 0.8);
-    margin-bottom: 8px;
-  }
-  .editorial-head h1 .sub-title {
-    display: block;
-    font-size: clamp(14px, 1.18vw, 20px);
-    font-weight: 600;
-    letter-spacing: 0.24em;
-    color: rgba(244, 234, 218, 0.88);
-    margin-top: 3px;
-  }
-  .editorial-head p {
-    font-family: "PingFang SC", "Microsoft YaHei UI", sans-serif;
-    font-size: clamp(11px, 0.84vw, 13px);
-    line-height: 1.65;
-    color: rgba(244, 237, 226, 0.64);
-    letter-spacing: 0.04em;
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
-  }
-
-  /* Bottom Bar Fixed to Viewport */
-  .bottom-bar {
-    position: fixed;
-    left: 38px; right: 38px; bottom: 20px;
-    z-index: 40;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 18px;
-    pointer-events: none;
-  }
-  .book-caption {
-    display: flex;
-    align-items: baseline;
-    gap: 15px;
-    flex-wrap: wrap;
-    transition: opacity 0.25s ease;
-  }
-  .cap-no {
-    font-family: ui-monospace, Menlo, monospace;
-    font-size: 11px; letter-spacing: 0.22em; color: #d8ac62;
-  }
-  body[data-scene="tokyo"] .cap-no,
-  body[data-scene="manhattan"] .cap-no { color: #bcd5ee; }
-  body[data-scene="mayfair"] .cap-no { color: #b4d8c5; }
-  .cap-title { font-size: 16.5px; font-weight: 700; letter-spacing: 0.02em; color: #f6efe4; }
-  .cap-meta {
-    font-family: "PingFang SC", "Microsoft YaHei UI", sans-serif;
-    font-size: 12px; color: rgba(244, 237, 226, 0.60);
-  }
-  .hint-pill {
-    font-family: "PingFang SC", "Microsoft YaHei UI", sans-serif;
-    font-size: 11px; letter-spacing: 0.06em; color: rgba(244, 237, 226, 0.68);
-    padding: 6px 14px; border-radius: 999px;
-    border: 1px solid rgba(226, 192, 134, 0.16);
-    background: rgba(8, 7, 6, 0.64);
-    backdrop-filter: blur(10px);
-    white-space: nowrap;
   }
 
   /* Whisper-quiet Toast */
@@ -1209,9 +897,7 @@
     transform: scale(0.76) translateY(24px);
     transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .book-open-theater.is-active .open-book-rig {
-    transform: scale(1.06) translateY(0);
-  }
+
   .open-book-flyleaf {
     position: absolute;
     inset: 3% 4% 11% 6%;
@@ -1250,20 +936,12 @@
     width: 100%; height: 100%; object-fit: contain; display: block;
     filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.72));
   }
-  .book-open-theater.is-swing .open-book-cover-leaf {
-    transform: rotateY(-136deg);
-    opacity: 0.14;
-  }
+
   body:not([data-paper="light"]) .open-book-flyleaf {
     background:linear-gradient(105deg,#16120f,#30251e 12%,#1c1713);
     color:#eadcc0;
   }
   body:not([data-paper="light"]) .flyleaf-sub { color:#baa485; }
-  @media (prefers-reduced-motion:no-preference) {
-    @view-transition { navigation:auto; }
-    ::view-transition-group(root) { animation-duration:340ms; }
-  }
-
   /* The desk is always framed in the original 16:9 coordinate system.
      The tall plates add ceiling and floor beyond it, without enlarging the desk. */
   .room-art { position:absolute; inset:0; pointer-events:none; }
@@ -1271,22 +949,7 @@
     .room-art { mask-image:linear-gradient(to right,transparent,black 6%,black 94%,transparent); }
   }
   .rain-window, .atmo-window { position:absolute; inset:0; z-index:6; pointer-events:none; }
-  .shelf-action {
-    display:inline-flex; align-items:center; gap:8px;
-    padding:6px 15px; border-radius:999px;
-    border:1px solid rgba(226, 192, 134, 0.34);
-    color:#f6e1b9; background:rgba(28, 21, 14, 0.74);
-    backdrop-filter:blur(10px);
-    font:600 12px/1.4 "Inter","PingFang SC",sans-serif;
-    letter-spacing:.08em; pointer-events:auto; text-decoration:none;
-    white-space:nowrap; transition:border-color .22s ease, background .22s ease;
-  }
-  .shelf-action:hover { border-color:rgba(238, 206, 148, 0.68); background:rgba(46, 34, 21, 0.86); }
-  .shelf-action::after { content:"→"; font:14px/1 Georgia,serif; }
-  .book-slot:focus-visible { outline:1px solid #e1c38d; outline-offset:5px; }
-  .book-slot .book-img { max-width:100%; }
   .book-slot.hero-book { flex-shrink:0; }
-  .topbar { gap:10px; }
   .viewport { background:#0d0b09; }
   .study-toast { width:max-content; }
   .brand strong, .stat-pill, .ctrl-btn, .x-link { white-space:nowrap; }
@@ -1306,41 +969,9 @@
   body[data-format="tall"] .books-stage { gap:1.5%; }
   body[data-format="tall"] .book-slot.hero-book { width:25.8%; margin-bottom:-3.6%; }
   body[data-format="tall"] .books-stage .sealed-book { height:80%; }
-  body[data-format="tall"] .editorial-head {
-    top:var(--title-y); text-align:center; width:64%; left:50%;
-    transform:translate(-50%, -50%); transition:none;
-    padding:0; background:none;
-  }
-  body[data-format="tall"] .editorial-head h1 {
-    font-size:clamp(25px,4.6vw,42px); letter-spacing:.13em;
-    text-shadow:0 2px 6px #080f1a8c, 0 5px 28px #050507a8;
-  }
-  body[data-format="tall"] .editorial-head h1 .sub-title {
-    font-size:clamp(14px,2.4vw,20px); letter-spacing:.24em; margin-top:6px;
-  }
-  body[data-format="tall"] .editorial-head .kicker { font-size:clamp(9px,1.3vw,11px); }
-  body[data-format="tall"] .editorial-head p { display:none; }
-  @media (max-width:1250px) {
-    .topbar { padding:0 20px; }
-    .brand span, .hint-pill { display:none; }
-    .jst-clock { display:none; }
-    .bottom-bar { left:20px; right:20px; }
-  }
   @media (max-width:960px), (max-aspect-ratio: 6/5) {
-    .topbar {
-      padding:max(12px,env(safe-area-inset-top)) 4% 14px; height:auto;
-      flex-wrap:wrap; align-items:center; row-gap:10px;
-      background:linear-gradient(#080808a6,transparent);
-    }
-    .brand { font-size:10px; gap:6px; }
-    .topbar-right { font-size:10px; gap:10px; }
-    .stat-pill { font-size:10px; }
-    .controls-center { gap:6px; justify-content:center; }
-    .pill-group { padding:3px; }
-    .ctrl-btn { min-height:32px; padding:6px 10px; font-size:12px; gap:5px; letter-spacing:.01em; }
-    .ctrl-btn.icon-only { width:34px; height:32px; }
-    .book-slot, .room-hotspot, .ctrl-btn, .shelf-action { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
-    .room-hotspot .hotspot-tip, .hint-pill, .jst-clock, .brand span, .caustic-pulse { display:none; }
+    .book-slot, .room-hotspot { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+    .room-hotspot .hotspot-tip, .caustic-pulse { display:none; }
     .study-toast { bottom:max(20px,env(safe-area-inset-bottom)); border-radius:12px; }
     .book-reflection, .book-foil-sheen { display:none; }
     .footlight-beam { filter:blur(7px); }
@@ -1353,37 +984,11 @@
     .book-slot.hero-book .book-cast { height:12px; }
     .book-slot.hero-book .book-ao,.book-slot.sealed-book .book-ao { height:6px; filter:blur(1.5px); }
     .books-stage { touch-action:pan-y; pointer-events:auto; }
-    .book-caption { justify-content:center; gap:6px 12px; text-align:center; }
-    .cap-title { font-size:14px; }
-    .bottom-bar { justify-content:center; bottom:max(10px,env(safe-area-inset-bottom)); }
-  }
-  @media (max-width:820px) and (min-height:520px) {
-    .controls-center { order:3; width:100%; }
-    .topbar { padding-inline:3%; }
   }
   @media (max-aspect-ratio: 6/5) {
-    .bottom-bar {
-      left:0; right:0; bottom:max(3.5vh,env(safe-area-inset-bottom)); padding:0 12px;
-      flex-direction:column; justify-content:center; align-items:center;
-      gap:clamp(9px,1.9vh,22px); text-shadow:0 1px 5px #000;
-    }
-    .book-caption { flex-direction:column; align-items:center; gap:6px; }
-    .cap-title { font-size:clamp(15px,2.5vw,21px); letter-spacing:.04em; }
-    .cap-no { font-size:10px; }
-    .cap-meta { font-size:clamp(11px,1.7vw,14px); color:#f1e8d7bf; }
-    .shelf-action {
-      display:inline-flex; gap:19px; align-items:center; justify-content:center;
-      min-height:44px; min-width:154px; padding:8px 23px; border:1px solid #dfc18caa;
-      border-radius:3px; color:#f6e1b9; background:#271c10a8; cursor:pointer;
-      font:600 14px/1.5 "Noto Serif SC","Songti SC",serif; letter-spacing:.14em;
-      pointer-events:auto; text-decoration:none; text-shadow:none;
-    }
-    .shelf-action:active { background:#47321f; }
-    .shelf-action::after { content:"→"; font:18px/1 Georgia,serif; }
     .cinema-vignette {
       background:linear-gradient(to bottom,#08080763,transparent 22%,transparent 69%,#060503b5 100%);
     }
-    .bottom-bar .hint-pill { display:none; }
     body[data-format="tall"] .books-stage { left:18.0%; width:53.5%; gap:1.4%; }
     body[data-scene="ginza"][data-format="tall"] .books-stage,
     body[data-scene="mayfair"][data-format="tall"] .books-stage { left:18.0%; width:49.5%; }
@@ -1400,56 +1005,9 @@
     body[data-scene="locker"][data-format="tall"] .books-stage { left:18.8%; width:49.4%; }
     body[data-format="tall"] .books-stage .hero-book { width:26.0%; margin-right:0.4%; }
     body[data-format="tall"] .books-stage .sealed-book { width:20.6%; }
-    body[data-format="tall"] .editorial-head { width:90%; }
-    body[data-format="tall"] .editorial-head h1 { font-size:clamp(25px,6.8vw,34px); }
-    body[data-format="tall"] .editorial-head .kicker { letter-spacing:.22em; }
-    .bottom-bar { bottom:max(6vh,env(safe-area-inset-bottom)); }
-  }
-  @media (max-width:740px) {
-    .ctrl-btn .lbl-full { display:none; }
-    .ctrl-btn .lbl-short { display:inline; }
-    .scene-pills .ctrl-btn .ui-ico { display:none; }
-    .scene-pills .ctrl-btn { padding-inline:8px; }
   }
   @media (max-width:480px) {
-    .topbar { padding-inline:12px; }
-    .brand { font-size:9px; }
-    .ctrl-btn { padding-inline:7px; font-size:11.5px; gap:4px; }
-    .scene-pills .ctrl-btn { padding-inline:6.5px; }
-    .controls-center { gap:4px; }
     .ui-ico { width:12px; height:12px; }
-    .cap-title { font-size:14.5px; }
-  }
-  @media (max-width:365px) {
-    .ctrl-btn { padding-inline:6px; font-size:11px; }
-    .scene-pills .ctrl-btn { padding-inline:5.5px; }
-    .ctrl-btn:not(.icon-only) .ui-ico, .stat-pill { display:none; }
-    .cap-title { font-size:13px; }
-  }
-  @media (min-aspect-ratio: 1/1) and (max-aspect-ratio:6/5), (max-height:680px) {
-    .bottom-bar { gap:8px; bottom:max(12px,env(safe-area-inset-bottom)); }
-    .cap-no, .cap-meta { display:none; }
-    .book-caption { gap:5px; }
-    .cap-title { font-size:14px; }
-    .shelf-action { min-height:38px; font-size:13px; }
-  }
-  @media (min-aspect-ratio: 6/5) and (max-aspect-ratio: 8/5) {
-    body[data-format="tall"] .editorial-head { width:41%; left:49%; }
-    body[data-format="tall"] .editorial-head h1 { font-size:clamp(22px,2.8vw,36px); }
-    body[data-format="tall"] .editorial-head .kicker { font-size:10px; }
-  }
-  @media (max-height:520px), (max-width:820px) and (orientation:landscape) {
-    .topbar { padding:5px 10px; justify-content:center; }
-    .topbar-right, .brand, .editorial-head p, .editorial-head .kicker, .cap-meta, .hint-pill { display:none; }
-    .ctrl-btn { min-height:28px; padding:4px 8px; font-size:11px; }
-    .ctrl-btn.icon-only { width:30px; height:28px; }
-    .bottom-bar { bottom:6px; }
-    body[data-format] .editorial-head { top:var(--title-y); width:70%; left:50%; transform:translate(-50%,-50%); text-align:center; }
-    body[data-format] .editorial-head h1 { font-size:20px; margin:0; }
-    body[data-format] .editorial-head h1 .sub-title { font-size:12px; margin-top:2px; }
-    .cap-title { font-size:12px; text-shadow:0 1px 4px black; }
-    .bottom-bar { flex-direction:row; }
-    .shelf-action { min-width:0; padding:4px 8px; gap:4px; font-size:11px; white-space:nowrap; }
   }
   @media (prefers-reduced-motion:reduce) {
     *, *::before, *::after { animation:none !important; transition:none !important; }
@@ -1523,6 +1081,9 @@
 
 </style>
 <link rel="stylesheet" href="desk-play.css?v=tx3e">
+<link rel="stylesheet" href="study-title.css">
+<link rel="stylesheet" href="passage.css">
+<script src="passage.js" defer></script>
 <link rel="stylesheet" href="evidence-share.css">
 </head>
 <body data-scene="tokyo" data-light="on" data-stats-api="https://deepread-stats.freshfeed.workers.dev/api/stats">
@@ -1540,21 +1101,17 @@
     <img class="scene-bg bg-manhattan-dim"  id="bgManhattanDim"  data-src="./assets/study/bg_manhattan_dim.jpg"  alt="" decoding="async">
 
     <!-- Real-Time Optical Layers -->
+    <div class="room-veil" id="roomVeil" aria-hidden="true"></div>
+    <div class="room-weather" aria-hidden="true"><i class="street-mist"></i><i class="window-frost"></i></div>
     <div class="storm-flash" id="stormFlash" aria-hidden="true"></div>
     <div class="rain-window" id="rainGlCanvas" aria-hidden="true" hidden></div>
     <div class="atmo-window" id="atmoCanvas" aria-hidden="true" hidden></div>
     <div class="tower-beacon" aria-hidden="true"></div>
+    <button id="deskPull" type="button" aria-label="拉开桌上的抽屉，两案对读" aria-haspopup="dialog"></button>
     </div>
-    <canvas id="dustCanvas" width="1440" height="810" aria-hidden="true"></canvas>
-    <div class="lamp-ignition-bloom" id="lampIgnitionBloom" aria-hidden="true"></div>
+    <div class="room-weather" aria-hidden="true"><i class="stadium-light"></i></div>
+    <canvas id="dustCanvas" width="400" height="340" aria-hidden="true"></canvas>
     <div class="caustic-pulse" id="causticPulse" aria-hidden="true"></div>
-
-    <!-- Exhibition Title Framed Inside Center Wall / Window Bay -->
-    <header class="editorial-head">
-      <div class="kicker">PRIVATE ARCHIVE · SERIES</div>
-      <h1>天价赌局<span class="sub-title">全球真实豪赌与崩盘实录</span></h1>
-      <p>真实崩盘与博弈档案 · 心理学、神经科学与司法卷宗深度精读</p>
-    </header>
 
     <!-- 4 Independent Studio-Photographed Hardcover Books on the Saddle-Leather Desk Blotter -->
     <main class="books-stage" aria-label="书房藏书">
@@ -1631,59 +1188,68 @@
 
 <div class="cinema-vignette" aria-hidden="true"></div>
 
-<!-- AAA Lights-Out Spatial Transition Shutter -->
-<div class="scene-blackout" id="sceneBlackout" aria-hidden="true">
-  <div class="tx-iris"></div>
-  <div class="tx-card">
-    <div class="tx-kicker" id="txKicker">PLATE 01  //  TOKYO</div>
-    <div class="tx-rule"></div>
-    <div class="tx-room" id="txRoom">东京雨夜</div>
-    <div class="tx-sub" id="txSub">港区高空 · 冬夜暴雨与霓虹折射</div>
-  </div>
-</div>
-
-<!-- Top Controls (1.25px Champagne-Gold Monochrome SVG Icons + Live World Clock) -->
-<nav class="topbar" aria-label="书房控制台">
-  <a class="brand" href="index.html">
-    <strong>PRIVATE ARCHIVE</strong>
-    <span class="brand-sep">/</span>
-    <span>挖矿小企鹅 @goupenguin</span>
-  </a>
-
-  <div class="controls-center">
-    <div class="pill-group scene-pills" role="group" aria-label="切换书房空间">
-      <button type="button" class="ctrl-btn active" data-set-scene="tokyo"><svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2C8 2.2 4.2 6.8 4.2 9.5a3.8 3.8 0 0 0 7.6 0C11.8 6.8 8 2.2 8 2.2Z"/><path d="M6.4 10.2a1.7 1.7 0 0 0 1.4 1.3"/></svg><span class="lbl-full">东京雨夜</span><span class="lbl-short">东京</span></button>
-      <button type="button" class="ctrl-btn" data-set-scene="locker"><svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5C3 4.8 5.2 3 8 3s5 1.8 5 4.5H3Z"/><path d="M8 7.5V13"/><path d="M5.2 13h5.6"/></svg><span class="lbl-full">深夜更衣室</span><span class="lbl-short">更衣室</span></button>
-      <button type="button" class="ctrl-btn" data-set-scene="mayfair"><svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 4.8V8l2.2 1.4"/></svg><span class="lbl-full">梅费尔</span><span class="lbl-short">伦敦</span></button>
-      <button type="button" class="ctrl-btn" data-set-scene="manhattan"><svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2v11.6M3.2 5.2l9.6 5.6M12.8 5.2l-9.6 5.6"/></svg><span class="lbl-full">曼哈顿</span><span class="lbl-short">纽约</span></button>
-    </div>
-    <div class="pill-group" role="group" aria-label="切换书房光影">
-      <button type="button" class="ctrl-btn active" data-set-light="on"><svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.7"/><path d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1"/></svg><span>暖灯</span></button>
-      <button type="button" class="ctrl-btn" data-set-light="off"><svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.8 9.8A5.2 5.2 0 0 1 6.2 3.2a5.2 5.2 0 1 0 6.6 6.6Z"/></svg><span>微光</span></button>
-    </div>
-    <div class="pill-group">
-      <button type="button" class="ctrl-btn icon-only" id="audioToggle" title="开启或静音书房环境声和桌面音效" aria-label="书房声音"><svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.6L9 3.4v9.2L5.6 9.8H3V6.2Z"/><path d="M11.5 6.2l2.6 3.6M14.1 6.2l-2.6 3.6"/></svg></button>
-    </div>
-  </div>
-
-  <div class="topbar-right">
-    <a class="x-link flight-link" href="offline.html">离线阅读</a>
-    <span class="jst-clock" id="jstClock">TOKYO --:-- JST · WINTER RAIN</span>
-    <span class="stat-pill" id="studyStatPill"><i class="stat-dot" aria-hidden="true"></i><span id="studyStatText">书房在读</span></span>
-    <a class="x-link" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer">𝕏 @goupenguin</a>
+<nav class="study-nav" aria-label="书房">
+  <a class="series-brand" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer" aria-label="天价赌局 · 挖矿小企鹅 @goupenguin">天价赌局<small>PRIVATE ARCHIVE</small></a>
+  <div class="utilities">
+    <span class="place-time" id="jstClock"></span>
+    <a class="flight-link" href="offline.html" aria-label="离线阅读"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>离线阅读</a>
+    <button class="sound-switch" id="audioToggle" title="开启或静音书房环境声和桌面音效" aria-label="书房声音" type="button"><svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.6L9 3.4v9.2L5.6 9.8H3V6.2Z"/><path d="M11.5 6.2l2.6 3.6M14.1 6.2l-2.6 3.6"/></svg></button>
+    <button class="nudge-sound" id="listenCue" hidden type="button">听听桌边的声音</button>
   </div>
 </nav>
-
-<!-- Desktop Bottom Museum Plaque -->
-<footer class="bottom-bar">
-  <div class="book-caption" id="bookCaption">
-    <span class="cap-no" id="capNo">PLATE 01</span>
-    <span class="cap-title" id="capTitle">百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上</span>
-    <span class="cap-meta" id="capMeta">24 集 · 12.7 万字 · 12 互动实验 · 点击翻开阅读</span>
+<header class="study-title" id="bookCaption" aria-label="当前选书">
+  <div id="titleText" aria-live="polite" aria-atomic="true">
+    <div class="volume-name" id="capNo">VOL. 01 · TOKYO</div>
+    <h1 id="capTitle">百亿深渊</h1>
+    <p id="capMeta">七家公司借给一个人的 106.8 亿日元</p>
   </div>
-  <a class="shelf-action" id="shelfAction" href="bookshelf.html" rel="noopener noreferrer">翻开阅读</a>
-  <div class="hint-pill">拨轮盘 · 搓牌 · 晃酒杯 · 掷骰子</div>
+  <div class="title-choices">
+    <a id="shelfAction" href="bookshelf.html" rel="noopener noreferrer"><span id="openLabel">翻开阅读</span><span aria-hidden="true">→</span></a>
+    <a id="browseBook" href="bookshelf.html" hidden>目录</a>
+  </div>
+</header>
+<footer class="study-base">
+  <button class="file-pull" id="openCaseFile" type="button" aria-label="拉开抽屉，对照两起案件" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 12 6 5h12l3 7v7H3zM3 12h6l1.5 2h3L15 12h6M8 8h8"/></svg>
+    <span>两案对读</span>
+  </button>
+  <button type="button" class="hint-pill" aria-label="寻找桌上的线索"></button>
 </footer>
+<dialog id="caseFile" class="case-file" aria-labelledby="fileHeading">
+  <div class="case-paper">
+    <div class="file-mast"><span>天价赌局　/　CASE FILES</span><button type="button" id="closeCase" aria-label="合上抽屉" autofocus>×</button></div>
+    <h2 id="fileHeading">谁还能看见这笔钱？</h2>
+    <p class="case-lead">一边有 7 家公司的会计，另一边有银行的身份核验。把两本账摊开，看看哪一步还有人能拦下来。</p>
+    <div class="case-pair">
+      <section>
+        <h3><small>01　东京</small>百亿深渊</h3>
+        <p>井川意高打电话借钱。7 家子公司一共放款 26 次，其中 23 次没有依法召开董事会取得批准。</p>
+        <h4>账上记的是什么？</h4>
+        <p>累计借出 <b>106.8 亿日元</b>（=1.335 亿美元=约 9.08 亿人民币）。借款里有已经归还的本金。仅凭这张表，算不出他在赌场净输了多少。</p>
+        <h4>谁能再问一次？</h4>
+        <p>付款前，财务人员能否先看董事会的决议，再向下指令的人以外的董事核实？</p>
+        <a href="ep07.html#daio-loans">翻到第 7 集，查借款表 →</a>
+      </section>
+      <section>
+        <h3><small>02　洛杉矶</small>本垒失守</h3>
+        <p>银行要核实来电人的身份。水原一平替大谷翔平处理日常联络，还冒充大谷给银行打电话。</p>
+        <h4>账上记的是什么？</h4>
+        <p>庄家账上的净亏约 <b>4,068 万美元</b>（=约 2.93 亿人民币）。法院判赔大谷的金额约为 <b>1,697.5 万美元</b>（=约 1.22 亿人民币）。这两笔钱不能相加。</p>
+        <h4>谁能再问一次？</h4>
+        <p>如果银行只通过账户本人另外登记的号码回拨，接电话的还会是谁？</p>
+        <a href="mizuhara/ep03.html#c3s04">翻到第 3 章，查两笔账 →</a>
+      </section>
+    </div>
+    <details class="case-coda">
+      <summary>为什么下一笔还会发生？</summary>
+      <p>把赢得最多的那一刻当成起点，手里还有钱也可能觉得自己亏了。筹码和赊账还把输钱和实际付款隔开了。可以用这两个角度重读两案，卷宗没有测量两个人下注时的大脑活动。</p>
+      <a href="ep01.html#sandbox-ep01">用筹码试一试 →</a>
+    </details>
+    <p class="file-rate">沿用各册换算基准。第一册按 1 美元 = 80 日元 = 6.8 人民币，第二册按 1 美元 = 150 日元 = 7.2 人民币。</p>
+    <div class="file-signature"><a href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer">挖矿小企鹅 @goupenguin</a><span id="studyStatPill"><span id="studyStatText">书房在读</span></span></div>
+  </div>
+</dialog>
+
 
 <!-- Whisper Toast -->
 <div class="study-toast" id="studyToast" role="status" aria-live="polite"></div>
@@ -1700,6 +1266,7 @@
       <img id="flyleafCoverImg" src="./assets/study/book01_tokeru_real.webp" alt="">
     </div>
   </div>
+  <span id="openingStatus" class="study-opening-status" hidden>正在翻开…</span>
 </div>
 
 <script src="rain-glass.js"></script>
@@ -1742,17 +1309,13 @@
   const rain = window.StudyRain?.makeSurface(rainHost, false);
   const atmoHost = document.getElementById("atmoCanvas");
   const atmo = window.StudyAtmosphere?.makeSurface(atmoHost);
-  const blackoutEl = document.getElementById("sceneBlackout");
-  const bloomEl = document.getElementById("lampIgnitionBloom");
-  const txKickerEl = document.getElementById("txKicker");
-  const txRoomEl = document.getElementById("txRoom");
-  const txSubEl = document.getElementById("txSub");
+  const veil = document.getElementById("roomVeil");
   const BOOK_SCENES = ["tokyo", "locker", "mayfair", "manhattan"];
   const SCENE_INFO = {
-    tokyo:     { idx: 0, tz: 9,  kicker: "PLATE 01  //  35.6586° N · TOKYO",     room: "东京雨夜",   sub: "港区高空 · 冬夜暴雨与霓虹折射",       clock: "TOKYO {t} JST · WINTER RAIN" },
-    locker:    { idx: 1, tz: -8, kicker: "PLATE 02  //  CLUBHOUSE · MIDNIGHT",   room: "深夜更衣室", sub: "赛后空荡的球员更衣室 · 5848 暗账",     clock: "LA {t} PST · CLUBHOUSE" },
-    mayfair:   { idx: 2, tz: 0,  kicker: "ARCHIVE 03  //  51.5090° N · MAYFAIR", room: "梅费尔夜雾", sub: "伦敦私人俱乐部 · 绿罩银行灯与雾夜钟楼", clock: "LONDON {t} GMT · WINTER FOG" },
-    manhattan: { idx: 3, tz: -5, kicker: "ARCHIVE 04  //  40.7074° N · WALL ST", room: "曼哈顿雪夜", sub: "装饰艺术摩天楼 · 午夜风雪与金融峡谷",   clock: "NEW YORK {t} EST · MIDNIGHT SNOW" }
+    tokyo:     {idx:0, zone:"Asia/Tokyo", city:"TOKYO", room:"东京雨夜", sub:"七家公司借给一个人的 106.8 亿日元"},
+    locker:    {idx:1, zone:"America/Los_Angeles", city:"LOS ANGELES · CLUBHOUSE", room:"深夜更衣室", sub:"从大谷翔平账户转走的 1,697 万美元"},
+    mayfair:   {idx:2, zone:"Europe/London", city:"LONDON · MAYFAIR", room:"梅费尔夜雾", sub:"这本书还没有启封"},
+    manhattan: {idx:3, zone:"America/New_York", city:"NEW YORK · MANHATTAN", room:"曼哈顿雪夜", sub:"这本书还没有启封"}
   };
   const plates = {
     tokyo:     { on: "bgTokyoWarm",     off: "bgTokyoNeon" },
@@ -1767,8 +1330,9 @@
   let preferredLight = "on";
   const roomArt = document.querySelector(".room-art");
   const unavailable = new Set();
+  if (document.documentElement.dataset.arrival==="home") body.classList.add("is-developed");
   // Keep the covers usable even if the backdrop takes several seconds to load.
-  const revealTimer = setTimeout(() => body.classList.add("is-developed"), 650);
+  const revealTimer = setTimeout(() => body.classList.add("is-developed"), 450);
 
   try {
     const theme = localStorage.getItem("mag-theme");
@@ -1789,20 +1353,47 @@
     return { plate, portrait, path: plate.dataset.src.replace(".jpg", portrait ? "_tall.webp" : ".jpg") };
   }
 
-  function preloadPlate(scene, light) {
+  // Decode each plate once. Never exchange the room under an undecoded photo.
+  const developing = new Map();
+  function isReady(info) {
+    return info.plate.getAttribute("src") === info.path && info.plate.complete && info.plate.naturalWidth;
+  }
+  function preloadPlate(scene, light, intent=false) {
     const info = platePath(scene, light);
-    if (info.plate.getAttribute("src") === info.path && info.plate.complete && info.plate.naturalWidth) {
-      return Promise.resolve(info.plate);
-    }
+    if (isReady(info)) return Promise.resolve(info.plate);
+    if (developing.has(info.path)) return developing.get(info.path);
     const img = new Image();
+    img.fetchPriority = intent ? "high" : "low";
+    img.decoding = "async";
     img.src = info.path;
-    return img.decode().then(() => {
-      if (!info.plate.getAttribute("src")) info.plate.src = info.path;
+    const task = img.decode().then(() => {
+      if (platePath(scene,light).path === info.path && info.plate !== activeImage &&
+          !info.plate.classList.contains("is-under")) info.plate.src = info.path;
       return img;
-    }, () => null);
+    }, () => {
+      if (!info.portrait) return null;
+      unavailable.add(info.plate.id);
+      return preloadPlate(scene, light, intent);
+    }).finally(() => developing.delete(info.path));
+    developing.set(info.path, task);
+    return task;
+  }
+  function warmNextRoom() {
+    if (navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType||"") || document.hidden) return;
+    const sc=body.dataset.scene;
+    preloadPlate(sc, preferredLight === "on" ? "off" : "on");
+    preloadPlate(BOOK_SCENES[(SCENE_INFO[sc].idx+1)%4],preferredLight);
+  }
+  let idleWarm;
+  function warmLater() {
+    clearTimeout(idleWarm);
+    idleWarm=setTimeout(()=>{
+      if (window.requestIdleCallback) requestIdleCallback(warmNextRoom,{timeout:2400});
+      else warmNextRoom();
+    },1200);
   }
 
-  function hydrateActiveRoom() {
+  function hydrateActiveRoom(prepared=null, duration=330) {
     const scene = Object.prototype.hasOwnProperty.call(plates, body.dataset.scene) ? body.dataset.scene : "tokyo";
     const plate = document.getElementById(plates[scene][body.dataset.light]);
     const portrait = tall && !unavailable.has(plate.id);
@@ -1840,30 +1431,30 @@
         const previous = activeImage;
         previous.classList.add("is-under");
         const mix = photo.animate([{opacity:0},{opacity:1}], {
-          duration:520, easing:"cubic-bezier(.22,1,.36,1)"
+          duration, easing:"cubic-bezier(.35,0,.18,1)"
         });
         mix.onfinish = () => previous.classList.remove("is-under");
       }
       activeImage = photo;
       activePath = path;
       clearTimeout(revealTimer);
+      const firstFrame = !body.classList.contains("is-developed");
       body.classList.add("is-developed");
+      if (firstFrame) warmLater();
       if (scene === "tokyo") rain?.configure(photo, portrait);
       else if (scene === "manhattan" || scene === "mayfair") atmo?.configure(scene, portrait);
+    }
+    if (prepared && prepared.getAttribute("src") === path && prepared.naturalWidth) {
+      show(prepared); return;
     }
     if (plate.getAttribute("src") === path && plate.complete && plate.naturalWidth) {
       show(plate);
       return;
     }
-    const preload = new Image();
-    preload.fetchPriority = "high";
-    preload.src = path;
-    preload.decode().then(() => show(preload), () => {
-      if (key !== stamp) return;
-      if (portrait) {
-        unavailable.add(plate.id);
-        hydrateActiveRoom();
-      }
+    preloadPlate(scene,body.dataset.light,true).then(img => {
+      if (key !== stamp || !img) return;
+      if (path !== img.getAttribute("src")) hydrateActiveRoom(img);
+      else show(img);
     });
   }
 
@@ -1882,36 +1473,20 @@
   }, { passive: true });
   resizeStageWorld();
 
-  // Live city time matching each study's world timezone.
   function updateJstClock() {
-    if (!jstClock) return;
-    var sc = body.getAttribute("data-scene") || "tokyo";
-    var info = SCENE_INFO[sc] || SCENE_INFO.tokyo;
-    var now = new Date();
-    var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
-    var local = new Date(utcMs + info.tz * 3600000);
-    var hh = String(local.getHours()).padStart(2, "0");
-    var mm = String(local.getMinutes()).padStart(2, "0");
-    jstClock.textContent = info.clock.replace("{t}", hh + ":" + mm);
+    const info = SCENE_INFO[body.dataset.scene] || SCENE_INFO.tokyo;
+    const time = new Intl.DateTimeFormat("en-GB",{timeZone:info.zone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());
+    jstClock.textContent = info.city+"  /  "+time;
   }
-  updateJstClock();
-  setInterval(updateJstClock, 15000);
-
+  setInterval(updateJstClock, 30000);
   function syncButtons() {
-    var sc = body.getAttribute("data-scene");
-    var lt = body.getAttribute("data-light");
-    document.querySelectorAll("[data-set-scene]").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-set-scene") === sc);
-      b.setAttribute("aria-pressed", b.getAttribute("data-set-scene") === sc);
-    });
-    document.querySelectorAll("[data-set-light]").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-set-light") === lt);
-      b.setAttribute("aria-pressed", b.getAttribute("data-set-light") === lt);
-    });
-    var hp = document.querySelector(".hint-pill");
-    if (hp && !hp.dataset.whisperManaged) hp.textContent = sc === "locker" ? "点台灯 · 弹铜币 · 掀球星卡 · 看手机 · 抛棒球" : "拨轮盘 · 掀底牌 · 晃酒杯 · 掷骰子";
+    const lit = body.dataset.light==="on";
+    for (const lamp of document.querySelectorAll("#hsLamp,#hsLockerLamp")) {
+      lamp.setAttribute("aria-pressed",String(lit));
+      lamp.setAttribute("aria-label",lit?"关台灯":"开台灯");
+    }
     updateJstClock();
-    if (typeof syncFootlights === "function") requestAnimationFrame(syncFootlights);
+    if (!window.ResizeObserver) requestAnimationFrame(syncFootlights);
   }
   syncButtons();
 
@@ -1927,161 +1502,76 @@
 
   const audio = window.StudySound?.attach(document.getElementById("audioToggle"), SVG_SOUND, SVG_MUTE);
 
-  // ---------- AAA GAME LIGHTS-OUT SCENE & BOOK TRANSITION ENGINE ----------
-  let txStamp = 0;
-  const txTimers = [];
-  function clearTxTimers() {
-    while (txTimers.length) clearTimeout(txTimers.pop());
-  }
-  function igniteLampBloom() {
-    if (!bloomEl || prefersReduced) return;
-    bloomEl.classList.remove("is-igniting");
-    void bloomEl.offsetWidth;
-    bloomEl.classList.add("is-igniting");
-  }
-
+  let txStamp=0;
+  let pendingRoom=null;
+  let veilEffect;
   function switchBookAndScene(targetIdx, targetScene) {
-    if (!Object.prototype.hasOwnProperty.call(plates, targetScene)) targetScene = "tokyo";
-    const tx = ++txStamp;
-    clearTxTimers();
+    if (isOpening || !Object.hasOwn(plates,targetScene)) return;
+    const tx=++txStamp;
     chooseBook(targetIdx);
-    const curScene = body.getAttribute("data-scene") || "tokyo";
-    try { localStorage.setItem("dr-study-scene", targetScene); } catch (_) {}
-
-    if (curScene === targetScene) {
-      if (blackoutEl) blackoutEl.classList.remove("is-closing", "is-lifting");
-      openLeanTarget = 1;
-      if (body.getAttribute("data-light") !== preferredLight) {
-        body.setAttribute("data-light", preferredLight);
-        hydrateActiveRoom();
-      }
-      syncButtons();
-      audio?.scene();
+    pendingRoom=targetScene;
+    if (targetScene===body.dataset.scene) {
+      pendingRoom=null;
+      veilEffect?.cancel();
       scheduleStorm();
       return;
     }
-
     stopStorm();
-
-    if (prefersReduced || !blackoutEl) {
-      blackoutEl?.classList.remove("is-closing", "is-lifting");
-      body.setAttribute("data-scene", targetScene);
-      body.setAttribute("data-light", preferredLight);
-      try { localStorage.setItem("dr-study-light", preferredLight); } catch (_) {}
-      hydrateActiveRoom();
-      syncButtons();
-      audio?.scene();
-      scheduleStorm();
-      return;
+    const start=performance.now(), light=preferredLight;
+    const info=platePath(targetScene,light);
+    const warm=Boolean(isReady(info));
+    const ready=preloadPlate(targetScene, light,true);
+    const duration=warm?280:420;
+    veilEffect?.cancel();
+    if (!prefersReduced && veil.animate) {
+      veilEffect=veil.animate([{opacity:0},{opacity:.40,offset:.39},{opacity:0}],
+        {duration,easing:"ease-in-out"});
     }
-
-    const info = SCENE_INFO[targetScene] || SCENE_INFO.tokyo;
-    if (txKickerEl) txKickerEl.textContent = info.kicker;
-    if (txRoomEl) txRoomEl.textContent = info.room;
-    if (txSubEl) txSubEl.textContent = info.sub;
-    blackoutEl.dataset.target = targetScene;
-
-    // Act I: Physically extinguish the current room's desk lamp & close darkroom shutter
-    const wasLit = body.getAttribute("data-light") === "on";
-    audio?.transition("out", wasLit);
-    if (wasLit) {
-      body.setAttribute("data-light", "off");
-      hydrateActiveRoom();
-    }
-    openLeanTarget = 1.042;
-    blackoutEl.classList.remove("is-lifting");
-    blackoutEl.classList.add("is-closing");
-
-    const readyDark = preloadPlate(targetScene, "off");
-    if (preferredLight === "on") preloadPlate(targetScene, "on");
-
-    // Act II: Cut spatial coordinates inside full pitch-darkness
-    let entered = false;
-    function enterNewSpace() {
-      if (entered || tx !== txStamp) return;
-      entered = true;
-      body.setAttribute("data-scene", targetScene);
-      body.setAttribute("data-light", "off");
-      hydrateActiveRoom();
-      syncButtons();
-      scheduleStorm();
-      openLean = 1.046;
-      openLeanTarget = 1;
-
-      txTimers.push(setTimeout(function () {
-        if (tx !== txStamp) return;
-        blackoutEl.classList.remove("is-closing");
-        blackoutEl.classList.add("is-lifting");
-
-        // Act III: Nocturnal silhouette beat, then ignite the new room's desk lamp
-        txTimers.push(setTimeout(function () {
-          if (tx !== txStamp) return;
-          const targetLight = preferredLight;
-          try { localStorage.setItem("dr-study-light", targetLight); } catch (_) {}
-          if (targetLight === "on") {
-            body.setAttribute("data-light", "on");
-            hydrateActiveRoom();
-            syncButtons();
-            igniteLampBloom();
-            audio?.transition("in", true);
-          } else {
-            syncButtons();
-            audio?.transition("in", false);
-          }
-        }, 145));
-
-        txTimers.push(setTimeout(function () {
-          if (tx === txStamp) blackoutEl.classList.remove("is-lifting");
-        }, 420));
-      }, 42));
-    }
-
-    const minBlackout = new Promise(resolve => txTimers.push(setTimeout(resolve, 215)));
-    const maxWait = new Promise(resolve => txTimers.push(setTimeout(resolve, 370)));
-    Promise.race([Promise.all([minBlackout, readyDark]), maxWait]).then(enterNewSpace);
-  }
-
-  function setScene(sc) {
-    const info = SCENE_INFO[sc] || SCENE_INFO.tokyo;
-    switchBookAndScene(info.idx, sc);
-  }
-  function setLight(lt) {
-    preferredLight = lt === "off" ? "off" : "on";
-    try { localStorage.setItem("dr-study-light", preferredLight); } catch (e) {}
-    if (blackoutEl && blackoutEl.classList.contains("is-closing")) {
-      syncButtons();
-      return;
-    }
-    body.setAttribute("data-light", preferredLight);
-    hydrateActiveRoom();
-    syncButtons();
-    if (preferredLight === "on") igniteLampBloom();
-    audio?.play("lamp");
-  }
-
-  document.querySelectorAll("[data-set-scene]").forEach(function (btn) {
-    btn.addEventListener("click", function () { setScene(btn.getAttribute("data-set-scene")); });
-  });
-  document.querySelectorAll("[data-set-light]").forEach(function (btn) {
-    btn.addEventListener("click", function () { setLight(btn.getAttribute("data-set-light")); });
-  });
-
-  var hsLamp = document.getElementById("hsLamp");
-  if (hsLamp) {
-    hsLamp.addEventListener("click", function () {
-      var nxt = body.getAttribute("data-light") === "on" ? "off" : "on";
-      setLight(nxt);
-      var sc = body.getAttribute("data-scene");
-      var msg = sc === "tokyo"
-        ? (nxt === "off" ? "已熄台灯 · 仅留书前展灯与东京雨夜" : "已开台灯 · 暖金桌面光影")
-        : sc === "mayfair"
-        ? (nxt === "off" ? "已熄银行灯 · 仅留书前展灯与梅费尔雾夜" : "已开绿罩银行灯 · 英伦俱乐部暖影")
-        : sc === "manhattan"
-        ? (nxt === "off" ? "已熄台灯 · 仅留书前展灯与曼哈顿雪夜" : "已开装饰艺术台灯 · 暖金胡桃桌面")
-        : (nxt === "off" ? "已熄台灯 · 仅留书前展灯与球场微光" : "更衣室暖灯已亮");
-      showToast(msg, 2200);
+    // If the user changes rooms, orientation or light while decoding, only the
+    // most recent intent may update the photo, toys, sound and saved selection.
+    ready.then(img=>{
+      if (tx!==txStamp || isOpening) return;
+      const current=platePath(targetScene,preferredLight);
+      if (light!==preferredLight || current.path!==info.path)
+        return switchBookAndScene(targetIdx,targetScene);
+      pendingRoom=null;
+      if (!img) {
+        chooseBook(SCENE_INFO[body.dataset.scene].idx);
+        scheduleStorm();
+        showToast("房间暂时没能打开，轻点书封重试。",2300);
+        return;
+      }
+      const reveal=()=>{
+        if (tx!==txStamp || isOpening) return;
+        if (platePath(targetScene,preferredLight).path!==info.path)
+          return switchBookAndScene(targetIdx,targetScene);
+        stopStorm();
+        body.dataset.scene=targetScene;
+        body.dataset.light=preferredLight;
+        try {localStorage.setItem("dr-study-scene",targetScene);} catch (_) {}
+        // The decoded image is reused on the very first visit as well.
+        hydrateActiveRoom(isReady(current)?current.plate:img, duration);
+        syncButtons();
+        audio?.scene();
+        scheduleStorm();
+        warmLater();
+      };
+      if (prefersReduced || performance.now()-start>120) reveal();
+      else requestAnimationFrame(reveal);
     });
   }
+  function setLight(lt) {
+    preferredLight=lt==="off"?"off":"on";
+    try {localStorage.setItem("dr-study-light",preferredLight);} catch (_) {}
+    body.dataset.light=preferredLight;
+    hydrateActiveRoom();
+    syncButtons();
+    audio?.play("lamp");
+    if (pendingRoom) switchBookAndScene(SCENE_INFO[pendingRoom].idx,pendingRoom);
+  }
+  const hsLamp=document.getElementById("hsLamp");
+  document.addEventListener("DOMContentLoaded",syncButtons);
+  hsLamp.addEventListener("click",()=>setLight(preferredLight==="on"?"off":"on"));
 
   var hsWhisky = document.getElementById("hsWhisky");
   var causticPulse = document.getElementById("causticPulse");
@@ -2105,32 +1595,77 @@
 
   // ---------- 3D PHYSICAL BOOK-OPENING CHOREOGRAPHY INTO THE CONTENTS ----------
   var isOpening = false;
+  var openEffects = [], openTimers = [];
+  const theater = document.getElementById("bookOpenTheater");
+  const statusLine = document.getElementById("openingStatus");
+  function resetOpening() {
+    isOpening=false;
+    openEffects.splice(0).forEach(effect=>effect.cancel());
+    openTimers.splice(0).forEach(clearTimeout);
+    theater.classList.remove("is-active");
+    body.classList.remove("is-unbinding");
+    statusLine.hidden=true;
+    scheduleEffects();
+    scheduleStorm();
+  }
   function launchBookOpen(href, meta) {
     if (isOpening) return;
-    isOpening = true;
+    isOpening=true;
+    stopStorm();
+    ++txStamp;
+    pendingRoom=null;
+    const scene=meta.scene;
+    window.StudyPassage?.remember(href);
+    try {localStorage.setItem("dr-study-scene",scene);} catch (_) {}
     audio?.play("page");
-    if (!prefersReduced) openLeanTarget = 1.055;
-    var theater = document.getElementById("bookOpenTheater");
-    if (meta) {
-      var fNo = document.getElementById("flyleafNo");
-      var fTi = document.getElementById("flyleafTitle");
-      var fSub = document.getElementById("flyleafSub");
-      var fImg = document.getElementById("flyleafCoverImg");
-      if (fNo) fNo.textContent = (meta.no || "PLATE") + " · 天价赌局";
-      if (fTi) fTi.textContent = meta.flyTitle || meta.title;
-      if (fSub) fSub.textContent = meta.flySub || "";
-      if (fImg && meta.cover) fImg.src = meta.cover;
-    }
-    if (!theater || prefersReduced) {
-      window.location.href = href;
+    if (prefersReduced || !theater.animate) {
+      location.assign(href);
+      openTimers.push(setTimeout(resetOpening,9000));
       return;
     }
+    const book=bookSlots[picked].querySelector(".book-img");
+    const from=book.getBoundingClientRect();
+    const rig=theater.querySelector(".open-book-rig");
+    const cover=theater.querySelector(".open-book-cover-leaf");
+    document.getElementById("flyleafNo").textContent="天价赌局  /  "+(picked===0?"第一册":"第二册");
+    document.getElementById("flyleafTitle").textContent=meta.flyTitle;
+    document.getElementById("flyleafSub").textContent=SCENE_INFO[scene].sub;
+    document.getElementById("flyleafCoverImg").src=meta.cover;
     theater.classList.add("is-active");
-    setTimeout(function () { theater.classList.add("is-swing"); }, 130);
-    setTimeout(function () { window.location.href = href; }, 620);
+    body.classList.add("is-unbinding");
+    scheduleEffects();
+    const to=document.getElementById("flyleafCoverImg").getBoundingClientRect();
+    const x=from.x+from.width/2-to.x-to.width/2;
+    const y=from.y+from.height/2-to.y-to.height/2;
+    // Let the title leaf occupy the space the cover is leaving. Keep it
+    // centred as the camera moves in, with visible paper on both sides.
+    const ease="cubic-bezier(.29,.03,.14,1)";
+    openEffects.push(rig.animate([
+      {transform:"translate3d("+x+"px,"+y+"px,0) scale("+from.width/to.width+","+from.height/to.height+")"},
+      {transform:"translate3d(3%,0,0) scale(.90)",offset:.49},
+      {transform:"translate3d(14%,0,0) scale(1)",offset:.76},
+      {transform:"translate3d(13%,0,0) scale(1.09)"}
+    ],{duration:630,fill:"both",easing:ease}));
+    const turn=cover.animate([{transform:"rotateY(0deg)"},{transform:"rotateY(-153deg)"}],
+      {delay:168,duration:445,easing:"cubic-bezier(.39,0,.25,1)",fill:"both"});
+    openEffects.push(turn);
+    // No full-viewport blur. The paper remains on screen until the next
+    // document can paint, even when a link takes longer than the animation.
+    turn.finished.then(()=>{
+      if (!isOpening) return;
+      location.assign(href);
+      openTimers.push(setTimeout(()=>{statusLine.hidden=false;},800));
+      openTimers.push(setTimeout(resetOpening,9000));
+    }).catch(()=>{});
   }
+  window.addEventListener("keydown",event=>{
+    if (event.key==="Escape" && isOpening) {
+      resetOpening();
+      chooseBook(SCENE_INFO[body.dataset.scene].idx);
+      try {localStorage.setItem("dr-study-scene",body.dataset.scene);} catch (_) {}
+    }
+  });
 
-  // ---------- BOOK HOVER PLAQUE + SPRING-DAMPED 3D TILT + FOOTLIGHT SYNC ----------
   var bookSlots = Array.prototype.slice.call(document.querySelectorAll(".book-slot"));
   var footlightPods = Array.prototype.slice.call(document.querySelectorAll(".footlight-pod"));
   var footlightBeams = Array.prototype.slice.call(document.querySelectorAll(".footlight-beam"));
@@ -2138,14 +1673,16 @@
 
   function syncFootlights() {
     var stageEl = document.querySelector(".books-stage");
-    if (!stageEl || !bookSlots.length) return;
+    if (!stageEl || !bookSlots?.length) return;
     var sw = stageEl.clientWidth;
     if (!sw) return;
     var minL = sw, maxR = 0;
-    bookSlots.forEach(function (slot, i) {
-      var w = slot.offsetWidth;
+    // Measure the four book footprints before changing any CSS variables.
+    const rects=bookSlots.map(slot=>[slot.offsetWidth,slot.offsetLeft]);
+    rects.forEach(function (rect, i) {
+      var w = rect[0];
       if (!w) return;
-      var l = slot.offsetLeft;
+      var l = rect[1];
       var cxPct = ((l + w * 0.5) / sw * 100).toFixed(3) + "%";
       var wPct = (w / sw * 100).toFixed(3) + "%";
       if (footlightPods[i]) {
@@ -2168,6 +1705,7 @@
     }
   }
   window.addEventListener("load", syncFootlights);
+  if (window.ResizeObserver) new ResizeObserver(syncFootlights).observe(document.querySelector(".books-stage"));
   bookSlots.forEach(function (slot) {
     slot.querySelector(".book-img")?.addEventListener("load", syncFootlights);
   });
@@ -2177,28 +1715,18 @@
     var meta = BOOKS_META[idx] || BOOKS_META[0];
     var isHero = slot.classList.contains("hero-book");
 
-    function updatePlaque() {
-      if (window.innerWidth / window.innerHeight <= 1.2) { chooseBook(idx); return; }
-      if (capNo) capNo.textContent = meta.no;
-      if (capTitle) capTitle.textContent = meta.title;
-      if (capMeta) capMeta.textContent = meta.meta;
+    function warm() {
+      if (!navigator.connection?.saveData) preloadPlate(meta.scene,preferredLight);
     }
-
-    slot.addEventListener("mouseenter", function () {
-      updatePlaque();
-      footlightPods[idx]?.classList.add("is-hover");
-      footlightBeams[idx]?.classList.add("is-hover");
-    });
-    slot.addEventListener("focus", function () {
-      updatePlaque();
-      footlightPods[idx]?.classList.add("is-hover");
-      footlightBeams[idx]?.classList.add("is-hover");
-    });
-    slot.addEventListener("blur", function () {
-      footlightPods[idx]?.classList.remove("is-hover");
-      footlightBeams[idx]?.classList.remove("is-hover");
-    });
-
+    slot.addEventListener("pointerenter",warm,{passive:true});
+    slot.addEventListener("focus",warm);
+    for (const name of ["mouseenter","focus","mouseleave","blur"]) {
+      slot.addEventListener(name,()=>{
+        const over=name==="mouseenter" || name==="focus";
+        footlightPods[idx]?.classList.toggle("is-hover",over);
+        footlightBeams[idx]?.classList.toggle("is-hover",over);
+      });
+    }
     if (isFinePointer && !prefersReduced) {
       slot.addEventListener("mousemove", function (e) {
         if (isMobileView()) return;
@@ -2222,17 +1750,6 @@
       });
     }
 
-    slot.addEventListener("mouseleave", function () {
-      footlightPods[idx]?.classList.remove("is-hover");
-      footlightBeams[idx]?.classList.remove("is-hover");
-      if (window.innerWidth / window.innerHeight > 1.2) {
-        var curMeta = BOOKS_META[picked] || BOOKS_META[0];
-        if (capNo) capNo.textContent = curMeta.no;
-        if (capTitle) capTitle.textContent = curMeta.title.split("（")[0];
-        if (capMeta) capMeta.textContent = curMeta.live ? curMeta.meta.split(" · 点击")[0] : curMeta.meta;
-      }
-    });
-
     slot.addEventListener("keydown", function (e) {
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
@@ -2243,6 +1760,7 @@
     });
 
     slot.addEventListener("click", function () {
+      if (isOpening) return;
       var targetScene = meta.scene || BOOK_SCENES[idx] || "tokyo";
       var curScene = body.getAttribute("data-scene") || "tokyo";
       if (idx !== picked || curScene !== targetScene) {
@@ -2250,7 +1768,7 @@
         return;
       }
       if (meta.live && meta.href) {
-        launchBookOpen(meta.href, meta);
+        launchBookOpen(action.getAttribute("href"), meta);
       } else {
         audio?.play("seal");
         slot.classList.remove("is-recoil");
@@ -2267,28 +1785,48 @@
   // A fold keeps the same four books, selected volume and working controls.
   const action = document.getElementById("shelfAction");
   let picked = (SCENE_INFO[body.dataset.scene] || SCENE_INFO.tokyo).idx;
+  const browse=document.getElementById("browseBook");
+  const openLabel=document.getElementById("openLabel");
   function chooseBook(index) {
-    picked = (index + bookSlots.length) % bookSlots.length;
-    const meta = BOOKS_META[picked];
-    bookSlots.forEach((book, i) => {
-      book.classList.toggle("is-picked", i === picked && picked > 0);
-      book.classList.toggle("is-active-book", i === picked);
-      footlightPods[i]?.classList.toggle("is-active", i === picked);
-      footlightBeams[i]?.classList.toggle("is-active", i === picked);
+    const changed=index!==picked;
+    picked=(index+bookSlots.length)%bookSlots.length;
+    const meta=BOOKS_META[picked],info=SCENE_INFO[meta.scene];
+    bookSlots.forEach((book,i)=>{
+      book.classList.toggle("is-picked",i===picked && picked>0);
+      book.classList.toggle("is-active-book",i===picked);
+      book.setAttribute("aria-pressed",String(i===picked));
+      footlightPods[i]?.classList.toggle("is-active", i===picked);
+      footlightBeams[i]?.classList.toggle("is-active", i===picked);
     });
-    requestAnimationFrame(syncFootlights);
-    capNo.textContent = meta.no;
-    capTitle.textContent = meta.title.split("（")[0];
-    capMeta.textContent = meta.live ? meta.meta.split(" · 点击")[0] : "火漆封存中 · 再次点按试触封蜡";
-    action.textContent = meta.live ? "翻开阅读" : "关注新书";
-    action.href = meta.live ? meta.href : X_URL;
-    action.target = meta.live ? "_self" : "_blank";
+    capNo.textContent=(meta.live?"VOL. ":"ARCHIVE ")+"0"+(picked+1)+"  ·  "+info.city;
+    capTitle.textContent=meta.flyTitle || info.room;
+    capMeta.textContent=info.sub;
+    if (changed && !prefersReduced && Element.prototype.animate) {
+      const title=document.getElementById("titleText");
+      title.getAnimations().forEach(effect=>effect.cancel());
+      title.animate([{opacity:.35,transform:"translateY(4px)"},{opacity:1,transform:"none"}],
+        {duration:260,easing:"ease-out"});
+    }
+    let saved;
+    if (meta.live) {
+      try {
+        const r=JSON.parse(localStorage.getItem((picked?"b2-":"")+"mag-last-read-v2"));
+        if (/^ep[0-9]{2}$/.test(r?.epKey) && +r.epKey.slice(2)>0 &&
+            +r.epKey.slice(2)<=(picked?8:24) && r.pct>=1 && r.pct<93) saved=r;
+      } catch (_) {}
+    }
+    openLabel.textContent=saved?"继续阅读":meta.live?"翻开阅读":"关注新书";
+    action.href=saved?(picked?"mizuhara/":"")+saved.epKey+".html":meta.live?meta.href:X_URL;
+    action.target=meta.live?"_self":"_blank";
+    action.setAttribute("aria-label",saved?"继续阅读第 "+Number(saved.epKey.slice(2))+" 章，已读 "+Math.round(saved.pct)+"%":openLabel.textContent);
+    browse.hidden=!saved;
+    if (saved) browse.href=meta.href;
   }
   chooseBook(picked);
-  action.addEventListener("click", event => {
-    if (!BOOKS_META[picked].live) return;
+  for (const link of [action,browse]) link.addEventListener("click",event=>{
+    if (!BOOKS_META[picked].live || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button) return;
     event.preventDefault();
-    launchBookOpen(BOOKS_META[picked].href, BOOKS_META[picked]);
+    launchBookOpen(link.getAttribute("href"),BOOKS_META[picked]);
   });
   let dragStart;
   const shelf = document.querySelector(".books-stage");
@@ -2307,16 +1845,15 @@
     dragStart = null;
   }, { passive:false });
   window.addEventListener("pageshow", function (event) {
+    syncButtons();
     if (!event.persisted) return;
-    isOpening = false;
-    openLean = openLeanTarget = 1;
-    document.getElementById("bookOpenTheater").classList.remove("is-active", "is-swing");
+    resetOpening();
+    chooseBook(SCENE_INFO[body.dataset.scene].idx);
     resizeStageWorld();
   });
 
   // ---------- DESKTOP-ONLY 2.5D PARALLAX ----------
   var targetPx = 0, targetPy = 0, curPx = 0, curPy = 0;
-  var openLean = 1, openLeanTarget = 1;
   if (isFinePointer && !prefersReduced) {
     window.addEventListener("mousemove", function (e) {
       if (isMobileView()) return;
@@ -2328,6 +1865,7 @@
   var dustCanvas = document.getElementById("dustCanvas");
   var stormFlash = document.getElementById("stormFlash");
   var dCtx = dustCanvas ? dustCanvas.getContext("2d") : null;
+  dCtx?.translate(-80,-320);
   var dustMotes = [];
   for (var k = 0; k < 18; k++) {
     dustMotes.push({
@@ -2378,8 +1916,8 @@
   function scheduleEffects() {
     if (effectFrame) cancelAnimationFrame(effectFrame);
     effectFrame = 0;
-    if (document.hidden || isMobileView() || prefersReduced || navigator.connection?.saveData) {
-      dCtx?.clearRect(0,0,1440,810);
+    if (document.hidden || isOpening || body.hasAttribute("data-light-render") || isMobileView() || prefersReduced || navigator.connection?.saveData) {
+      dCtx?.clearRect(80,320,400,340);
       return;
     }
     effectFrame = requestAnimationFrame(tick);
@@ -2391,27 +1929,44 @@
     prefersReduced = reduceMotion.matches;
     scheduleEffects();
   });
+  // Back off decorative effects on a sustained run of missed frames.
+  // Sample after settling, independent of screen size and browser identity.
+  let previousTick=0, samples=0, slowTicks=0;
   function tick(now) {
+    if (previousTick && now-previousTick<180) {
+      samples++;
+      if (now-previousTick>36) slowTicks++;
+      if (samples===16) {
+        if (slowTicks>=6) {
+          body.setAttribute("data-light-render","");
+          stageWorld.style.transform="";
+          scheduleEffects();
+          return;
+        }
+        samples=slowTicks=0;
+      }
+    }
+    previousTick=now;
     effectFrame = requestAnimationFrame(tick);
-    if ((now - lastFrameMs) < 16) return;
+    if ((now - lastFrameMs) < 16 && Math.abs(targetPx-curPx)+Math.abs(targetPy-curPy)<.0003) return;
 
 
     // Smooth 2.5D desktop parallax (disabled on touch mobile!)
-    if (isFinePointer && !prefersReduced && stageWorld) {
+    if (isFinePointer && !prefersReduced && stageWorld && !body.classList.contains("is-hand-view") &&
+        !stageWorld.classList.contains("is-returning") && Math.abs(targetPx-curPx)+Math.abs(targetPy-curPy)>.0002) {
       curPx += (targetPx - curPx) * 0.05;
       curPy += (targetPy - curPy) * 0.05;
-      openLean += (openLeanTarget - openLean) * 0.07;
       var tx = (-curPx * 13).toFixed(2);
       var ty = (-curPy * 7).toFixed(2);
-      var zoom = (1.016 * openLean).toFixed(4);
+      var zoom = "1.016";
       stageWorld.style.transform = "translate(calc(-50% + " + tx + "px), calc(-50% + " + ty + "px)) scale(" + zoom + ")";
     }
 
     var sc = body.getAttribute("data-scene");
     if (now - lastFrameMs < 40) return;
     lastFrameMs = now;
-    if (body.getAttribute("data-light") === "on" && !prefersReduced && dCtx) {
-      dCtx.clearRect(0, 0, 1440, 810);
+    if (body.dataset.light === "on" && !prefersReduced && dCtx) {
+      dCtx.clearRect(80, 320, 400, 340);
       var lt = body.getAttribute("data-light");
       for (var m = 0; m < dustMotes.length; m++) {
         var dm = dustMotes[m];
@@ -2452,9 +2007,10 @@
 <script src="study-detail.js"></script>
 <script src="desk-dice.js"></script>
 <script src="archive-art.js"></script>
-<script src="desk-play.js?v=tx3e"></script>
-<script src="desk-locker.js?v=tx3e"></script>
-<script src="study-whisper.js?v=tx3e"></script>
+<script src="desk-play.js"></script>
+<script src="desk-locker.js"></script>
+<script src="study-whisper.js"></script>
+<script src="study-actions.js"></script>
 <script src="evidence-share.js" defer></script>
 </body>
 </html>

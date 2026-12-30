@@ -30,15 +30,19 @@
 
   // Draw the print in 300 × 420 units at 2x resolution.
   const stock = canvas(600, 840);
+  // Repeat a fine paper fibre tile instead of generating a half-million
+  // random samples synchronously on the first frame of every room visit.
+  const tile = canvas(156, 156);
   let seed = 131;
-  function noise() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-  const grain = stock.createImageData(600, 840);
+  const grain = tile.createImageData(156, 156);
   for (let i = 0; i < grain.data.length; i += 4) {
-    const v = noise() > 0.5 ? 255 : 0;
-    grain.data[i] = grain.data[i + 1] = grain.data[i + 2] = v;
-    grain.data[i + 3] = noise() * 18 + (i % 16 === 0 ? 4 : 0);
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    grain.data[i] = grain.data[i+1] = grain.data[i+2] = seed >>> 31 ? 255 : 0;
+    grain.data[i+3] = (seed >>> 24) * 0.07 + (i % 16 === 0 ? 4 : 0);
   }
-  stock.putImageData(grain, 0, 0);
+  tile.putImageData(grain,0,0);
+  stock.fillStyle=stock.createPattern(tile.canvas,"repeat");
+  stock.fillRect(0,0,600,840);
 
   function print(parent) {
     const c = canvas(600, 840, parent);
@@ -456,6 +460,10 @@
     lensCtx.imageSmoothingEnabled = true;
     lensCtx.imageSmoothingQuality = "high";
 
+    if (activeDeck.prog>=.24 && !activeDeck.peekFelt) {
+      activeDeck.peekFelt=true;
+      document.dispatchEvent(new CustomEvent("study-contact",{detail:"corner"}));
+    }
     const uLift = Math.max(0, Math.min(1, activeDeck.prog / 0.88));
     const isLightOff = document.body.dataset.light === "off";
 
@@ -826,6 +834,7 @@
     pair.replaceChildren();
     const dk = activeDeck;
     dk.prog = 0;
+    dk.peekFelt=false;
     dk.showing = false;
     const first = nextId(dk);
     dk.round = [makeShowcaseCard(dk, first), makeShowcaseCard(dk, nextId(dk, first))];

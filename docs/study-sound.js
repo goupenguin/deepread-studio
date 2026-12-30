@@ -148,6 +148,8 @@
       master=ctx.createGain();
       master.gain.value=0;
       master.connect(guard);
+      bedMix=ctx.createGain();
+      bedMix.connect(master);
       desk=ctx.createGain();
       desk.gain.value=reader ? .74 : 1;
       desk.connect(master);
@@ -165,7 +167,7 @@
       source.buffer=buffer;
       source.loop=true;
       volume.gain.value=0;
-      source.connect(volume).connect(master);
+      source.connect(volume).connect(bedMix);
       source.start(0,Math.random()*buffer.duration);
       return volume.gain;
     }
@@ -202,61 +204,52 @@
         source.start();
       },1200+Math.random()*1800);
     }
+    // Room switches overlap. Separate the ambience from the foreground foley
+    // so a quieter paragraph never muffles a page turn or a physical impact.
+    let bedMix, quiet=false;
+    function crossfade(param,to) {
+      const now=ctx.currentTime;
+      if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(now);
+      else {
+        const current=param.value;
+        param.cancelScheduledValues(now);
+        param.setValueAtTime(current,now);
+      }
+      param.linearRampToValueAtTime(to,now+.4);
+    }
     function scene() {
       if(!active()||!ctx) return;
       const mode=current();
       if(mode==="rain"&&!rain)rain=bed(rainBuffer(ctx));
       if(mode==="snow"&&!snow)snow=bed(snowBuffer(ctx));
       if(mode==="club"&&!club)club=bed(clubBuffer(ctx));
-      if(rain)ramp(rain,mode==="rain" ? (reader ? .078 : .129) : 0,.26);
-      if(snow)ramp(snow,mode==="snow" ? .074 : 0,.32);
-      if(club)ramp(club,mode==="club" ? .068 : 0,.32);
-      if(room)ramp(room,mode==="pure" ? 0 : (reader ? .015 : mode==="snow" ? .020 : .026),.34);
+      if(rain)crossfade(rain,mode==="rain" ? (reader ? .078 : .129) : 0);
+      if(snow)crossfade(snow,mode==="snow" ? .074 : 0);
+      if(club)crossfade(club,mode==="club" ? .068 : 0);
+      if(room)crossfade(room,mode==="pure" ? 0 : (reader ? .015 : mode==="snow" ? .020 : .026));
+      if (mode!=="rain") stopThunder();
+      crossfade(bedMix.gain,quiet?Math.pow(10,-3/20):1);
     }
-    // AAA darkroom power-down / scene-entry envelope using OscillatorNode
-    // (leaves buffer-based foley telemetry untouched).
-    function transition(phase, withLamp=true) {
-      if(!active()||!ctx) return;
-      const t=ctx.currentTime;
-      if(phase==="out") {
-        stopThunder();
-        if(withLamp) play({type:"lamp",rate:.91,gain:.92});
-        if(rain) ramp(rain,.002,.11);
-        if(snow) ramp(snow,.002,.11);
-        if(club) ramp(club,.002,.11);
-        if(room) ramp(room,.003,.11);
-        try {
-          const osc=ctx.createOscillator(), flt=ctx.createBiquadFilter(), g=ctx.createGain();
-          osc.type="sine";
-          osc.frequency.setValueAtTime(66,t);
-          osc.frequency.exponentialRampToValueAtTime(29,t+.34);
-          flt.type="lowpass";
-          flt.frequency.value=135;
-          g.gain.setValueAtTime(.0001,t);
-          g.gain.linearRampToValueAtTime(.072,t+.035);
-          g.gain.exponentialRampToValueAtTime(.0001,t+.36);
-          osc.connect(flt).connect(g).connect(master);
-          osc.onended=()=>{osc.disconnect();flt.disconnect();g.disconnect()};
-          osc.start(t);
-          osc.stop(t+.37);
-        } catch(_) {}
-      } else if(phase==="in") {
-        scene();
-        if(withLamp) {
-          play({type:"lamp",rate:1.07,gain:.88});
-          try {
-            const osc=ctx.createOscillator(), g=ctx.createGain();
-            osc.type="triangle";
-            osc.frequency.setValueAtTime(46,t);
-            osc.frequency.exponentialRampToValueAtTime(62,t+.21);
-            g.gain.setValueAtTime(.0001,t);
-            g.gain.linearRampToValueAtTime(.026,t+.04);
-            g.gain.exponentialRampToValueAtTime(.0001,t+.23);
-            osc.connect(g).connect(master);
-            osc.onended=()=>{osc.disconnect();g.disconnect()};
-            osc.start(t);
-            osc.stop(t+.24);
-          } catch(_) {}
+    if (reader && "IntersectionObserver" in window) {
+      const sections=["sec-1","c1s01","c2s04","c5s04"];
+      const chapter=document.body.dataset.epKey;
+      const second=document.body.dataset.statKey?.startsWith("b2_");
+      const head=second ? document.getElementById(({ep01:sections[1],ep02:sections[2],ep05:sections[3]})[chapter])
+                        : chapter==="ep01" && document.getElementById(sections[0]);
+      if (head) {
+        const visible=new Set();
+        const watch=new IntersectionObserver(entries=>{
+          for(const e of entries) {
+            if(e.isIntersecting)visible.add(e.target); else visible.delete(e.target);
+          }
+          const next=visible.size>0;
+          if(next===quiet)return;
+          quiet=next;
+          if(bedMix && active())crossfade(bedMix.gain,quiet?Math.pow(10,-3/20):1);
+        },{rootMargin:"-25% 0px -30% 0px"});
+        for(let el=head;el;el=el.nextElementSibling) {
+          if (el!==head && el.matches("h2,h3,.footnotes-box"))break;
+          watch.observe(el);
         }
       }
     }
@@ -383,14 +376,25 @@
     if(!Context){button.disabled=true;return}
     button.addEventListener("click",()=>{
       enabled=!enabled;
+      try {sessionStorage.setItem("dr-opted-sound",enabled?"1":"0");} catch (_) {}
       if(enabled)resume();
       else pause();
     });
     document.addEventListener("desk-sound",event=>play(event.detail));
     document.addEventListener("visibilitychange",()=>document.hidden?pause():resume());
     window.addEventListener("pagehide",pause);
-    window.addEventListener("pageshow",resume);
-    return {scene,play,thunder,stopThunder,transition};
+    window.addEventListener("pageshow",()=>{
+      try {
+        const opt=sessionStorage.getItem("dr-opted-sound");
+        if(opt==="1")enabled=true;
+        else if(opt==="0")enabled=false;
+      } catch (_) {}
+      status();
+      if (enabled) resume(); else if (ctx) pause();
+    });
+    // Physical props use this mixer's mute, compressor, room and lifecycle.
+    if (!reader) window.StudySound.deskOutput = () => active() && desk || null;
+    return {scene,play,thunder,stopThunder};
   }
   window.StudySound={attach};
 })();

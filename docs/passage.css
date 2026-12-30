@@ -1,0 +1,25 @@
+/* Same-origin navigation. Keep the previous frame opaque while the next one
+   comes into focus. The browser owns navigation, history and scroll restoration. */
+@view-transition { navigation:auto }
+::view-transition-group(root){animation-duration:270ms;animation-timing-function:cubic-bezier(.32,0,.16,1)}
+::view-transition-old(root),::view-transition-new(root){height:100%;width:100%;object-fit:cover;mix-blend-mode:normal;backface-visibility:hidden}
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:dr-enter 270ms cubic-bezier(.32,0,.16,1) both}
+:root[data-arrival=next]::view-transition-new(root){animation-name:dr-next}
+:root[data-arrival=prev]::view-transition-new(root){animation-name:dr-prev}
+:root[data-arrival=open]::view-transition-new(root){animation:dr-unfold 370ms cubic-bezier(.26,0,.16,1) both}
+:root[data-arrival=home]::view-transition-new(root){animation:dr-return 325ms cubic-bezier(.26,0,.16,1) both}
+@keyframes dr-enter{from{opacity:0}to{opacity:1}}
+@keyframes dr-next{from{opacity:0;transform:translate3d(12px,0,0)}to{opacity:1;transform:none}}
+@keyframes dr-prev{from{opacity:0;transform:translate3d(-12px,0,0)}to{opacity:1;transform:none}}
+@keyframes dr-unfold{from{opacity:0;transform:scale(.982)}to{opacity:1;transform:none}}
+@keyframes dr-return{from{opacity:0;transform:scale(1.022)}to{opacity:1;transform:none}}
+html[data-plain-arrival] body{animation:dr-enter .19s ease-out both}
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),html[data-plain-arrival] body{animation:none!important}
+  ::view-transition-old(root){opacity:0}
+  html{scroll-behavior:auto!important}
+}
+@media(prefers-reduced-motion:no-preference){
+  html[data-arrival=home] .stage-world {transition:none!important}
+}

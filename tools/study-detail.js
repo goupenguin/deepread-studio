@@ -6,15 +6,24 @@
   layer.className = "detail";
   layer.setAttribute("aria-hidden","true");
   layer.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none";
-  let source, timer;
+  if (!window.Worker || !window.createImageBitmap || !window.OffscreenCanvas) return;
+  const workerURL = new URL("study-detail-worker.js",document.currentScript.src);
+  let source, timer, worker, stamp=0;
+  function stop() {
+    stamp++;
+    clearTimeout(timer);
+    worker?.terminate();
+    worker=null;
+  }
   function refresh() {
     const photo = room.querySelector(".scene-bg.is-shown");
     if (source !== photo) {
       layer.remove();
       source = photo;
     }
-    clearTimeout(timer);
-    if (!photo || room.querySelector(".is-under")) return;
+    stop();
+    if (!photo || room.querySelector(".is-under") || document.hidden ||
+        document.body.hasAttribute("data-light-render") || document.body.classList.contains("is-unbinding")) return;
     const w = photo.naturalWidth, h = photo.naturalHeight;
     const target = room.clientWidth * devicePixelRatio;
     if (target <= w*1.08) {
@@ -24,40 +33,43 @@
     }
     const ratio = Math.min(2, Math.sqrt(4300000/(w*h)), Math.ceil(target/w*4)/4);
     if (layer.isConnected && layer.width===Math.round(w*ratio)) return;
-    timer = setTimeout(() => {
-      if (source!==photo || !photo.isConnected) return;
-      const input = document.createElement("canvas");
-      input.width=w;
-      input.height=h;
-      const ctx=input.getContext("2d",{willReadFrequently:true});
-      if (!ctx) return;
-      ctx.drawImage(photo,0,0);
-      // Limit local contrast on both hard edges and nearly flat surfaces.
-      const frame=ctx.getImageData(0,0,w,h);
-      const data=frame.data, copy=data.slice(), stride=w*4;
-      for (let y=1;y<h-1;y++) {
-        for (let i=y*stride+4;i<(y+1)*stride-4;i+=4) {
-          const g=i+1;
-          const high=copy[g]-(copy[g-4]+copy[g+4]+copy[g-stride]+copy[g+stride])*.25;
-          if (Math.abs(high)<2) continue;
-          const gain=Math.max(-10,Math.min(10,high*.48));
-          data[i]+=gain;
-          data[g]+=gain;
-          data[i+2]+=gain;
-        }
+    const key=stamp;
+    timer = setTimeout(async () => {
+      if (key!==stamp || document.body.hasAttribute("data-light-render")) return;
+      let image;
+      try {
+        image=await createImageBitmap(photo);
+        if (key!==stamp || document.hidden || source!==photo) { image.close(); return; }
+        const job=worker=new Worker(workerURL);
+        job.onerror=event=>{event.preventDefault(); if (worker===job) stop();};
+        job.onmessage=({data:bitmap})=>{
+          if (key!==stamp || source!==photo || !photo.isConnected || document.body.hasAttribute("data-light-render")) {
+            bitmap.close();
+            if (worker===job) stop();
+            return;
+          }
+          layer.width=bitmap.width;
+          layer.height=bitmap.height;
+          const out=layer.getContext("bitmaprenderer");
+          if (out) out.transferFromImageBitmap(bitmap);
+          else {
+            layer.getContext("2d")?.drawImage(bitmap,0,0);
+            bitmap.close();
+          }
+          layer.style.top=photo.className.includes("bg-ginza") && h>w ? "-2.28%" : "0";
+          room.append(layer);
+          stop();
+        };
+        job.postMessage({photo:image,ratio},[image]);
+      } catch (_) {
+        image?.close();
+        if (key===stamp) stop();
       }
-      ctx.putImageData(frame,0,0);
-      layer.width=Math.round(w*ratio);
-      layer.height=Math.round(h*ratio);
-      const out=layer.getContext("2d",{alpha:false});
-      if (!out) return;
-      out.imageSmoothingQuality="high";
-      out.drawImage(input,0,0,layer.width,layer.height);
-      layer.style.top=photo.classList.contains("bg-ginza-warm") || photo.classList.contains("bg-ginza-dim")
-        ? (h>w ? "-2.28%" : "0") : "0";
-      room.append(layer);
-    },160);
+    },320);
   }
+  addEventListener("pagehide",stop);
+  addEventListener("pageshow",refresh);
+  document.addEventListener("visibilitychange",refresh);
   new MutationObserver(changes=>{
     if (changes.some(change=>change.target.matches(".scene-bg"))) refresh();
   }).observe(room,{subtree:true,attributes:true,attributeFilter:["class"]});

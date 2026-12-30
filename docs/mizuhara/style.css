@@ -3887,29 +3887,6 @@ html[data-theme="oled"][data-ambient="warm"] .reader-ambient-glow {
 }
 html[data-ambient="warm"] .reader-ambient-glow { opacity: 1; }
 
-/* Crisp 260ms Physical Page-Turn Micro-Curtain & Seamless Arrival from Bookshelf 3D Open */
-.page-turn-curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 950;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(90deg, rgba(20, 15, 10, 0.14) 0%, var(--bg) 18%, var(--bg) 100%);
-  transform: translateX(100%);
-  transition: transform 0.28s cubic-bezier(0.32, 0.04, 0.2, 1), opacity 0.24s ease;
-}
-.page-turn-curtain.is-next {
-  opacity: 1;
-  transform: translateX(0);
-}
-.page-turn-curtain.is-prev {
-  background: linear-gradient(270deg, rgba(20, 15, 10, 0.14) 0%, var(--bg) 18%, var(--bg) 100%);
-  transform: translateX(-100%);
-}
-.page-turn-curtain.is-prev.is-go {
-  opacity: 1;
-  transform: translateX(0);
-}
 /* ---------- V7 MUSEUM PRINT CRAFT: 1.25px SVG ICONS + 4-VOLUME EMOTIONAL PALETTE + DROP CAP + LIVING SILK RIBBON ---------- */
 .ed-ico {
   width: 14px;
