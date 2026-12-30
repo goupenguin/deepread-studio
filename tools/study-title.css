@@ -54,11 +54,14 @@ body .book-open-theater,body .book-open-theater.is-active{backdrop-filter:none;t
 body .book-open-theater.is-active{visibility:visible;opacity:1}
 .book-open-theater::before{content:"";position:absolute;inset:0;background:#0d0b09da;opacity:0;transition:opacity .46s ease}
 .book-open-theater.is-active::before{opacity:1}
-body .book-open-theater .open-book-rig{width:min(46vh,62vw,394px);transform:none;transition:none}
-body .book-open-theater .open-book-cover-leaf{transition:none;transform-origin:6% 50%;backface-visibility:hidden}
-body .open-book-flyleaf{padding:6%;font-size:min(3.5vw,2vh,16px)}
+body .book-open-theater .open-book-rig{width:min(46vh,47vw,394px);transform:none;transition:none}
+body .book-open-theater .open-book-cover-leaf{transition:none;transform-origin:5.5% 50%;backface-visibility:visible;transform-style:preserve-3d}
+body .open-book-flyleaf{inset:0;padding:4% 12% 10% 9%;font-size:min(3.3vw,2.25vh,17px);text-wrap:balance;transform:translateZ(-.5px)}
+body:not([data-paper=light]) .flyleaf-no{color:#d5b785}
+body:not([data-paper=light]) .flyleaf-sub{color:#dfcdb6}
+body .flyleaf-no{letter-spacing:.16em}
 body .flyleaf-title{font-size:1.75em}
-body .flyleaf-sub,body .flyleaf-no{font-size:.78em}
+body .flyleaf-sub,body .flyleaf-no{font-size:max(10px,.78em);line-height:1.55}
 body.is-unbinding .book-slot.is-active-book{opacity:0;transition:none}
 .study-opening-status{position:absolute;bottom:6%;font-size:13px;letter-spacing:.22em;color:#dfc8a1}
 .study-opening-status[hidden]{display:none}
@@ -157,10 +160,14 @@ body.is-hand-view .stage-world .room-weather i {animation-play-state:running!imp
  body .stage-world,body:not(.is-hand-view) .stage-world:not(.is-returning){transition:none!important}
 }
 /* Show the inside cover as the hinge passes 90 degrees. */
-body .book-open-theater .open-book-cover-leaf {backface-visibility:visible;transform-style:preserve-3d}
-body .book-open-theater .open-book-cover-leaf img {backface-visibility:hidden;transform:translateZ(.5px)}
+/* The two 384 × 620 jackets share the same front board. Leave the
+   stationary head, fore-edge, spine and silk bookmark on the text block. */
+.open-book-edge{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:translateZ(-1px);filter:drop-shadow(0 20px 29px #0008)}
+body .book-open-theater .open-book-cover-leaf img,
+body .book-open-theater .open-book-flyleaf{clip-path:polygon(5.4% 3.7%,91.7% 6.7%,91.7% 91.3%,5.4% 86.4%)}
+body .book-open-theater .open-book-cover-leaf img {backface-visibility:hidden;transform:translateZ(.5px);filter:none}
 body .open-book-cover-leaf::after {
-  content:""; position:absolute; inset:3% 4% 11% 6%;
+  content:""; position:absolute; inset:0;clip-path:polygon(8.3% 6.7%,94.6% 3.7%,94.6% 86.4%,8.3% 91.3%);
   background:linear-gradient(to left,#17120d,#33291f 11%,#211b16);
   box-shadow:inset 0 0 0 1px #d8b27438,inset 0 0 24px #09050388;
   transform:rotateY(180deg) translateZ(.5px); backface-visibility:hidden;
@@ -170,6 +177,8 @@ body[data-paper=light] .open-book-cover-leaf::after{background:linear-gradient(t
 body .open-book-flyleaf::before,body .open-book-flyleaf::after {
   content:""; position:absolute; left:38%; width:24%; height:1px; background:linear-gradient(90deg,transparent,#ad855885,transparent)
 }
-body .open-book-flyleaf::before{top:20%}
-body .open-book-flyleaf::after{bottom:20%}
+body .open-book-flyleaf::before{top:22%}
+body .open-book-flyleaf::after{bottom:27%}
 body .open-book-flyleaf {overflow-wrap:anywhere}
+@media(max-height:440px){body .flyleaf-sub{display:none}body .flyleaf-no{margin-bottom:5px;font-size:8px}}
+body[data-light-render] .open-book-edge{filter:none}

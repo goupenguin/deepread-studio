@@ -180,7 +180,18 @@ def journey(browser, errors, reduced):
     settled(p,'locker')
     assert "本垒失守" in p.locator('#capTitle').inner_text()
     if not reduced:
-        p.evaluate("document.querySelector('#shelfAction').click()")
+        # Capture the clicked rectangle before hover lifts off. The board
+        # must start there, while the spine and bookmark remain on the block.
+        assert p.evaluate("""()=>{
+          const jacket=document.querySelector('.is-active-book .book-img');
+          const from=jacket.getBoundingClientRect();
+          shelfAction.click();
+          const moves=bookOpenTheater.getAnimations({subtree:true});
+          moves.forEach(a=>{if(!(a instanceof CSSTransition)){a.pause();a.currentTime=0}});
+          const start=flyleafCoverImg.getBoundingClientRect();
+          return ['x','y','width','height'].every(k=>Math.abs(start[k]-from[k])<1)
+            && document.querySelector('.open-book-edge').src===jacket.src;
+        }""")
         p.wait_for_selector("#bookOpenTheater.is-active")
         p.keyboard.press('Escape')
         p.wait_for_timeout(680)
@@ -213,6 +224,42 @@ def journey(browser, errors, reduced):
     p.close()
 
 
+def slow_return(browser):
+    for width in (390,1440):
+        p=browser.new_page(viewport={"width":width,"height":844})
+        p.route("**/*",serve)
+        p.add_init_script("""const decodeImage=Image.prototype.decode;
+          Image.prototype.decode=async function(){
+            if (this.src.includes("bg_tokyo_warm")) await new Promise(r=>setTimeout(r,660));
+            return decodeImage.call(this);
+          };
+          window.arrivals=[];
+          addEventListener("pagereveal",e=>{
+            const fx=e.viewTransition;
+            if (!fx || !document.body.dataset.scene) return;
+            let finished=false;
+            fx.finished.then(()=>finished=true);
+            fx.ready.then(function measure(){
+              if(finished) return;
+              const style=getComputedStyle(document.documentElement,'::view-transition-new(root)');
+              arrivals.push([Number(style.opacity),!!document.querySelector('.scene-bg.is-shown')?.naturalWidth]);
+              requestAnimationFrame(measure);
+            }).catch(()=>{});
+          });
+        """)
+        p.goto(BASE+"ep03.html")
+        p.locator('a[href="index.html"]').first.evaluate("link=>link.click()")
+        p.wait_for_url(BASE+"index.html")
+        p.wait_for_selector(".scene-bg.is-shown")
+        p.wait_for_timeout(450)
+        samples=p.evaluate("arrivals")
+        assert any(visible>.02 and loaded for visible,loaded in samples),samples
+        assert not any(visible>.02 and not loaded for visible,loaded in samples),samples
+        assert not p.locator("html[data-resuming]").count()
+        p.close()
+        print("PASS slow return without empty background",width,flush=True)
+
+
 if __name__=="__main__":
     with sync_playwright() as pw:
         for engine in (pw.chromium,pw.webkit):
@@ -223,5 +270,7 @@ if __name__=="__main__":
             stop_hand(b,errors)
             for reduced in (False,True):
                 journey(b,errors,reduced)
+            if engine.name=="chromium":
+                slow_return(b)
             assert not errors,errors
             b.close()

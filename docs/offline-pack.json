@@ -1,6 +1,6 @@
 {
- "version": "57513eee477eb4b0",
- "bytes": 23697723,
+ "version": "2d87385479fb8542",
+ "bytes": 23700659,
  "files": [
   [
    "archive-art.js",
@@ -529,8 +529,8 @@
   ],
   [
    "index.html",
-   100304,
-   "4f6becc317faeb9da28511c55953378252620a883a1da4c86b67771258ce0096"
+   102027,
+   "f4f2b07f59a78fe254b25cb5b476ec8b411391c2d3e7f5482de80a70b97f738d"
   ],
   [
    "lab-scenes.css",
@@ -704,8 +704,8 @@
   ],
   [
    "passage.js",
-   5580,
-   "2398e641d85392edad95a9ef914f2c8c35f033e6acccd28756150ef079708d71"
+   5942,
+   "e54c5654a252d6bb740ed81c0b71261e3ae180ef977c88b88bdaf90a110af363"
   ],
   [
    "rain-glass.js",
@@ -804,8 +804,8 @@
   ],
   [
    "study-title.css",
-   18114,
-   "b00e71a79619bd7d32d7d5eb2bd853d5ffd1c66596b8ceaff74495d950da47c3"
+   18965,
+   "f54986dd85fc7298772aa4b1fbc2fb501ee6e15f4260975babbf6716e27e2064"
   ],
   [
    "study-whisper.js",

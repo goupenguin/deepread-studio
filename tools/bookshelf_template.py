@@ -420,6 +420,7 @@ def render_sanctuary_bookshelf_html(
     justify-content: flex-start;
     gap: 1.55%;
     perspective: 1500px;
+    transform-origin: 50% 100%;
   }}
   body[data-scene="ginza"] .books-stage,
   body[data-scene="mayfair"] .books-stage {{
@@ -1315,6 +1316,7 @@ def render_sanctuary_bookshelf_html(
 <!-- 3D Physical Book-Opening Choreography Theater -->
 <div class="book-open-theater" id="bookOpenTheater" aria-hidden="true">
   <div class="open-book-rig">
+    <img class="open-book-edge" src="./assets/study/book01_tokeru_real.webp" alt="">
     <div class="open-book-flyleaf">
       <div class="flyleaf-no" id="flyleafNo">PLATE 01 · 天价赌局</div>
       <div class="flyleaf-title" id="flyleafTitle">百亿深渊</div>
@@ -1499,6 +1501,7 @@ def render_sanctuary_bookshelf_html(
       const firstFrame = !body.classList.contains("is-developed");
       body.classList.add("is-developed");
       if (firstFrame) warmLater();
+      window.dispatchEvent(new Event("study-room-ready"));
       if (scene === "tokyo") rain?.configure(photo, portrait);
       else if (scene === "manhattan" || scene === "mayfair") atmo?.configure(scene, portrait);
     }}
@@ -1510,7 +1513,14 @@ def render_sanctuary_bookshelf_html(
       return;
     }}
     preloadPlate(scene,body.dataset.light,true).then(img => {{
-      if (key !== stamp || !img) return;
+      if (key !== stamp) return;
+      if (!img) {{
+        // The covers and links remain usable even without a backdrop.
+        body.classList.add("is-developed");
+        window.dispatchEvent(new Event("study-room-ready"));
+        if (!activeImage) showToast("窗景暂时没能加载。仍可翻书阅读。",2400);
+        return;
+      }}
       if (path !== img.getAttribute("src")) hydrateActiveRoom(img);
       else show(img);
     }});
@@ -1562,7 +1572,25 @@ def render_sanctuary_bookshelf_html(
 
   let txStamp=0;
   let pendingRoom=null;
-  let veilEffect;
+  let veilEffect, shelfMotion;
+  function placeShelf(scene, duration) {{
+    // Keep the same book spines and rail under the pointer. The destination
+    // still uses its own measured shelf and the native hit targets follow it.
+    const animate=!prefersReduced && shelf.animate && !body.classList.contains("is-hand-view");
+    const from=animate && shelf.getBoundingClientRect();
+    shelfMotion?.cancel();
+    body.dataset.scene=scene;
+    if (!from?.width) return;
+    const to=shelf.getBoundingClientRect();
+    if (!to.width) return;
+    const dx=from.left+from.width/2-to.left-to.width/2;
+    const dy=from.bottom-to.bottom;
+    if (Math.abs(dx)+Math.abs(dy)+Math.abs(from.width-to.width)<.5) return;
+    shelfMotion=shelf.animate([
+      {{transform:"translate3d("+dx+"px,"+dy+"px,0) scale("+from.width/to.width+")"}},
+      {{transform:"none"}}
+    ],{{duration,easing:"cubic-bezier(.35,0,.18,1)"}});
+  }}
   function switchBookAndScene(targetIdx, targetScene) {{
     if (isOpening || !Object.hasOwn(plates,targetScene)) return;
     const tx=++txStamp;
@@ -1604,7 +1632,7 @@ def render_sanctuary_bookshelf_html(
         if (platePath(targetScene,preferredLight).path!==info.path)
           return switchBookAndScene(targetIdx,targetScene);
         stopStorm();
-        body.dataset.scene=targetScene;
+        placeShelf(targetScene,duration);
         body.dataset.light=preferredLight;
         try {{localStorage.setItem("dr-study-scene",targetScene);}} catch (_) {{}}
         // The decoded image is reused on the very first visit as well.
@@ -1692,7 +1720,11 @@ def render_sanctuary_bookshelf_html(
     document.getElementById("flyleafNo").textContent="天价赌局  /  "+(picked===0?"第一册":"第二册");
     document.getElementById("flyleafTitle").textContent=meta.flyTitle;
     document.getElementById("flyleafSub").textContent=SCENE_INFO[scene].sub;
-    document.getElementById("flyleafCoverImg").src=meta.cover;
+    // Both parts use the exact jacket that has already decoded on the shelf.
+    // The text block, spine and ribbon stay behind as the board swings open.
+    const jacket=book.currentSrc || book.src;
+    rig.querySelector(".open-book-edge").src=jacket;
+    document.getElementById("flyleafCoverImg").src=jacket;
     theater.classList.add("is-active");
     body.classList.add("is-unbinding");
     scheduleEffects();
@@ -1701,13 +1733,12 @@ def render_sanctuary_bookshelf_html(
     const y=from.y+from.height/2-to.y-to.height/2;
     // Let the title leaf occupy the space the cover is leaving. Keep it
     // centred as the camera moves in, with visible paper on both sides.
-    const ease="cubic-bezier(.29,.03,.14,1)";
     openEffects.push(rig.animate([
-      {{transform:"translate3d("+x+"px,"+y+"px,0) scale("+from.width/to.width+","+from.height/to.height+")"}},
-      {{transform:"translate3d(3%,0,0) scale(.90)",offset:.49}},
-      {{transform:"translate3d(14%,0,0) scale(1)",offset:.76}},
-      {{transform:"translate3d(13%,0,0) scale(1.09)"}}
-    ],{{duration:630,fill:"both",easing:ease}}));
+      {{transform:"translate3d("+x+"px,"+y+"px,0) scale("+from.width/to.width+","+from.height/to.height+")",
+        easing:"cubic-bezier(.22,.05,.22,1)"}},
+      {{transform:"translate3d(0,0,0) scale(.98)",offset:.4,easing:"cubic-bezier(.38,0,.20,1)"}},
+      {{transform:"translate3d(43%,0,0) scale(1.045)"}}
+    ],{{duration:630,fill:"both"}}));
     const turn=cover.animate([{{transform:"rotateY(0deg)"}},{{transform:"rotateY(-153deg)"}}],
       {{delay:168,duration:445,easing:"cubic-bezier(.39,0,.25,1)",fill:"both"}});
     openEffects.push(turn);
@@ -1997,6 +2028,11 @@ def render_sanctuary_bookshelf_html(
   navigator.connection?.addEventListener?.("change", scheduleEffects);
   reduceMotion.addEventListener?.("change", function () {{
     prefersReduced = reduceMotion.matches;
+    if (prefersReduced) {{
+      shelfMotion?.cancel();
+      veilEffect?.cancel();
+      openEffects.forEach(effect=>effect.finish());
+    }}
     scheduleEffects();
   }});
   // Back off decorative effects on a sustained run of missed frames.

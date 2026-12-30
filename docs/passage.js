@@ -37,24 +37,36 @@
       }
     }
   } catch (_) {}
-  // The browser may start a cross-document fade before the new chapter's
-  // deferred scripts have filled in the diagrams. Keep the old snapshot
-  // opaque only for a pending resume. A slow script cannot trap the reader.
+  // A destination may be ready to paint before the room photograph has
+  // decoded or a saved chapter has its final layout. Retain the previous
+  // view only while that work is pending, with a bounded failure path.
   let mounted = doc.readyState==="complete";
   document.addEventListener("DOMContentLoaded",()=>{mounted=true;},{once:true});
-  function holdResume() {
-    if (mounted || here.hash || !document.body?.dataset.epUrl) return;
-    const ep = here.pathname.match(/\/(ep\d\d)\.html$/)?.[1];
-    if (!ep) return;
-    const prefix = here.pathname.includes("/mizuhara/") ? "b2-" : "";
-    try {
-      const saved = JSON.parse(localStorage.getItem(prefix+"mag-pos-"+ep) || localStorage.getItem(prefix+"mag-last-read-v2"));
-      if (saved?.epKey!==ep || !(saved.pct>=1 && saved.pct<=92)) return;
-    } catch (_) {return;}
+  function holdArrival(fx) {
+    let ready;
+    if (document.body?.dataset.scene) {
+      if (document.querySelector(".scene-bg.is-shown")?.naturalWidth) return;
+      ready="study-room-ready";
+    } else {
+      if (mounted || here.hash || !document.body?.dataset.epUrl) return;
+      const ep = here.pathname.match(/\/(ep\d\d)\.html$/)?.[1];
+      if (!ep) return;
+      const prefix = here.pathname.includes("/mizuhara/") ? "b2-" : "";
+      try {
+        const saved = JSON.parse(localStorage.getItem(prefix+"mag-pos-"+ep) || localStorage.getItem(prefix+"mag-last-read-v2"));
+        if (saved?.epKey!==ep || !(saved.pct>=1 && saved.pct<=92)) return;
+      } catch (_) {return;}
+      ready="DOMContentLoaded";
+    }
     doc.dataset.resuming="";
-    const release=()=>{delete doc.dataset.resuming;};
-    window.addEventListener("DOMContentLoaded",release,{once:true});
-    setTimeout(release,1400);
+    function release() {
+      clearTimeout(timeout);
+      window.removeEventListener(ready,release);
+      delete doc.dataset.resuming;
+    }
+    const timeout=setTimeout(release,1400);
+    window.addEventListener(ready,release,{once:true});
+    fx.finished.then(release,release);
   }
   function observeTransition(event) {
     const fx=event.viewTransition;
@@ -70,7 +82,7 @@
   addEventListener("pagereveal",e=>{
     const fx=observeTransition(e);
     if (!fx) return;
-    holdResume();
+    holdArrival(fx);
     const from=window.navigation?.activation?.from?.url;
     if (from) setArrival(new URL(from).pathname);
     // Let the native view transition handle the incoming frame only once.
