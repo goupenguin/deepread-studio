@@ -440,7 +440,9 @@ def render_sanctuary_bookshelf_html(
     position: relative;
     cursor: pointer;
     transform-origin: bottom center;
-    transform-style: preserve-3d;
+    /* The jacket, foil and shadow share one plane. The shelf still
+       projects the whole volume and the opening hinge in 3D. */
+    transform-style: flat;
     background: transparent;
     border: none;
     padding: 0;

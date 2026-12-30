@@ -152,7 +152,7 @@ body:has(#squeezeTable[open]) .study-whisper-float {
 }
 #squeezeTable [hidden] {display:none!important}
 #squeezeTable button {cursor:pointer;padding:0;background:none;border:none;color:inherit;font:inherit}
-#squeezeTable button:focus-visible {outline:1px solid #e9c58b;outline-offset:4px}
+#squeezeTable button:focus-visible,#squeezeTable .squeeze-wrap:focus-visible {outline:1px solid #e9c58b;outline-offset:4px}
 
 /* Phase 1: Frameless Transparent 3D Cards Directly Over the Desk Surface */
 #squeezeTable .squeeze-wrap {
@@ -163,7 +163,11 @@ body:has(#squeezeTable[open]) .study-whisper-float {
 #squeezeTable .squeeze-wrap:active {cursor:grabbing}
 #squeezeLens {
   display:block;width:100%;height:auto;aspect-ratio:960/700;pointer-events:none;
-  filter:drop-shadow(0 22px 34px rgba(0,0,0,.64));
+  position:relative;
+}
+#squeezeTable .squeeze-wrap::before {
+  content:"";position:absolute;inset:36% 0 -8%;pointer-events:none;
+  background:radial-gradient(ellipse at center,#0302019c 0%,#03020157 45%,transparent 71%);
 }
 
 /* Phase 2: Full Side-by-Side Dual Card Showcase Floating Over the Desk */

@@ -1,6 +1,6 @@
 {
- "version": "3d1683c5e4062f42",
- "bytes": 23688463,
+ "version": "ff2425e14085ebde",
+ "bytes": 23689967,
  "files": [
   [
    "archive-art.js",
@@ -374,18 +374,18 @@
   ],
   [
    "desk-locker.js",
-   42191,
-   "b66f85577ae091f629c7997de4b97912b35a27eff9dc3591fec70af64052182e"
+   42099,
+   "990619bf9de2153da5b7676dcd1af29f795cc83c5e8e0387e3bc6bd69cc42c70"
   ],
   [
    "desk-play.css",
-   12569,
-   "a2069dd2f34ac97f3ddca38b038bdb2a6a0c239a0d7ae37fb05cc45f549c4b82"
+   12781,
+   "6be5a5a502f7e9b8ce125c14bd3d915978a6be9785feef9f875c35765d64ecd8"
   ],
   [
    "desk-play.js",
-   41734,
-   "2f34c0bbbba97180de0a33a690190798aba2eae0b02f8c1634479b77e4ed3043"
+   42890,
+   "2acd4004dc5abe8d6f0c0995a622acd5617c45ce1b394da15577d6f393bc6a64"
   ],
   [
    "desk-whisky.js",
@@ -529,8 +529,8 @@
   ],
   [
    "index.html",
-   99243,
-   "c082f210c2ed039ec534557996bfb42a05638bf25823f44c23bdcdd749add642"
+   99369,
+   "632bd41c343dc09d47ce9b515653dba67ad95ea2794af0a0541f75266cbee6ed"
   ],
   [
    "lab-scenes.css",
@@ -779,8 +779,8 @@
   ],
   [
    "study-actions.js",
-   4284,
-   "c3d493a2957b520973a861ceea6194db8ed286a2b7b0eba434afd5b88b87da3f"
+   4386,
+   "64d77012b0705b66bbf8ba1702acecc5e73b5cee7dd76bcd3013582107b732ad"
   ],
   [
    "study-atmosphere.js",

@@ -143,7 +143,7 @@
     to.drawImage(from.canvas, 0, 0, to.canvas.width, to.canvas.height);
   }
   transfer(back, underside);
-  transfer(back, topCard);
+  topCard.drawImage(underside.canvas, 0, 0);
 
   const suits = ["东京夜色", "贵宾牌桌", "造纸家业", "铁窗岁月"];
   function illustration(id) {
@@ -191,9 +191,9 @@
    * ========================================================================= */
   const STACK_DX = 62;
   const COLS = 5;
-  const ROWS = 64;
+  const ROWS = 36;
 
-  function drawTexTri(ctx, img, x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2, exX, exY) {
+  function drawTexTri(ctx, img, x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2) {
     const du1 = u1 - u0, dv1 = v1 - v0, du2 = u2 - u0, dv2 = v2 - v0;
     const det = du1 * dv2 - du2 * dv1;
     if (Math.abs(det) < 1e-4) return;
@@ -224,7 +224,10 @@
     ctx.closePath();
     ctx.clip();
     ctx.setTransform(a, b, c, d, e, f);
-    ctx.drawImage(img, 0, 0);
+    // Limit sampling to this patch plus a small gutter for edge filtering.
+    const left = Math.min(u0, u1, u2) - 3, top = Math.min(v0, v1, v2) - 3;
+    const width = Math.max(u0, u1, u2) - left + 3, height = Math.max(v0, v1, v2) - top + 3;
+    ctx.drawImage(img, left, top, width, height, left, top, width, height);
     ctx.restore();
   }
 
@@ -288,7 +291,7 @@
   table.setAttribute("aria-label", "桌面看底牌");
   table.innerHTML =
     '<div class="hand">' +
-      '<div class="squeeze-wrap" id="squeezeWrap">' +
+      '<div class="squeeze-wrap" id="squeezeWrap" role="button" tabindex="0" aria-label="掀牌角，按回车或上方向键逐步掀开，按下方向键放低">' +
         '<canvas id="squeezeLens" width="960" height="700"></canvas>' +
       '</div>' +
       '<div class="pair" hidden></div>' +
@@ -324,14 +327,6 @@
   const folio = find(".folio");
   const zoom = find(".enlarged");
   const hand = find(".hand");
-
-  function needHint(pts) {
-    const win9 = (9 - pts + 10) % 10;
-    const bust0 = (10 - pts) % 10;
-    if (pts === 8 || pts === 9) return "首张已是高点，再掀一点瞄清第二张角标";
-    if (pts === 0) return "首张公仔/10 计零点，胜负全看紧挨着的第二张左上角";
-    return "第二张配 " + win9 + " 即凑九点天牌，配 " + bust0 + " 则化零";
-  }
 
   function casinoVerdict(c1, c2) {
     const total = (c1.points + c2.points) % 10;
@@ -405,7 +400,7 @@
     backCanvas: back.canvas,
     renderCard: illustration,
     verdict: casinoVerdict,
-    firstPeekHint: c1 => "已瞄见左首 " + c1.short + " · " + needHint(c1.points),
+    firstPeekHint: c1 => c1.short + "　·　再掀一点，看看另一张",
     triggerEl: cards,
     buildAlbum: (plates, dk, openCard) => {
       for (let suit = 0; suit < 4; suit++) {
@@ -458,9 +453,9 @@
     lensCtx.setTransform(1, 0, 0, 1, 0, 0);
     lensCtx.clearRect(0, 0, W, H);
     lensCtx.imageSmoothingEnabled = true;
-    lensCtx.imageSmoothingQuality = "high";
+    lensCtx.imageSmoothingQuality = "low";
 
-    if (activeDeck.prog>=.24 && !activeDeck.peekFelt) {
+    if (activeDeck.prog>=.29 && !activeDeck.peekFelt) {
       activeDeck.peekFelt=true;
       document.dispatchEvent(new CustomEvent("study-contact",{detail:"corner"}));
     }
@@ -468,13 +463,13 @@
     const isLightOff = document.body.dataset.light === "off";
 
     // Transparent Canvas: NO opaque green box! Cards sit directly on the room's desk surface!
-    const camX = -10 - 16 * uLift;
+    const camX = -2 - 4 * uLift;
     const camY = 232 - 90 * uLift;
     const camZ = -216 + 26 * uLift;
-    const tgtX = -10 - 16 * uLift;
+    const tgtX = camX;
     const tgtY = 64 * uLift;
     const tgtZ = 184 - 66 * uLift;
-    const focal = 626 + 88 * uLift;
+    const focal = 626 + 40 * uLift;
 
     let fx = tgtX - camX, fy = tgtY - camY, fz = tgtZ - camZ;
     const fLen = Math.hypot(fx, fy, fz);
@@ -588,14 +583,12 @@
       drawTexTri(
         lensCtx, tex,
         p00.sx, p00.sy, p10.sx, p10.sy, p11.sx, p11.sy,
-        p00.u2x, p00.v2x, p10.u2x, p10.v2x, p11.u2x, p11.v2x,
-        0.45, 0.55
+        p00.u2x, p00.v2x, p10.u2x, p10.v2x, p11.u2x, p11.v2x
       );
       drawTexTri(
         lensCtx, tex,
         p00.sx, p00.sy, p11.sx, p11.sy, p01.sx, p01.sy,
-        p00.u2x, p00.v2x, p11.u2x, p11.v2x, p01.u2x, p01.v2x,
-        0.45, 0.55
+        p00.u2x, p00.v2x, p11.u2x, p11.v2x, p01.u2x, p01.v2x
       );
 
       let darkAlpha = 0;
@@ -617,7 +610,6 @@
       }
 
       if (darkAlpha > 0.01 || sheenAlpha > 0.01) {
-        lensCtx.save();
         lensCtx.beginPath();
         lensCtx.moveTo(p00.sx, p00.sy);
         lensCtx.lineTo(p10.sx, p10.sy);
@@ -634,7 +626,6 @@
             : "rgba(255, 236, 192, " + sheenAlpha.toFixed(3) + ")";
           lensCtx.fill();
         }
-        lensCtx.restore();
       }
     }
 
@@ -692,26 +683,29 @@
       pair.hidden = true;
       verdictBox.hidden = true;
       again.textContent = "直接亮牌";
-      if (dk.prog <= 0.008) {
-        status.textContent = "按住近端牌沿往上一点点掀起看角（松手可随时停住）";
-      } else if (dk.prog < 0.24) {
-        status.textContent = "前沿刚拱起一条缝……继续往上轻轻掀高一点";
-      } else if (dk.prog < 0.44) {
-        status.textContent = "左首角标已在暗缝里露头……再往上掀一点看清两张标志";
-      } else if (dk.prog < 0.64) {
-        status.textContent = dk.firstPeekHint(round[0]);
-      } else {
-        status.textContent = "两张左上角已并排看清（" + round[0].short + " ＋ " + round[1].short + "）……再往上掀一点摊开！";
-      }
+      updateHint();
     }
     collect.hidden = dk.seen.size < dk.unlockAt;
     collect.textContent = dk.seen.size === dk.total ? dk.collectAllLabel : dk.collectPrefix + " · " + dk.seen.size + "/" + dk.total;
   }
 
+  function updateHint() {
+    const dk = activeDeck;
+    const [first, second] = dk.round;
+    const marks = first.no ? "#" + first.no + "　＋　#" + second.no : first.short + "　＋　" + second.short;
+    const hint = dk.prog <= 0.008 ? "按住近侧牌角往上掀，松手就停"
+      : dk.prog < 0.29 ? "再掀一点，看看左边那张"
+      : dk.prog < 0.44 ? "左边的角标露出来了"
+      : dk.prog < 0.64 ? dk.firstPeekHint(first)
+      : marks + "　·　再往上掀就摊开";
+    if (status.textContent !== hint) status.textContent = hint;
+  }
+
   function completeShow() {
     const dk = activeDeck;
-    if (dk.showing) return;
-    if (animId) { cancelAnimationFrame(animId); animId = 0; }
+    if (dk.showing || !table.open) return;
+    stopPeek();
+    const keyboard = document.activeElement === squeezeWrap;
     dk.prog = 1;
     dk.showing = true;
     dk.round.forEach(card => {
@@ -722,11 +716,13 @@
     try { localStorage.setItem(dk.storageKey, JSON.stringify([...dk.seen])); } catch (_) {}
     sound({ type: "card", gain: 0.78, rate: 1.06 });
     updateUI();
+    if (keyboard) dk.round[0].el.focus({ preventScroll: true });
   }
 
   function finishAll() {
     const dk = activeDeck;
     if (dk.showing || animId) return;
+    stopPeek();
     if (reduced.matches) {
       completeShow();
       return;
@@ -735,7 +731,8 @@
     const start = performance.now();
     const dur = Math.max(220, (1 - from) * 440);
     function stepAnim(now) {
-      const t = Math.min(1, (now - start) / dur);
+      if (!table.open || dk !== activeDeck) return;
+      const t = Math.max(0, Math.min(1, (now - start) / dur));
       dk.prog = from + (0.94 - from) * (1 - (1 - t) * (1 - t));
       renderMacroSqueeze();
       if (t < 1) {
@@ -749,14 +746,14 @@
   }
 
   function makeShowcaseCard(dk, id) {
-    const card = dk.renderCard(id);
+    const card = { ...dk.renderCard(id) };
     const el = document.createElement("button");
     el.type = "button";
     el.className = "covered";
     if (dk.showing) el.classList.add("turned");
     el.setAttribute("aria-label", dk.showing ? card.name + "，查看大图" : card.name);
-    const faceOut = canvas(600, 840, el);
-    faceOut.drawImage(card.image, 0, 0);
+    card.image.setAttribute("aria-hidden", "true");
+    el.append(card.image);
     const cap = document.createElement("span");
     cap.className = "card-cap";
     cap.textContent = card.name;
@@ -769,20 +766,48 @@
     return card;
   }
 
-  function syncPairDOM() {
-    pair.replaceChildren();
-    activeDeck.round = activeDeck.round.map(c => makeShowcaseCard(activeDeck, c.id));
+  let dragState = null;
+  let dragFrame = 0;
+  function stopPeek() {
+    if (animId) cancelAnimationFrame(animId);
+    if (dragFrame) cancelAnimationFrame(dragFrame);
+    animId = dragFrame = 0;
+    const pointer = dragState?.id;
+    dragState = null;
+    if (pointer != null && squeezeWrap.hasPointerCapture(pointer)) squeezeWrap.releasePointerCapture(pointer);
   }
 
-  // Interactive 1:1 Pointer Drag directly on the 3D cards over the desk
-  let dragState = null;
+  function paintPeek() {
+    dragFrame = 0;
+    renderMacroSqueeze();
+    updateHint();
+  }
+
+  function nudge(amount) {
+    if (activeDeck.showing || animId || dragState) return;
+    const next = Math.max(0, Math.min(1, activeDeck.prog + amount));
+    if (next === activeDeck.prog) return;
+    activeDeck.prog = next;
+    if (next >= 0.88) return completeShow();
+    sound({ type: "card", gain: 0.36, rate: 0.85 + next * 0.25 });
+    paintPeek();
+  }
+
+  squeezeWrap.onkeydown = e => {
+    if (!["ArrowUp", "ArrowDown", "Enter", " "].includes(e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!e.repeat) nudge(e.key === "ArrowDown" ? -0.12 : e.key === "ArrowUp" ? 0.12 : 0.24);
+  };
+  squeezeWrap.onclick = e => { if (!e.detail) nudge(0.24); };
   squeezeWrap.onpointerdown = e => {
-    if (activeDeck.showing || animId || e.button !== 0 || !e.isPrimary) return;
+    if (activeDeck.showing || animId || dragState || e.button !== 0 || !e.isPrimary) return;
     squeezeWrap.setPointerCapture(e.pointerId);
     dragState = {
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
+      range: Math.max(130, squeezeWrap.getBoundingClientRect().height * 0.56),
       startProg: activeDeck.prog,
       moved: false
     };
@@ -793,54 +818,40 @@
     const dy = e.clientY - dragState.y;
     if (!dragState.moved && Math.hypot(dx, dy) < 3) return;
     dragState.moved = true;
-
-    const rect = squeezeWrap.getBoundingClientRect();
-    const norm = Math.max(130, rect.height * 0.56);
-    const proj = (-dy * 0.96 + dx * 0.26) / norm;
+    const proj = (-dy * 0.96 + dx * 0.26) / dragState.range;
     const next = Math.max(0, Math.min(0.95, dragState.startProg + proj));
-
+    if (next === activeDeck.prog) return;
     if (Math.abs(next - activeDeck.prog) > 0.09 && performance.now() - lastRubSound > 110) {
       lastRubSound = performance.now();
       sound({ type: "slide", gain: 0.24, rate: 0.92 + next * 0.35 });
     }
     activeDeck.prog = next;
-    renderMacroSqueeze();
-    updateUI();
-
-    if (activeDeck.prog >= 0.88) {
-      dragState = null;
-      completeShow();
-    }
+    if (next >= 0.88) return completeShow();
+    if (!dragFrame) dragFrame = requestAnimationFrame(paintPeek);
   };
-  squeezeWrap.onpointerup = e => {
+  function endDrag(e) {
     if (!dragState || dragState.id !== e.pointerId) return;
-    if (!dragState.moved) {
-      activeDeck.prog = Math.min(0.92, activeDeck.prog + 0.24);
-      sound({ type: "card", gain: 0.36, rate: 0.85 + activeDeck.prog * 0.25 });
-      if (activeDeck.prog >= 0.90) {
-        dragState = null;
-        completeShow();
-        return;
-      }
-      renderMacroSqueeze();
-      updateUI();
-    }
+    const tap = !dragState.moved && e.type === "pointerup";
     dragState = null;
-  };
-  squeezeWrap.onpointercancel = () => { dragState = null; };
+    if (tap) nudge(0.24);
+    if (dragFrame) {
+      cancelAnimationFrame(dragFrame);
+      paintPeek();
+    }
+  }
+  squeezeWrap.onpointerup = squeezeWrap.onpointercancel = squeezeWrap.onlostpointercapture = endDrag;
 
   function deal() {
-    if (animId) { cancelAnimationFrame(animId); animId = 0; }
+    stopPeek();
     pair.replaceChildren();
     const dk = activeDeck;
     dk.prog = 0;
-    dk.peekFelt=false;
+    dk.peekFelt = false;
     dk.showing = false;
     const first = nextId(dk);
     dk.round = [makeShowcaseCard(dk, first), makeShowcaseCard(dk, nextId(dk, first))];
-    renderMacroSqueeze();
     sound({ type: "card", gain: 0.9, rate: 1.04 });
-    updateUI();
+    resume();
   }
 
   function enlarge(card) {
@@ -858,6 +869,7 @@
   }
 
   function album() {
+    stopPeek();
     hand.hidden = again.hidden = collect.hidden = true;
     folio.hidden = false;
     folioHeading.textContent = activeDeck.albumHeading;
@@ -887,6 +899,7 @@
       resume();
       return;
     }
+    stopPeek();
     table.close();
     if (activeDeck.triggerEl) activeDeck.triggerEl.setAttribute("aria-expanded", "false");
     sound({ type: "card", gain: 0.66, rate: 0.89 });
@@ -900,10 +913,10 @@
     delete table.dataset.album;
     if (!dk.round.length || dk.showing) {
       deal();
-    } else if (switched) {
-      syncPairDOM();
+    } else {
+      if (switched) pair.replaceChildren(...dk.round.map(card => card.el));
+      resume();
     }
-    resume();
     table.showModal();
     if (dk.triggerEl) dk.triggerEl.setAttribute("aria-expanded", "true");
     document.dispatchEvent(new CustomEvent("study-toy-discovery", { detail: { toy: deckId === "locker" ? "lockerCards" : "cards" } }));
@@ -987,7 +1000,16 @@
   bowl.setTransform(1, 0, 0, 0.36, 420, 164);
   const brass = gradient(bowl, gold);
   const veneer = gradient(bowl, wood);
-  for (let d = 146; d >= 0; d -= 1) disc(bowl, 392 + d * 0.04, d > 128 ? "#1c0e07" : d > 123 || d < 5 ? brass : veneer, 0, d);
+  // Draw the four continuous bands of the turned base. Only the front
+  // half of each ellipse is visible below the lip of the next band.
+  for (const [depth, fill] of [[146, "#1c0e07"], [128, brass], [123, veneer], [4, brass]]) {
+    bowl.fillStyle = fill;
+    bowl.beginPath();
+    bowl.arc(0, 0, 392, Math.PI, tau);
+    bowl.arc(0, depth, 392 + depth * 0.04, 0, Math.PI);
+    bowl.closePath();
+    bowl.fill();
+  }
   disc(bowl, 393, brass);
   disc(bowl, 388, veneer);
   disc(bowl, 362, brass);
@@ -1125,7 +1147,12 @@
   }
   wheel.onpointercancel = settle;
   wheel.onclick = e => { if (!e.detail) spin(9 + Math.random() * 4); };
-  document.addEventListener("visibilitychange", () => { if (document.hidden) settle(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { stopPeek(); settle(); } });
   window.addEventListener("pagehide", settle);
-  reduced.addEventListener("change", () => { if (reduced.matches) settle(); });
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) {
+      settle();
+      if (animId && table.open) completeShow();
+    }
+  });
 })();

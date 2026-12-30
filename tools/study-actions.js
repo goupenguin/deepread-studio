@@ -74,6 +74,8 @@
     document.body.classList.add("is-hand-view");
   }
   table?.addEventListener("close",()=>{
+    // A quick reopen can precede the previous hand's queued close event.
+    if (table.open) return;
     stage.classList.add("is-returning");
     document.body.classList.remove("is-hand-view");
     returnTimer=setTimeout(()=>stage.classList.remove("is-returning"),500);

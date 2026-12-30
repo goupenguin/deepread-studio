@@ -108,6 +108,59 @@ def archive(browser, errors):
     p.close()
 
 
+def stop_hand(browser, errors):
+    p=setup(browser)
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.locator('#deskCards').click()
+    wrap=p.locator('#squeezeWrap')
+    lens=p.locator('#squeezeLens')
+    wrap.wait_for()
+    p.wait_for_timeout(460)
+    start=lens.evaluate("el=>el.toDataURL()")
+    wrap.press("ArrowUp")
+    assert start!=lens.evaluate("el=>el.toDataURL()")
+    wrap.press("ArrowDown")
+    assert start==lens.evaluate("el=>el.toDataURL()")
+    wrap.press("Enter")
+    angle=lens.evaluate("el=>el.toDataURL()")
+    assert angle!=start and p.locator('.pair').is_hidden()
+    # Closing during auto-reveal must not credit hidden cards, or allow
+    # the old animation to complete after the other deck has opened.
+    p.evaluate("""()=>{
+        document.querySelector('#squeezeTable .again').click();
+        document.querySelector('#squeezeTable .putaway').click();
+        deskCards.click();
+    }""")
+    p.wait_for_timeout(600)
+    assert p.locator("body.is-hand-view").count()==1
+    assert not p.evaluate("localStorage.getItem('dr-tokeru-plates-v1')")
+    assert angle==lens.evaluate("el=>el.toDataURL()") and p.locator('.pair').is_hidden()
+    p.evaluate("""()=>{
+        document.querySelector('#squeezeTable .again').click();
+        document.querySelector('#squeezeTable .putaway').click();
+        window.StudyCardPeek.openDeck('locker');
+    }""")
+    p.wait_for_timeout(600)
+    assert p.locator('.pair').is_hidden()
+    assert not p.evaluate("localStorage.getItem('dr-locker-dossier-v1')")
+    assert not p.evaluate("localStorage.getItem('dr-tokeru-plates-v1')")
+    p.keyboard.press('Escape')
+    p.wait_for_selector('#squeezeTable',state='hidden')
+    p.wait_for_function("!stageWorld.classList.contains('is-returning') && !document.body.classList.contains('is-hand-view')")
+    p.locator('#deskCards').click()
+    assert lens.evaluate("el=>el.toDataURL()")==angle
+    wrap.press('Space')
+    assert 8 in p.evaluate("contact")
+    wrap.press('Space')
+    assert p.locator(".pair").is_hidden()
+    wrap.press('Space')
+    p.locator('.pair').wait_for()
+    assert len(p.evaluate("JSON.parse(localStorage.getItem('dr-tokeru-plates-v1'))"))==2
+    assert p.locator('.turned canvas').count()==2
+    p.close()
+    print("PASS interrupt reveal, reopen, switch deck, keyboard and contact",flush=True)
+
+
 def journey(browser, errors, reduced):
     p=setup(browser,width=1280 if not reduced else 390,reduced=reduced)
     p.on('pageerror',lambda e:errors.append(str(e)))
@@ -167,6 +220,7 @@ if __name__=="__main__":
             errors=[]
             print(engine.name,flush=True)
             archive(b,errors)
+            stop_hand(b,errors)
             for reduced in (False,True):
                 journey(b,errors,reduced)
             assert not errors,errors

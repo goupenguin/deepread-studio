@@ -811,9 +811,8 @@
   const packC = makeCanvas(200, 280, lockerCardsBtn.firstElementChild);
   const leafC = makeCanvas(200, 280, lockerCardsBtn.lastElementChild);
   packC.imageSmoothingQuality = "high";
-  leafC.imageSmoothingQuality = "high";
   packC.drawImage(lockerBack.canvas, 0, 0, 200, 280);
-  leafC.drawImage(lockerBack.canvas, 0, 0, 200, 280);
+  leafC.drawImage(packC.canvas, 0, 0);
   stage.appendChild(lockerCardsBtn);
 
   if (window.StudyCardPeek?.registerDeck) {
@@ -832,7 +831,7 @@
         head: c1.verdictHead + " × " + c2.verdictHead,
         note: c1.verdictNote + " " + c2.verdictNote
       }),
-      firstPeekHint: c1 => "已瞄见左首证物 " + c1.short + " · 再往上掀高一点看清紧挨着的第二张编号",
+      firstPeekHint: c1 => "证物 #" + c1.no + "　·　再掀一点，看看另一张",
       triggerEl: lockerCardsBtn,
       buildAlbum: (plates, dk, openCard) => {
         const heading = document.createElement("h3");
