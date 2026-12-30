@@ -426,10 +426,10 @@
     let imageSrc = "";
     return {
       type: "webgl",
-      configure(photo, sim, image) {
-        if (imageSrc !== image.src) {
+      configure(photo, sim, image, src) {
+        if (imageSrc !== src) {
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
-          imageSrc = image.src;
+          imageSrc = src;
         }
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.uniform2f(size, sim.w, sim.h);
@@ -491,94 +491,34 @@
     };
   }
 
-  function makeSurface(host, reading) {
-    let canvas, renderer, sim, photo, texture, points;
-    let enabled = false, last = 0, deadline = 0, request = 0, interval = 0, fallback = false;
-    let slow = 0, lite = false;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const connection = navigator.connection;
-
-    function attach(useCPU) {
-      const el = document.createElement("canvas");
-      el.style.cssText = "position:absolute;top:0;left:0;width:100%;pointer-events:none";
-      host.replaceChildren(el);
-      canvas = el;
-      if (!useCPU) {
-        el.addEventListener("webglcontextlost", event => {
-          event.preventDefault();
-          if (canvas === el) switchToCPU();
-        });
-        try { renderer = opticalRenderer(el); } catch (_) { renderer = null; }
-        if (!renderer) return attach(true);
-      } else {
-        fallback = true;
-        renderer = softRenderer(el);
-      }
-      host.dataset.renderer = renderer ? renderer.type : "static";
-    }
-
-    function switchToCPU() {
-      if (fallback) return;
-      attach(true);
-      if (enabled) configure(texture, photo === glass.tall);
-    }
-
+  // A surface runs entirely in one place. Only changes of photograph,
+  // framing and visibility have to cross the worker boundary.
+  function makeAnimation(canvas, renderer, reading) {
+    let sim, points, lite, last=0, deadline=0, request=0, interval=0, slow=0;
     function stop() {
       if (request) cancelAnimationFrame(request);
       request = 0;
       last = deadline = 0;
-      host.hidden = true;
     }
-
-    function restart() {
+    function configure({tall, low, width, height, src}, image) {
       stop();
-      if (!enabled || !texture || document.hidden || reduced.matches || connection?.saveData) return;
-      if (!renderer) { configure(texture, photo === glass.tall); return; }
-      host.hidden = false;
-      request = requestAnimationFrame(frame);
-    }
-
-    function configure(image, tall) {
-      stop();
-      texture = image;
-      enabled = !!image;
-      const next = tall ? glass.tall : glass.wide;
-      if (!enabled) return;
-      const vw = host.parentElement.clientWidth || window.innerWidth;
-      const mobile = window.innerWidth <= 900 || matchMedia("(pointer: coarse)").matches;
-      const low = mobile || (navigator.deviceMemory && navigator.deviceMemory <= 4);
-      const nextLite = !!(reading || low || fallback);
-      if (reduced.matches || connection?.saveData) { photo = next; return; }
-      if (!canvas) {
-        attach(false);
-        if (fallback) { configure(image, tall); return; }
-      }
-      if (!renderer) return;
-      // Only the raster resolution follows the device. Keep a resize in the
-      // same framing from reseeding the rain or changing its apparent scale.
-      const aspect = next.bottom / next.width;
-      const height = Math.round(ROOM_WIDTH * aspect);
-      if (!sim || sim.h !== height || lite !== nextLite) {
-        sim = new RaindropSimulator(ROOM_WIDTH, height, nextLite, !reading);
+      const photo = tall ? glass.tall : glass.wide;
+      const simHeight = Math.round(ROOM_WIDTH * photo.bottom / photo.width);
+      // Keep the simulation and apparent drop size across same-plate resizes.
+      if (!sim || sim.h !== simHeight || lite !== low) {
+        lite = low;
+        sim = new RaindropSimulator(ROOM_WIDTH, simHeight, lite, !reading);
         points = new Float32Array((sim.limit + sim.trails.length + sim.far.length) * 8);
         for (let i = 0; i < 14; i++) sim.advance(STEP);
       }
-      lite = nextLite;
-      photo = next;
-      const pixels = fallback ? 280000 : reading ? 520000 : lite ? 630000 : 3200000;
-      const cw = Math.round(Math.min(vw * Math.min(window.devicePixelRatio || 1, lite ? 1.65 : 2),
-        Math.sqrt(pixels / aspect)));
-      const ch = Math.round(cw * aspect);
-      if (canvas.width !== cw) canvas.width = cw;
-      if (canvas.height !== ch) canvas.height = ch;
-      clipPanes(canvas, photo);
-      const flash = !reading && document.getElementById("stormFlash");
-      if (flash) clipPanes(flash, photo);
-      try { renderer.configure(photo, sim, image); }
-      catch (_) { switchToCPU(); return; }
-      interval = 1000 / (fallback ? 20 : reading ? 24 : lite ? 30 : 60);
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      renderer.configure(photo, sim, image, src);
+      interval = 1000 / (renderer.type === "canvas" ? 20 : reading ? 24 : lite ? 30 : 60);
       slow = 0;
-      restart();
+      // Submit the first worker frame before reporting the surface ready.
+      if (typeof document === "undefined") frame(performance.now());
+      else request = requestAnimationFrame(frame);
     }
 
     function frame(now) {
@@ -619,19 +559,168 @@
       }
       renderer.paint(points, used);
     }
+    return {configure, stop};
+  }
 
+  function workOnGlass() {
+    let animation;
+    const fail = () => scope.postMessage("fallback");
+    scope.onmessage = ({data}) => {
+      try {
+        if (data.canvas) {
+          const {canvas, reading} = data;
+          canvas.addEventListener("webglcontextlost", fail, {once:true});
+          const renderer = opticalRenderer(canvas);
+          if (!renderer || !scope.requestAnimationFrame) { fail(); return; }
+          animation = makeAnimation(canvas, renderer, reading);
+        } else if (data.pause) {
+          animation?.stop();
+        } else if (animation) {
+          animation.configure(data, data.image);
+          scope.postMessage(data.id);
+        }
+      } catch (_) { fail(); }
+      finally { data.image?.close(); }
+    };
+  }
+
+  // Use this same file in the worker, including when the book is offline.
+  const script = typeof document !== "undefined" && document.currentScript?.src;
+  function makeSurface(host, reading) {
+    let canvas, worker, driver, texture, tall=false, fallback=false;
+    let sent="", version=0, timeout;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const connection = navigator.connection;
+
+    function stop() {
+      version++;
+      clearTimeout(timeout);
+      worker?.postMessage({pause:true});
+      driver?.stop();
+      host.hidden = true;
+    }
+
+    function recover() {
+      if (fallback) {
+        stop();
+        host.dataset.renderer = "static";
+        return;
+      }
+      fallback = true;
+      driver?.stop();
+      worker?.terminate();
+      worker = null;
+      driver = null;
+      canvas = null;
+      restart();
+    }
+
+    function reveal() {
+      if (!host.hidden) return;
+      host.hidden = false;
+      canvas.animate?.([{opacity:0}, {opacity:1}], {duration:220, easing:"ease-out"});
+    }
+
+    function attach() {
+      const el = document.createElement("canvas");
+      el.style.cssText = "position:absolute;top:0;left:0;width:100%;pointer-events:none";
+      canvas = el;
+      host.replaceChildren(el);
+      if (!fallback && script && /^https?:/.test(script) && window.Worker &&
+          el.transferControlToOffscreen && window.createImageBitmap) {
+        const job = new Worker(script);
+        worker = job;
+        job.onerror = e => {
+          e.preventDefault();
+          if (worker === job) recover();
+        };
+        job.onmessage = ({data}) => {
+          if (job !== worker) return;
+          if (data === "fallback") { recover(); return; }
+          if (data !== version) return;
+          clearTimeout(timeout);
+          host.dataset.renderer = "webgl";
+          reveal();
+        };
+        const surface = el.transferControlToOffscreen();
+        job.postMessage({canvas:surface, reading}, [surface]);
+        return;
+      }
+      if (!fallback) el.addEventListener("webglcontextlost", e => {
+        e.preventDefault();
+        if (canvas === el) recover();
+      });
+      const renderer = fallback ? softRenderer(el) : opticalRenderer(el);
+      if (!renderer) throw Error("Rain context unavailable");
+      host.dataset.renderer = renderer.type;
+      driver = makeAnimation(el, renderer, reading);
+    }
+
+    async function sendFrame(config) {
+      let image;
+      try {
+        if (config.src !== sent) image = await createImageBitmap(texture);
+        if (version !== config.id) { image?.close(); return; }
+        worker.postMessage({...config, image}, image ? [image] : []);
+        sent = config.src;
+      } catch (_) {
+        image?.close();
+        if (version === config.id) recover();
+      }
+    }
+
+    function restart() {
+      if (!texture || document.hidden || reduced.matches || connection?.saveData) {
+        stop();
+        return;
+      }
+      // Do not blank the glass between a resize or lamp change and the
+      // next texture. Supersede any pending bitmap without hiding the old one.
+      version++;
+      clearTimeout(timeout);
+      try {
+        if (!canvas) attach();
+        if (!worker && !driver) return;
+        const photo = tall ? glass.tall : glass.wide;
+        const vw = host.parentElement.clientWidth || window.innerWidth;
+        const mobile = window.innerWidth <= 900 || matchMedia("(pointer: coarse)").matches;
+        const low = !!(reading || mobile || fallback || (navigator.deviceMemory && navigator.deviceMemory <= 4));
+        const pixels = fallback ? 280000 : reading ? 520000 : low ? 630000 : 3200000;
+        const aspect = photo.bottom / photo.width;
+        const width = Math.max(1, Math.round(Math.min(vw * Math.min(window.devicePixelRatio || 1, low ? 1.65 : 2),
+          Math.sqrt(pixels / aspect))));
+        const config = {id:version, src:texture.src, tall, low, width, height:Math.max(1, Math.round(width*aspect))};
+        clipPanes(canvas, photo);
+        const flash = !reading && document.getElementById("stormFlash");
+        if (flash) clipPanes(flash, photo);
+        if (worker) {
+          timeout = setTimeout(recover, 5000);
+          sendFrame(config);
+        } else {
+          driver.configure(config, texture);
+          reveal();
+        }
+      } catch (_) { recover(); }
+    }
+
+    function configure(image, portrait) {
+      // Width changes on the same plate can reuse the last frame. A fold
+      // changes the window geometry; never fit the old drops to new panes.
+      if (worker && texture && image && tall !== !!portrait) stop();
+      texture = image;
+      tall = !!portrait;
+      restart();
+    }
     document.addEventListener("visibilitychange", restart);
     window.addEventListener("pagehide", stop);
-    window.addEventListener("pageshow", restart);
-    function preferenceChanged() {
-      if (enabled) configure(texture, photo === glass.tall);
-    }
-    reduced.addEventListener?.("change", preferenceChanged);
-    connection?.addEventListener?.("change", preferenceChanged);
+    window.addEventListener("pageshow", e => { if (e.persisted) restart(); });
+    reduced.addEventListener?.("change", restart);
+    connection?.addEventListener?.("change", restart);
     return { configure };
   }
 
   if (typeof module === "object" && module.exports) {
     module.exports = { RainDrop, RaindropSimulator, glass, ROOM_WIDTH };
-  } else scope.StudyRain = { makeSurface };
+  } else if (typeof document === "undefined") workOnGlass();
+  else scope.StudyRain = { makeSurface };
 })(globalThis);

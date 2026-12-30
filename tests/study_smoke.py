@@ -21,11 +21,15 @@ def serve(route):
     return route.fulfill(status=404, body="")
 
 
-def open_page(browser, **options):
+def open_page(browser, *, direct_rain=False, **options):
     page = browser.new_page(**options)
     page.set_default_timeout(5500)
     page.route("**/*", serve)
     page.on("pageerror", lambda err: errors.append(str(err)))
+    # Exercise the direct WebGL / 2D paths even on browsers with worker GL.
+    # rain_worker.py checks the transferred canvas and its drawing loop.
+    if direct_rain:
+        page.add_init_script("HTMLCanvasElement.prototype.transferControlToOffscreen=undefined")
     page.add_init_script("""window.draws=0;
       const buffer=WebGLRenderingContext.prototype.bufferData;
       WebGLRenderingContext.prototype.bufferData=function(target,data,...rest){
@@ -86,7 +90,7 @@ def weather(browser):
 
 
 def shelf(browser):
-    p = open_page(browser, viewport={"width": 632, "height": 828}, device_scale_factor=2,
+    p = open_page(browser, direct_rain=True, viewport={"width": 632, "height": 828}, device_scale_factor=2,
                   is_mobile=True, has_touch=True)
     p.goto(BASE + "index.html")
     p.wait_for_function("draws > 3")
@@ -208,7 +212,7 @@ def shelf(browser):
 
 def fallbacks(browser):
     for mode in ["reduce", "save", "canvas", "loss"]:
-        p = open_page(browser, viewport={"width":390,"height":844})
+        p = open_page(browser, direct_rain=True, viewport={"width":390,"height":844})
         if mode == "reduce":
             p.emulate_media(reduced_motion="reduce")
         if mode == "save":
@@ -221,10 +225,19 @@ def fallbacks(browser):
         p.wait_for_selector("body.is-developed")
         if mode == "loss":
             p.wait_for_function("draws > 2")
-            p.evaluate("""()=>document.querySelector('#rainGlCanvas canvas').getContext('webgl')
-                .getExtension('WEBGL_lose_context').loseContext()""")
+            p.evaluate("""()=>{
+              const gl=document.querySelector('#rainGlCanvas canvas').getContext('webgl');
+              window.staleDraws=0;
+              const draw=gl.drawArrays;
+              gl.drawArrays=function(...args){staleDraws++;return draw.apply(this,args)};
+              gl.getExtension('WEBGL_lose_context').loseContext();
+            }""")
         if mode in ("loss","canvas"):
             p.wait_for_selector('#rainGlCanvas[data-renderer="canvas"] canvas')
+            if mode=="loss":
+                count=p.evaluate("staleDraws")
+                p.wait_for_timeout(230)
+                assert p.evaluate("staleDraws")==count, "detached WebGL loop is still drawing"
         else:
             assert p.locator("#rainGlCanvas canvas").count() == 0
         p.locator("#shelfAction").click()
@@ -359,7 +372,7 @@ def play(browser):
 
 
 def reader(browser):
-    p = open_page(browser, viewport={"width":390, "height":844}, device_scale_factor=2)
+    p = open_page(browser, direct_rain=True, viewport={"width":390, "height":844}, device_scale_factor=2)
     p.add_init_script("""localStorage.setItem('dr-study-scene','mayfair');
       localStorage.setItem('mag-ambient','rain');
       localStorage.setItem('mag-ambient-gen','warm-default')""")

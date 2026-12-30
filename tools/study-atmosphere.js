@@ -75,10 +75,12 @@
     ctx.clip();
   }
 
+  // The two tiny sprite canvases are read repeatedly by drawImage. Keep
+  // them CPU-backed, so entering a room does not compile a GPU gradient.
   function makeSnowSprite() {
     const c = document.createElement("canvas");
     c.width = c.height = 32;
-    const g = c.getContext("2d");
+    const g = c.getContext("2d", {willReadFrequently:true});
     const r = g.createRadialGradient(16, 16, 1, 16, 16, 15);
     r.addColorStop(0, "rgba(246, 250, 255, 0.95)");
     r.addColorStop(0.38, "rgba(224, 236, 252, 0.58)");
@@ -93,7 +95,7 @@
     const c = document.createElement("canvas");
     c.width = 160;
     c.height = 64;
-    const g = c.getContext("2d");
+    const g = c.getContext("2d", {willReadFrequently:true});
     const r = g.createRadialGradient(80, 32, 4, 80, 32, 74);
     r.addColorStop(0, "rgba(168, 204, 214, 0.22)");
     r.addColorStop(0.5, "rgba(132, 174, 188, 0.10)");
