@@ -1,6 +1,6 @@
 {
- "version": "839ff9211bd8b5fa",
- "bytes": 23736210,
+ "version": "526bf6bedd54b151",
+ "bytes": 23751247,
  "files": [
   [
    "archive-art.js",
@@ -529,8 +529,8 @@
   ],
   [
    "index.html",
-   99168,
-   "e6d5b26daa39af9bdda97711c8c4b0ec340bcdfbf185f8d65719fe484716b3bb"
+   114262,
+   "b53903ac3356da74073282eddb7d7b75267845afdb2336709bad1be5a75799b1"
   ],
   [
    "lab-scenes.css",
@@ -784,8 +784,8 @@
   ],
   [
    "study-whisper.js",
-   12955,
-   "f1a9186ff892ff0bbba7ec26d37c904655aaaa38451bf4d9aa4429e13a01455b"
+   12898,
+   "ba0e6832daf2d5f5236c0a60e3a58d0b5e4285d8413f050c26aa19edec0bbc77"
   ],
   [
    "style.css",

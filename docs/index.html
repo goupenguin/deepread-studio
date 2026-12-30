@@ -364,6 +364,7 @@
     margin-bottom: -3.4%;
     margin-right: 1.2%;
     z-index: 6;
+    --uplight-y: 88.5%;
   }
   .book-slot.hero-book .book-img { width: 100%; height: auto; }
 
@@ -372,6 +373,7 @@
     width: auto;
     margin-bottom: 1.6%;
     z-index: 4;
+    --uplight-y: 98.5%;
   }
   .book-slot.sealed-book .book-img { height: 100%; width: auto; }
 
@@ -379,25 +381,149 @@
   .book-slot.hero-book:focus-visible { z-index: 12; }
   .book-slot.sealed-book:hover,
   .book-slot.sealed-book:focus-visible { z-index: 10; }
-  .book-slot.is-active-book::after {
-    content: "";
+  /* ---------- ARCHITECTURAL EXHIBITION FOOTLIGHT ROW (8 PAIRED MICRO-UPLIGHTS IN FRONT & BELOW THE BOOKS) ---------- */
+  .footlight-haze {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .footlight-beam {
+    position: absolute;
+    left: var(--fx, 12.4%);
+    bottom: -3.2%;
+    width: calc(var(--fw, 24%) * 1.28);
+    height: 60%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    mix-blend-mode: screen;
+    opacity: 0.08;
+    filter: blur(10px);
+    background:
+      radial-gradient(ellipse 64% 76% at 50% 98%, rgba(255, 198, 104, 0.24) 0%, rgba(242, 168, 74, 0.10) 44%, rgba(220, 142, 54, 0.02) 72%, transparent 92%),
+      conic-gradient(from -42deg at 50% 104%, transparent 0deg, transparent 10deg, rgba(255, 198, 108, 0.09) 28deg, rgba(255, 214, 136, 0.15) 42deg, rgba(255, 198, 108, 0.09) 56deg, transparent 74deg, transparent 360deg);
+    -webkit-mask-image: radial-gradient(ellipse 66% 88% at 50% 98%, #000 0%, rgba(0, 0, 0, 0.58) 44%, transparent 82%);
+    mask-image: radial-gradient(ellipse 66% 88% at 50% 98%, #000 0%, rgba(0, 0, 0, 0.58) 44%, transparent 82%);
+    transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s ease;
+  }
+  .footlight-beam[data-beam="1"] { --fx: 38.4%; }
+  .footlight-beam[data-beam="2"] { --fx: 63.5%; }
+  .footlight-beam[data-beam="3"] { --fx: 86.5%; }
+  body[data-light="off"] .footlight-beam { opacity: 0.84; }
+  body[data-light="off"] .footlight-beam.is-active { opacity: 0.96; }
+  body[data-light="off"] .footlight-beam.is-hover { opacity: 1; transform: translateX(-50%) scale(1.05, 1.04); }
+
+  .footlight-rail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 0;
+    z-index: 7;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .footlight-track {
+    position: absolute;
+    left: var(--track-l, 0.5%);
+    width: var(--track-w, 99%);
+    top: 0;
+    height: 3.5px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(6, 4, 3, 0.90) 0%, rgba(36, 26, 16, 0.72) 66%, rgba(196, 152, 86, 0.14) 100%);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.96), 0 1px 0 rgba(235, 194, 124, 0.08);
+    opacity: 0.62;
+    transition: opacity 0.62s ease, box-shadow 0.62s ease;
+  }
+  body[data-light="off"] .footlight-track {
+    opacity: 0.94;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.98), 0 1px 4px rgba(246, 188, 96, 0.18), 0 -1px 7px rgba(246, 190, 98, 0.14);
+  }
+  .footlight-pod {
+    position: absolute;
+    left: var(--fx, 12.4%);
+    width: var(--fw, 24%);
+    top: 0;
+    height: 0;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .footlight-pod[data-pod="1"] { --fx: 38.4%; }
+  .footlight-pod[data-pod="2"] { --fx: 63.5%; }
+  .footlight-pod[data-pod="3"] { --fx: 86.5%; }
+  .footlight-pool {
     position: absolute;
     left: 50%;
-    bottom: -11px;
-    width: 26px;
-    height: 2px;
-    border-radius: 2px;
-    transform: translateX(-50%);
-    background: linear-gradient(90deg, transparent, #e8c27e, transparent);
-    box-shadow: 0 0 10px rgba(232, 194, 126, 0.72);
-    pointer-events: none;
-    z-index: 9;
+    top: 4px;
+    width: 118%;
+    height: 34px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse 36% 68% at 27% 46%, rgba(255, 212, 134, 0.40) 0%, rgba(242, 172, 74, 0.16) 48%, transparent 82%),
+      radial-gradient(ellipse 36% 68% at 73% 46%, rgba(255, 212, 134, 0.40) 0%, rgba(242, 172, 74, 0.16) 48%, transparent 82%),
+      radial-gradient(ellipse 84% 72% at 50% 44%, rgba(246, 182, 86, 0.22) 0%, rgba(224, 148, 54, 0.06) 56%, transparent 82%);
+    filter: blur(7px);
+    mix-blend-mode: screen;
+    opacity: 0.20;
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s ease;
   }
-  .book-slot.hero-book.is-active-book::after { bottom: -4px; }
-  body[data-scene="tokyo"] .book-slot.is-active-book::after,
-  body[data-scene="manhattan"] .book-slot.is-active-book::after {
-    background: linear-gradient(90deg, transparent, #c7dff8, transparent);
-    box-shadow: 0 0 10px rgba(176, 212, 248, 0.72);
+  body[data-light="off"] .footlight-pool { opacity: 0.94; }
+  body[data-light="off"] .footlight-pod.is-active .footlight-pool { opacity: 1; transform: translate(-50%, -50%) scale(1.05, 1.04); }
+  body[data-light="off"] .footlight-pod.is-hover .footlight-pool { opacity: 1; transform: translate(-50%, -50%) scale(1.10, 1.08); }
+
+  /* Paired miniature recessed architectural museum uplights per book (straddling center bookmark ribbons cleanly!) */
+  .footlight-lamp {
+    position: absolute;
+    top: 0;
+    width: 24%;
+    min-width: 14px;
+    max-width: 44px;
+    height: 6px;
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+    background: linear-gradient(180deg, #1b130c 0%, #0b0806 52%, #2c2014 100%);
+    box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.95), 0 0 0 0.6px rgba(214, 172, 108, 0.28), 0 2px 5px rgba(0, 0, 0, 0.82);
+    transition: box-shadow 0.62s ease, transform 0.32s ease;
+  }
+  .footlight-lamp.is-left { left: 26%; }
+  .footlight-lamp.is-right { left: 74%; }
+  body[data-light="off"] .footlight-lamp {
+    box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.98), 0 0 0 0.6px rgba(246, 206, 138, 0.44), 0 2px 7px rgba(0, 0, 0, 0.92);
+  }
+  .footlight-emitter {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: 1px;
+    height: 2.6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(244, 182, 86, 0.32) 0%, rgba(255, 224, 156, 0.94) 22%, #fff9e8 50%, rgba(255, 224, 156, 0.94) 78%, rgba(244, 182, 86, 0.32) 100%);
+    opacity: 0.66;
+    box-shadow: 0 0 5px rgba(255, 210, 132, 0.46), 0 -2px 8px rgba(255, 198, 108, 0.24);
+    transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s ease;
+  }
+  .footlight-pod.is-active .footlight-emitter {
+    opacity: 0.86;
+    box-shadow: 0 0 7px rgba(255, 224, 158, 0.68), 0 -3px 11px rgba(255, 200, 110, 0.36);
+  }
+  body[data-light="off"] .footlight-emitter {
+    opacity: 1;
+    box-shadow: 0 0 4px rgba(255, 250, 230, 1), 0 0 11px rgba(255, 204, 114, 0.88), 0 -5px 18px rgba(255, 190, 92, 0.62);
+  }
+  body[data-light="off"] .footlight-pod.is-active .footlight-emitter,
+  body[data-light="off"] .footlight-pod.is-hover .footlight-emitter {
+    box-shadow: 0 0 5px #fffcf2, 0 0 15px rgba(255, 214, 132, 0.96), 0 -7px 24px rgba(255, 196, 98, 0.72);
+    transform: scaleX(1.06);
+  }
+  .footlight-pod[data-unvisited="1"] .footlight-emitter {
+    animation: footlightWhisper 3.8s ease-in-out infinite;
+  }
+  @keyframes footlightWhisper {
+    0%, 100% { filter: brightness(0.92); }
+    50% { filter: brightness(1.22); }
   }
   .book-slot.is-recoil {
     animation: waxRecoil 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
@@ -439,11 +565,9 @@
   .book-slot.sealed-book .book-cast { bottom: -10px; }
   .book-slot.hero-book .book-cast { bottom: 4.5%; right: -38%; height: 30px; }
   .book-slot:hover .book-cast { opacity: 0.46; transform: translateY(10px) scale(1.06); }
-  body[data-scene="tokyo"][data-light="off"] .book-cast,
-  body[data-scene="manhattan"][data-light="off"] .book-cast,
-  body[data-scene="mayfair"][data-light="off"] .book-cast {
-    left: -12%; right: -12%;
-    background: radial-gradient(ellipse at 50% 50%, rgba(2, 4, 8, 0.76) 0%, rgba(2, 4, 8, 0.25) 62%, transparent 100%);
+  body[data-light="off"] .book-cast {
+    left: -8%; right: -8%;
+    background: radial-gradient(ellipse at 50% 48%, rgba(2, 4, 10, 0.86) 0%, rgba(2, 4, 10, 0.34) 60%, transparent 100%);
   }
 
   .book-reflection {
@@ -458,10 +582,14 @@
     mask-image: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.18) 36%, transparent 68%);
     pointer-events: none;
     z-index: 1;
-    transition: opacity 0.45s ease, transform 0.45s ease;
+    transition: opacity 0.55s ease, transform 0.45s ease, filter 0.55s ease;
   }
   .book-slot.sealed-book .book-reflection { top: calc(100% - 4px); }
   .book-slot.hero-book .book-reflection { top: calc(100% - 8.5%); opacity: 0.15; }
+  body[data-light="off"] .book-reflection {
+    opacity: 0.24;
+    filter: blur(2.2px) brightness(0.90) sepia(0.16) saturate(1.12);
+  }
   .book-slot:hover .book-reflection { opacity: 0.08; transform: scaleY(-0.34) translateY(-10px); }
 
   .book-img {
@@ -469,7 +597,86 @@
     z-index: 3;
     display: block;
     pointer-events: none;
-    transition: filter 0.45s ease;
+    transition: filter 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ALPHA-MASKED DIRECTIONAL BOOK LIGHTING: LAMP-ON KEY vs FOOTLIGHT-ONLY BOTTOM-UP UPLIGHT */
+  .book-light-shade,
+  .book-light-wash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    -webkit-mask-image: var(--book-mask);
+    mask-image: var(--book-mask);
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .book-light-shade {
+    z-index: 4;
+    opacity: 0;
+    mix-blend-mode: multiply;
+    background:
+      linear-gradient(180deg, rgba(16, 26, 48, 0.58) 0%, rgba(22, 34, 58, 0.30) 24%, rgba(30, 42, 66, 0.06) 46%, rgba(255, 255, 255, 0) 62%),
+      radial-gradient(ellipse 92% 84% at 50% var(--uplight-y, 96%), #ffffff 0%, #fff8ec 28%, #d0d3df 54%, #647492 78%, #2c3b58 100%);
+  }
+  .book-slot.hero-book .book-light-shade {
+    background:
+      linear-gradient(180deg, rgba(16, 26, 48, 0.62) 0%, rgba(22, 34, 58, 0.34) 24%, rgba(30, 42, 66, 0.08) 46%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0) 88%, rgba(22, 16, 12, 0.42) 93%, rgba(16, 12, 10, 0.55) 100%),
+      radial-gradient(ellipse 92% 80% at 50% 87%, #ffffff 0%, #fff8ec 28%, #cacfdf 54%, #5e6e8c 78%, #273652 100%);
+  }
+  body[data-scene="mayfair"] .book-light-shade {
+    background:
+      linear-gradient(180deg, rgba(12, 28, 30, 0.60) 0%, rgba(18, 36, 38, 0.32) 24%, rgba(24, 42, 44, 0.06) 46%, rgba(255, 255, 255, 0) 62%),
+      radial-gradient(ellipse 92% 84% at 50% var(--uplight-y, 96%), #ffffff 0%, #fff8ec 28%, #cbd6d8 54%, #5c767a 78%, #243b40 100%);
+  }
+  body[data-scene="mayfair"] .book-slot.hero-book .book-light-shade {
+    background:
+      linear-gradient(180deg, rgba(12, 28, 30, 0.62) 0%, rgba(18, 36, 38, 0.34) 24%, rgba(24, 42, 44, 0.08) 46%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0) 88%, rgba(20, 16, 12, 0.42) 93%, rgba(14, 12, 10, 0.55) 100%),
+      radial-gradient(ellipse 92% 80% at 50% 87%, #ffffff 0%, #fff8ec 28%, #c6d2d4 54%, #567074 78%, #22383c 100%);
+  }
+  body[data-light="off"] .book-light-shade { opacity: 1; }
+  body[data-light="off"] .book-slot:hover .book-light-shade,
+  body[data-light="off"] .book-slot:focus-visible .book-light-shade { opacity: 0.62; }
+
+  /* Soft-light directional warm uplight wash: warms colors & foil while keeping matte black covers crisp and velvety! */
+  .book-light-wash {
+    z-index: 5;
+    opacity: 0.24;
+    mix-blend-mode: soft-light;
+    background:
+      radial-gradient(ellipse 46% 36% at 28% var(--uplight-y, 96%), rgba(255, 224, 152, 0.48) 0%, transparent 78%),
+      radial-gradient(ellipse 46% 36% at 72% var(--uplight-y, 96%), rgba(255, 224, 152, 0.48) 0%, transparent 78%),
+      radial-gradient(ellipse 84% 52% at 50% var(--uplight-y, 96%), rgba(255, 208, 126, 0.28) 0%, transparent 80%);
+  }
+  body[data-light="off"] .book-light-wash {
+    opacity: 1;
+    background:
+      radial-gradient(ellipse 48% 36% at 27% var(--uplight-y, 96%), rgba(255, 232, 166, 0.88) 0%, rgba(255, 198, 102, 0.34) 48%, transparent 84%),
+      radial-gradient(ellipse 48% 36% at 73% var(--uplight-y, 96%), rgba(255, 232, 166, 0.88) 0%, rgba(255, 198, 102, 0.34) 48%, transparent 84%),
+      radial-gradient(ellipse 88% 66% at 50% var(--uplight-y, 96%), rgba(255, 210, 128, 0.52) 0%, rgba(244, 174, 78, 0.16) 52%, transparent 86%),
+      linear-gradient(180deg, rgba(164, 208, 255, 0.30) 0%, rgba(128, 178, 244, 0.08) 6%, transparent 14%);
+  }
+  body[data-scene="mayfair"][data-light="off"] .book-light-wash {
+    background:
+      radial-gradient(ellipse 48% 36% at 27% var(--uplight-y, 96%), rgba(255, 230, 164, 0.88) 0%, rgba(255, 196, 100, 0.34) 48%, transparent 84%),
+      radial-gradient(ellipse 48% 36% at 73% var(--uplight-y, 96%), rgba(255, 230, 164, 0.88) 0%, rgba(255, 196, 100, 0.34) 48%, transparent 84%),
+      radial-gradient(ellipse 88% 66% at 50% var(--uplight-y, 96%), rgba(255, 208, 124, 0.52) 0%, rgba(242, 172, 76, 0.16) 52%, transparent 86%),
+      linear-gradient(180deg, rgba(146, 212, 212, 0.28) 0%, rgba(114, 184, 188, 0.07) 6%, transparent 14%);
+  }
+  body[data-scene="tokyo"][data-light="off"] .book-slot[data-idx="3"] .book-light-wash {
+    background:
+      radial-gradient(ellipse 48% 36% at 27% var(--uplight-y, 96%), rgba(255, 232, 166, 0.88) 0%, rgba(255, 198, 102, 0.34) 48%, transparent 84%),
+      radial-gradient(ellipse 48% 36% at 73% var(--uplight-y, 96%), rgba(255, 232, 166, 0.88) 0%, rgba(255, 198, 102, 0.34) 48%, transparent 84%),
+      radial-gradient(ellipse 88% 66% at 50% var(--uplight-y, 96%), rgba(255, 210, 128, 0.52) 0%, rgba(244, 174, 78, 0.16) 52%, transparent 86%),
+      linear-gradient(270deg, rgba(255, 152, 76, 0.28) 0%, transparent 18%),
+      linear-gradient(180deg, rgba(164, 208, 255, 0.26) 0%, rgba(128, 178, 244, 0.07) 6%, transparent 14%);
+  }
+  /* Prevent hanging crimson bookmark ribbons from catching soft-light bleaching */
+  .book-slot.hero-book .book-light-wash {
+    clip-path: inset(0 0 11% 0);
   }
 
   /* ALPHA-MASKED AUTONOMOUS CLICKABLE BOOK RIM & FOIL WAVE (Desktop + Mobile, Zero Box Bleed!) */
@@ -477,7 +684,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    z-index: 5;
+    z-index: 7;
     pointer-events: none;
     -webkit-mask-image: var(--book-mask);
     mask-image: var(--book-mask);
@@ -501,8 +708,12 @@
   .book-slot[data-idx="3"]::before { animation-delay: -2.7s; }
   body[data-light="off"] .book-slot::before {
     background-image:
-      linear-gradient(135deg, rgba(202, 228, 255, 0.26) 0%, rgba(166, 206, 250, 0.09) 26%, transparent 58%),
-      linear-gradient(112deg, transparent 22%, rgba(204, 230, 255, 0.32) 48%, rgba(236, 246, 255, 0.46) 50%, rgba(204, 230, 255, 0.22) 53%, transparent 78%);
+      radial-gradient(ellipse 88% 5% at 50% var(--uplight-y, 98%), rgba(255, 232, 174, 0.38) 0%, rgba(255, 200, 112, 0.14) 55%, transparent 92%),
+      linear-gradient(104deg, transparent 26%, rgba(255, 224, 156, 0.16) 48%, rgba(255, 242, 206, 0.28) 50%, rgba(255, 220, 148, 0.12) 53%, transparent 74%);
+    opacity: 0.56;
+  }
+  body[data-light="off"] .book-slot.hero-book::before {
+    clip-path: inset(0 0 11% 0);
   }
   .book-slot:hover::before,
   .book-slot:focus-visible::before {
@@ -514,14 +725,14 @@
   }
   body[data-light="off"] .book-slot:hover .book-img,
   body[data-light="off"] .book-slot:focus-visible .book-img {
-    filter: brightness(0.95) contrast(1.08) drop-shadow(0 -2px 14px rgba(176, 216, 255, 0.46)) drop-shadow(8px 10px 18px rgba(2, 5, 12, 0.84)) !important;
+    filter: brightness(1.12) contrast(1.08) drop-shadow(0 5px 12px rgba(255, 198, 108, 0.32)) drop-shadow(0 14px 24px rgba(1, 3, 8, 0.90)) !important;
   }
 
   /* ZERO-ARTIFACT ALPHA-MASKED DYNAMIC LIGHTING & POINTER-TRACKING METALLIC FOIL SWEEP */
   .book-foil-sheen {
     position: absolute;
     inset: 0;
-    z-index: 4;
+    z-index: 6;
     pointer-events: none;
     -webkit-mask-image: var(--book-mask);
     mask-image: var(--book-mask);
@@ -544,40 +755,38 @@
     opacity: 0.82;
     transition: opacity 0.6s ease;
   }
-  body[data-scene="tokyo"][data-light="off"] .book-foil-sheen,
-  body[data-scene="manhattan"][data-light="off"] .book-foil-sheen,
-  body[data-scene="mayfair"][data-light="off"] .book-foil-sheen {
+  body[data-light="off"] .book-foil-sheen {
     background:
-      radial-gradient(circle 160px at var(--sheen-x, 50%) var(--sheen-y, 30%), rgba(188, 222, 255, 0.24), transparent 70%),
+      radial-gradient(circle 165px at var(--sheen-x, 50%) var(--sheen-y, 76%), rgba(255, 224, 158, 0.26), transparent 70%),
       linear-gradient(
-        148deg,
-        rgba(140, 192, 250, 0.20) 0%,
-        transparent 32%,
-        rgba(170, 212, 255, 0.0) calc(var(--sheen-x, 50%) - 15%),
-        rgba(215, 235, 255, 0.22) var(--sheen-x, 50%),
-        rgba(170, 212, 255, 0.0) calc(var(--sheen-x, 50%) + 15%),
-        rgba(2, 4, 10, 0.36) 100%
+        12deg,
+        rgba(255, 208, 126, 0.20) 0%,
+        transparent 38%,
+        rgba(255, 232, 180, 0.0) calc(var(--sheen-x, 50%) - 15%),
+        rgba(255, 236, 188, 0.20) var(--sheen-x, 50%),
+        rgba(255, 232, 180, 0.0) calc(var(--sheen-x, 50%) + 15%),
+        rgba(4, 8, 18, 0.34) 100%
       );
   }
 
-  /* ---------- 4-STATE PHYSICAL LIGHTING FILTERS ON BOOKS ---------- */
+  /* ---------- 4-SCENE x 2-LIGHTING PHYSICAL FILTERS ON BOOKS ---------- */
+  body[data-scene="locker"][data-light="on"] .book-img,
   body[data-scene="ginza"][data-light="on"] .book-img {
-    filter: brightness(0.96) contrast(1.04) sepia(0.06) drop-shadow(0 -1px 8px rgba(248, 212, 142, 0.18)) drop-shadow(10px 8px 14px rgba(4, 2, 1, 0.62));
+    filter: brightness(0.95) contrast(1.05) sepia(0.06) drop-shadow(0 -1px 8px rgba(248, 212, 142, 0.18)) drop-shadow(10px 8px 14px rgba(4, 2, 1, 0.66));
   }
-  body[data-scene="ginza"][data-light="on"] .hero-book .book-img {
-    filter: brightness(1.01) contrast(1.05) sepia(0.04) drop-shadow(0 -1px 10px rgba(252, 216, 148, 0.24)) drop-shadow(12px 10px 16px rgba(4, 2, 1, 0.68));
+  body[data-scene="locker"][data-light="on"] .book-slot[data-idx="0"] .book-img,
+  body[data-scene="ginza"][data-light="on"] .book-slot[data-idx="0"] .book-img {
+    filter: brightness(1.02) contrast(1.05) sepia(0.04) drop-shadow(-2px -1px 10px rgba(252, 216, 148, 0.26)) drop-shadow(12px 10px 16px rgba(4, 2, 1, 0.68));
   }
-  body[data-scene="ginza"][data-light="off"] .book-img {
-    filter: brightness(0.83) contrast(1.10) sepia(0.12) drop-shadow(0 -1px 9px rgba(244, 202, 128, 0.20)) drop-shadow(14px 10px 18px rgba(2, 1, 0, 0.82));
+  body[data-scene="locker"][data-light="on"] .book-slot[data-idx="1"] .book-img,
+  body[data-scene="ginza"][data-light="on"] .book-slot[data-idx="1"] .book-img {
+    filter: brightness(0.99) contrast(1.05) sepia(0.05) drop-shadow(0 -1px 9px rgba(250, 214, 144, 0.22)) drop-shadow(12px 10px 16px rgba(4, 2, 1, 0.70));
   }
-  body[data-scene="ginza"][data-light="off"] .hero-book .book-img {
-    filter: brightness(0.97) contrast(1.08) sepia(0.08) drop-shadow(0 -2px 11px rgba(250, 212, 142, 0.26)) drop-shadow(16px 12px 20px rgba(2, 1, 0, 0.85));
+  body[data-scene="locker"][data-light="on"] .book-slot[data-idx="2"] .book-img {
+    filter: brightness(0.93) contrast(1.06) sepia(0.07) drop-shadow(0 -1px 8px rgba(246, 208, 138, 0.18)) drop-shadow(11px 9px 15px rgba(4, 2, 1, 0.72));
   }
-  body[data-scene="ginza"][data-light="off"] .sealed-book:nth-child(3) .book-img {
-    filter: brightness(0.78) contrast(1.12) sepia(0.13) drop-shadow(0 -1px 8px rgba(244, 202, 128, 0.18)) drop-shadow(14px 10px 18px rgba(2, 1, 0, 0.85));
-  }
-  body[data-scene="ginza"][data-light="off"] .sealed-book:nth-child(4) .book-img {
-    filter: brightness(0.74) contrast(1.14) sepia(0.14) drop-shadow(0 -1px 8px rgba(244, 202, 128, 0.18)) drop-shadow(14px 10px 18px rgba(2, 1, 0, 0.88));
+  body[data-scene="locker"][data-light="on"] .book-slot[data-idx="3"] .book-img {
+    filter: brightness(0.89) contrast(1.07) sepia(0.08) drop-shadow(0 -1px 7px rgba(244, 204, 134, 0.16)) drop-shadow(11px 9px 16px rgba(4, 2, 1, 0.74));
   }
   body[data-scene="tokyo"][data-light="on"] .book-img {
     filter: brightness(0.94) contrast(1.05) saturate(0.96) drop-shadow(0 -2px 10px rgba(248, 212, 146, 0.20)) drop-shadow(10px 10px 16px rgba(2, 4, 8, 0.72));
@@ -585,26 +794,11 @@
   body[data-scene="tokyo"][data-light="on"] .hero-book .book-img {
     filter: brightness(1.01) contrast(1.06) drop-shadow(-2px -2px 11px rgba(255, 216, 152, 0.28)) drop-shadow(12px 12px 18px rgba(2, 4, 8, 0.76));
   }
-  body[data-scene="tokyo"][data-light="off"] .book-img {
-    filter: brightness(0.76) contrast(1.10) saturate(0.90) hue-rotate(-4deg) drop-shadow(0 -3px 14px rgba(132, 192, 252, 0.36)) drop-shadow(6px 10px 18px rgba(2, 5, 12, 0.86));
-  }
-  body[data-scene="tokyo"][data-light="off"] .hero-book .book-img {
-    filter: brightness(0.82) contrast(1.10) saturate(0.92) drop-shadow(0 -3px 14px rgba(142, 198, 255, 0.38)) drop-shadow(6px 10px 18px rgba(2, 5, 12, 0.86));
-  }
-  body[data-scene="tokyo"][data-light="off"] .sealed-book:nth-child(4) .book-img {
-    filter: brightness(0.79) contrast(1.10) saturate(0.94) drop-shadow(4px -2px 14px rgba(255, 144, 68, 0.36)) drop-shadow(0 -3px 12px rgba(132, 192, 252, 0.28));
-  }
   body[data-scene="mayfair"][data-light="on"] .book-img {
     filter: brightness(0.96) contrast(1.05) sepia(0.06) drop-shadow(0 -1px 9px rgba(248, 214, 144, 0.20)) drop-shadow(11px 9px 15px rgba(3, 5, 3, 0.70));
   }
   body[data-scene="mayfair"][data-light="on"] .hero-book .book-img {
     filter: brightness(1.01) contrast(1.06) sepia(0.04) drop-shadow(0 -1px 11px rgba(252, 218, 150, 0.26)) drop-shadow(12px 10px 16px rgba(3, 5, 3, 0.74));
-  }
-  body[data-scene="mayfair"][data-light="off"] .book-img {
-    filter: brightness(0.75) contrast(1.11) saturate(0.88) hue-rotate(-6deg) drop-shadow(0 -3px 13px rgba(130, 188, 198, 0.32)) drop-shadow(7px 10px 18px rgba(2, 6, 7, 0.88));
-  }
-  body[data-scene="mayfair"][data-light="off"] .hero-book .book-img {
-    filter: brightness(0.80) contrast(1.10) saturate(0.90) drop-shadow(0 -3px 13px rgba(138, 196, 206, 0.34)) drop-shadow(7px 10px 18px rgba(2, 6, 7, 0.88));
   }
   body[data-scene="manhattan"][data-light="on"] .book-img {
     filter: brightness(0.95) contrast(1.05) saturate(0.96) drop-shadow(0 -2px 10px rgba(248, 212, 146, 0.20)) drop-shadow(11px 10px 16px rgba(2, 4, 8, 0.74));
@@ -612,11 +806,21 @@
   body[data-scene="manhattan"][data-light="on"] .hero-book .book-img {
     filter: brightness(1.01) contrast(1.06) drop-shadow(-2px -2px 11px rgba(255, 214, 148, 0.28)) drop-shadow(12px 12px 18px rgba(2, 4, 8, 0.78));
   }
-  body[data-scene="manhattan"][data-light="off"] .book-img {
-    filter: brightness(0.76) contrast(1.11) saturate(0.90) drop-shadow(0 -3px 14px rgba(154, 200, 250, 0.36)) drop-shadow(6px 10px 18px rgba(2, 4, 10, 0.88));
+  /* Lights-off footlight-only base exposure: crisp clean contrast + tight warm base bounce (zero fuzzy top halo!) */
+  body[data-light="off"] .book-img {
+    filter: brightness(1.07) contrast(1.09) saturate(1.02) drop-shadow(0 3px 6px rgba(252, 194, 98, 0.24)) drop-shadow(0 9px 16px rgba(1, 3, 8, 0.88));
   }
-  body[data-scene="manhattan"][data-light="off"] .hero-book .book-img {
-    filter: brightness(0.82) contrast(1.10) saturate(0.92) drop-shadow(0 -3px 14px rgba(164, 208, 255, 0.38)) drop-shadow(6px 10px 18px rgba(2, 4, 10, 0.88));
+  body[data-light="off"] .hero-book .book-img {
+    filter: brightness(1.05) contrast(1.09) saturate(1.01) drop-shadow(0 3px 6px rgba(252, 196, 102, 0.26)) drop-shadow(0 9px 16px rgba(1, 3, 8, 0.88));
+  }
+  body[data-scene="mayfair"][data-light="off"] .book-img {
+    filter: brightness(1.06) contrast(1.09) saturate(0.99) drop-shadow(0 3px 6px rgba(250, 192, 96, 0.24)) drop-shadow(0 9px 16px rgba(1, 5, 6, 0.88));
+  }
+  body[data-scene="mayfair"][data-light="off"] .hero-book .book-img {
+    filter: brightness(1.04) contrast(1.09) saturate(0.99) drop-shadow(0 3px 6px rgba(252, 194, 100, 0.26)) drop-shadow(0 9px 16px rgba(1, 5, 6, 0.88));
+  }
+  body[data-scene="tokyo"][data-light="off"] .book-slot[data-idx="3"] .book-img {
+    filter: brightness(1.08) contrast(1.09) saturate(1.04) drop-shadow(0 3px 6px rgba(252, 194, 98, 0.24)) drop-shadow(2px -1px 5px rgba(255, 148, 72, 0.18)) drop-shadow(0 9px 16px rgba(1, 3, 8, 0.88));
   }
 
   /* ---------- AAA GAME LIGHTS-OUT ROOM TRANSITION SHUTTER ---------- */
@@ -1139,6 +1343,12 @@
     .room-hotspot .hotspot-tip, .hint-pill, .jst-clock, .brand span, .caustic-pulse { display:none; }
     .study-toast { bottom:max(20px,env(safe-area-inset-bottom)); border-radius:12px; }
     .book-reflection, .book-foil-sheen { display:none; }
+    .footlight-beam { filter:blur(7px); }
+    .footlight-pool { height:20px; filter:blur(5px); }
+    .footlight-rail { bottom:-4px; }
+    .footlight-lamp { height:4px; min-width:8px; }
+    .footlight-emitter { height:1.8px; top:0.8px; }
+    .footlight-track { height:2.5px; }
     .book-cast { height:10px; filter:blur(3px); }
     .book-slot.hero-book .book-cast { height:12px; }
     .book-slot.hero-book .book-ao,.book-slot.sealed-book .book-ao { height:6px; filter:blur(1.5px); }
@@ -1348,11 +1558,21 @@
 
     <!-- 4 Independent Studio-Photographed Hardcover Books on the Saddle-Leather Desk Blotter -->
     <main class="books-stage" aria-label="书房藏书">
+      <!-- Atmospheric upward haze cones behind the books from the front-bottom gallery footlights -->
+      <div class="footlight-haze" id="footlightHaze" aria-hidden="true">
+        <span class="footlight-beam" data-beam="0"></span>
+        <span class="footlight-beam" data-beam="1"></span>
+        <span class="footlight-beam" data-beam="2"></span>
+        <span class="footlight-beam" data-beam="3"></span>
+      </div>
+
       <button type="button" class="book-slot hero-book" data-idx="0" style="--book-mask: url('./assets/study/book01_tokeru_real.webp');" aria-label="翻开阅读《百亿深渊：大王制纸第三代掌门人井川意高如何把 106.8 亿日元融化在牌桌上》">
         <span class="book-cast" aria-hidden="true"></span>
         <span class="book-ao" aria-hidden="true"></span>
         <img class="book-reflection" src="./assets/study/book01_tokeru_real.webp" alt="" aria-hidden="true">
         <img class="book-img" src="./assets/study/book01_tokeru_real.webp" alt="百亿深渊" fetchpriority="high">
+        <span class="book-light-shade" aria-hidden="true"></span>
+        <span class="book-light-wash" aria-hidden="true"></span>
         <span class="book-foil-sheen" aria-hidden="true"></span>
       </button>
 
@@ -1361,6 +1581,8 @@
         <span class="book-ao" aria-hidden="true"></span>
         <img class="book-reflection" src="./assets/study/book02_homeplate_real.webp" alt="" aria-hidden="true">
         <img class="book-img" src="./assets/study/book02_homeplate_real.webp" alt="本垒失守" fetchpriority="high">
+        <span class="book-light-shade" aria-hidden="true"></span>
+        <span class="book-light-wash" aria-hidden="true"></span>
         <span class="book-foil-sheen" aria-hidden="true"></span>
       </button>
 
@@ -1369,6 +1591,8 @@
         <span class="book-ao" aria-hidden="true"></span>
         <img class="book-reflection" src="./assets/study/book03_teaser_real.webp" alt="" loading="lazy" aria-hidden="true">
         <img class="book-img" src="./assets/study/book03_teaser_real.webp" alt="未启封档案 03" loading="lazy">
+        <span class="book-light-shade" aria-hidden="true"></span>
+        <span class="book-light-wash" aria-hidden="true"></span>
         <span class="book-foil-sheen" aria-hidden="true"></span>
       </button>
 
@@ -1377,8 +1601,19 @@
         <span class="book-ao" aria-hidden="true"></span>
         <img class="book-reflection" src="./assets/study/book04_teaser_real.webp" alt="" loading="lazy" aria-hidden="true">
         <img class="book-img" src="./assets/study/book04_teaser_real.webp" alt="未启封档案 04" loading="lazy">
+        <span class="book-light-shade" aria-hidden="true"></span>
+        <span class="book-light-wash" aria-hidden="true"></span>
         <span class="book-foil-sheen" aria-hidden="true"></span>
       </button>
+
+      <!-- Recessed Architectural Gallery Footlight Row Seated in Front & Below the 4 Books -->
+      <div class="footlight-rail" id="footlightRail" aria-hidden="true">
+        <span class="footlight-track" id="footlightTrack"></span>
+        <span class="footlight-pod" data-pod="0"><span class="footlight-pool"></span><span class="footlight-lamp is-left"><span class="footlight-emitter"></span></span><span class="footlight-lamp is-right"><span class="footlight-emitter"></span></span></span>
+        <span class="footlight-pod" data-pod="1"><span class="footlight-pool"></span><span class="footlight-lamp is-left"><span class="footlight-emitter"></span></span><span class="footlight-lamp is-right"><span class="footlight-emitter"></span></span></span>
+        <span class="footlight-pod" data-pod="2"><span class="footlight-pool"></span><span class="footlight-lamp is-left"><span class="footlight-emitter"></span></span><span class="footlight-lamp is-right"><span class="footlight-emitter"></span></span></span>
+        <span class="footlight-pod" data-pod="3"><span class="footlight-pool"></span><span class="footlight-lamp is-left"><span class="footlight-emitter"></span></span><span class="footlight-lamp is-right"><span class="footlight-emitter"></span></span></span>
+      </div>
     </main>
 
     <!-- Invisible Tactile Hotspots Over Real Photographed Lamp, Whisky Glass & Casino Chips -->
@@ -1676,6 +1911,7 @@
     var hp = document.querySelector(".hint-pill");
     if (hp && !hp.dataset.whisperManaged) hp.textContent = sc === "locker" ? "点台灯 · 弹铜币 · 掀球星卡 · 看手机 · 抛棒球" : "拨轮盘 · 掀底牌 · 晃酒杯 · 掷骰子";
     updateJstClock();
+    if (typeof syncFootlights === "function") requestAnimationFrame(syncFootlights);
   }
   syncButtons();
 
@@ -1837,12 +2073,12 @@
       setLight(nxt);
       var sc = body.getAttribute("data-scene");
       var msg = sc === "tokyo"
-        ? (nxt === "off" ? "已关台灯 · 切入东京冬夜纯霓虹雨景" : "已开台灯 · 暖金桌面光影")
+        ? (nxt === "off" ? "已熄台灯 · 仅留书前展灯与东京雨夜" : "已开台灯 · 暖金桌面光影")
         : sc === "mayfair"
-        ? (nxt === "off" ? "已熄银行灯 · 切入梅费尔雾夜冷光" : "已开绿罩银行灯 · 英伦俱乐部暖影")
+        ? (nxt === "off" ? "已熄银行灯 · 仅留书前展灯与梅费尔雾夜" : "已开绿罩银行灯 · 英伦俱乐部暖影")
         : sc === "manhattan"
-        ? (nxt === "off" ? "已熄台灯 · 切入曼哈顿午夜风雪天际线" : "已开装饰艺术台灯 · 暖金胡桃桌面")
-        : (nxt === "off" ? "更衣室已熄灯 · 仅余球场微光" : "更衣室暖灯已亮");
+        ? (nxt === "off" ? "已熄台灯 · 仅留书前展灯与曼哈顿雪夜" : "已开装饰艺术台灯 · 暖金胡桃桌面")
+        : (nxt === "off" ? "已熄台灯 · 仅留书前展灯与球场微光" : "更衣室暖灯已亮");
       showToast(msg, 2200);
     });
   }
@@ -1894,8 +2130,48 @@
     setTimeout(function () { window.location.href = href; }, 620);
   }
 
-  // ---------- BOOK HOVER PLAQUE + SPRING-DAMPED 3D TILT (DESKTOP FINE POINTER ONLY!) ----------
+  // ---------- BOOK HOVER PLAQUE + SPRING-DAMPED 3D TILT + FOOTLIGHT SYNC ----------
   var bookSlots = Array.prototype.slice.call(document.querySelectorAll(".book-slot"));
+  var footlightPods = Array.prototype.slice.call(document.querySelectorAll(".footlight-pod"));
+  var footlightBeams = Array.prototype.slice.call(document.querySelectorAll(".footlight-beam"));
+  var footlightTrack = document.getElementById("footlightTrack");
+
+  function syncFootlights() {
+    var stageEl = document.querySelector(".books-stage");
+    if (!stageEl || !bookSlots.length) return;
+    var sw = stageEl.clientWidth;
+    if (!sw) return;
+    var minL = sw, maxR = 0;
+    bookSlots.forEach(function (slot, i) {
+      var w = slot.offsetWidth;
+      if (!w) return;
+      var l = slot.offsetLeft;
+      var cxPct = ((l + w * 0.5) / sw * 100).toFixed(3) + "%";
+      var wPct = (w / sw * 100).toFixed(3) + "%";
+      if (footlightPods[i]) {
+        footlightPods[i].style.setProperty("--fx", cxPct);
+        footlightPods[i].style.setProperty("--fw", wPct);
+      }
+      if (footlightBeams[i]) {
+        footlightBeams[i].style.setProperty("--fx", cxPct);
+        footlightBeams[i].style.setProperty("--fw", wPct);
+      }
+      if (l < minL) minL = l;
+      if (l + w > maxR) maxR = l + w;
+    });
+    if (footlightTrack && maxR > minL) {
+      var pad = Math.min(10, sw * 0.012);
+      var tl = Math.max(0, minL - pad);
+      var tw = Math.min(sw, maxR + pad) - tl;
+      footlightTrack.style.setProperty("--track-l", (tl / sw * 100).toFixed(3) + "%");
+      footlightTrack.style.setProperty("--track-w", (tw / sw * 100).toFixed(3) + "%");
+    }
+  }
+  window.addEventListener("load", syncFootlights);
+  bookSlots.forEach(function (slot) {
+    slot.querySelector(".book-img")?.addEventListener("load", syncFootlights);
+  });
+
   bookSlots.forEach(function (slot) {
     var idx = Number(slot.getAttribute("data-idx") || 0);
     var meta = BOOKS_META[idx] || BOOKS_META[0];
@@ -1908,8 +2184,20 @@
       if (capMeta) capMeta.textContent = meta.meta;
     }
 
-    slot.addEventListener("mouseenter", updatePlaque);
-    slot.addEventListener("focus", updatePlaque);
+    slot.addEventListener("mouseenter", function () {
+      updatePlaque();
+      footlightPods[idx]?.classList.add("is-hover");
+      footlightBeams[idx]?.classList.add("is-hover");
+    });
+    slot.addEventListener("focus", function () {
+      updatePlaque();
+      footlightPods[idx]?.classList.add("is-hover");
+      footlightBeams[idx]?.classList.add("is-hover");
+    });
+    slot.addEventListener("blur", function () {
+      footlightPods[idx]?.classList.remove("is-hover");
+      footlightBeams[idx]?.classList.remove("is-hover");
+    });
 
     if (isFinePointer && !prefersReduced) {
       slot.addEventListener("mousemove", function (e) {
@@ -1935,6 +2223,8 @@
     }
 
     slot.addEventListener("mouseleave", function () {
+      footlightPods[idx]?.classList.remove("is-hover");
+      footlightBeams[idx]?.classList.remove("is-hover");
       if (window.innerWidth / window.innerHeight > 1.2) {
         var curMeta = BOOKS_META[picked] || BOOKS_META[0];
         if (capNo) capNo.textContent = curMeta.no;
@@ -1983,7 +2273,10 @@
     bookSlots.forEach((book, i) => {
       book.classList.toggle("is-picked", i === picked && picked > 0);
       book.classList.toggle("is-active-book", i === picked);
+      footlightPods[i]?.classList.toggle("is-active", i === picked);
+      footlightBeams[i]?.classList.toggle("is-active", i === picked);
     });
+    requestAnimationFrame(syncFootlights);
     capNo.textContent = meta.no;
     capTitle.textContent = meta.title.split("（")[0];
     capMeta.textContent = meta.live ? meta.meta.split(" · 点击")[0] : "火漆封存中 · 再次点按试触封蜡";
@@ -2117,7 +2410,7 @@
     var sc = body.getAttribute("data-scene");
     if (now - lastFrameMs < 40) return;
     lastFrameMs = now;
-    if ((sc === "locker" || body.getAttribute("data-light") === "on") && !prefersReduced && dCtx) {
+    if (body.getAttribute("data-light") === "on" && !prefersReduced && dCtx) {
       dCtx.clearRect(0, 0, 1440, 810);
       var lt = body.getAttribute("data-light");
       for (var m = 0; m < dustMotes.length; m++) {
