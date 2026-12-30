@@ -840,7 +840,7 @@
 
       function saveScrollPos() {
         savePosTimer = null;
-        if (journey.looking() || protectLink || restoredY !== null && Math.abs(scrollY-restoredY)<2) return;
+        if (document.prerendering || journey.looking() || protectLink || restoredY !== null && Math.abs(scrollY-restoredY)<2) return;
         var doc = document.documentElement;
         var scrollTop = doc.scrollTop || document.body.scrollTop;
         var maxScroll = doc.scrollHeight - doc.clientHeight;
@@ -899,7 +899,8 @@
         };
         setTimeout(function () { toast.classList.remove("show"); }, 4200);
       }
-      if (document.readyState === "complete") returnToPlace();
+      if (document.prerendering) document.addEventListener("prerenderingchange",returnToPlace,{once:true});
+      else if (document.readyState === "complete") returnToPlace();
       else window.addEventListener("DOMContentLoaded", returnToPlace, {once:true});
 
       window.addEventListener("reader-keep-place", function () {
@@ -3739,7 +3740,8 @@
     initBookmarks();
     initSearch();
     initDashboard();
-    initVisitorStats();
+    if (document.prerendering) document.addEventListener("prerenderingchange",initVisitorStats,{once:true});
+    else initVisitorStats();
     initStudyBookshelf();
     initReaderAtmosphereAndPageTurn();
 

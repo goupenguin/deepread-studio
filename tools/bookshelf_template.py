@@ -1685,6 +1685,7 @@ def render_sanctuary_bookshelf_html(
   const theater = document.getElementById("bookOpenTheater");
   const statusLine = document.getElementById("openingStatus");
   function resetOpening() {{
+    window.StudyPassage?.cancel?.();
     isOpening=false;
     openEffects.splice(0).forEach(effect=>effect.cancel());
     openTimers.splice(0).forEach(clearTimeout);
@@ -1713,6 +1714,7 @@ def render_sanctuary_bookshelf_html(
       openTimers.push(setTimeout(resetOpening,9000));
       return;
     }}
+    window.StudyPassage?.prepare?.(href,true);
     const book=bookSlots[picked].querySelector(".book-img");
     const from=book.getBoundingClientRect();
     const rig=theater.querySelector(".open-book-rig");

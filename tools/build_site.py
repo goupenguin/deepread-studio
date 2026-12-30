@@ -936,16 +936,27 @@ def _render_shell(
     (function() {{
       try {{
         var root = document.documentElement;
+        // Paint defaults immediately, but only a page the reader actually
+        // opens may migrate settings. Respect a newer choice in another tab.
+        function rememberDefault(key, before, value) {{
+          function save() {{
+            try {{
+              if (localStorage.getItem(key) === before) localStorage.setItem(key, value);
+            }} catch (e) {{}}
+          }}
+          if (document.prerendering) document.addEventListener('prerenderingchange', save, {{once:true}});
+          else save();
+        }}
         var t = localStorage.getItem('mag-theme');
         var themeGen = localStorage.getItem('mag-theme-gen');
         if (themeGen !== 'night') {{
           if (!t || t === 'light') {{
             root.setAttribute('data-theme', 'dark');
-            try {{ localStorage.setItem('mag-theme', 'dark'); }} catch (e) {{}}
+            rememberDefault('mag-theme', t, 'dark');
           }} else if (t === 'sepia' || t === 'dark' || t === 'oled') {{
             root.setAttribute('data-theme', t);
           }}
-          try {{ localStorage.setItem('mag-theme-gen', 'night'); }} catch (e) {{}}
+          rememberDefault('mag-theme-gen', themeGen, 'night');
         }} else if (t === 'light' || t === 'sepia' || t === 'dark' || t === 'oled') {{
           root.setAttribute('data-theme', t);
         }}
@@ -966,11 +977,11 @@ def _render_shell(
         if (ambGen !== 'warm-default') {{
           if (!amb || amb === 'pure') {{
             root.setAttribute('data-ambient', 'warm');
-            try {{ localStorage.setItem('mag-ambient', 'warm'); }} catch (e) {{}}
+            rememberDefault('mag-ambient', amb, 'warm');
           }} else if (amb === 'warm' || amb === 'rain') {{
             root.setAttribute('data-ambient', amb);
           }}
-          try {{ localStorage.setItem('mag-ambient-gen', 'warm-default'); }} catch (e) {{}}
+          rememberDefault('mag-ambient-gen', ambGen, 'warm-default');
         }} else if (amb === 'warm' || amb === 'rain' || amb === 'pure') {{
           root.setAttribute('data-ambient', amb);
         }}
@@ -6856,7 +6867,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
 
       function saveScrollPos() {
         savePosTimer = null;
-        if (journey.looking() || protectLink || restoredY !== null && Math.abs(scrollY-restoredY)<2) return;
+        if (document.prerendering || journey.looking() || protectLink || restoredY !== null && Math.abs(scrollY-restoredY)<2) return;
         var doc = document.documentElement;
         var scrollTop = doc.scrollTop || document.body.scrollTop;
         var maxScroll = doc.scrollHeight - doc.clientHeight;
@@ -6915,7 +6926,8 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         };
         setTimeout(function () { toast.classList.remove("show"); }, 4200);
       }
-      if (document.readyState === "complete") returnToPlace();
+      if (document.prerendering) document.addEventListener("prerenderingchange",returnToPlace,{once:true});
+      else if (document.readyState === "complete") returnToPlace();
       else window.addEventListener("DOMContentLoaded", returnToPlace, {once:true});
 
       window.addEventListener("reader-keep-place", function () {
@@ -9755,7 +9767,8 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     initBookmarks();
     initSearch();
     initDashboard();
-    initVisitorStats();
+    if (document.prerendering) document.addEventListener("prerenderingchange",initVisitorStats,{once:true});
+    else initVisitorStats();
     initStudyBookshelf();
     initReaderAtmosphereAndPageTurn();
 

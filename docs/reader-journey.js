@@ -8,12 +8,16 @@
   const activeBook = document.body.getAttribute("data-stat-key")?.startsWith("b2_") ? "b2" : "b1";
   const chapter = name => /^ep\d{2}\.html$/.test(name);
   let pending = null;
-  try {
-    const record = JSON.parse(sessionStorage.getItem(key));
-    sessionStorage.removeItem(key);
-    if (record && allowed.test(record.to) && record.to.split("#")[0] === page &&
-        Date.now() - record.time < 120000) pending = record;
-  } catch (_) {}
+  function readLookup() {
+    try {
+      const record = JSON.parse(sessionStorage.getItem(key));
+      sessionStorage.removeItem(key);
+      if (record && allowed.test(record.to) && record.to.split("#")[0] === page &&
+          Date.now() - record.time < 120000) pending = record;
+    } catch (_) {}
+  }
+  const prepared=document.prerendering;
+  if (!prepared) readLookup();
   let origin = null, restoring = Boolean(pending), bar, serial = 0;
   // A long diagram or lab can occupy the whole viewport without a line
   // of searchable prose. Keep the position within that object on reflow.
@@ -143,6 +147,7 @@
   }
   function navigate(r, replace) {
     if (!allowed.test(r.to)) return false;
+    window.StudyPassage?.cancel?.();
     document.querySelector("#sidebar.open #sidebarClose")?.click();
     if (r.to.split("#")[0] === page) position(r);
     else {
@@ -158,7 +163,12 @@
     return navigate({to, text:String(text || "").slice(0,650), anchor, tab, origin:origin || here()}, false);
   }
   function init() {
-    if (pending) position(pending);
+    function start() {
+      if (prepared) readLookup();
+      if (pending) position(pending);
+    }
+    if (document.prerendering) document.addEventListener("prerenderingchange",start,{once:true});
+    else start();
     window.addEventListener("pageshow", e => {
       if (e.persisted && restoring) restoring = false;
     });

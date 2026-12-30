@@ -104,7 +104,9 @@
     save(a);
   }
   if (chapter) {
-    if (!json(key,null)) save(load());
+    const start=()=>{if (!json(key,null)) save(load());};
+    if (document.prerendering) document.addEventListener("prerenderingchange",start,{once:true});
+    else start();
     for (const evt of ["input","change","click","reader-lab-action"]) document.addEventListener(evt,experiment,true);
     // Register after the clock so the final partial second is included.
     window.addEventListener("DOMContentLoaded",()=>window.addEventListener("pagehide",flush));

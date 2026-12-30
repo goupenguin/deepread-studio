@@ -119,7 +119,7 @@
     let ctx,master,desk,room,rain,snow,club,bank,enabled=false,loading=false;
     let sleepTimer,version=0;
     const voices=new Set(),previous=new Map();
-    const active=()=>enabled&&!document.hidden;
+    const active=()=>enabled&&!document.hidden&&!document.prerendering;
     const current=()=>{
       if(reader) return document.documentElement.dataset.ambient;
       const sc=document.body.dataset.scene;
@@ -383,7 +383,10 @@
     document.addEventListener("desk-sound",event=>play(event.detail));
     document.addEventListener("visibilitychange",()=>document.hidden?pause():resume());
     window.addEventListener("pagehide",pause);
-    window.addEventListener("pageshow",()=>{
+    // Chrome may fire pageshow while a prepared document still has the
+    // previous tab state. Start the mixer only with the current opt-in.
+    function restoreSound() {
+      if (document.prerendering) return;
       try {
         const opt=sessionStorage.getItem("dr-opted-sound");
         if(opt==="1")enabled=true;
@@ -391,7 +394,9 @@
       } catch (_) {}
       status();
       if (enabled) resume(); else if (ctx) pause();
-    });
+    }
+    window.addEventListener("pageshow",restoreSound);
+    if (document.prerendering) document.addEventListener("prerenderingchange",restoreSound,{once:true});
     // Physical props use this mixer's mute, compressor, room and lifecycle.
     if (!reader) window.StudySound.deskOutput = () => active() && desk || null;
     return {scene,play,thunder,stopThunder};

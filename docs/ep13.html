@@ -30,16 +30,27 @@
     (function() {
       try {
         var root = document.documentElement;
+        // Paint defaults immediately, but only a page the reader actually
+        // opens may migrate settings. Respect a newer choice in another tab.
+        function rememberDefault(key, before, value) {
+          function save() {
+            try {
+              if (localStorage.getItem(key) === before) localStorage.setItem(key, value);
+            } catch (e) {}
+          }
+          if (document.prerendering) document.addEventListener('prerenderingchange', save, {once:true});
+          else save();
+        }
         var t = localStorage.getItem('mag-theme');
         var themeGen = localStorage.getItem('mag-theme-gen');
         if (themeGen !== 'night') {
           if (!t || t === 'light') {
             root.setAttribute('data-theme', 'dark');
-            try { localStorage.setItem('mag-theme', 'dark'); } catch (e) {}
+            rememberDefault('mag-theme', t, 'dark');
           } else if (t === 'sepia' || t === 'dark' || t === 'oled') {
             root.setAttribute('data-theme', t);
           }
-          try { localStorage.setItem('mag-theme-gen', 'night'); } catch (e) {}
+          rememberDefault('mag-theme-gen', themeGen, 'night');
         } else if (t === 'light' || t === 'sepia' || t === 'dark' || t === 'oled') {
           root.setAttribute('data-theme', t);
         }
@@ -60,11 +71,11 @@
         if (ambGen !== 'warm-default') {
           if (!amb || amb === 'pure') {
             root.setAttribute('data-ambient', 'warm');
-            try { localStorage.setItem('mag-ambient', 'warm'); } catch (e) {}
+            rememberDefault('mag-ambient', amb, 'warm');
           } else if (amb === 'warm' || amb === 'rain') {
             root.setAttribute('data-ambient', amb);
           }
-          try { localStorage.setItem('mag-ambient-gen', 'warm-default'); } catch (e) {}
+          rememberDefault('mag-ambient-gen', ambGen, 'warm-default');
         } else if (amb === 'warm' || amb === 'rain' || amb === 'pure') {
           root.setAttribute('data-ambient', amb);
         }

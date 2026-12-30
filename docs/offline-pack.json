@@ -1,6 +1,6 @@
 {
- "version": "d74657e99f8e4895",
- "bytes": 23710767,
+ "version": "9747b4238c109212",
+ "bytes": 23726980,
  "files": [
   [
    "archive-art.js",
@@ -334,8 +334,8 @@
   ],
   [
    "bookshelf.html",
-   64749,
-   "b807431d018b85e4212a6bd002c161abf7ab0722a1c990ef4bc3cdd7a2c7dfdb"
+   65192,
+   "b645ddc8c9339413ed71c4549d44dcb6076c99d1e4686f2c5b0271a8e01db4eb"
   ],
   [
    "brain-labs.css",
@@ -394,123 +394,123 @@
   ],
   [
    "ep01.html",
-   70126,
-   "ca59e36a6cdeb49d54d6d7793cdfe110976cd39630f58eae0d1f635aff8ef8f3"
+   70569,
+   "986a352dd4aef1f146622616bfabed7e617dcf5ca4a4bdeeede7c99688f7e430"
   ],
   [
    "ep02.html",
-   70102,
-   "feeb59644444b25a39217d1c2f6720c55ec872448eea2ca121e0b37cc667d9fb"
+   70545,
+   "0f87a75424e1d6caf54c589b475f217594e9d1a2e9bfd244d48dc5c3aff506c0"
   ],
   [
    "ep03.html",
-   68307,
-   "4b84c63baef37ffc67d7b1a7de2463bd216b28d1c3f884886ca68963267a0c3a"
+   68750,
+   "eabf7e143f76b53b336e12596494feed219d02e0a6515b75cb4fd01a785b06d3"
   ],
   [
    "ep04.html",
-   67683,
-   "be07c74b9ceff0f9cb4fab978be0ab10ae4451e24d30163cf3b480328c4de217"
+   68126,
+   "0dc1791b4bb2ce04b812176fd108ccb86fb535274f65cfcfe71ee081f64ed683"
   ],
   [
    "ep05.html",
-   70458,
-   "33ab9d3cb8f69586a9e90a64f3a1c38509def5e72e4b2300baf2c3ee27a8bcdd"
+   70901,
+   "e521b0b1c96d0eac253d98d35091755ea8955cf823e98e7ba82c7bf9670c797c"
   ],
   [
    "ep06.html",
-   69275,
-   "fea79af8703073f60791468bbb792bfe8bcca70b3fd20908944d29ea7082a9b1"
+   69718,
+   "ac477818eac3509d146abb7ca3a9f7e9c55755b6fe1d2524af1212ddc2938e89"
   ],
   [
    "ep07.html",
-   76864,
-   "6b5a8de6f702ae477b2db7787a0cae9181c6b8251dab564b29b7fcd5d2e9cddc"
+   77307,
+   "26d614d924ff4f4e9cfc80bf5462e8ffb9a32bfde3a42b19058c6eabd2e889c2"
   ],
   [
    "ep08.html",
-   69949,
-   "adced6320929a4cf6d9d2fe62c74468d0fbfe3ce5d0a0c338ebb245b2e18550b"
+   70392,
+   "fc194897796a96db1db42bedb94b8bf200a8df8aa81a5db302286f0a47ab7c34"
   ],
   [
    "ep09.html",
-   67495,
-   "9fe9deed06d05ef646f06417d2b29cd4eb471213714c94da023f96fc9437f44a"
+   67938,
+   "9f15c4d9aa6850832a130959608207eec221de8df6213595ef2f92e1ee923f25"
   ],
   [
    "ep10.html",
-   67955,
-   "556da99a80838ec9bd885e6c552f2e7e795366515ba6526323dd1cabdc0855a5"
+   68398,
+   "f72c61ade85cbc8dc86a8a02068d2625f911493bb9acc59044f2a449e6825dc4"
   ],
   [
    "ep11.html",
-   67104,
-   "3b0bd68527da0fa24179f177d6f8405537db161623cb9270f10b5039389c6c0a"
+   67547,
+   "910a3a8748d033d9c8e4e8749f4bef498e7131e7d64c6f434d1fa8e982f12b8f"
   ],
   [
    "ep12.html",
-   69825,
-   "f5ee64884fdaa15ac99dd539fe8be7c9a8ee08939b0559d7a94c331a25e92be9"
+   70268,
+   "45ab16a1b0ae027ad89190d91b8f2b3ca0fffb06d1188c564304f503f9256ad0"
   ],
   [
    "ep13.html",
-   70956,
-   "c6d455d9eff6c72ee1a1ff9506f2ae0e2c2a614df807812c43c8b381255afc5a"
+   71399,
+   "3e35e429d6e086596385bc78684478a53599081dd401623fae71d926104184df"
   ],
   [
    "ep14.html",
-   69220,
-   "f7976fad9ba1f0c452b7eb3963af09cc917b2323eba8e79d912ae22f7340c1e5"
+   69663,
+   "0e4011bd1e2404405c0480492fecb85ffb554154b63749a3965a0d208bd932a9"
   ],
   [
    "ep15.html",
-   68926,
-   "102bb36cc63466c82acc138b7568e55d2dca5418cd53832a99d21d3f141c1a28"
+   69369,
+   "e3ac37a38e2fc28e27a6199754b4851cfcd203205dd32dd0935849a1451a4ac2"
   ],
   [
    "ep16.html",
-   71667,
-   "04ea23dca14d276019cf7eb48c2dc6a1a421e2a7e79a730ad2f99b07a14300ea"
+   72110,
+   "b30d5006f417c00283afb6b6f13d87b6fbab2405e606afda7b71d4d7b38ab054"
   ],
   [
    "ep17.html",
-   67291,
-   "dd1132083378bdb92ba702f8ad00a5153ffcb5aaf3c1aa59b35adf9e16a0b7f9"
+   67734,
+   "23558e4732deb133b09c0abdd825012cf303dafd9203a3e2537e76fe4570cb51"
   ],
   [
    "ep18.html",
-   71129,
-   "a4aa3e7151a22a77b926d196236a344032354ef136d740760450de0b44028ca1"
+   71572,
+   "1d1da0accbaac96b20e6b0f4c778c1b76d913112de50d1dc316b6336ce473c71"
   ],
   [
    "ep19.html",
-   71233,
-   "2487e8f2f4547d0a176d91cd6bf697e8d6fc537b8cb5e86a06c06ef700a5de43"
+   71676,
+   "c4033f2604f6d43a26a7bf9a1d698d7a0d7feeddb6495b98ad07e6f77128c942"
   ],
   [
    "ep20.html",
-   68863,
-   "12e823a9ada21488c9151dae96d7256bf81cc77713a176e854e3f3d1687d9684"
+   69306,
+   "7de0c8de6c384b1ffa90377f63c7fa8f895b3694b833aab3ecba9ea4c98ded14"
   ],
   [
    "ep21.html",
-   68421,
-   "4b102d19162759b64497b9d1daff1f8c21fc74532f554ebe3ecac6b75c273796"
+   68864,
+   "50f65476e0793402ef65c54390a9d2428fbb162e913a478723591fef297e4ba9"
   ],
   [
    "ep22.html",
-   66458,
-   "62f1cd6bde1e2c156a294677ba599a375fd3aedd7d989f243c994948b0b4b40b"
+   66901,
+   "db8d09bb9df615ac1a00a9de20addfce96e95439159953ad27d197110b691cc2"
   ],
   [
    "ep23.html",
-   68756,
-   "1723e11427eb746c5100d8d42057332706544a48f0e0317039ed4201f4a535ac"
+   69199,
+   "52be79a5ec3abde694fb9b11950263a4508c3515fd8e6de6cd4a92314bb1fd54"
   ],
   [
    "ep24.html",
-   72828,
-   "302035f20cb67fe7667766297411be6489d810f182a0c456048a5347b7142a1d"
+   73271,
+   "833c8f3eb6ad3978ee0f63a0af8fa15032b73083c6079056cea31ae730a8c034"
   ],
   [
    "evidence-qr.json",
@@ -529,8 +529,8 @@
   ],
   [
    "index.html",
-   102027,
-   "f4f2b07f59a78fe254b25cb5b476ec8b411391c2d3e7f5482de80a70b97f738d"
+   102111,
+   "39a86528845ad1620164666dfa58accab0a85cffeeb36c1e495d459c08c8c9cb"
   ],
   [
    "lab-scenes.css",
@@ -669,8 +669,8 @@
   ],
   [
    "mizuhara/sandboxes.js",
-   80555,
-   "a0f987fb3e64b7db8a920dc8859f01350c0e63dbf08509a779fdbf0b17daf221"
+   80807,
+   "9c34ef3c9b25b61ac544ce8aa257fc1dd586acde71dad48d4ef0dfa966aba508"
   ],
   [
    "mizuhara/search_index.json",
@@ -679,8 +679,8 @@
   ],
   [
    "mizuhara/study-sound.js",
-   15632,
-   "3e2b7d643cb78477e57fbc34d0afa5f8263aee52410eee3a790d5908c4603d07"
+   15984,
+   "4cfe2ad222fb2368574e1b0e009fb79bb855985ac4d5cf56ed8515c5605d51de"
   ],
   [
    "mizuhara/style.css",
@@ -704,8 +704,8 @@
   ],
   [
    "passage.js",
-   7408,
-   "813f2aaf4baf2c2836756158c5aa6858be9587974caec6b3baf28e4e0ea0a36b"
+   10788,
+   "ef9eb80c301371c06fb1d48125b8811e065d4faf3a8b82ee827a3099055be6f2"
   ],
   [
    "rain-glass.js",
@@ -724,13 +724,13 @@
   ],
   [
    "reader-diary.js",
-   14499,
-   "1b81790e62fda5927073ae78376fe1a3f4f6c601cd5ec457b0812a6bc0678280"
+   14634,
+   "714f93b8e9702b507481dd58ea9316713b1a2b04044a99e0c603ceb34edd3723"
   ],
   [
    "reader-journey.js",
-   7213,
-   "94b9faa41938cc5a04b2c15931810290cc52446e0f5c8815a5b37dd2606d2522"
+   7544,
+   "520d43832780c7a25d09f07d66edb2aa9039262f5bd8dd012f44bacb85062d4c"
   ],
   [
    "reader-pockets.css",
@@ -749,8 +749,8 @@
   ],
   [
    "sandboxes.js",
-   184834,
-   "5b2e1a2da7c54139ac16f4288d0c07e08f40eca1f96369f1497673f7034a8903"
+   185086,
+   "893ddf6f8ee56f37ae6569132c1864936921608e7f1592fe39cccf3faca76ab6"
   ],
   [
    "search_index.json",
@@ -799,8 +799,8 @@
   ],
   [
    "study-sound.js",
-   15629,
-   "84bc675551455d4cba3d2750e6cfc2eb18d7438b524d79b05830d6a647f98682"
+   15981,
+   "00a0e8765714c6db11170cb4d18ed1eb0c329f168677eb0bb6fbd5108f58236b"
   ],
   [
    "study-title.css",

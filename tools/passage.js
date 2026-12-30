@@ -3,7 +3,8 @@
   const doc=document.documentElement;
   const reduce=matchMedia("(prefers-reduced-motion:reduce)");
   const here=new URL(location.href);
-  const key="dr-transit:"+new URL(".",document.currentScript.src).pathname;
+  const base=new URL(".",document.currentScript.src);
+  const key="dr-transit:"+base.pathname;
   function sitePage(link) {
     if (!link || link.hasAttribute("download") || (link.target && link.target!=="_self")) return;
     const url=new URL(link.href,location.href);
@@ -26,9 +27,12 @@
       if (document.body?.dataset.scene) document.body.classList.add("is-developed");
     }
   }
-  try {
-    const saved=JSON.parse(sessionStorage.getItem(key));
-    sessionStorage.removeItem(key);
+  function readArrival() {
+    let saved;
+    try {
+      saved=JSON.parse(sessionStorage.getItem(key));
+      sessionStorage.removeItem(key);
+    } catch (_) {return;}
     if (saved?.to===here.pathname && Date.now()-saved.time<15000 && !reduce.matches) {
       setArrival(saved.from);
       if (!("onpagereveal" in window) || !window.navigation) {
@@ -36,7 +40,11 @@
         setTimeout(()=>delete doc.dataset.plainArrival,260);
       }
     }
-  } catch (_) {}
+  }
+  // A prerender has a snapshot of the old tab's session storage. The
+  // current handoff becomes available when the new page is activated.
+  if (document.prerendering) document.addEventListener("prerenderingchange",readArrival,{once:true});
+  else readArrival();
   // A destination may be ready to paint before the room photograph has
   // decoded or a saved chapter has its final layout. Retain the previous
   // view only while that work is pending, with a bounded failure path.
@@ -118,7 +126,7 @@
   addEventListener("pageswap",observeTransition);
   const warmed=new Set([...document.querySelectorAll('link[rel="prefetch"]')].map(l=>l.href));
   function warm(url){
-    if (!url || document.hidden || warmed.size>9 || warmed.has(url.href) ||
+    if (!url || document.prerendering || document.hidden || warmed.size>9 || warmed.has(url.href) ||
         navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType||"") ||
         !/^https?:$/.test(url.protocol)) return;
     warmed.add(url.href);
@@ -126,16 +134,73 @@
     link.rel="prefetch";link.href=url.href;link.fetchPriority="low";
     document.head.append(link);
   }
+  // One same-site destination at a time. Use the cover turn to lay out the
+  // contents, or the reader's pause on a chapter link to typeset an unread
+  // chapter. Never delay a click, predict a private lookup or load a chain.
+  let candidate, intent, expiry;
+  function cancel() {
+    clearTimeout(intent);
+    clearTimeout(expiry);
+    candidate?.remove();
+    candidate=null;
+  }
+  function prepare(href, contents=false) {
+    if (document.hidden || document.prerendering || navigator.onLine===false ||
+        navigator.connection?.saveData || /(?:2|3)g/.test(navigator.connection?.effectiveType||"") ||
+        navigator.deviceMemory<=4 || !window.HTMLScriptElement?.supports?.("speculationrules")) return;
+    const url=new URL(href,here);
+    if (!/^https?:$/.test(url.protocol) || url.origin!==base.origin || url.search || url.hash ||
+        !url.pathname.startsWith(base.pathname)) return;
+    const path=url.pathname.slice(base.pathname.length);
+    if (contents) {
+      if (!document.body.dataset.scene || !["bookshelf.html","mizuhara/index.html"].includes(path)) return;
+    } else {
+      const ep=path.match(/^(mizuhara\/)?(ep\d\d)\.html$/);
+      if (!ep || new URL(".",url).pathname!==new URL(".",here).pathname) return;
+      try {
+        const prefix=ep[1]?"b2-":"";
+        if (localStorage.getItem(prefix+"mag-pos-"+ep[2]) ||
+            JSON.parse(localStorage.getItem(prefix+"mag-last-read-v2"))?.epKey===ep[2]) return;
+      } catch (_) {return;}
+    }
+    cancel();
+    try {
+      candidate=document.createElement("script");
+      candidate.type="speculationrules";
+      candidate.textContent=JSON.stringify({prerender:[{urls:[url.href],eagerness:"immediate"}]});
+      document.head.append(candidate);
+      expiry=setTimeout(cancel,8000);
+    } catch (_) {cancel();}
+  }
+  const within=(link,other)=>other instanceof Node && link.contains(other);
+  const choice="a#heroPrimaryCta,a.episode-card,a.hero-cta,a.footer-btn.primary,a.mb-btn.primary";
   for (const type of ["focusin","pointerover","pointerdown"]) document.addEventListener(type,e=>{
-    if(e.target instanceof Element) warm(sitePage(e.target.closest("a[href]")));
+    if (!(e.target instanceof Element)) return;
+    const link=e.target.closest("a[href]");
+    const url=sitePage(link);
+    warm(url);
+    if (!url || !link.matches(choice) || e.pointerType==="touch" || type==="pointerdown" ||
+        within(link,e.relatedTarget)) return;
+    clearTimeout(intent);
+    intent=setTimeout(()=>prepare(url.href),110);
   },{passive:true});
+  for (const type of ["focusout","pointerout"]) document.addEventListener(type,e=>{
+    const link=e.target instanceof Element && e.target.closest(choice);
+    if (link && !within(link,e.relatedTarget)) cancel();
+  },{passive:true});
+  window.addEventListener("pagehide",cancel);
+  // A clock heartbeat from a different tab does not change the reader.
+  window.addEventListener("storage",e=>{
+    if (e.key===null || /^(?:(?:b2-)?mag-(?!stat-clock-lock|diary-v1)|dr-study-(?:scene|light)$)/.test(e.key)) cancel();
+  });
+  window.addEventListener("mag-theme-change",cancel);
   function remember(href){
     const url=new URL(href,location.href);
     if (url.origin!==location.origin) return;
     try {sessionStorage.setItem(key,JSON.stringify({from:here.pathname,to:url.pathname,time:Date.now()}));} catch (_) {}
     warm(url);
   }
-  window.StudyPassage={remember};
+  window.StudyPassage={remember,prepare,cancel};
   document.addEventListener("click",e=>{
     if (e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
     const url=sitePage(e.target.closest("a[href]"));
@@ -144,7 +209,7 @@
     if (!document.body.dataset.scene) document.dispatchEvent(new CustomEvent("desk-sound",{detail:{type:"page",rate:1.18}}));
   },true);
   const idle=window.requestIdleCallback || (fn=>setTimeout(fn,700));
-  idle(()=>{
+  function warmLinks() {
     if (document.body.dataset.scene) {
       warm(sitePage(document.getElementById("shelfAction")));
       return;
@@ -154,5 +219,8 @@
     warm(sitePage(link));
     const study=document.querySelector('a[href="../index.html"],a.mb-study-btn[href],a[href="index.html"][aria-label*=书房]');
     warm(sitePage(study));
-  },{timeout:2000});
+  }
+  const scheduleWarm=()=>idle(warmLinks,{timeout:2000});
+  if (document.prerendering) document.addEventListener("prerenderingchange",scheduleWarm,{once:true});
+  else scheduleWarm();
 })();
