@@ -1,6 +1,6 @@
 {
- "version": "50f27a50b0b7f22a",
- "bytes": 23708171,
+ "version": "61d3e34f366aa372",
+ "bytes": 23709212,
  "files": [
   [
    "archive-art.js",
@@ -789,13 +789,13 @@
   ],
   [
    "study-detail-worker.js",
-   1091,
-   "4f9d0311e57fcf3b304e2ec24a1a6121317cef887aede65c128d2ffb96069674"
+   1135,
+   "58eb617cee0f30b69b952f55e74ec98626bafdba49ad93dd3dfa86ccd45090cf"
   ],
   [
    "study-detail.js",
-   3176,
-   "f1ea7260212137db7d91db849ca81c79bc4566568365a8d908ac956f2a1996e7"
+   4173,
+   "aba0f9f2bba027da3d06af75ad6fcbc1faf57691a0715b0b959df50393b3a44a"
   ],
   [
    "study-sound.js",

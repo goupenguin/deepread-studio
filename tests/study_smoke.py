@@ -89,6 +89,60 @@ def weather(browser):
     print("PASS weather stays behind the lamp, window frames and transom in both layouts")
 
 
+def detail(browser):
+    p=open_page(browser,viewport={"width":640,"height":860},device_scale_factor=2,
+                is_mobile=True,has_touch=True)
+    p.add_init_script("""Object.defineProperty(navigator,"deviceMemory",{value:8});
+      // Pause a photo fade to inspect both layers and optionally hold a
+      // completed worker result until the next room has been selected.
+      const animate=Element.prototype.animate;
+      Element.prototype.animate=function(...args) {
+        const fx=animate.apply(this,args);
+        if(this.matches(".scene-bg")){fx.pause();window.fade=fx}
+        return fx;
+      };
+      window.Worker=class extends Worker {
+        constructor(url,...args) {
+          super(url,...args);
+          if(String(url).endsWith("study-detail-worker.js")) {
+            this.addEventListener("message",event=>{
+              if(!window.holdDetail)return;
+              event.stopImmediatePropagation();
+              window.holdDetail=false;
+              window.releaseDetail=()=>this.onmessage(event);
+            });
+          }
+        }
+      };""")
+    p.goto(BASE+"index.html")
+    p.wait_for_selector(".room-art canvas.detail")
+    original=next(w for w in p.workers if w.url.endswith("study-detail-worker.js"))
+    p.evaluate("""()=>{
+      window.firstLayer=document.querySelector(".room-art canvas.detail");
+      document.querySelector('[data-idx="1"]').click();
+    }""")
+    p.wait_for_selector("#bgGinzaWarm.is-shown")
+    assert p.evaluate("""()=>firstLayer.isConnected && firstLayer.style.zIndex==='0' &&
+        getComputedStyle(bgGinzaWarm).zIndex==='1' && bgTokyoWarm.classList.contains('is-under')""")
+    p.evaluate("window.holdDetail=true;fade.finish()")
+    p.wait_for_function("!!window.releaseDetail")
+    assert p.locator("canvas.detail").count()==0
+    p.evaluate("document.querySelector('[data-idx=\"2\"]').click()")
+    p.wait_for_selector("#bgMayfairWarm.is-shown")
+    p.evaluate("releaseDetail()")
+    assert p.locator("canvas.detail").count()==0
+    p.evaluate("fade.finish()")
+    p.wait_for_selector(".room-art canvas.detail")
+    assert p.evaluate("firstLayer.style.zIndex==='1' && parseFloat(firstLayer.style.top)===0")
+    assert [w for w in p.workers if w.url.endswith("study-detail-worker.js")]==[original]
+    for _ in range(60):
+        if original not in p.workers: break
+        p.wait_for_timeout(100)
+    assert not any(w.url.endswith("study-detail-worker.js") for w in p.workers)
+    p.close()
+    print("PASS sharpened layer through a slow fade, stale photo rejection and worker exit")
+
+
 def shelf(browser):
     p = open_page(browser, direct_rain=True, viewport={"width": 632, "height": 828}, device_scale_factor=2,
                   is_mobile=True, has_touch=True)
@@ -421,6 +475,7 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(headless=True, args=["--enable-unsafe-swiftshader"])
         shelf(browser)
         weather(browser)
+        detail(browser)
         fallbacks(browser)
         desk(browser)
         play(browser)

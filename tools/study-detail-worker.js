@@ -1,5 +1,5 @@
 // Dedicated worker. The original plate remains visible during reconstruction.
-self.onmessage = ({data:{photo,ratio}}) => {
+self.onmessage = ({data:{photo,ratio,key}}) => {
   const w=photo.width, h=photo.height;
   const input=new OffscreenCanvas(w,h);
   const ctx=input.getContext("2d",{willReadFrequently:true});
@@ -24,5 +24,5 @@ self.onmessage = ({data:{photo,ratio}}) => {
   out.imageSmoothingQuality="high";
   out.drawImage(input,0,0,output.width,output.height);
   const result=output.transferToImageBitmap();
-  self.postMessage(result,[result]);
+  self.postMessage(key===undefined ? result : {key,bitmap:result},[result]);
 };
