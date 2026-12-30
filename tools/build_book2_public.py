@@ -779,7 +779,8 @@ def adapt_book2_sandboxes(src_js: Path, dst_js: Path, full_title: str, title: st
 
 
 def render_shell_head(page_title: str, page_desc: str, canonical_path: str, page_kind: str) -> str:
-    og_img = f"{SITE_BASE_URL}/assets/book_cover_homeplate.png"
+    og_img = (f"{SITE_BASE_URL}/assets/og/vol2-{Path(canonical_path).stem}.jpg"
+              if page_kind == "episode" else f"{SITE_BASE_URL}/assets/book_cover_homeplate.png")
     og_url = f"{SITE_BASE_URL}/mizuhara/{canonical_path}" if canonical_path else f"{SITE_BASE_URL}/mizuhara/"
     return f"""<!DOCTYPE html>
 <html lang="zh-CN" data-theme="dark" data-ambient="warm" data-font="serif" data-size="17" data-lh="1.88" data-currency="USD">
@@ -806,6 +807,7 @@ def render_shell_head(page_title: str, page_desc: str, canonical_path: str, page
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./brain-labs.css">
+{'<link rel="stylesheet" href="../evidence-share.css">' if page_kind == "episode" else ''}
   <script>
     (function () {{
       try {{
@@ -1299,6 +1301,7 @@ def build_book2_public(docs_dir: Path) -> None:
   <script src="../reading-clock.js"></script>
   <script src="../reader-share.js"></script>
   <script src="./sandboxes.js"></script>
+  <script src="../evidence-share.js" defer></script>
   <script src="./brain-labs.js"></script>
 </body>
 </html>

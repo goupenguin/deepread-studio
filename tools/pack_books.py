@@ -8,7 +8,8 @@ HERE = Path(__file__).parent
 # Only public reader files belong here. Notably not local memory, analytics or original books.
 SCRIPTS = """reading-clock.js study-sound.js rain-glass.js study-atmosphere.js desk-chips.js
 desk-whisky.js study-detail.js desk-dice.js archive-art.js desk-play.js desk-play.css
-desk-locker.js study-whisper.js brain-labs.js brain-labs.css""".split()
+desk-locker.js study-whisper.js brain-labs.js brain-labs.css
+lab-scenes.js lab-scenes.css evidence-share.js evidence-share.css evidence-qr.json""".split()
 EXTRAS = ("offline.html", "offline.js", "shelf.webmanifest", "shelf-icon.svg")
 BOOK_FILES = ("style.css", "sandboxes.js", "search_index.json")
 

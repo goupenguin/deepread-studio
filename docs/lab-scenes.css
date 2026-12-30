@@ -1,0 +1,96 @@
+/* =====================================================================
+ * DeepRead Studio — Book 1 (12 Sandboxes) Value-Synced Visual Scenes
+ * Loaded after style.css; mounts inside .sandbox-card above .sandbox-mount
+ * Zero dependencies · 4 themes (light / sepia / dark / oled) · Mobile-ready
+ * ===================================================================== */
+
+.ls-stage {
+  position: relative;
+  margin: 0 0 14px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(214, 186, 140, 0.16));
+  background: var(--surface-alt, #1e1a15);
+  overflow: hidden;
+  contain: layout paint;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+html[data-theme="dark"] .ls-stage {
+  background: linear-gradient(180deg, #15120e 0%, #110f0c 100%);
+  border-color: rgba(214, 186, 140, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 215, 0.04);
+}
+
+html[data-theme="oled"] .ls-stage {
+  background: linear-gradient(180deg, #0d0b09 0%, #070605 100%);
+  border-color: rgba(214, 186, 140, 0.15);
+}
+
+html[data-theme="sepia"] .ls-stage {
+  background: linear-gradient(180deg, #f1e7d2 0%, #eae0c9 100%);
+  border-color: rgba(122, 108, 90, 0.24);
+}
+
+html[data-theme="light"] .ls-stage {
+  background: linear-gradient(180deg, #f7f4ec 0%, #f1ece2 100%);
+  border-color: rgba(28, 25, 23, 0.12);
+}
+
+.ls-canvas {
+  display: block;
+  width: 100%;
+  height: 228px;
+}
+
+/* Tailored aspect ratios per scene (no uniform strip) */
+.ls-stage--ep01 .ls-canvas { height: 236px; }
+.ls-stage--ep02 .ls-canvas { height: 218px; }
+.ls-stage--ep05 .ls-canvas { height: 216px; }
+.ls-stage--ep06 .ls-canvas { height: 232px; }
+.ls-stage--ep07 .ls-canvas { height: 264px; }
+.ls-stage--ep08 .ls-canvas { height: 214px; }
+.ls-stage--ep12 .ls-canvas { height: 220px; }
+.ls-stage--ep14 .ls-canvas { height: 226px; }
+.ls-stage--ep16 .ls-canvas { height: 222px; }
+.ls-stage--ep18 .ls-canvas { height: 224px; }
+.ls-stage--ep20 .ls-canvas { height: 244px; }
+.ls-stage--ep24 .ls-canvas { height: 230px; }
+
+.ls-stage.is-interactive .ls-canvas {
+  cursor: default;
+}
+
+.ls-stage.is-hover-hit .ls-canvas {
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  .ls-stage {
+    margin-bottom: 12px;
+    border-radius: 10px;
+  }
+  .ls-canvas { height: 216px; }
+  .ls-stage--ep01 .ls-canvas { height: 224px; }
+  .ls-stage--ep02 .ls-canvas { height: 228px; }
+  .ls-stage--ep05 .ls-canvas { height: 228px; }
+  .ls-stage--ep06 .ls-canvas { height: 236px; }
+  .ls-stage--ep07 .ls-canvas { height: 278px; }
+  .ls-stage--ep08 .ls-canvas { height: 220px; }
+  .ls-stage--ep12 .ls-canvas { height: 214px; }
+  .ls-stage--ep14 .ls-canvas { height: 238px; }
+  .ls-stage--ep16 .ls-canvas { height: 248px; }
+  .ls-stage--ep18 .ls-canvas { height: 236px; }
+  .ls-stage--ep20 .ls-canvas { height: 268px; }
+  .ls-stage--ep24 .ls-canvas { height: 224px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-stage,
+  .ls-canvas {
+    transition: none !important;
+    animation: none !important;
+  }
+}
