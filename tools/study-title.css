@@ -115,6 +115,11 @@ body.is-unbinding .book-slot.is-active-book{opacity:0;transition:none}
 .case-file :focus-visible{outline-color:#8d5f2a}
 @media(max-width:680px){.case-pair{grid-template-columns:1fr;gap:18px}.case-paper{font-size:15px}.file-mast,.file-signature{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.case-file[open]{animation:none}}
+/* The crossfade already carries the change in light. Reuse the four
+   settled jacket shadows and pause their foil only while both photos
+   are visible, including when a second selection interrupts the first. */
+.room-art:has(> .scene-bg.is-under) ~ .books-stage .book-img {transition:none}
+.room-art:has(> .scene-bg.is-under) ~ .books-stage .book-slot::before {animation-play-state:paused}
 /* Keep the room, weather and animated interactions on slower displays.
    Remove only the continuous glints, compositing passes and chasing shadows. */
 /* The opaque light map on a book needs multiply to preserve the cover art.
@@ -149,7 +154,7 @@ body[data-scene=tokyo] .room-art[data-plate=tall] #deskPull {
 #deskPull:hover::before,#deskPull:focus-visible::before {opacity:1}
 #deskPull:focus-visible{outline:1px solid var(--gold)}
 body .stage-world {transition:opacity .34s ease, transform .42s cubic-bezier(.22,.74,.16,1)}
-body:not(.is-hand-view) .stage-world:not(.is-returning) {transition:opacity .34s ease}
+body:not(.is-hand-view):not([data-light-render]) .stage-world:not(.is-returning) {transition:opacity .34s ease}
 body.is-hand-view .stage-world {
  transform:translate(calc(-50% + var(--peek-x,0px)),calc(-50% + var(--peek-y,0px))) scale(var(--peek-scale,1))!important;
 }

@@ -55,17 +55,24 @@
     }
   };
 
-  function clipPanes(el, spec) {
-    const path = [];
-    for (const pane of spec.panes) {
-      for (const [x, y] of pane.concat([pane[0], [0, 0]])) {
-        path.push((100 * x / spec.width).toFixed(4) + "% " + (100 * y / spec.bottom).toFixed(4) + "%");
-      }
-    }
-    const shape = "polygon(0% 0%," + path.join(",") + ")";
-    el.style.clipPath = shape;
-    el.style.webkitClipPath = shape;
+  // Keep the window edges on the weather bitmap. A CSS polygon over a
+  // changing canvas forces an additional full-window layer on every frame.
+  function clipPanes(ctx, spec) {
+    const el = ctx.canvas;
     el.style.height = (spec.bottom / spec.height * 100) + "%";
+    // A resize clears the canvas state. A scene or lamp change at the
+    // same size does not, so discard the previous mask in either case.
+    ctx.restore();
+    ctx.clearRect(0, 0, el.width, el.height);
+    ctx.save();
+    ctx.setTransform(el.width / spec.width, 0, 0, el.height / spec.bottom, 0, 0);
+    ctx.beginPath();
+    for (const pane of spec.panes) {
+      ctx.moveTo(...pane[0]);
+      for (let i = 1; i < pane.length; i++) ctx.lineTo(...pane[i]);
+      ctx.closePath();
+    }
+    ctx.clip();
   }
 
   function makeSnowSprite() {
@@ -200,7 +207,7 @@
       if (canvas.width !== cw) canvas.width = cw;
       if (canvas.height !== ch) canvas.height = ch;
 
-      clipPanes(canvas, spec);
+      clipPanes(ctx, spec);
       interval = 1000 / (lite ? 30 : 60);
       restart();
     }

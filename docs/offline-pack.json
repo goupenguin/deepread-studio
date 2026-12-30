@@ -1,6 +1,6 @@
 {
- "version": "2d87385479fb8542",
- "bytes": 23700659,
+ "version": "6a59acdde990f20f",
+ "bytes": 23701392,
  "files": [
   [
    "archive-art.js",
@@ -784,8 +784,8 @@
   ],
   [
    "study-atmosphere.js",
-   11144,
-   "3831d8b5134cad8495c5a0061ce1ccf49722bacc8e4cfef93ae6e6b9cf23cc91"
+   11459,
+   "2f1f2d8d143eeb50f9dfbe70582e8f355e31231a5b632cdae3a856aa05f4a3ed"
   ],
   [
    "study-detail-worker.js",
@@ -804,8 +804,8 @@
   ],
   [
    "study-title.css",
-   18965,
-   "f54986dd85fc7298772aa4b1fbc2fb501ee6e15f4260975babbf6716e27e2064"
+   19383,
+   "9734c90cd3240a809e82fa3bc95fc5de015be58b2bda70e2bb62d729d14c462a"
   ],
   [
    "study-whisper.js",

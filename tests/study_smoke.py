@@ -44,6 +44,47 @@ def open_page(browser, **options):
     return page
 
 
+def check_panes(p, inside, outside):
+    """Probe the real clipping region before the next weather frame clears it."""
+    pixels=p.evaluate("""({inside,outside})=>{
+      const canvas=document.querySelector("#atmoCanvas canvas");
+      const ctx=canvas.getContext("2d");
+      const tall=document.body.dataset.format==="tall";
+      const london=document.body.dataset.scene==="mayfair";
+      const width=tall?1024:1344;
+      const height=london?(tall?870:468):(tall?860:455);
+      const w=canvas.width,h=canvas.height;
+      ctx.save();
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.fillStyle="#00ff00";
+      ctx.fillRect(0,0,w,h);
+      ctx.restore();
+      return [...inside,...outside].map(([x,y])=>
+        ctx.getImageData(Math.floor(x*w/width),Math.floor(y*h/height),1,1).data[3]);
+    }""",{"inside":inside,"outside":outside})
+    assert pixels==[255]*len(inside)+[0]*len(outside),pixels
+
+
+def weather(browser):
+    p=open_page(browser,viewport={"width":1440,"height":810})
+    p.goto(BASE+"index.html")
+    p.wait_for_selector(".scene-bg.is-shown")
+    for width, height, mayfair, manhattan in [
+        (1440,810, ([(450,205),(1010,310)],[(270,370),(675,150),(146,185)]),
+                   ([(515,201),(1200,189)],[(164,320),(361,221),(999,210)])),
+        (390,844, ([(426,640),(774,390)],[(512,400),(195,815),(798,510)]),
+                  ([(520,350),(928,800)],[(270,350),(155,786),(752,600)]))
+    ]:
+        p.set_viewport_size({"width":width,"height":height})
+        for idx, room, samples in [(2,"Mayfair",mayfair),(3,"Manhattan",manhattan)]:
+            p.locator(f".book-slot[data-idx='{idx}']").click()
+            p.wait_for_selector(f"#bg{room}Warm.is-shown")
+            p.wait_for_selector("#atmoCanvas canvas")
+            check_panes(p,*samples)
+    p.close()
+    print("PASS weather stays behind the lamp, window frames and transom in both layouts")
+
+
 def shelf(browser):
     p = open_page(browser, viewport={"width": 632, "height": 828}, device_scale_factor=2,
                   is_mobile=True, has_touch=True)
@@ -366,6 +407,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True, args=["--enable-unsafe-swiftshader"])
         shelf(browser)
+        weather(browser)
         fallbacks(browser)
         desk(browser)
         play(browser)
