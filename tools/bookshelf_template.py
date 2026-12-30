@@ -105,7 +105,8 @@ def render_sanctuary_bookshelf_html(
 <meta name="twitter:image" content="https://goupenguin.github.io/deepread-studio/assets/book_cover_homeplate.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@500;600;700;900&display=swap">
+<link rel="manifest" href="shelf.webmanifest">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@500;600;700;900&display=swap">
 <link rel="prefetch" href="bookshelf.html">
 <link rel="prefetch" href="mizuhara/index.html">
 <link rel="prefetch" href="style.css">
@@ -816,6 +817,8 @@ def render_sanctuary_bookshelf_html(
     white-space: nowrap;
   }}
   .brand strong {{ color: #f8f2e8; font-weight: 600; letter-spacing: 0.18em; }}
+  @media (max-width:1480px) {{ .topbar-right .jst-clock {{ display:none; }} }}
+  @media (max-width:460px) {{ .topbar-right .x-link:not(.flight-link) {{ display:none; }} }}
   .brand-sep {{ opacity: 0.35; }}
 
   .controls-center {{
@@ -904,6 +907,8 @@ def render_sanctuary_bookshelf_html(
     text-decoration: none;
     transition: color 0.2s ease;
   }}
+  .topbar-right .flight-link {{ position:relative;color:#efd7a9; }}
+  .flight-link::before {{ content:"";position:absolute;inset:-13px -4px; }}
   .x-link:hover {{ color: #f4cc82; }}
 
   /* Exhibition Header Inside Stage-World */
@@ -1513,6 +1518,7 @@ def render_sanctuary_bookshelf_html(
   </div>
 
   <div class="topbar-right">
+    <a class="x-link flight-link" href="offline.html">离线阅读</a>
     <span class="jst-clock" id="jstClock">TOKYO --:-- JST · WINTER RAIN</span>
     <span class="stat-pill" id="studyStatPill"><i class="stat-dot" aria-hidden="true"></i><span id="studyStatText">书房在读</span></span>
     <a class="x-link" href="{x_url_esc}" target="_blank" rel="noopener noreferrer">𝕏 {handle_esc}</a>

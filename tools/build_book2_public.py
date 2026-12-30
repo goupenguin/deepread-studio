@@ -20,7 +20,7 @@ from pathlib import Path
 import re
 import shutil
 
-from reader_ui import READER_DIALOGS, SHARE_EPISODE
+from reader_ui import READER_DIALOGS, SHARE_EPISODE, reader_nav
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TOOLS_DIR = Path(__file__).resolve().parent
@@ -802,7 +802,8 @@ def render_shell_head(page_title: str, page_desc: str, canonical_path: str, page
   <meta name="twitter:image" content="{escape(og_img, quote=True)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700&display=swap">
+  <link rel="manifest" href="../shelf.webmanifest">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./brain-labs.css">
   <script>
@@ -895,6 +896,7 @@ def render_shell_chrome(sidebar_html: str, active_title: str) -> tuple[str, str]
         <div class="sp-row"><span>阅读进度</span><strong data-read-summary>已读 0 / 8 章</strong></div>
         <div class="sp-track"><div class="sp-fill" data-read-bar style="width:0%"></div></div>
       </div>
+      {reader_nav("../")}
       <div class="sidebar-body">
         <div class="nav-group-label">全书总览</div>
         <a class="nav-link" href="../index.html">← 返回私人书房</a>
@@ -1041,8 +1043,9 @@ def build_book2_public(docs_dir: Path) -> None:
     # Copy Brain Anatomy PPT Lab assets + study scripts
     shutil.copy2(TOOLS_DIR / "brain-labs.js", out_dir / "brain-labs.js")
     shutil.copy2(TOOLS_DIR / "brain-labs.css", out_dir / "brain-labs.css")
-    for s in ("study-sound.js", "rain-glass.js"):
-        shutil.copy2(TOOLS_DIR / s, out_dir / s)
+    shutil.copy2(TOOLS_DIR / "rain-glass.js", out_dir / "rain-glass.js")
+    sound = (TOOLS_DIR / "study-sound.js").read_text(encoding="utf-8")
+    (out_dir / "study-sound.js").write_text(sound.replace('"assets/study/', '"../assets/study/'), encoding="utf-8")
 
     # Style & adapted JS based on docs/style.css & docs/sandboxes.js
     base_css = (docs_dir / "style.css").read_text(encoding="utf-8")
@@ -1350,6 +1353,7 @@ def build_book2_public(docs_dir: Path) -> None:
               <a class="hero-cta" id="primaryReadCta" href="ep01.html">开始读第一章 →</a>
               <a class="hero-cta secondary" href="../index.html">← 返回私人书房</a>
             </div>
+            {reader_nav("../")}
             <div class="hero-stats-inline">
               <span class="meta-stat is-hidden" id="pageStatBadge"><strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在线</span></span>
               <span><strong>2 卷 8 章</strong> · 约 {total_chars / 10000:.1f} 万字</span>

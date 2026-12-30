@@ -1,0 +1,6 @@
+{
+ "id":"./", "scope":"./", "start_url":"./offline.html",
+ "name":"天价赌局 · 私人书房","short_name":"天价赌局","lang":"zh-CN",
+ "display":"standalone","background_color":"#141b1d","theme_color":"#141b1d",
+ "icons":[{"src":"shelf-icon.svg","type":"image/svg+xml","sizes":"any","purpose":"any"}]
+}

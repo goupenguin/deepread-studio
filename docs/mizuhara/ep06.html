@@ -19,7 +19,8 @@
   <meta name="twitter:image" content="https://goupenguin.github.io/deepread-studio/assets/book_cover_homeplate.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700&display=swap">
+  <link rel="manifest" href="../shelf.webmanifest">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./brain-labs.css">
   <script>
@@ -110,6 +111,9 @@
         <div class="sp-row"><span>阅读进度</span><strong data-read-summary>已读 0 / 8 章</strong></div>
         <div class="sp-track"><div class="sp-fill" data-read-bar style="width:0%"></div></div>
       </div>
+      <nav class="reader-pockets" aria-label="随书工具">
+          <a href="../offline.html" class="flight-link"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 21 2 15 21 10 14 3 9ZM10 14 21 2M10 14 8 20 12 17"/></svg>离线阅读</a>
+        </nav>
       <div class="sidebar-body">
         <div class="nav-group-label">全书总览</div>
         <a class="nav-link" href="../index.html">← 返回私人书房</a>

@@ -1,5 +1,11 @@
 """Shared quote, bookmark and sharing controls for both public volumes."""
 
+def reader_nav(up=""):
+    return f"""<nav class="reader-pockets" aria-label="随书工具">
+          <a href="{up}offline.html" class="flight-link"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 21 2 15 21 10 14 3 9ZM10 14 21 2M10 14 8 20 12 17"/></svg>离线阅读</a>
+        </nav>"""
+
+
 SHARE_EPISODE = """<div class="share-chapter">
             <button type="button" id="shareEpisode" aria-haspopup="dialog">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

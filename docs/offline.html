@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141b1d">
+<link rel="manifest" href="shelf.webmanifest">
+<link rel="icon" href="shelf-icon.svg">
+<title>离线阅读 · 天价赌局</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#edcf97;--muted:#b4bdbb;--line:#f4d49733}
+body{margin:0;background:linear-gradient(150deg,#203135,#12191b 60%,#181b1a);min-height:100vh;color:#f6efdf;font:15px/1.7 system-ui,"PingFang SC",sans-serif}
+main{width:min(100% - 36px,660px);margin:auto;padding:max(18px,env(safe-area-inset-top)) 0 48px}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+header,.status,.actions,.title{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:15px;color:var(--muted);font-size:13px}
+header span{letter-spacing:.15em}
+h1,h2,b{font-family:"Songti SC","Noto Serif SC","SimSun",serif;letter-spacing:.04em}
+h1{font-size:clamp(30px,6vw,42px);font-weight:500;line-height:1.25;margin:0}
+.title{margin:30px 0 16px}
+svg{color:var(--gold);width:40px;height:40px}
+p{margin:.5em 0;color:var(--muted)}
+.panel{background:linear-gradient(120deg,#eee2c511,#a7c4be08);border:1px solid var(--line);border-radius:17px;padding:clamp(16px,4vw,27px);margin-bottom:30px}
+strong{font-size:16px;color:var(--gold)}
+#amount{color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}
+progress{accent-color:var(--gold);width:100%;height:6px;display:block;margin:15px 0;appearance:none;background:#ffffff19;border-radius:4px;overflow:hidden}
+progress::-webkit-progress-bar{background:#ffffff10}
+progress::-webkit-progress-value{background:var(--gold)}
+progress::-moz-progress-bar{background:var(--gold)}
+button{cursor:pointer;border:1px solid #edd7ab44;color:var(--gold);border-radius:30px;padding:11px 18px;background:transparent;font:inherit;font-size:14px;min-height:44px}
+button:hover{border-color:var(--gold)}
+button:disabled{opacity:.55;cursor:wait}
+button.primary{background:var(--gold);color:#182024;font-weight:650}
+.actions{justify-content:flex-start;margin:16px 0 2px;gap:8px}
+#remove{color:var(--muted);border:0;text-decoration:underline;font-size:13px}
+#mode{border-top:1px solid var(--line);margin-top:17px;padding:12px 0 0}
+#mode label{display:flex;align-items:center;gap:9px;min-height:40px;cursor:pointer}
+input{accent-color:var(--gold);width:18px;height:18px;margin:0}
+#note,.hint{font-size:13px;line-height:1.75}
+h2{font-size:19px;font-weight:500;margin:0 0 8px}
+.book{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:16px;border-top:1px solid var(--line);padding:15px 0}
+.book img{width:56px;display:block;border-radius:3px;box-shadow:0 6px 16px #0005}
+.book b{font-size:19px}
+.book small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0}
+.book i{color:var(--gold);font:22px serif}
+.book:hover b,.book:focus b{color:var(--gold)}
+.book:hover{text-decoration:none}
+footer{padding-top:12px;margin-top:4px;border-top:1px solid var(--line)}
+footer a{color:var(--gold);padding:10px 0;display:inline-block}
+[hidden]{display:none!important}
+@media(max-width:410px){.actions{gap:4px}button{padding-inline:12px}#remove{padding-inline:8px}.title{margin-top:22px}}
+</style>
+<script defer src="offline.js"></script>
+</head>
+<body>
+<main>
+<header><a href="index.html">← 返回书房</a><span>天价赌局　/　两册合藏</span></header>
+<div class="title"><h1>带上两本书</h1>
+<svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round">
+<path d="M5 16 34 4 25 35 17 23 5 16Z M17 23 34 4 M17 23 14 33 21 29"/>
+</svg></div>
+<div class="panel">
+<div class="status"><strong role="status" id="state">正在检查本机…</strong><span id="amount"></span></div>
+<progress id="progress" value="0" max="1" aria-label="两册下载进度"></progress>
+<p id="note">包括 32 篇正文、插图、法庭原页、交互课件和全文搜索。外部参考链接需联网。</p>
+<div class="actions">
+<button class="primary" id="save" disabled>下载两册</button>
+<button id="check" hidden>检查完整性</button>
+<button id="remove" hidden>移除离线包</button>
+</div>
+<div id="mode" hidden>
+<label><input type="checkbox" id="prefer">优先读离线版</label>
+<p class="hint">适合已连机舱 Wi-Fi 却无法上网的情况。落地后可以关闭，再更新到最新版本。</p>
+</div>
+<noscript>此浏览器须先允许 JavaScript，才能下载离线版。</noscript>
+</div>
+<h2>选一本继续读</h2>
+<a class="book" id="one" href="bookshelf.html"><img alt="" src="assets/study/book01_tokeru_real.webp"><div><b>百亿深渊</b><small>第一册　·　四卷 24 集</small></div><i>→</i></a>
+<a class="book" id="two" href="mizuhara/index.html"><img alt="" src="assets/study/book02_homeplate_real.webp"><div><b>本垒失守</b><small>第二册　·　两卷 8 章</small></div><i>→</i></a>
+<footer class="hint">
+<p>出发前，在同一个浏览器里收藏此页。下载完成后，打开飞行模式，关掉页面再从收藏夹打开试读一章。</p>
+<p>如果要添加到手机主屏幕，请先添加，随后从主屏幕打开并下载。清除网站数据、更换浏览器或设备空间不足都可能让离线包失效。</p>
+</footer>
+</main>
+</body></html>

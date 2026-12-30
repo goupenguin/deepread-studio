@@ -43,7 +43,8 @@ if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 from bookshelf_template import render_sanctuary_bookshelf_html  # noqa: E402
 from build_book2_public import build_book2_public  # noqa: E402
-from reader_ui import READER_DIALOGS, SHARE_EPISODE  # noqa: E402
+from pack_books import pack_books, SCRIPTS
+from reader_ui import READER_DIALOGS, SHARE_EPISODE, reader_nav  # noqa: E402
 
 DEFAULT_BOOK_DIR = ROOT / "examples" / "tokeru-daio-paper"
 DEFAULT_OUT_DIR = ROOT / "docs"
@@ -867,6 +868,7 @@ def _render_sidebar(episodes: list[EpisodeDoc], active_key: str) -> str:
         f"{total_eps} 集</strong></div>"
         '<div class="sp-track"><div class="sp-fill" data-read-bar style="width:0%"></div></div>'
         "</div>"
+        f"{reader_nav()}"
         '<nav class="sidebar-nav">' + "".join(items) + "</nav>"
         '<div class="sidebar-foot">'
         f'<a class="sidebar-author-link" href="{AUTHOR_X_URL}" target="_blank" rel="noopener noreferrer" aria-label="关注作者 X {AUTHOR_X_HANDLE}">'
@@ -950,7 +952,8 @@ def _render_shell(
 {'<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(root){animation-duration:340ms}}</style>' if page_kind == 'index' else ''}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap">
+  <link rel="manifest" href="shelf.webmanifest">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="brain-labs.css">
   <script>
@@ -1416,6 +1419,7 @@ def render_index_page(episodes: list[EpisodeDoc], available_assets: set[str]) ->
               <a class="hero-cta secondary" href="index.html">进入私人书房</a>
             </div>
 
+            {reader_nav()}
             <div class="hero-sub-tools">
               <button type="button" class="text-link-btn" data-open-aa>Aa 护眼 / 切换美元显示</button>
               <span aria-hidden="true">·</span>
@@ -4313,6 +4317,10 @@ html[data-font="editorial"] .article-body blockquote {
   color: var(--accent);
 }
 
+.reader-pockets {display:flex;flex-wrap:wrap;align-items:center;gap:0 17px;margin:4px 0 10px;font:500 13px/1.5 var(--font-sans);}
+.reader-pockets a,.reader-pockets button {background:none;color:var(--ink-soft);border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 0;min-height:40px;text-decoration:none;font:inherit;white-space:nowrap;}
+.reader-pockets a:hover,.reader-pockets button:hover {color:var(--accent);text-decoration:underline;text-underline-offset:4px;}
+.sidebar .reader-pockets {flex:none;margin:0 16px;border-bottom:1px solid var(--border);justify-content:space-around;gap:2px;font-size:12px;}
 /* Resume Toast */
 .resume-toast {
   position: fixed;
@@ -9671,7 +9679,7 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
     search_payload = _build_search_index(episodes)
 
     # Write static assets & data JSON
-    for script in ("reading-clock.js", "study-sound.js", "rain-glass.js", "study-atmosphere.js", "desk-chips.js", "desk-whisky.js", "study-detail.js", "desk-dice.js", "archive-art.js", "desk-play.js", "desk-play.css", "desk-locker.js", "study-whisper.js", "brain-labs.js", "brain-labs.css"):
+    for script in SCRIPTS:
         shutil.copy2(Path(__file__).with_name(script), out_dir / script)
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     share_css = (TOOLS_DIR / "reader-share.css").read_text(encoding="utf-8")
@@ -9705,6 +9713,7 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
     # Build Book 2 (《本垒失守》) cleanly into docs/mizuhara/
     if (ROOT / "examples" / "mizuhara-homeplate" / "book2_data.json").is_file():
         build_book2_public(out_dir)
+    pack_books(out_dir)
 
     sandbox_hits = sum(1 for ep in episodes if ep.has_sandbox)
     print(f"[OK] Built static magazine platform at: {out_dir}")

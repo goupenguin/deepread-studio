@@ -261,7 +261,7 @@
       }
     }
     async function decode(name) {
-      const response=await fetch("assets/study/study-"+name+".mp3");
+      const response=await fetch("../assets/study/study-"+name+".mp3");
       if(!response.ok)throw Error("Audio unavailable");
       return ctx.decodeAudioData(await response.arrayBuffer());
     }
