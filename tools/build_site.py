@@ -2393,6 +2393,15 @@ a:hover { text-decoration: underline; }
   color: rgba(241, 245, 249, 0.88);
 }
 
+/* Composite just the lead image separately from its rounded frame.
+   Narrow screens gain little from an extra texture. */
+@media (min-width: 961px) {
+  .hero-cover-art.is-poster-cover img,
+  .volume-section:first-of-type .volume-cover-img {
+    will-change: transform;
+  }
+}
+
 /* Graceful Fallback Pure-Color Editorial Volume Banner */
 .volume-banner.fallback-banner {
   padding: 26px 30px;
@@ -2957,7 +2966,6 @@ a:hover { text-decoration: underline; }
   background: var(--surface-alt);
   border: 1px solid var(--border);
   padding: 1px 6px;
-  border-radius: 5px;
 }
 
 .article-body pre {
@@ -3980,7 +3988,6 @@ html[data-font="editorial"] .article-body blockquote {
   cursor: pointer;
   border-bottom: 1px dotted color-mix(in srgb, var(--accent) 72%, transparent);
   padding-bottom: 1px;
-  border-radius: 2px;
   transition: color .16s, border-color .16s, background-color .16s;
   touch-action: manipulation;
 }

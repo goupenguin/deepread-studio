@@ -1,6 +1,6 @@
 {
- "version": "996b3efd4695b07c",
- "bytes": 23730860,
+ "version": "573d15ef69659ec8",
+ "bytes": 23731328,
  "files": [
   [
    "archive-art.js",
@@ -684,8 +684,8 @@
   ],
   [
    "mizuhara/style.css",
-   123828,
-   "486b00008b0e17cb6465d4949d1559d9e714a333629eec0ac560f02202054a4f"
+   124062,
+   "e5f1914d3c1dcf707fa2a277395e9fd01dc68ae4a7a481d5c51985aaee34fb41"
   ],
   [
    "offline.html",
@@ -814,8 +814,8 @@
   ],
   [
    "style.css",
-   112456,
-   "920c744eff45a996b1c8509a9b6d7d2c642b7da2ec852ca43cb0f6ab2a2ce237"
+   112690,
+   "9d71b1e45936f84ad8ecd2a02f455de98e8fe25e99184dc5a5e25e5d07fa36af"
   ]
  ]
 }
