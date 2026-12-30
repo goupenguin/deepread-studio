@@ -140,7 +140,7 @@ def verify_interaction(page, ep: str):
         )
         wait_settled(page)
         st2 = page.evaluate("DeepReadLabScenes.inspect('ep07').state")
-        assert st2["mIdx"] == 6 and st2["sum"] < 106.8, st2
+        assert st2["mIdx"] == 6 and st2["sum"] == 20 and st2["a3"] == 0, st2
     elif ep == "ep08":
         page.locator('#sandbox-ep08 [data-preset="5"]').click()
         wait_settled(page)
@@ -162,7 +162,7 @@ def verify_interaction(page, ep: str):
         st = page.evaluate("DeepReadLabScenes.inspect('ep14').state")
         assert st["day"] == 4 and abs(st["bal"] - 9.0) < 0.01, st
     elif ep == "ep16":
-        page.locator('#sandbox-ep16 [data-cb="300,1150,0"]').click()
+        page.locator('#sandbox-ep16 [data-cb="300,1443,0"]').click()
         wait_settled(page)
         assert "21.2%" in page.inner_text("#ep16Stake") or "21.20%" in page.inner_text("#ep16Stake")
         st = page.evaluate("DeepReadLabScenes.inspect('ep16').state")

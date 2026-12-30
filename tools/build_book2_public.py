@@ -20,7 +20,7 @@ from pathlib import Path
 import re
 import shutil
 
-from reader_ui import READER_DIALOGS, SHARE_EPISODE, reader_nav
+from reader_ui import READER_DIALOGS, SHARE_EPISODE, reader_nav, reserve_illustrations
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TOOLS_DIR = Path(__file__).resolve().parent
@@ -1317,7 +1317,7 @@ def build_book2_public(docs_dir: Path) -> None:
 </body>
 </html>
 """
-        (out_dir / f"{ek}.html").write_text(ep_html, encoding="utf-8")
+        (out_dir / f"{ek}.html").write_text(reserve_illustrations(ep_html, out_dir), encoding="utf-8")
 
     # Build Book 2 Directory Page (docs/mizuhara/index.html)
     vol_sections = []

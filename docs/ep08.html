@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="brain-labs.css">
   <link rel="stylesheet" href="reader-pockets.css">
 <link rel="stylesheet" href="lab-scenes.css">
+<link rel="stylesheet" href="daio.css"><script defer src="daio.js"></script>
   <script>
     (function() {
       try {
@@ -180,7 +181,7 @@
             </div>
             <div class="article-meta">
               <span class="meta-pill">EP 08 / 24</span>
-              <span class="meta-text">约 11 分钟 · 4,961 字</span>
+              <span class="meta-text">约 11 分钟 · 4,959 字</span>
               <span class="meta-pill accent">含互动实验台</span>
               <span class="meta-stat is-hidden" id="pageStatBadge" title="本页累计阅读统计"><strong id="statPageViews">—</strong> 次阅读<span class="stat-online-wrap is-hidden" id="statOnlineWrap"> · <span class="live-dot" aria-hidden="true"></span><strong id="statOnlineNow">—</strong> 人在线</span></span>
               <a class="meta-author-x" href="https://x.com/goupenguin" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>@goupenguin</span></a>
@@ -215,7 +216,7 @@
 <p>舆论习惯把这两起大案相提并论，但翻开审计底稿与庭审记录就会发现，大王制纸案藏着一个远比假账更可怕的制度悖论：</p>
 <p><strong>井川意高根本没有伪造过一份假合同，也没有藏匿过一笔亏损。</strong></p>
 <p>这 26 笔巨额借款，老老实实记录在 7 家子公司的季度财务报表里，定期上报给大王制纸本部财务部，甚至明晃晃地写进了 2011 年 3 月期的有价证券报告书里。审计师看见了，财务部看见了，董事们也听说了。</p>
-<p>一家在东京证券交易所一部上市、年销售额逾四千亿日元的国民造纸巨头，配置了国际四大之一的德勤有限责审计法人（監査法人トーマツ）、2 名常勤监事、3 名律师与前高官出身的社外监事，外加完整的董事会架构。结果，一个会长仅凭几通连用途都懒得细说的电话，零抵押、零担保、零董事会决议，轻轻松松把 <strong>106.8 亿日元</strong> 分 26 次从 7 家子公司搬了个底朝天。</p>
+<p>一家在东京证券交易所一部上市、年销售额逾四千亿日元的国民造纸巨头，配置了国际四大之一的德勤有限责审计法人（監査法人トーマツ）、2 名常勤监事、3 名律师与前高官出身的社外监事，外加完整的董事会架构。7 家子公司前后放款 26 次，合计 <strong>106.8 亿日元（=1.335 亿美元=9.08 亿人民币）</strong>，没有一笔事先交董事会审议。</p>
 <p>制度摆在那里，为什么每一道闸门都在 16 个月里形同虚设？要看懂这场崩溃，必须从井川意高给自己编织的第一道心理免死金牌剥起。</p>
 <hr class="editorial-rule">
 
@@ -237,7 +238,7 @@
 <p>心理账算通了，具体怎么把几十亿从 7 家独立公司账上划走？</p>
 <p>方式简单得让普通职场人下巴掉到地上：井川意高直接拨通子公司社长或主管董事的电话，连个像样的商业企划书都懒得发，只淡淡丢出一句：</p>
 <blockquote><p>“我个人在运作一个项目，急需 X 亿日元周转，麻烦尽快安排贷出。”</p></blockquote>
-<p>电话那头几乎从不追问是什么项目、有没有抵押物、过没过子公司董事会，干脆利落回一句“明白了”，财务室随即敲开网银，几亿甚至十几亿现金便呼啸着汇进会长的个人账户。</p>
+<p>特别调查委员会查到，有些人接到电话当天就汇了款。借款合同往往在钱汇出去以后才签。翻到报告别纸 2 的最后一栏，26 笔里有 23 个叉，只有 3 个圈。那 3 笔也都是放款后才获董事会批准。</p>
 <p>事后东京地检特搜部提审那些配合打款的子公司高管，他们给出的理由出奇一致：</p>
 <blockquote><p><strong>“我们怕井川家。”</strong></p></blockquote>
 <p>井川在自传里忍不住替自己辩解了两句：他和大王老父平时虽然严厉，但在打款这件事上，从来没有拍着桌子威胁或大声呵斥过谁，每次都是客客气气开口“拜托”。</p>
@@ -245,9 +246,36 @@
 <ul><li>🏛️ <strong>畸形的“上市母公司＋家族控股子公司”交叉网</strong>：在公司治理教科书里，大王制纸当年的股权结构堪称奇观。母公司大王制纸早已在东京证交所上市、股权面向公众分散，可旗下 37 家国内合并子公司里，有 <strong>31 家的过半数股权</strong>仍死死攥在井川家族个人及家族私企（如「爱璐儿商工」「爱璐儿总业」）手里。大王母公司对这些子公司多靠业务控制权纳入合并报表，真到了股东大会表决席，一票否决权全在井川家手里。金融学把这种控制权远大于现金流权的架构称作“隧道效应”温床：在子公司高管眼里，井川意高既是母公司一把手，又是本公司的代表取缔役会长兼绝对大股东，说白了就是真正的“东家”。</li><li>🪪 <strong>攥在掌心的人事与晚年命脉</strong>：这些子公司的社长与高管，绝大多数是大王制纸本部派驻下去的资深工薪族。谁能调回总部升常务、谁能在退休后继续留任子公司领一份体面顾问薪水，预算权与人事大权全捏在井川父子手里。跟老板硬顶着要担保合同、甚至质问“您个人项目到底合不合法”，无异于当场亲手砸碎自己的饭碗。</li><li>🎭 <strong>“大人物肯定还得起”的群体催眠</strong>：多名涉案高管事后坦言，潜意识里总觉得“井川家资产厚得见不到底，意高会长人又聪明，哪怕借个几亿十亿，早晚能轻松还上”。</li></ul>
 <p>心理学家斯坦利·米尔格拉姆的权威服从研究早已证明：当一个体制内的执行者认为自己只是“服从合法权威的传声筒”，个人道德责任感就会急剧萎缩。在大王制纸高度集权的家族金字塔里，不需要一纸恐吓信，一通轻描淡写的“拜托电话”，就足以让七家公司的财务印章集体跪倒。</p>
 <hr class="editorial-rule">
-<h2 id="sec-4">🕶️ 四、第三层崩塌：德勤审计、监事会与董事会的四重失明</h2>
+
+    <details class="daio-file" id="daio-approval">
+      <summary><span><small>原件　/　2011.10.27　特别调查委员会</small>董事会什么时候才看见借款？</span></summary>
+      <details class="daio-sheet" open>
+      <summary>正文第 6 页 · 审批顺序<span>PDF 第 7 页</span></summary>
+      <div class="daio-note">先汇款，后订合同。委员会指出，没有一笔事先交董事会审议。事后获批的几笔也未充分讨论用途、必要性和还款能力。</div>
+      <div class="daio-scroll" tabindex="0" role="region" aria-label="正文第 6 页 · 审批顺序，放大后可横向滚动">
+        <button type="button" class="daio-scale" aria-pressed="false" aria-label="放大正文第 6 页 · 审批顺序">
+          <img loading="lazy" decoding="async" width="1074" height="810"
+               src="assets/daio/approvals.png" alt="大王制纸日文原件，正文第 6 页 · 审批顺序">
+        </button>
+      </div>
+      <div class="daio-caption"><span>点原件放大</span><a href="https://www.daio-paper.co.jp/wp-content/uploads/n231020a.pdf#page=7" target="_blank" rel="noopener noreferrer">大王制纸官网 PDF ↗</a></div>
+    </details>
+<details class="daio-sheet">
+      <summary>别纸 2 · 按公司排列<span>PDF 第 30 页</span></summary>
+      <div class="daio-note">最右栏记录董事会批准情况。磐城大王的三笔里，两笔进了井川本人的账户，一笔汇至他指定的 LVS 账户。</div>
+      <div class="daio-scroll" tabindex="0" role="region" aria-label="别纸 2 · 按公司排列，放大后可横向滚动">
+        <button type="button" class="daio-scale" aria-pressed="false" aria-label="放大别纸 2 · 按公司排列">
+          <img loading="lazy" decoding="async" width="2694" height="1954"
+               src="assets/daio/companies.png" alt="大王制纸日文原件，别纸 2 · 按公司排列">
+        </button>
+      </div>
+      <div class="daio-caption"><span>点原件放大</span><a href="https://www.daio-paper.co.jp/wp-content/uploads/n231020a.pdf#page=30" target="_blank" rel="noopener noreferrer">大王制纸官网 PDF ↗</a></div>
+    </details>
+      <div class="daio-foot">报告于 2011 年 10 月 27 日提交，次日公布。 日文原页节选，中文为导读。</div>
+    </details>
+    <h2 id="sec-4">🕶️ 四、第三层崩塌：德勤审计、监事会与董事会的四重失明</h2>
 <p>如果说子公司高管因为饭碗捏在手里身不由己，那站在大王制纸外部和顶层的四道专业监督防线，为什么也在长达 16 个月、26 笔异常提款中集体失明？</p>
-<figure class="editorial-figure"><button type="button" class="figure-trigger" data-lightbox-src="./assets/ep08_card_audit_2x.png" data-lightbox-caption="百亿抽血四道治理防线全线失守剖析" aria-label="点击放大查看：百亿抽血四道治理防线全线失守剖析"><img src="./assets/ep08_card_audit_2x.png" alt="百亿抽血四道治理防线全线失守剖析" loading="lazy"><span class="figure-zoom-hint">点击放大</span></button><figcaption>百亿抽血四道治理防线全线失守剖析</figcaption></figure>
+<figure class="editorial-figure"><button type="button" class="figure-trigger" data-lightbox-src="./assets/ep08_card_audit_2x.png" data-lightbox-caption="百亿抽血四道治理防线全线失守剖析" aria-label="点击放大查看：百亿抽血四道治理防线全线失守剖析"><img width="1456" height="989" src="./assets/ep08_card_audit_2x.png" alt="百亿抽血四道治理防线全线失守剖析" loading="lazy"><span class="figure-zoom-hint">点击放大</span></button><figcaption>百亿抽血四道治理防线全线失守剖析</figcaption></figure>
 <p>把时间线摊在解剖台上，每一道防线的失守都堪称教科书级别的反面教材：</p>
 <h3>1. 母公司财务部：看见了，记账了，然后闭嘴了</h3>
 <p>7 家合并子公司每季度必须向大王制纸本部财务部报送财务报表。什么时候借的、借了多少、借给谁，报表上清清楚楚。本部财务部确实早早发现了这笔挂在会长名下的巨额应收款，也鼓起勇气问过井川本人。井川甩下一句“2011 年 3 月底前全部还清”，财务部便按兵不动；3 月底到期一分没还完，井川把期限往后一推，财务部继续沉默。在森严的等级文化里，财务部习惯把自己定位成“记账员”，绝不敢越级掀翻最高领导的桌子。</p>
@@ -258,7 +286,7 @@
 <p>更离谱的还在后面。随着金额像吹气球一样暴涨，审计师先后在 <strong>2011 年 5 月 6 日</strong> 和 <strong>2011 年 8 月 3 日</strong>，两次与井川意高本人面对面访谈。井川只用同一套话术应付：“我个人在运作一项业务，需要短期过桥资金，保证 2011 年 9 月底前全部归还。”</p>
 <p>审计师听完口头承诺，既没有向监事会拉响一级警报，也没有出具保留意见，更没有要求核查资金的最终去向。直到 9 月 7 日内部邮件引爆丑闻，这颗在审计师眼皮底下躺了整整 <strong>13 个月</strong> 的定时炸弹才彻底炸响。</p>
 <p>复盘审计实务，三大致命盲区暴露无遗：</p>
-<ul><li>🔎 <strong>“合并大数”遮蔽了个体出血</strong>：大王制纸集团总资产高达数千亿日元，早期的几亿借款在庞大的合并资产负债表里，极易被机械套入“未达重要性水平”的容忍阈值，沦为报表附注里的不起眼尾数。</li><li>🔄 <strong>跨期末拆借与“过桥资金”幻觉</strong>：井川中途现金还了 18.07 亿，4 月又搞了 29.43 亿股权代物清偿，营造出“有借有还、确系短期周转”的假象，麻痹了审计师对偿债能力的警惕。</li><li>🚫 <strong>缺乏穿透核查与审计独立性退化</strong>：现代反舞弊审计有一条铁律，凡涉及控股股东、高管个人的大额无担保关联拆借，属于最高危舞弊红旗，必须无条件穿透核查收款银行流水、商业实质与担保足额性。可 2011 年前的日本审计生态普遍存在“超长任期绑定”与“客户至上”的温床：同一家大型审计法人往往连着服务一家上市企业数十年，合伙人把大客户会长视为衣食父母，习惯拿一份高管签字的《经营者确认书》代替真正带刺的独立函证。如果审计师在 2010 年 7 月坚持追查那笔直接汇往「LVS 国际日本」的资金流向，或者硬起腰杆要求核验“个人项目”的银行流水与合同原件，这场百亿浩劫原本在萌芽期就能一刀斩断。</li></ul>
+<ul><li>🔎 <strong>“合并大数”遮蔽了个体出血</strong>：大王制纸集团总资产高达数千亿日元，早期的几亿借款在庞大的合并资产负债表里，极易被机械套入“未达重要性水平”的容忍阈值，沦为报表附注里的不起眼尾数。</li><li>🔄 <strong>还款也得问钱从哪来</strong>。已还的本金里，现金占 18.07 亿日元（=2258.75 万美元=1.54 亿人民币）。另有 29.43 亿日元（=3678.75 万美元=2.50 亿人民币），由三家放款公司在 4 月至 6 月用购股款抵偿。账面余额下降了，放款公司手里却多了别家公司的股票。</li><li>🚫 <strong>缺乏穿透核查与审计独立性退化</strong>：现代反舞弊审计有一条铁律，凡涉及控股股东、高管个人的大额无担保关联拆借，属于最高危舞弊红旗，必须无条件穿透核查收款银行流水、商业实质与担保足额性。可 2011 年前的日本审计生态普遍存在“超长任期绑定”与“客户至上”的温床：同一家大型审计法人往往连着服务一家上市企业数十年，合伙人把大客户会长视为衣食父母，习惯拿一份高管签字的《经营者确认书》代替真正带刺的独立函证。如果审计师在 2010 年 7 月坚持追查那笔直接汇往「LVS 国际日本」的资金流向，或者硬起腰杆要求核验“个人项目”的银行流水与合同原件，这场百亿浩劫原本在萌芽期就能一刀斩断。</li></ul>
 <h3>3. 社内监事会与社外监事：豪华配置下的“信息孤岛”</h3>
 <p>翻开大王制纸当年的年报，治理架构看上去光鲜亮丽：2 名常勤监事坐镇公司内部，外加 3 名极具分量的非常勤社外监事——<strong>2 名执业律师＋1 名原国家公务员</strong>。</p>
 <p>按日本《公司法》设计，监事会手握独立调查权，理应紧盯董事是否损害公司利益。可现实是，3 名社外监事平时难得踏进公司，全部信息依赖管理层定期喂料；2 名常勤监事又多是老臣出身，习惯看老板脸色行事。16 个月里，监事会会议照常召开、签字画押，竟没有一人对流向会长的巨额资金按下暂停键。</p>

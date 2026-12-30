@@ -44,7 +44,8 @@ if str(TOOLS_DIR) not in sys.path:
 from bookshelf_template import render_sanctuary_bookshelf_html  # noqa: E402
 from build_book2_public import build_book2_public  # noqa: E402
 from pack_books import pack_books, SCRIPTS
-from reader_ui import READER_DIALOGS, SHARE_EPISODE, reader_nav  # noqa: E402
+from daio_sources import DRAWERS, add_sources
+from reader_ui import READER_DIALOGS, SHARE_EPISODE, reader_nav, reserve_illustrations  # noqa: E402
 
 DEFAULT_BOOK_DIR = ROOT / "examples" / "tokeru-daio-paper"
 DEFAULT_OUT_DIR = ROOT / "docs"
@@ -223,8 +224,8 @@ SANDBOX_CATALOG: dict[str, dict[str, str]] = {
         "subtitle": "滑动累计下注与连赢次数，看单把胃口如何被推高、“想要”与“快乐”如何分叉",
     },
     "ep07": {
-        "title": "7 家法定子公司 106.8 亿抽血交互账本",
-        "subtitle": "按月份回放 26 次违规拆借，点击子公司核对三币种与四套官方口径",
+        "title": "7 家公司的借款账本",
+        "subtitle": "拖动月份，点公司查 26 笔放款和 9 笔还本。紫线标出经爱璐儿商工转账的部分。",
     },
     "ep08": {
         "title": "企业内控与审计失守模拟器",
@@ -240,7 +241,7 @@ SANDBOX_CATALOG: dict[str, dict[str, str]] = {
     },
     "ep16": {
         "title": "300 亿可转债股权稀释模拟器",
-        "subtitle": "拖动转股价与转股比例，实时推演北越持股如何从 21% 跌穿 20% 权益法红线",
+        "subtitle": "拖动转股价和转股比例，看假设持股 21.2% 的股东何时会跌破 20%",
     },
     "ep18": {
         "title": "熬夜＋连胜大脑三区与双激素驾驶舱",
@@ -933,6 +934,7 @@ def _render_shell(
   <link rel="stylesheet" href="brain-labs.css">
   <link rel="stylesheet" href="reader-pockets.css">
 {'<link rel="stylesheet" href="lab-scenes.css">' if show_lab else ''}
+{'<link rel="stylesheet" href="daio.css"><script defer src="daio.js"></script>' if active_key in DRAWERS else ''}
   <script>
     (function() {{
       try {{
@@ -1561,6 +1563,8 @@ def render_episode_page(
         ep.html_body,
         count=1,
     )
+
+    body_with_dropcap = add_sources(ep.ep_key, body_with_dropcap)
 
     # Mount High-Res 3D Medical Brain Atlas + Interactive Keynote/PPT Labs at Book 1's neuroscience sections
     b1_brain_labs = {
@@ -7854,12 +7858,12 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       { date: "2010.10", cat: "casino", catLabel: "🎰 牌桌赌局", title: "新加坡金沙 48 小时百亿豪赌", desc: "一度把筹码堆上 20 亿日元（=2500 万美元=1.70 亿人民币）峰值，随即大幅回撤，大脑参照点彻底锁死在最高点。", money: "峰值 20 亿日元（=2500 万美元=1.70 亿人民币）", ep: "ep01.html", epLbl: "EP 01" },
       { date: "2011.03", cat: "casino", catLabel: "🎰 牌桌赌局", title: "震后抽血提速：向 7 家子公司密集打电话调款", desc: "仅凭会长口头指令，26 次无担保汇款穿过公司财务，部分经由家族关联公司“爱璐儿商工”迂回划转。", money: "累计滑向 106.8 亿日元（=1.335 亿美元=9.08 亿人民币）", ep: "ep07.html", epLbl: "EP 07" },
       { date: "2011.09.07", cat: "justice", catLabel: "⚖️ 司法铁窗", title: "北海道赤平制纸出纳异常，全案引爆", desc: "9 月 6 日最后一笔汇款落地次日，赤平制纸财务汇报异常，大王制纸高层紧急成立特别调查委员会。", money: "未还残高 59.3 亿日元（=7412.5 万美元=5.04 亿人民币）", ep: "ep08.html", epLbl: "EP 08" },
-      { date: "2011.09.16", cat: "corporate", catLabel: "🏛️ 股权商战", title: "井川意高辞去会长职务，佐光正义接掌局势", desc: "辞任后公司启动全面自查，并由职业经理人团队主导“去家族化”治理改革。", money: "公司刑事告发额 85.8 亿日元（=1.073 亿美元=7.29 亿人民币）", ep: "ep09.html", epLbl: "EP 09" },
+      { date: "2011.09.16", cat: "corporate", catLabel: "🏛️ 股权商战", title: "井川意高辞去会长职务，佐光正义接掌局势", desc: "辞任后公司启动全面自查，并由职业经理人团队主导“去家族化”治理改革。", money: "调查核定未还本金 59.3 亿日元（=7412.5 万美元=5.04 亿人民币）", ep: "ep09.html", epLbl: "EP 09" },
       { date: "2011.11.22", cat: "justice", catLabel: "⚖️ 司法铁窗", title: "东京地检特搜部正式逮捕并提起公诉", desc: "以违反《公司法》（特别背任罪）正式起诉，成为当年震动东京资本市场的最大企业丑闻。", money: "起诉额 55.3 亿日元（=6912.5 万美元=4.70 亿人民币）", ep: "ep09.html", epLbl: "EP 09" },
       { date: "2012.06", cat: "corporate", catLabel: "🏛️ 股权商战", title: "北越纪州制纸大举接盘井川家族持股", desc: "井川家族为清偿债务与套现出让股份，北越持股突破 20% 成为大王制纸第一大股东，引发十年控制权大战。", money: "持股跃升至约 21%（跨过权益法门槛）", ep: "ep15.html", epLbl: "EP 15" },
       { date: "2012.10", cat: "justice", catLabel: "⚖️ 司法铁窗", title: "东京地方法院一审判处实刑 4 年", desc: "次年二审及最高裁维持原判，井川意高于 2013 年进入长野刑务所服刑，与堀江贵文成为狱友。", money: "最终实刑 4 年（未获缓刑）", ep: "ep10.html", epLbl: "EP 10" },
       { date: "2013.11", cat: "media", catLabel: "📱 自媒体与对照", title: "自传《熔ける》出版大卖，引发社会热议", desc: "入狱前夕出版的赤裸自白迅速成为畅销书，把贵宾厅赌局细节与精英失控心理第一次摊在公众眼前。", money: "累计发行数十万册", ep: "ep11.html", epLbl: "EP 11" },
-      { date: "2015.09", cat: "corporate", catLabel: "🏛️ 股权商战", title: "大王制纸祭出 300 亿日元可转债稀释防线", desc: "佐光正义管理层发行大规模可转换公司债，精准将北越持股比例稀释至 20% 权益法红线以下。", money: "发债规模 300 亿日元（=3.75 亿美元=25.5 亿人民币）", ep: "ep16.html", epLbl: "EP 16" },
+      { date: "2015.09", cat: "corporate", catLabel: "🏛️ 股权商战", title: "大王制纸祭出 300 亿日元可转债稀释防线", desc: "若全部按初始价格转股，潜在新增股份约为原有股份的 14.20%。", money: "发债规模 300 亿日元（=3.75 亿美元=25.5 亿人民币）", ep: "ep16.html", epLbl: "EP 16" },
       { date: "2016.12", cat: "justice", catLabel: "⚖️ 司法铁窗", title: "假释出狱，结束三年多铁窗生活", desc: "离开长野刑务所时立下远离牌桌的誓言，却很快直面“冷热共情鸿沟”的残酷考验。", money: "服刑约 3 年 2 个月", ep: "ep13.html", epLbl: "EP 13" },
       { date: "2017–2018", cat: "casino", catLabel: "🎰 牌桌赌局", title: "首尔华克山庄 30 天复赌：3000 万 → 9 亿 → 归零", desc: "出狱后重返牌桌，4 天翻 30 倍站上 9 亿日元巅峰，随后 26 天回吐归零，终于在情绪彻底燃尽后告别赌场。", money: "3000 万日元 → 9 亿日元（=1125 万美元=7650 万人民币）→ 0", ep: "ep14.html", epLbl: "EP 14" },
       { date: "2022.06", cat: "media", catLabel: "📱 自媒体与对照", title: "续篇《熔ける 再び》问世，复盘出狱与复赌", desc: "十年回望，坦白出狱后的二次坠落与家族彻底切割的余波，补齐前后十年的完整脉络。", money: "双册纪实完整拼图", ep: "ep17.html", epLbl: "EP 17" },
@@ -7911,7 +7915,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       { name: "爱璐儿纸业科技（エリエールペーパーテック）", amt: 27.5, note: "7 家中拆借额最高，单家占比超四分之一。" },
       { name: "大王纸品加工（ダイオーペーパーコンバーティング）", amt: 24.5, note: "井川年轻时亲手打赢的纸尿裤拳头业务，最终沦为最大提款机之一。" },
       { name: "大宫制纸（大宮製紙）", amt: 22.8, note: "前 3 家子公司合计被抽走 74.8 亿日元，占 106.8 亿总额的 70.0%。" },
-      { name: "磐城大王制纸（いわき大王製紙）", amt: 22.5, note: "部分款项经由关联公司“爱璐儿商工”迂回划转以规避核查。" },
+      { name: "磐城大王制纸（いわき大王製紙）", amt: 22.5, note: "两笔进井川本人账户，一笔汇给他指定的 LVS 账户。经爱璐儿商工的四笔出自上面三家公司。" },
       { name: "爱璐儿特克赛尔（エリエールテクセル）", amt: 5.5, note: "特种纸子公司同样一通电话即放款，内控完全失灵。" },
       { name: "赤平制纸（赤平製紙）", amt: 3.0, note: "2011 年 9 月 7 日最先上报出纳异常，成为全案引爆点。" },
       { name: "富士纸业供应（富士ペーパーサプライ）", amt: 1.0, note: "拆借额最小，但 7 家精确加总恰好为 106.8 亿日元。" }
@@ -7935,7 +7939,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       flowMount.innerHTML =
         '<div class="sb-kpi-grid">' +
         '  <div class="sb-kpi"><div class="sb-kpi-k">① 26 次累计违规拆借</div><div class="sb-kpi-v">106.8 亿日元</div><div class="sb-kpi-sub">=1.335 亿美元=9.08 亿人民币</div></div>' +
-        '  <div class="sb-kpi"><div class="sb-kpi-k">② 大王制纸刑事告发额</div><div class="sb-kpi-v">85.8 亿日元</div><div class="sb-kpi-sub">=1.073 亿美元=7.29 亿人民币</div></div>' +
+        '  <div class="sb-kpi"><div class="sb-kpi-k">② 归还本金</div><div class="sb-kpi-v">47.5 亿日元</div><div class="sb-kpi-sub">=5937.5 万美元=4.04 亿人民币</div></div>' +
         '  <div class="sb-kpi"><div class="sb-kpi-k">③ 事发确认未还残高</div><div class="sb-kpi-v">59.3 亿日元</div><div class="sb-kpi-sub">已还 47.5 亿（含 29 亿抵股）</div></div>' +
         '  <div class="sb-kpi"><div class="sb-kpi-k">④ 特搜部正式起诉额</div><div class="sb-kpi-v">55.3 亿日元</div><div class="sb-kpi-sub">=6912.5 万美元=4.70 亿人民币</div></div>' +
         "</div>" +
@@ -8305,94 +8309,111 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     render();
   }
 
-  /* 5. EP07: 7 家法定子公司 106.8 亿抽血交互账本 */
+  /* 5. EP07: 7 家公司的借款账本 */
   function initEp07(el) {
-    var subs = [
-      { id: "s1", name: "爱璐儿纸业科技（エリエールペーパーテック）", amt: 27.5, month: 4, note: "7 家法定子公司中被违规拆借额最高的一家，单独承担 27.5 亿日元。" },
-      { id: "s2", name: "大王纸品加工（ダイオーペーパーコンバーティング）", amt: 24.5, month: 7, note: "井川年轻时亲手打赢对手的拳头业务，最终反被用来填赌洞。" },
-      { id: "s3", name: "大宫制纸（大宮製紙）", amt: 22.8, month: 10, note: "前三家子公司合计抽走 74.8 亿日元，占 106.8 亿总额的 70.0%。" },
-      { id: "s4", name: "磐城大王制纸（いわき大王製紙·经爱璐儿商工迂回）", amt: 22.5, month: 12, note: "部分资金经家族关联公司“爱璐儿商工”迂回划转，规避常规审计。" },
-      { id: "s5", name: "爱璐儿特克赛尔（エリエールテクセル）", amt: 5.5, month: 14, note: "连体量较小的特种纸子公司也被直接打电话抽血，内控形同虚设。" },
-      { id: "s6", name: "赤平制纸（赤平製紙·9月7日事发引爆点）", amt: 3.0, month: 16, note: "2011 年 9 月 6 日最后一笔落地后，次日赤平制纸出纳异常引爆全案。" },
-      { id: "s7", name: "富士纸业供应（富士ペーパーサプライ）", amt: 1.0, month: 15, note: "7 家中拆借额最小的一家；七项相加恰好等于 106.8 亿日元，分毫不差。" }
-    ];
-    var months = [
-      "2010.05", "2010.06", "2010.07", "2010.08", "2010.09", "2010.10",
-      "2010.11", "2010.12", "2011.01", "2011.02", "2011.03", "2011.04",
-      "2011.05", "2011.06", "2011.07", "2011.08", "2011.09"
-    ];
-    var selectedId = "all";
-
+    var data = document.getElementById("daioLedger");
+    if (!data) return;
+    // Appendix 3. Keep principal flows in integer millions of yen, excluding
+    // interest. Company IDs follow this book's display order, not the PDF rows.
+    var rows = JSON.parse(data.dataset.rows);
+    var names = ["爱璐儿纸业科技", "大王纸品加工", "大宫制纸", "磐城大王制纸", "爱璐儿特克赛尔", "赤平制纸", "富士纸业供应"];
+    var paths = {direct:"井川本人账户", via:"经爱璐儿商工", lvs:"LVS 名义账户", cash:"现金归还", stock:"购股款抵偿"};
+    var months = Array.from({length:17}, function (_, i) {
+      return new Date(Date.UTC(2010, 4 + i, 1)).toISOString().slice(0, 7);
+    });
+    var selected = 0;
     el.innerHTML =
       '<div class="sb-box" style="margin-bottom:12px;">' +
-      '  <div class="sb-label"><span>时间轴回放（2010.05.12 → 2011.09.06，共 26 次）</span><span class="sb-val" id="ep07DateLbl">截至 2011.09（全案引爆）</span></div>' +
-      '  <input class="sb-range" id="ep07Time" type="range" min="1" max="16" step="1" value="16">' +
-      "</div>" +
+      '  <label for="ep07Time" class="sb-label"><span>借款与归还 · 按月查账</span><span class="sb-val" id="ep07DateLbl"></span></label>' +
+      '  <input class="sb-range" id="ep07Time" type="range" min="0" max="16" step="1" value="16">' +
+      '  <div id="ep07LedgerVal" aria-live="polite"></div></div>' +
       '<div class="sb-btn-row" id="ep07Filters"></div>' +
       '<div class="sb-ledger-list" id="ep07List"></div>' +
+      '<div class="sb-note" id="ep07Note"></div>' +
+      '<details id="ep07Lines"><summary></summary><div id="ep07Events" tabindex="0" role="region" aria-label="放款与还本流水"></div></details>' +
       '<div class="sb-kpi-grid">' +
-      '  <div class="sb-kpi"><div class="sb-kpi-k">① 26 次累计拆借</div><div class="sb-kpi-v">106.8 亿日元</div><div class="sb-kpi-sub">=1.335 亿美元=9.08 亿人民币</div></div>' +
-      '  <div class="sb-kpi"><div class="sb-kpi-k">② 公司刑事告发额</div><div class="sb-kpi-v">85.8 亿日元</div><div class="sb-kpi-sub">=1.073 亿美元=7.29 亿人民币</div></div>' +
-      '  <div class="sb-kpi"><div class="sb-kpi-k">③ 事发确认未还残高</div><div class="sb-kpi-v">59.3 亿日元</div><div class="sb-kpi-sub">已还 47.5 亿（含 29 亿抵股）</div></div>' +
-      '  <div class="sb-kpi"><div class="sb-kpi-k">④ 特搜部正式起诉额</div><div class="sb-kpi-v">55.3 亿日元</div><div class="sb-kpi-sub">=6912.5 万美元=4.70 亿人民币</div></div>' +
-      "</div>" +
-      '<div class="sb-note" id="ep07Note"></div>';
-
+      '  <div class="sb-kpi"><div class="sb-kpi-k">全期累计放款</div><div class="sb-kpi-v">106.8 亿日元</div><div class="sb-kpi-sub">=1.335 亿美元=9.08 亿人民币</div></div>' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">其中经爱璐儿商工</div><div class="sb-kpi-v">22.5 亿日元</div><div class="sb-kpi-sub">=2812.5 万美元=1.91 亿人民币</div></div>' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">全期归还本金</div><div class="sb-kpi-v">47.5 亿日元</div><div class="sb-kpi-sub">=5937.5 万美元=4.04 亿人民币</div></div>' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">期末未还本金</div><div class="sb-kpi-v">59.3 亿日元</div><div class="sb-kpi-sub">=7412.5 万美元=5.04 亿人民币</div></div>' +
+      '</div><div class="sb-note">本金不含利息。1 美元 = 80 日元 = 6.8 人民币。<a href="#daio-loans">核对调查报告原表 ↑</a></div>';
     var timeIn = el.querySelector("#ep07Time");
-    var filtersEl = el.querySelector("#ep07Filters");
-    var listEl = el.querySelector("#ep07List");
-    var noteEl = el.querySelector("#ep07Note");
-
-    function renderFilters() {
-      var html = '<button type="button" class="sb-btn' + (selectedId === "all" ? " active" : "") + '" data-f="all">全部 7 家（106.8 亿）</button>';
-      subs.forEach(function (s, idx) {
-        html += '<button type="button" class="sb-btn' + (selectedId === s.id ? " active" : "") + '" data-f="' + s.id + '">#' + (idx + 1) + " " + s.amt + "亿</button>";
-      });
-      filtersEl.innerHTML = html;
-      filtersEl.querySelectorAll("[data-f]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          selectedId = b.getAttribute("data-f");
-          render();
-        });
-      });
+    var filters = el.querySelector("#ep07Filters");
+    var list = el.querySelector("#ep07List");
+    var lines = el.querySelector("#ep07Lines");
+    var events = el.querySelector("#ep07Events");
+    filters.innerHTML = ["全部 7 家"].concat(names).map(function (name, i) {
+      return '<button type="button" class="sb-btn" data-f="' + (i ? "s" + i : "all") +
+        '" aria-label="' + name + '">' + (i ? "#" + i : name) + '</button>';
+    }).join("");
+    list.innerHTML = names.map(function (name, i) {
+      return '<button type="button" class="sb-ledger-item" data-sub="s' + (i + 1) + '">' +
+        '<span class="sb-ledger-top"><span>' + (i + 1) + '. ' + name + '</span><span></span></span>' +
+        '<span class="sb-track" style="display:block;height:6px;margin-bottom:5px"><span class="sb-fill" style="display:block;background:var(--accent)"></span></span>' +
+        '<span class="sb-kpi-sub"></span></button>';
+    }).join("");
+    function money(millions) {
+      // Repayments such as 643 and 207 million require two decimal places.
+      return triFromOku(millions / 100).replace(/^[\d.,]+/, String(millions / 100));
     }
-
     function render() {
-      renderFilters();
-      var mIdx = Number(timeIn.value);
-      el.querySelector("#ep07DateLbl").textContent = "截至 " + months[mIdx] + (mIdx === 16 ? "（全案引爆）" : "");
-      var activeSum = 0;
-      var html = "";
-      subs.forEach(function (s) {
-        var unlocked = s.month <= mIdx;
-        var shownAmt = mIdx === 16 ? s.amt : Math.round(s.amt * (unlocked ? 1 : Math.max(0, (mIdx - 1) / s.month)) * 10) / 10;
-        activeSum += shownAmt;
-        var isSel = selectedId === s.id;
-        var isDim = selectedId !== "all" && !isSel;
-        var barW = Math.min(100, (shownAmt / 27.5) * 100);
-        html +=
-          '<button type="button" class="sb-ledger-item' + (isSel ? " selected" : "") + (isDim ? " dimmed" : "") + '" data-sub="' + s.id + '">' +
-          '  <div class="sb-ledger-top"><span>' + s.name + '</span><span style="color:var(--accent);">' + fmt(shownAmt, 1) + " 亿日元</span></div>" +
-          '  <div class="sb-track" style="height:7px;margin-bottom:5px;"><div class="sb-fill" style="width:' + barW.toFixed(1) + '%;background:' + (s.id === "s6" ? "var(--amber)" : "var(--accent)") + ';"></div></div>' +
-          '  <div style="font-size:12px;color:var(--muted);">' + triFromOku(shownAmt) + "</div>" +
-          "</button>";
+      var month = months[Number(timeIn.value)];
+      var until = rows.filter(function (row) { return row[0].slice(0, 7) <= month; });
+      var focus = until.filter(function (row) { return !selected || row[1] === selected; });
+      var lent = focus.filter(function (row) {return row[2] > 0;});
+      var total = lent.reduce(function (sum, r) {return sum + r[2];}, 0);
+      var balance = focus.reduce(function (sum, r) {return sum + r[2];}, 0);
+      timeIn.setAttribute("aria-valuetext", "截至 " + month);
+      el.querySelector("#ep07DateLbl").textContent = "截至 " + month.replace("-", ".");
+      el.querySelector("#ep07LedgerVal").textContent = (names[selected - 1] || "全部公司") +
+        " · 累计 " + lent.length + " 笔，放款 " + (total / 100) + " 亿，已还 " +
+        ((total - balance) / 100) + " 亿，未还 " + (balance / 100) + " 亿日元";
+      Array.from(filters.children).forEach(function (b, i) {
+        b.classList.toggle("active", i === selected);
+        b.setAttribute("aria-pressed", String(i === selected));
       });
-      listEl.innerHTML = html;
-      listEl.querySelectorAll("[data-sub]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var id = btn.getAttribute("data-sub");
-          selectedId = selectedId === id ? "all" : id;
-          render();
-        });
+      Array.from(list.children).forEach(function (b, i) {
+        var entries = until.filter(function (row) { return row[1] === i + 1 && row[2] > 0; });
+        var amount = entries.reduce(function (sum, r) {return sum + r[2];}, 0);
+        var via = entries.reduce(function (sum, r) {return sum + (r[3] === "via" ? r[2] : 0);}, 0);
+        b.dataset.amount = amount;
+        b.dataset.via = via;
+        b.classList.toggle("selected", i + 1 === selected);
+        b.classList.toggle("dimmed", selected > 0 && i + 1 !== selected);
+        b.setAttribute("aria-pressed", String(i + 1 === selected));
+        b.querySelector(".sb-ledger-top span:last-child").textContent = fmt(amount / 100, 1) + " 亿日元";
+        b.querySelector(".sb-fill").style.width = (amount / 2750 * 100) + "%";
+        b.querySelector(".sb-kpi-sub").textContent = entries.length ?
+          entries.length + " 笔 · " + money(amount).split("（=")[1].slice(0,-1).replace("=", " · ") : "尚未放款";
       });
-
-      var chosen = subs.find(function (x) { return x.id === selectedId; });
-      if (chosen) {
-        noteEl.innerHTML = "<strong>" + chosen.name + "：</strong>" + triFromOku(chosen.amt) + "（占总额 " + fmt((chosen.amt / 106.8) * 100, 1) + "%）。" + chosen.note;
-      } else {
-        noteEl.innerHTML = "当前时间节点累计推演拆借约 <strong>" + triFromOku(activeSum) + "</strong>。点击上方任意一家子公司，可单独查看其占比与调查报告档案说明。";
-      }
+      var routed = lent.filter(function (row) {return row[3] === "via";});
+      var routeSum = routed.reduce(function (sum, row) {return sum + row[2];}, 0);
+      el.querySelector("#ep07Note").textContent = total ?
+        "累计放款 " + money(total) + "。其中 " + routed.length + " 笔经爱璐儿商工" +
+        (routeSum ? "，合计 " + money(routeSum) : "") + "。汇款去向仅指收款账户。" :
+        "截至这个月，调查表里还没有这家公司的放款记录。";
+      lines.querySelector("summary").textContent = "查逐笔流水 · 放款 " + lent.length + " 笔，归还本金 " + (focus.length - lent.length) + " 笔";
+      events.innerHTML = focus.map(function (r) {
+        return '<div class="loan-entry"><time>' + r[0] + '</time><span>' + names[r[1] - 1] +
+          '<small>' + paths[r[3]] + (r[2] > 0 ? (r[4] ? " · 事后批准" : " · 未获批准") : "") + '</small></span>' +
+          '<span>' + (r[2] > 0 ? "放款 " : "还本 ") + (Math.abs(r[2])/100) + ' 亿日元<small>' +
+          money(Math.abs(r[2])).split("（")[1].slice(0,-1) + '</small></span></div>';
+      }).join("") || "本月及以前没有记录。";
+      events.scrollTop = 0;
     }
+    filters.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-f]");
+      if (!button) return;
+      selected = Number(button.dataset.f.slice(1)) || 0;
+      render();
+    });
+    list.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-sub]");
+      if (!button) return;
+      var index = Number(button.dataset.sub.slice(1));
+      selected = index === selected ? 0 : index;
+      render();
+    });
     timeIn.addEventListener("input", render);
     render();
   }
@@ -8705,14 +8726,17 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
 
   /* 9. EP16 (NEW): 300 亿可转债股权稀释模拟器 */
   function initEp16(el) {
-    // Baseline: ~1.45亿股 existing shares, Hokuetsu holds ~21.2% (~3074万股)
-    var baseSharesWan = 14500;
-    var hokuetsuSharesWan = 3074;
+    // Approximate pre-issue denominator implied by the issuer's 14.20% disclosure.
+    // The 21.2% stake is a scenario, not an audited ownership figure.
+    var baseSharesWan = (300 * 10000 / 1443) / 0.142;
+    var hokuetsuSharesWan = baseSharesWan * 0.212;
+    el.dataset.baseSharesWan = baseSharesWan;
+    el.dataset.holderSharesWan = hokuetsuSharesWan;
 
     el.innerHTML =
       '<div class="sb-btn-row">' +
-      '  <button type="button" class="sb-btn" data-cb="300,1150,0">发债前（北越 21.2%）</button>' +
-      '  <button type="button" class="sb-btn active" data-cb="300,1150,100">300 亿全转股（击穿 20%）</button>' +
+      '  <button type="button" class="sb-btn" data-cb="300,1443,0">未转股（假设持股 21.2%）</button>' +
+      '  <button type="button" class="sb-btn active" data-cb="300,1443,100">公告初始价格 · 全部转股</button>' +
       '  <button type="button" class="sb-btn" data-cb="300,1600,50">高转股价＋半数转股</button>' +
       "</div>" +
       '<div class="sb-grid">' +
@@ -8721,19 +8745,19 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       '    <input class="sb-range" id="ep16Size" type="range" min="100" max="500" step="20" value="300">' +
       "  </div>" +
       '  <div class="sb-box">' +
-      '    <div class="sb-label"><span>转股价格（日元/股）</span><span class="sb-val" id="ep16PriceLbl">1,150 日元</span></div>' +
-      '    <input class="sb-range" id="ep16Price" type="range" min="750" max="1800" step="50" value="1150">' +
+      '    <div class="sb-label"><span>转股价格（日元/股）</span><span class="sb-val" id="ep16PriceLbl">1,443 日元</span></div>' +
+      '    <input class="sb-range" id="ep16Price" type="range" min="750" max="1800" step="1" value="1443">' +
       "  </div>" +
       '  <div class="sb-box">' +
-      '    <div class="sb-label"><span>实际转股比例</span><span class="sb-val" id="ep16ConvLbl">100%</span></div>' +
+      '    <div class="sb-label"><span>假设转股比例</span><span class="sb-val" id="ep16ConvLbl">100%</span></div>' +
       '    <input class="sb-range" id="ep16Conv" type="range" min="0" max="100" step="5" value="100">' +
       "  </div>" +
       "</div>" +
       '<div class="sb-canvas-wrap"><canvas class="sb-canvas" id="ep16Canvas" style="height:175px;"></canvas></div>' +
       '<div class="sb-kpi-grid">' +
       '  <div class="sb-kpi"><div class="sb-kpi-k">新增发行股数</div><div class="sb-kpi-v" id="ep16New">-</div><div class="sb-kpi-sub" id="ep16Total"></div></div>' +
-      '  <div class="sb-kpi"><div class="sb-kpi-k">北越稀释后持股比例</div><div class="sb-kpi-v" id="ep16Stake">-</div><div class="sb-kpi-sub">初始持股约 21.20%</div></div>' +
-      '  <div class="sb-kpi"><div class="sb-kpi-k">20% 权益法红线判定</div><div class="sb-kpi-v" id="ep16Verdict">-</div><div class="sb-kpi-sub" id="ep16VerdictSub"></div></div>' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">北越稀释后持股比例</div><div class="sb-kpi-v" id="ep16Stake">-</div><div class="sb-kpi-sub">假设初始持股 21.20%</div></div>' +
+      '  <div class="sb-kpi"><div class="sb-kpi-k">与 20% 比较</div><div class="sb-kpi-v" id="ep16Verdict">-</div><div class="sb-kpi-sub" id="ep16VerdictSub"></div></div>' +
       "</div>" +
       '<div class="sb-note" id="ep16Note"></div>';
 
@@ -8761,17 +8785,17 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       el.querySelector("#ep16New").textContent = "+" + fmt(newSharesWan, 0) + " 万股";
       el.querySelector("#ep16Total").textContent = "总股本扩至 " + fmt(totalSharesWan / 10000, 2) + " 亿股";
       el.querySelector("#ep16Stake").textContent = fmt(afterPct, 2) + "%";
-      el.querySelector("#ep16Verdict").textContent = breached ? "⚡ 跌穿 20% 红线" : "🟢 守住 20% 权益法";
+      el.querySelector("#ep16Verdict").textContent = breached ? "低于 20%" : "达到 20%";
       el.querySelector("#ep16Verdict").style.color = breached ? "var(--accent)" : "var(--emerald)";
       el.querySelector("#ep16VerdictSub").textContent = breached
-        ? "低于红线 " + fmt(20.0 - afterPct, 2) + " 个百分点"
-        : "高出红线 " + fmt(afterPct - 20.0, 2) + " 个百分点";
+        ? "低于参考线 " + fmt(20.0 - afterPct, 2) + " 个百分点"
+        : "高出参考线 " + fmt(afterPct - 20.0, 2) + " 个百分点";
 
       // Draw visual horizontal bar chart with 20% red threshold
       var c = prepCanvas(canvas);
       var ctx = c.ctx, w = c.w, h = c.h;
       var col = themeColors();
-      var pad = { l: 96, r: 24, t: 26, b: 30 };
+      var pad = { l: w < 410 ? 73 : 96, r: 48, t: 26, b: 30 };
       var maxPct = 26;
       function sx(p) { return pad.l + (p / maxPct) * (w - pad.l - pad.r); }
 
@@ -8807,7 +8831,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
 
       ctx.fillStyle = col.amber;
       ctx.font = "bold 11.5px sans-serif";
-      ctx.fillText("20% 权益法红线", x20 - 44, pad.t - 10);
+      ctx.fillText("20% 参考线", x20 - 44, pad.t - 10);
 
       ctx.fillStyle = col.text;
       ctx.font = "bold 12px sans-serif";
@@ -8819,10 +8843,15 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       ctx.fillText(fmt(beforePct, 2) + "%", sx(beforePct) + 6, y1 + 18);
       ctx.fillText(fmt(afterPct, 2) + "%", sx(afterPct) + 6, y2 + 18);
 
-      el.querySelector("#ep16Note").innerHTML = breached
-        ? "<strong>商战金融工程生效：</strong>规模 " + triFromOku(sizeOku) + " 的可转债转股后，新增约 " + fmt(newSharesWan, 0) +
-          " 万股，北越持股从 " + fmt(beforePct, 2) + "% 被精准压到 <strong>" + fmt(afterPct, 2) + "%</strong>，跌穿 20% 权益法红线。大王制纸既拿到扩张现金，又拆掉了外部大股东按权益法并表的筹码。"
-        : "<strong>尚未击穿红线：</strong>当前转股参数下，北越仍持有 <strong>" + fmt(afterPct, 2) + "%</strong>（高于 20% 权益法门槛），仍可把大王制纸按比例计入自身合并报表利润。试着调高转股比例或调低转股价观察临界点。";
+      var dilution = newSharesWan / baseSharesWan * 100;
+      el.querySelector("#ep16Note").innerHTML = "按 " + triFromOku(sizeOku) +
+        " 的发行规模估算，新增股份相当于原股数的 <strong>" + fmt(dilution, 2) +
+        "%</strong>。假设这位股东不增持，持股比例从 21.20% 变为 " + fmt(afterPct, 2) +
+        "%。原股数按公告 14.20% 反推，结果为近似值。能否继续适用权益法，还要看实际影响力。" +
+        ' <a href="#daio-bond">核对发行公告 ↑</a>';
+      btns.forEach(function (b) {
+        b.classList.toggle("active", b.dataset.cb === [sizeOku, price, convPct].join(","));
+      });
     }
 
     btns.forEach(function (b) {
@@ -9751,7 +9780,7 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
     )
     for idx, ep in enumerate(episodes):
         ep_html = render_episode_page(ep, episodes, idx, book_entities=book_entities)
-        (out_dir / ep.out_filename).write_text(ep_html, encoding="utf-8")
+        (out_dir / ep.out_filename).write_text(reserve_illustrations(ep_html, out_dir), encoding="utf-8")
 
     # Build Book 2 (《本垒失守》) cleanly into docs/mizuhara/
     if (ROOT / "examples" / "mizuhara-homeplate" / "book2_data.json").is_file():

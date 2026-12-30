@@ -8,7 +8,7 @@ HERE = Path(__file__).parent
 # Only public reader files belong here. Notably not local memory, analytics or original books.
 SCRIPTS = """reader-diary.js reader-atlas.js reader-pockets.css reader-anchor.js reader-journey.js reading-clock.js study-sound.js rain-glass.js study-atmosphere.js desk-chips.js
 desk-whisky.js study-detail.js desk-dice.js archive-art.js desk-play.js desk-play.css
-desk-locker.js study-whisper.js brain-labs.js brain-labs.css
+daio.css daio.js desk-locker.js study-whisper.js brain-labs.js brain-labs.css
 lab-scenes.js lab-scenes.css evidence-share.js evidence-share.css evidence-qr.json""".split()
 EXTRAS = ("offline.html", "offline.js", "shelf.webmanifest", "shelf-icon.svg", "shelf-192.png", "shelf-512.png")
 BOOK_FILES = ("style.css", "sandboxes.js", "search_index.json")
@@ -22,6 +22,8 @@ def validate_library(paths: set[str]) -> None:
     required.update(f"mizuhara/{f}" for f in BOOK_FILES)
     for sub, count in (("", 24), ("mizuhara/", 8)):
         required.update(f"{sub}ep{i:02}.html" for i in range(1, count + 1))
+    required.update(f"assets/daio/{name}.png" for name in
+                    ("companies", "timeline", "approvals", "via", "issue", "price", "dilution"))
     missing = required - paths
     if missing:
         raise ValueError(f"Missing required offline files: {sorted(missing)!r}")
@@ -42,7 +44,7 @@ def pack_books(root: Path, *, full_edition: bool = True) -> None:
             "study-sound.js", *BOOK_FILES))
     for pattern in (
         "ep[0-9][0-9].html", "mizuhara/ep[0-9][0-9].html", "mizuhara/assets/proofs/*.png",
-        "assets/ep[0-9]*_card*_2x.png", "assets/vol[1-4]_cover_*.jpg",
+        "assets/daio/*.png", "assets/ep[0-9]*_card*_2x.png", "assets/vol[1-4]_cover_*.jpg",
         "assets/brain/brain_atlas_*.webp", "assets/book_cover_homeplate.png",
         "assets/study/book01_tokeru_real.png", "assets/study/book01_tokeru_real.webp",
         "assets/study/book02_homeplate_real.webp", "assets/study/book0[34]_teaser_real.webp",

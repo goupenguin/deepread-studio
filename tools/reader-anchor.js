@@ -20,7 +20,7 @@
   var MAX_MATCH_SCAN = 600;
 
   var SKIP_SUBTREE_SEL =
-    "script,style,noscript,svg,canvas,template,button,input,select,textarea,.sandbox-card,.brain-ppt-lab";
+    "script,style,noscript,svg,canvas,template,button,input,select,textarea,.sandbox-card,.brain-ppt-lab,.daio-file";
   var BLOCK_TAGS = {
     P: 1,
     H1: 1,

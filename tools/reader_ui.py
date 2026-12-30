@@ -1,5 +1,28 @@
 """Shared quote, bookmark and sharing controls for both public volumes."""
 
+from pathlib import Path
+import re
+import struct
+
+
+def reserve_illustrations(markup: str, root: Path) -> str:
+    """Leave room for lazy article images before fragment jumps and scroll restoration."""
+    def dimensions(match: re.Match) -> str:
+        tag, src = match.group(), match.group(1)
+        if " width=" in tag or " height=" in tag or ".." in src:
+            return tag
+        image = root / src
+        if not image.is_file():
+            return tag
+        with image.open("rb") as fp:
+            header = fp.read(24)
+        if len(header) != 24 or not header.startswith(b"\x89PNG\r\n\x1a\n"):
+            return tag
+        w, h = struct.unpack(">II", header[16:24])
+        return tag.replace("<img ", f'<img width="{w}" height="{h}" ', 1)
+    return re.sub(r'<img [^>]*?src="((?:\./)?assets/[\w./-]+\.png)"[^>]*>', dimensions, markup)
+
+
 def reader_nav(up=""):
     return f"""<nav class="reader-pockets" aria-label="随书工具">
           <button type="button" data-atlas aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M5 9 13 5M5 11l8 4"/><circle cx="4" cy="10" r="2.5"/><circle cx="15" cy="4" r="2.5"/><circle cx="15" cy="16" r="2.5"/></svg>{"资金流向" if up else "人物关系"}</button>

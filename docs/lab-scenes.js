@@ -1165,15 +1165,15 @@
     }
   };
 
-  /* 5. EP07 — 7-Subsidiary Sankey Cashflow Conduit + 爱璐儿商工 Detour + 4 Official Notches */
+  /* 5. EP07 — 7-Subsidiary Sankey Cashflow Conduit + 爱璐儿商工 */
   var EP07_SUBS = [
-    { id: "s1", label: "爱璐儿纸业科技", short: "#1 爱璐儿", amt: 27.5, month: 4 },
-    { id: "s2", label: "大王纸品加工", short: "#2 大王纸品", amt: 24.5, month: 7 },
-    { id: "s3", label: "大宫制纸", short: "#3 大宫制纸", amt: 22.8, month: 10 },
-    { id: "s4", label: "磐城大王制纸", short: "#4 磐城大王", amt: 22.5, month: 12, detour: true },
-    { id: "s5", label: "爱璐儿特克赛尔", short: "#5 特克赛尔", amt: 5.5, month: 14 },
-    { id: "s6", label: "赤平制纸", short: "#6 赤平制纸", amt: 3.0, month: 16, trigger: true },
-    { id: "s7", label: "富士纸业供应", short: "#7 富士纸业", amt: 1.0, month: 15 }
+    { id: "s1", label: "爱璐儿纸业科技", short: "#1 爱璐儿" },
+    { id: "s2", label: "大王纸品加工", short: "#2 大王纸品" },
+    { id: "s3", label: "大宫制纸", short: "#3 大宫制纸" },
+    { id: "s4", label: "磐城大王制纸", short: "#4 磐城大王" },
+    { id: "s5", label: "爱璐儿特克赛尔", short: "#5 特克赛尔" },
+    { id: "s6", label: "赤平制纸", short: "#6 赤平制纸", trigger: true },
+    { id: "s7", label: "富士纸业供应", short: "#7 富士纸业" }
   ];
   var EP07_MONTHS = [
     "2010.05", "2010.06", "2010.07", "2010.08", "2010.09", "2010.10",
@@ -1191,9 +1191,10 @@
       var state = { mIdx: mIdx, selIdx: -1, sum: 0 };
       for (var i = 0; i < EP07_SUBS.length; i++) {
         var s = EP07_SUBS[i];
-        var unlocked = s.month <= mIdx;
-        var shown = mIdx === 16 ? s.amt : Math.round(s.amt * (unlocked ? 1 : Math.max(0, (mIdx - 1) / s.month)) * 10) / 10;
+        var row = mount.querySelector('[data-sub="' + s.id + '"]');
+        var shown = Number(row.dataset.amount) / 100;
         state["a" + i] = shown;
+        state["via" + i] = Number(row.dataset.via) / 100;
         state.sum += shown;
         if (s.id === selId) selIdx = i;
       }
@@ -1213,7 +1214,7 @@
       var srcX = pad + leftColW;
 
       // Top date & cumulative readout
-      var mIdxInt = clamp(Math.round(st.mIdx), 1, 16);
+      var mIdxInt = clamp(Math.round(st.mIdx), 0, 16);
       ctx.fillStyle = pal.muted;
       ctx.font = "700 11px " + FONT_MONO;
       ctx.textAlign = "left";
@@ -1248,12 +1249,10 @@
         ctx.restore();
       }
 
-      // 4 Official statutory calibration notches (55.3, 59.3, 85.8, 106.8)
+      // Reference marks for the same metric as the tank: cumulative principal lent.
       var notches = [
-        { v: 106.8, lbl: "106.8" },
-        { v: 85.8, lbl: "85.8" },
-        { v: 59.3, lbl: "59.3" },
-        { v: 55.3, lbl: "55.3" }
+        { v: 106.8, lbl: "106.8" }, { v: 80, lbl: "80" },
+        { v: 60, lbl: "60" }, { v: 40, lbl: "40" }, { v: 20, lbl: "20" }
       ];
       ctx.font = "600 9.5px " + FONT_MONO;
       ctx.textAlign = "left";
@@ -1267,15 +1266,14 @@
         ctx.lineTo(tankX + tankW + 4, ny);
         ctx.stroke();
         ctx.fillStyle = pal.muted;
-        // Avoid overlap between 59.3 and 55.3 labels
-        var labelY = ni === 2 ? ny - 4.5 : (ni === 3 ? ny + 4.5 : ny);
+        var labelY = ny;
         ctx.fillText(notches[ni].lbl, tankX + tankW + 6, labelY);
       }
 
-      // Detour relay coordinates for #4 磐城大王 -> 爱璐儿商工
+      // Only the four transfers identified in Appendix 3 pass through this account.
       var detourX = srcX + (tankX - srcX) * 0.52;
       var rowStep = usableH / 7;
-      var detourY = topY + rowStep * 3.5;
+      var detourY = topY + rowStep * 1.48;
 
       var selIdx = Math.round(st.selIdx);
       var hasSel = selIdx >= 0 && selIdx < 7;
@@ -1288,26 +1286,24 @@
         var isSel = hasSel && selIdx === i;
         var isDim = hasSel && !isSel;
         var syNode = topY + (i + 0.5) * rowStep;
-        var ribbonW = Math.max(1.4, (amt / 27.5) * 14);
-        var destY = tankTop + tankH - ((stackOffset + amt * 0.5) / 106.8) * tankH;
-        stackOffset += amt;
-
-        var strokeCol = sub.trigger ? pal.amber : (sub.detour ? pal.purple : pal.crimson);
-        var alpha = isDim ? 0.14 : (isSel ? 0.92 : 0.54);
-
-        if (amt > 0.04) {
+        var via = clamp(st["via" + i] || 0, 0, amt);
+        for (var leg = 0; leg < 2; leg++) {
+          var portion = leg ? via : amt - via;
+          if (portion < 0.04) continue;
+          var destY = tankTop + tankH - ((stackOffset + portion * 0.5) / 106.8) * tankH;
+          stackOffset += portion;
           ctx.save();
-          ctx.strokeStyle = hexToRgba(strokeCol, alpha);
-          ctx.lineWidth = ribbonW;
+          var strokeCol = leg ? pal.purple : (sub.trigger ? pal.amber : pal.crimson);
+          ctx.strokeStyle = hexToRgba(strokeCol, isDim ? 0.14 : (isSel ? 0.92 : 0.62));
+          ctx.lineWidth = Math.max(1.4, (portion / 27.5) * 14);
           ctx.lineCap = "round";
           ctx.beginPath();
-          if (sub.detour) {
-            ctx.moveTo(srcX, syNode);
+          ctx.moveTo(srcX, syNode);
+          if (leg) {
             ctx.bezierCurveTo(srcX + 26, syNode, detourX - 24, detourY, detourX, detourY);
             ctx.bezierCurveTo(detourX + 26, detourY, tankX - 26, destY, tankX - 1, destY);
           } else {
             var mid = (srcX + tankX) * 0.5;
-            ctx.moveTo(srcX, syNode);
             ctx.bezierCurveTo(mid, syNode, mid, destY, tankX - 1, destY);
           }
           ctx.stroke();
@@ -1316,8 +1312,8 @@
       }
 
       // Draw intermediate detour relay badge (爱璐儿商工)
-      var dActive = (st.a3 || 0) > 0.2;
-      var dDim = hasSel && selIdx !== 3;
+      var dActive = st.via0 + st.via1 + st.via2 > 0.2;
+      var dDim = hasSel && !st["via" + selIdx];
       ctx.save();
       ctx.globalAlpha = dDim ? 0.28 : (dActive ? 1 : 0.4);
       var dw = compact ? 52 : 66;
@@ -1358,7 +1354,7 @@
         // Subtle inline fill proportion bar along bottom edge
         var pW = ((leftColW - 8) * amt2) / 27.5;
         if (pW > 1) {
-          ctx.fillStyle = s2.trigger ? pal.amber : (s2.detour ? pal.purple : pal.crimson);
+          ctx.fillStyle = s2.trigger ? pal.amber : (st["via" + j] ? pal.purple : pal.crimson);
           ctx.fillRect(bx + 2, by + boxH - 3, pW, 2);
         }
 
@@ -1912,10 +1908,10 @@
   var sceneEp16 = {
     read: function (mount) {
       var sizeOku = Number((mount.querySelector("#ep16Size") || {}).value || 300);
-      var price = Number((mount.querySelector("#ep16Price") || {}).value || 1150);
+      var price = Number((mount.querySelector("#ep16Price") || {}).value || 1443);
       var convPct = Number((mount.querySelector("#ep16Conv") || {}).value || 100);
-      var baseSharesWan = 14500;
-      var hokuSharesWan = 3074;
+      var baseSharesWan = Number(mount.dataset.baseSharesWan);
+      var hokuSharesWan = Number(mount.dataset.holderSharesWan);
       var newSharesWan = (sizeOku * 10000 / price) * (convPct / 100);
       var totalSharesWan = baseSharesWan + newSharesWan;
       var afterPct = (hokuSharesWan / totalSharesWan) * 100;
@@ -1923,6 +1919,7 @@
         sizeOku: sizeOku,
         price: price,
         convPct: convPct,
+        baseWan: baseSharesWan, hokuWan: hokuSharesWan,
         newSharesWan: newSharesWan,
         totalSharesWan: totalSharesWan,
         afterPct: afterPct
@@ -1933,8 +1930,8 @@
       var pad = compact ? 12 : 20;
       var splitX = compact ? w * 0.49 : w * 0.52;
 
-      var baseWan = 14500;
-      var hokuWan = 3074;
+      var baseWan = st.baseWan;
+      var hokuWan = st.hokuWan;
       var otherWan = baseWan - hokuWan;
       var breached = st.afterPct < 20.0;
 
