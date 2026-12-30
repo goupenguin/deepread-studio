@@ -710,6 +710,7 @@
       if (flag) arr.push(key);
       saveReadSet(arr);
       syncUI();
+      window.dispatchEvent(new Event("reader-read-change"));
     }
 
     function syncUI() {
@@ -3196,7 +3197,7 @@
       if (window.DeepReadClock) {
         window.DeepReadClock.start(apiUrl, statKey, function (d) {
           showStats(d.pageViews, d.siteViews, d.onlineNow);
-        });
+        }, window.DeepReadDiary?.tick);
       }
       return;
     }

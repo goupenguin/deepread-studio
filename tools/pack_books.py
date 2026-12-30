@@ -6,18 +6,34 @@ import shutil
 
 HERE = Path(__file__).parent
 # Only public reader files belong here. Notably not local memory, analytics or original books.
-SCRIPTS = """reader-atlas.js reader-pockets.css reader-anchor.js reader-journey.js reading-clock.js study-sound.js rain-glass.js study-atmosphere.js desk-chips.js
+SCRIPTS = """reader-diary.js reader-atlas.js reader-pockets.css reader-anchor.js reader-journey.js reading-clock.js study-sound.js rain-glass.js study-atmosphere.js desk-chips.js
 desk-whisky.js study-detail.js desk-dice.js archive-art.js desk-play.js desk-play.css
 desk-locker.js study-whisper.js brain-labs.js brain-labs.css""".split()
-EXTRAS = ("offline.html", "offline.js", "shelf.webmanifest", "shelf-icon.svg")
+EXTRAS = ("offline.html", "offline.js", "shelf.webmanifest", "shelf-icon.svg", "shelf-192.png", "shelf-512.png")
 BOOK_FILES = ("style.css", "sandboxes.js", "search_index.json")
 
 
-def pack_books(root: Path, extras=()) -> None:
-    for name in (*EXTRAS, "sw.js", *extras):
+def validate_library(paths: set[str]) -> None:
+    required = {"index.html", "bookshelf.html", "mizuhara/index.html", *BOOK_FILES, *EXTRAS,
+                "assets/brain/brain_atlas_nature.webp", "assets/brain/brain_atlas_dti.webp",
+                "assets/book_cover_homeplate.png", "assets/study/book01_tokeru_real.png",
+                "assets/study/study-foley.mp3", "assets/study/study-room.mp3"}
+    required.update(f"mizuhara/{f}" for f in BOOK_FILES)
+    for sub, count in (("", 24), ("mizuhara/", 8)):
+        required.update(f"{sub}ep{i:02}.html" for i in range(1, count + 1))
+    missing = required - paths
+    if missing:
+        raise ValueError(f"Missing required offline files: {sorted(missing)!r}")
+    for prefix, minimum in (("assets/ep", 23), ("assets/vol", 4), ("mizuhara/assets/proofs/", 13)):
+        if sum(p.startswith(prefix) for p in paths) < minimum:
+            raise ValueError(f"Missing offline illustrations in {prefix}")
+
+
+def pack_books(root: Path, *, full_edition: bool = True) -> None:
+    for name in (*EXTRAS, "sw.js"):
         shutil.copyfile(HERE / name, root / name)
     public = {"index.html", "bookshelf.html", "dashboard.html", "reader-share.js",
-              *SCRIPTS, *BOOK_FILES, *EXTRAS, *extras}
+              *SCRIPTS, *BOOK_FILES, *EXTRAS}
     second = root / "mizuhara"
     if (second / "index.html").exists():
         public.update("mizuhara/" + f for f in (
@@ -33,10 +49,14 @@ def pack_books(root: Path, extras=()) -> None:
         "assets/study/study-*.mp3",
     ):
         public.update(p.relative_to(root).as_posix() for p in root.glob(pattern) if p.is_file())
+    if full_edition:
+        validate_library(public)
     files = []
     for name in sorted(public):
         path = root / name
         data = path.read_bytes()
+        if full_edition and not data:
+            raise ValueError(f"Empty offline asset: {name}")
         if path.suffix in {".html", ".js", ".css", ".json", ".webmanifest", ".svg"}:
             data = data.replace(b"\r\n", b"\n")  # git autocrlf on Windows
         files.append([name, len(data), hashlib.sha256(data).hexdigest()])

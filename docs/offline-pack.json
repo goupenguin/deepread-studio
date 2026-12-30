@@ -1,6 +1,6 @@
 {
- "version": "98b00a5a22b268a3",
- "bytes": 22483224,
+ "version": "3ad3930a49345af0",
+ "bytes": 22540253,
  "files": [
   [
    "archive-art.js",
@@ -299,8 +299,8 @@
   ],
   [
    "bookshelf.html",
-   65720,
-   "ddc9ffa9213e41a01b78d1feb1d25fa8e6ad4b6295a072741b0374b8b55cf713"
+   66411,
+   "701de4fa19c6b0ebb637d574bea8bf03515680d00fb28e6b475112c05be7c1b2"
   ],
   [
    "brain-labs.css",
@@ -349,128 +349,128 @@
   ],
   [
    "ep01.html",
-   72514,
-   "471d5f44e1d2152d9238be525fa3c0aa733948afc8d02bcce8b409a0914192ee"
+   73342,
+   "2deb487209d205edaa1d40f6cb2e9f9f05a0f5d9f62afca3dace949daddca972"
   ],
   [
    "ep02.html",
-   72542,
-   "d4399ebc24372d32da171cd4f7ee5634aad33eb8e9348916ec5a27d8bd79f59f"
+   73370,
+   "390f608c86d714838bf83b437b19a25c7ba6c95ee90861a53f0f71b1256f0131"
   ],
   [
    "ep03.html",
-   70843,
-   "d0a4bacd88388a098eba06e3b63174a90430eca5805a82de43d137040fddc2ac"
+   71671,
+   "22d0e26b6e8af792c8080dc49e9f97c558579732aa13a91b74d2adf75defbabf"
   ],
   [
    "ep04.html",
-   70218,
-   "9415779be23f83e2cd47dd196f1a5859b8aa18f3ca9bd85665553b7cdff5460f"
+   71046,
+   "f4b8e95ed53a374d68e14fc2c8a58342504b96598b2a6797c71367e26148891c"
   ],
   [
    "ep05.html",
-   72871,
-   "31da804695546e6745ae6634076c887e71d47fc39a8ed34b116a35f99834e3f4"
+   73699,
+   "4de81762ac05b85b04f1340c731ecb025ace5de3e885471ff95499cf87be3b73"
   ],
   [
    "ep06.html",
-   71711,
-   "3c906c0c8cee7be2361575c2ba5018b395367d5dd0284509809c280558316c09"
+   72539,
+   "d3c74a7519da3150385e866745b46ca3f3b9c755d329a3fb501b29c1a1d9d6d8"
   ],
   [
    "ep07.html",
-   74068,
-   "356dc5d4328d8ed183fad8a74b96bfa3d01d9fb291b37e78b053cd06cb0062e0"
+   74896,
+   "a3e98a945dbf189f26b8acfee737e3c39ad8719d2dce03643e0aff02be16eade"
   ],
   [
    "ep08.html",
-   69931,
-   "192fa9a4e057d091c191220e7a45ce07e5cabb4424aa81a043b8bfda13bc7259"
+   70759,
+   "783cb8296c8b70f746ffef70487866296fa48fbfc095c80c2123a7b451651607"
   ],
   [
    "ep09.html",
-   70067,
-   "153b995e9c21a9dd1fc106b9b2ab039128360ba9ce0fd82fabd80dbe3e0a31e0"
+   70895,
+   "0c73fe013c6d92cc1a701d9c754bd896033fa75807a9c6139c170e292c4420e6"
   ],
   [
    "ep10.html",
-   70501,
-   "65768019c7b3cf08d77e67322c93fcf177bfffb6887c9c99bc8b7236e849eba2"
+   71329,
+   "0f79bb88b035bfde567a8a6cdc3d059dfc956977589d3cf66513352bc2ccf831"
   ],
   [
    "ep11.html",
-   69650,
-   "6cba4650ffcb027c738224abf4a78a9a959c970805e11ebf8151ebab91a28f2d"
+   70478,
+   "f636aa8422f8e6e4670320137b81cfa462ea068666fec017ab5fe0dd307cae40"
   ],
   [
    "ep12.html",
-   72275,
-   "75eb4abf33059ed21ce38ee728a12658c707ace1ab40db4d5af45b6a0bdcf6cf"
+   73103,
+   "03b5c72d795fd11197611292f5c74a6d972932062062baed3fff4dd878e8a471"
   ],
   [
    "ep13.html",
-   73512,
-   "425741f25fb653a2d22293ae91773c689a7ff90bf0eb62f25f0a6b273991d7c3"
+   74340,
+   "1324ee67cb96fa23ba63efcc535cf3af8f2cca12c0bb79571ec0cc8a8204e9ac"
   ],
   [
    "ep14.html",
-   71680,
-   "3ea3c6da026280fa9ab69df5ab3fedbfed57c719acbb088ae7e9fba084214245"
+   72508,
+   "c7daeb644472154344da62053a808cb44d3ad9503584708c4f2e638fbadf2f3d"
   ],
   [
    "ep15.html",
-   71562,
-   "d73501e40cce57b943b744702e4ad07e9be94e4927ed4a103f1bc596bf401fbb"
+   72390,
+   "9ac3df36c4a58c52fd4d6d3e92c37571b495e65a2f3db5db75d212e5abf32cf9"
   ],
   [
    "ep16.html",
-   71942,
-   "d0b715b299c64030ba6d6c3b9ebc366b866f7f28f250ad733a78ad22404a812c"
+   72770,
+   "579ff36e94359b203651b77faa626d89366dee8f0ae44834c8dd9c586a1d7389"
   ],
   [
    "ep17.html",
-   69873,
-   "28f712f4f77de3f106011563fe7dcb8f26f26661b1ade13a2e48b25065727c12"
+   70701,
+   "8ca7eb6a8df54dd7d6187353e326c7ff507871dd1795df442dd8a6a1ab57ec5c"
   ],
   [
    "ep18.html",
-   73588,
-   "44acad58ccb0307e58c707b9f3aa0ef56f0b352c143819d7f018a8eabba4af39"
+   74416,
+   "b800bc307ff76b1fe284c5a66b048e55bef08b2c79cfd178c9c4f850bca20d9b"
   ],
   [
    "ep19.html",
-   73803,
-   "c53a356468a9aa6d61700cc4ec201ab5c7ac4c995070004d1decb0fc066d955f"
+   74631,
+   "fc0fad9054de26b6e19a5c8caeec722c9e4e95afb87f45a52ee71f19826857b5"
   ],
   [
    "ep20.html",
-   71337,
-   "dc1b616ce86a7840d2b987869058be216c79cd27ad71e1fdecd4bde1e070d8b7"
+   72165,
+   "42a9248b1a9db3f054b767f64842b423ea58a4ee417e35b35690524abb9cd78c"
   ],
   [
    "ep21.html",
-   70990,
-   "ee46017196587891b6f08c116bdd3967b062134a2ad2c399eaa87710b59f0319"
+   71818,
+   "086c6727876c94513446965c0cf1fa043126e1a526c497967cc486969c263d03"
   ],
   [
    "ep22.html",
-   69054,
-   "061b8e4bf5442e0279bea2be76a9f2f21cf9c713dea8d93859d945b4f37e6dad"
+   69882,
+   "3f2f09d16ba7d8a325ac3959bfdf1a1dd0deeb8bdca8f5aa61b0d30db68a6d98"
   ],
   [
    "ep23.html",
-   71352,
-   "2456796a1d3558594d906d3e52f5bebd37fd849071a1d191873f985e3af8c251"
+   72180,
+   "e96f188822b6855302b03ef24287ec7a86673033a92ec6d6ac2337b93c8ef3f8"
   ],
   [
    "ep24.html",
-   75280,
-   "837f453ba6b71f10076d6b3b85c5d1b391e7d7aac161c79951a246a2b8f2e1bc"
+   76108,
+   "929f6a611974d09a07632bf8db55c273b9615d7e09bd2f9627e4950152c6926f"
   ],
   [
    "index.html",
-   99019,
-   "3169700efb20ccdaf3693037cdad5c0bdeff5f80870932d020cc3338236e29c5"
+   99070,
+   "14cc1a3822bdca74362653f8185196f4d2b9e3a658a93987be79008da8cdca03"
   ],
   [
    "mizuhara/assets/proofs/line-extend-0.png",
@@ -549,48 +549,48 @@
   ],
   [
    "mizuhara/ep01.html",
-   72785,
-   "dfa5e87c293aa90d953d71405b24915c024fa4cfd86d06fcd92d145df63f3040"
+   73613,
+   "c494108817420c6d529f71b2517f21feb68f9a1d9783d1f7da06946e6e7dbf06"
   ],
   [
    "mizuhara/ep02.html",
-   65476,
-   "13936c28c9c76dc06081eb68eac65c7eef02c767901e19dfe03276f1671ba786"
+   66304,
+   "07423f668ba6edd1bc364b523e5d371605c482e9622d577974df5043f37277ba"
   ],
   [
    "mizuhara/ep03.html",
-   68010,
-   "b5225f4ddbd1a79bc11c01a1a8c939bd0f1b8f2575873f59f4f8524123a5de2d"
+   68838,
+   "95af2d51ae2bfc4d7a793033b9d4a0e5e23ebb4c6c5c5a854dec72403fcbe8e2"
   ],
   [
    "mizuhara/ep04.html",
-   63527,
-   "7a9eee514d4962897550726b12ac0b4fd5b7352a544740f2c19686b33d8b4381"
+   64355,
+   "6be6d8a56791228a0917e8dde73abfc9363f2afb3b284b211f8994f05479059e"
   ],
   [
    "mizuhara/ep05.html",
-   63468,
-   "5b8f1f05f5a043b1146d38d0ec5fe906ca707ea8c7fa5e7664b2d98c33c38e02"
+   64296,
+   "4dc0c860def2e9bf5ea380bcd3178f717bf2c480a13ee61a99d22c1217be575f"
   ],
   [
    "mizuhara/ep06.html",
-   60907,
-   "834acabdea03f593c272ffa91d3db410908ada29f56ebc38db5d64c71f9c14ab"
+   61735,
+   "deb6d19e8c206f25d5de522c6216b7a3168bd6b21bc060ced0d4eae57819d165"
   ],
   [
    "mizuhara/ep07.html",
-   63560,
-   "15ebcb5dbac880cc1169bdcc19a5f8314dfe5355d83e7c6ca0d65325744dc22e"
+   64388,
+   "24f2f17920ba600dc241bf297bc920ba6690012089625aa2f122301db54594f2"
   ],
   [
    "mizuhara/ep08.html",
-   58671,
-   "bc8a8ec1693fb79460556150e49bc6b1ed689bc53c9f12a814756b3374c6720d"
+   59499,
+   "694e290794c4207aac2efa269d987d0a84efbc6465acf7ea6e7d56a8cd6555cc"
   ],
   [
    "mizuhara/index.html",
-   35097,
-   "30cee4074e602c58e62a5d1102e9039bd73bde0b4538c059456efede15921414"
+   35788,
+   "51426c6fd61eaddd38e28ad1faa810e61ae87e0b6de8d6f32db7a1018d3125ae"
   ],
   [
    "mizuhara/rain-glass.js",
@@ -599,8 +599,8 @@
   ],
   [
    "mizuhara/sandboxes.js",
-   80934,
-   "1995c10c0f5e1c5b75c78d9d526ebe163619d137212ec10b0cca02ead58fb617"
+   81023,
+   "5e195c52eed1fff891aa119663db3ef6acb736aeff85a036fd8506f17ba5d3b2"
   ],
   [
    "mizuhara/search_index.json",
@@ -619,13 +619,13 @@
   ],
   [
    "offline.html",
-   5484,
-   "4a1c131a1e9fb674a4612cc07e63d5a88a16b5a20ab1e46c1d8e2c08e731d9f7"
+   5535,
+   "ecf73d7e71266ed8e2c5dc7dc30e2380f961c6b7c343a7cb338274d89afff8b9"
   ],
   [
    "offline.js",
-   5941,
-   "6c7a8144b35a51e5b6c57910bb612e56d81e6b5ca4fc8ac51c7a50637243a403"
+   6310,
+   "750b75904c2a6d24d15c053849197ed754bbdfeaa3f1ec730f6fe261d2b86961"
   ],
   [
    "rain-glass.js",
@@ -643,14 +643,19 @@
    "283e31c2da3e3437bae8c3f3ab9c5030df4cbed493383db120428e70da06b7f1"
   ],
   [
+   "reader-diary.js",
+   14355,
+   "efc879f131a579131bf4a2c08bc8ae9481be64bba7dfc6baae9ee41ae1667ca6"
+  ],
+  [
    "reader-journey.js",
    5280,
    "4e2f46b784a8d8320150614f878fc83520016bcbe22b5e58564c8d09950900cb"
   ],
   [
    "reader-pockets.css",
-   4885,
-   "22c3bc007bfb3551d075769d774d4c60b49d9569b7b5b168ffcfe5e006e1a9a5"
+   8035,
+   "03385a71d85f0cf5b601e34847054debacb770443d65ee1b191d70878b707c40"
   ],
   [
    "reader-share.js",
@@ -659,18 +664,28 @@
   ],
   [
    "reading-clock.js",
-   24392,
-   "99a74a379bad6fdb03b010f4fa3341bc9f08a77eae294e59601673e2932a5e9f"
+   24668,
+   "7f4bdb0265ad97b58d281784f3b0af3f453d58b85684692557027a7babc89e3e"
   ],
   [
    "sandboxes.js",
-   180471,
-   "135246e6356241f29ff90b1e02a3e841a5f90d1064a93bf47d4ed45cbbb9f93d"
+   180560,
+   "16af60342a493090b55a5ddc7d62852e14a40e2af8e48c64eeb03b129aad6529"
   ],
   [
    "search_index.json",
    490547,
    "210c9c9a23630c4758dceef7351e5569060b9ce8c54d6e849725eb5463099dc2"
+  ],
+  [
+   "shelf-192.png",
+   2662,
+   "b9a82b8ad7dde7f6dd19c1dda97db6352c307c44e903b6ac2290be0ab29bf75a"
+  ],
+  [
+   "shelf-512.png",
+   7925,
+   "ef78332a4287d39e9e071b20d882f23cf47424d05ef2aa1f9b5082513d5338e3"
   ],
   [
    "shelf-icon.svg",
@@ -679,8 +694,8 @@
   ],
   [
    "shelf.webmanifest",
-   310,
-   "91535c93c8c04721dd886cfad9b01ee0272755caacfa39a69d20486bf6ff922e"
+   444,
+   "5d20c4cf3bf3c8f4862d27839f75aee0110bf9e1ffa175826d3c1fa713e7b47f"
   ],
   [
    "study-atmosphere.js",

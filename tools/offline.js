@@ -60,7 +60,14 @@
     if (s.busy) {
       inform("正在另一页处理", "完成后会自动刷新。");
       refresh = setTimeout(() => run("status"), 1500);
-    } else if (s.saved) inform("两册均可离线阅读", "已保存在本机。正文、图解、互动课件、搜索和笔记均可离线使用。外部链接需联网。");
+    } else if (s.saved) {
+      inform("两册均可离线阅读", "已保存在本机。正文、图解、互动课件、搜索和笔记均可离线使用。外部链接需联网。");
+      if (navigator.onLine && !s.prefer) fetch("offline-pack.json",{cache:"no-store"}).then(r=>r.json()).then(pack=>{
+        if (pack.version!==s.version && $("state").textContent==="两册均可离线阅读") {
+          $("note").textContent="有新版本可下载。更新完成前，原有离线包仍可使用。";
+        }
+      }).catch(()=>{});
+    }
     else if (s.version) inform("离线包不完整", "请联网重新下载，书签和笔记不会受影响。");
     else {
       inform("尚未下载", idle);

@@ -925,6 +925,7 @@ def _render_shell(
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="manifest" href="shelf.webmanifest">
+<link rel="apple-touch-icon" href="shelf-192.png">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="brain-labs.css">
@@ -1182,6 +1183,7 @@ def _render_shell(
   <script src="reader-anchor.js" defer></script>
   <script src="reader-journey.js" defer></script>
   <script src="reader-atlas.js" defer></script>
+  <script src="reader-diary.js" defer></script>
   <script src="sandboxes.js" defer></script>
   <script src="brain-labs.js" defer></script>
 </body>
@@ -6668,6 +6670,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       if (flag) arr.push(key);
       saveReadSet(arr);
       syncUI();
+      window.dispatchEvent(new Event("reader-read-change"));
     }
 
     function syncUI() {
@@ -9154,7 +9157,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       if (window.DeepReadClock) {
         window.DeepReadClock.start(apiUrl, statKey, function (d) {
           showStats(d.pageViews, d.siteViews, d.onlineNow);
-        });
+        }, window.DeepReadDiary?.tick);
       }
       return;
     }
@@ -9749,7 +9752,7 @@ def build_site(book_dir: Path, out_dir: Path) -> None:
     # Build Book 2 (《本垒失守》) cleanly into docs/mizuhara/
     if (ROOT / "examples" / "mizuhara-homeplate" / "book2_data.json").is_file():
         build_book2_public(out_dir)
-    pack_books(out_dir)
+    pack_books(out_dir, full_edition=book_dir.resolve() == DEFAULT_BOOK_DIR.resolve())
 
     sandbox_hits = sum(1 for ep in episodes if ep.has_sandbox)
     print(f"[OK] Built static magazine platform at: {out_dir}")

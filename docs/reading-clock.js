@@ -105,15 +105,16 @@
 
     var activeInstance = null;
 
-    function start(apiUrl, page, onStats) {
+    function start(apiUrl, page, onStats, onElapsed) {
       if (activeInstance) {
         activeInstance.stop();
         activeInstance = null;
       }
       var endpoint = typeof apiUrl === "string" ? apiUrl.trim() : "";
       // Local previews must not appear as visitors on the published site.
-      if (!endpoint || (win && win.location && win.location.origin !== "https://goupenguin.github.io"
-          && endpoint.indexOf("https://deepread-stats.freshfeed.workers.dev/") === 0)) {
+      var localOnly = win && win.location && win.location.origin !== "https://goupenguin.github.io"
+          && endpoint.indexOf("https://deepread-stats.freshfeed.workers.dev/") === 0;
+      if (!endpoint || (localOnly && typeof onElapsed !== "function")) {
         return { stop: noop, flush: noop, getState: function () { return null; } };
       }
 
@@ -329,7 +330,13 @@
         } else {
           var deadline = lastActivityAt + IDLE_MS;
           var end = now < deadline ? now : deadline;
-          if (end > lastTickAt) accumulatedMs += (end - lastTickAt);
+          if (end > lastTickAt) {
+            var delta = end - lastTickAt;
+            accumulatedMs += delta;
+            if (typeof onElapsed === "function") {
+              try { onElapsed(delta, wallNow()); } catch (_) {}
+            }
+          }
           lastTickAt = now;
         }
         getSeconds();
@@ -362,7 +369,7 @@
       }
 
       function sendReport(useKeepalive, force) {
-        if (stopped || !hasBeenVisible) return;
+        if (localOnly || stopped || !hasBeenVisible) return;
         var curSeconds = getSeconds();
         var curActive = active;
         var wantHit = !hitConfirmed;

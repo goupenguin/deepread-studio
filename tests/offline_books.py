@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
-from threading import Thread
+from threading import Thread, Event
 from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
@@ -26,6 +26,22 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
     def do_GET(self):
+        if self.server.bad=="partial" and self.path.endswith("/offline-pack.json"):
+            manifest=json.loads((DOCS/"offline-pack.json").read_text("utf-8"))
+            manifest["files"]=[row for row in manifest["files"] if row[0]!="ep24.html"]
+            manifest["bytes"]=sum(row[1] for row in manifest["files"])
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(json.dumps(manifest).encode())
+            return
+        if self.server.bad=="slow" and self.path.endswith("ep01.html?stalled"):
+            self.send_response(200)
+            self.send_header("Content-type","text/html")
+            self.end_headers()
+            self.wfile.write(b"<html><head>")
+            self.wfile.flush()
+            Event().wait(4)
+            return
         if self.server.bad and self.path.endswith(self.server.bad):
             return self.send_error(503)
         super().do_GET()
@@ -70,6 +86,10 @@ def check(p, folder, browser="chromium"):
         page.goto(root+"offline.html")
         ready(page, "尚未下载")
         page.evaluate("localStorage.setItem('private-test','keep')")
+        server.bad="partial"
+        page.locator("#save").click()
+        ready(page, "下载未完成")
+        assert not page.locator("#check").is_visible()
         server.bad="mizuhara/ep07.html"
         page.locator("#save").click()
         ready(page, "下载未完成")
@@ -82,6 +102,29 @@ def check(p, folder, browser="chromium"):
         page.locator("#check").click()
         ready(page, "校验通过")
         print(browser,"download + failure recovery + integrity verified")
+        server.bad="slow"
+        result=page.evaluate("""async ()=>{const start=performance.now();
+          const page=await (await fetch("ep01.html?stalled")).text();
+          return [page.includes('articleBody'),performance.now()-start];}""")
+        assert result[0] and result[1]<3900, result
+        server.bad=""
+        page.evaluate("""async () => {
+          const c=await caches.open((await caches.keys()).find(x=>x.includes('-v-')));
+          await c.put(new URL('ep15.html',location.href),new Response('corrupt'));}""")
+        page.reload()
+        ready(page, "不完整")
+        page.locator("#save").click()
+        ready(page, "均可离线")
+        page.evaluate("""async () => {
+          const c=await caches.open((await caches.keys()).find(x=>x.includes('-v-')));
+          await c.put(new URL('ep24.html',location.href),new Response('corrupt'));}""")
+        page.locator("#check").click()
+        ready(page, "未通过校验")
+        page.reload()
+        ready(page, "不完整")
+        page.locator("#save").click()
+        ready(page,"均可离线")
+        print(browser,"reject missing chapter, corrupt bytes, interrupted response and repair OK")
         server.bad="offline-pack.json"
         page.locator("#save").click()
         ready(page, "下载未完成")
@@ -155,6 +198,31 @@ def check(p, folder, browser="chromium"):
         assert labs == 6
         assert single_clean_pack(page)
         print(browser,"cold launch, directories, both indices, 32 chapters,",total,"images,",labs,"labs")
+        # Offline only, jump into an unopened note and back, then find text via the cached index.
+        page.goto(root+"mizuhara/ep01.html")
+        text=page.locator("#articleBody > p[id]").first.inner_text()[:18]
+        page.evaluate("""q=>localStorage.setItem("b2-mag-bookmarks-v1", JSON.stringify([{
+             id:"test",epUrl:"ep01.html",epLabel:"EP 01",quote:q,note:"local only"
+        }]))""",text)
+        page.goto(root+"mizuhara/ep03.html")
+        page.locator(".article-header [data-diary]").click()
+        page.locator(".diary-notes summary").click()
+        page.locator(".diary-notes button").click()
+        page.wait_for_selector("mark[data-reader-anchor-hl]")
+        assert "ep01" in page.url
+        page.locator(".reader-return button:first-of-type").click()
+        page.wait_for_url("**/ep03.html*")
+        page.keyboard.press("Control+k")
+        page.fill("#searchInput","Jay Min")
+        page.wait_for_selector('.search-item[href^="ep04"]')
+        page.locator('.search-item[href^="ep04"]').first.click()
+        page.wait_for_selector("mark[data-reader-anchor-hl]")
+        page.locator(".reader-return button:last-of-type").click()
+        page.locator(".article-header [data-atlas]").click()
+        assert page.locator("#readerAtlas").is_visible()
+        page.keyboard.press("Escape")
+        page.wait_for_function("""() => Object.values(JSON.parse(localStorage.getItem('b2-mag-diary-v1')).days).some(ms=>ms>0)""")
+        print(browser,"offline diary, old bookmark, search + chapter return, atlas verified")
         page.goto(root+"offline.html")
         ready(page, "均可离线")
         page.evaluate("""async () => {const c=await caches.open((await caches.keys()).find(x=>x.includes('-v-')));

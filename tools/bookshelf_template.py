@@ -106,6 +106,7 @@ def render_sanctuary_bookshelf_html(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="shelf.webmanifest">
+<link rel="apple-touch-icon" href="shelf-192.png">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@500;600;700;900&display=swap">
 <link rel="prefetch" href="bookshelf.html">
 <link rel="prefetch" href="mizuhara/index.html">

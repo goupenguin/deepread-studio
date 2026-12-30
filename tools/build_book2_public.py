@@ -804,6 +804,7 @@ def render_shell_head(page_title: str, page_desc: str, canonical_path: str, page
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="manifest" href="../shelf.webmanifest">
+<link rel="apple-touch-icon" href="../shelf-192.png">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./brain-labs.css">
@@ -1307,6 +1308,7 @@ def build_book2_public(docs_dir: Path) -> None:
   <script src="../reader-anchor.js"></script>
   <script src="../reader-journey.js"></script>
   <script src="../reader-atlas.js"></script>
+  <script src="../reader-diary.js"></script>
   <script src="./sandboxes.js"></script>
   <script src="./brain-labs.js"></script>
 </body>
@@ -1400,6 +1402,7 @@ def build_book2_public(docs_dir: Path) -> None:
   <script src="../reader-anchor.js"></script>
   <script src="../reader-journey.js"></script>
   <script src="../reader-atlas.js"></script>
+  <script src="../reader-diary.js"></script>
   <script src="./sandboxes.js"></script>
 </body>
 </html>
