@@ -11,6 +11,7 @@
 :root[data-arrival=prev]::view-transition-new(root){animation-name:dr-prev}
 :root[data-arrival=open]::view-transition-new(root){animation:dr-unfold 370ms cubic-bezier(.26,0,.16,1) both}
 :root[data-arrival=home]::view-transition-new(root){animation:dr-return 325ms cubic-bezier(.26,0,.16,1) both}
+:root[data-resuming]::view-transition-new(root){animation-play-state:paused}
 @keyframes dr-enter{from{opacity:0}to{opacity:1}}
 @keyframes dr-next{from{opacity:0;transform:translate3d(12px,0,0)}to{opacity:1;transform:none}}
 @keyframes dr-prev{from{opacity:0;transform:translate3d(-12px,0,0)}to{opacity:1;transform:none}}

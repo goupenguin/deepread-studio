@@ -32,15 +32,18 @@ body .stage-world{filter:none;transition:opacity .34s ease;will-change:auto}
 .volume-name::after{transform:rotate(180deg)}
 .study-title h1{margin:clamp(8px,1.3vh,18px) 0 0;font:600 min(8.8vh,6vw,96px)/1.24 "Noto Serif SC","STZhongsong","Songti SC",serif;letter-spacing:.21em;padding-left:.21em;color:var(--lit)}
 .study-title p{font:500 clamp(13px,1.22vw,20px)/1.65 "Noto Serif SC","STZhongsong",serif;letter-spacing:.13em;padding-left:.13em;margin:clamp(4px,1.1vh,12px) auto 0;max-width:90%;text-wrap:balance;color:#f7eee0}
-.title-choices{display:flex;align-items:center;gap:18px;width:max-content;max-width:100%;margin:clamp(12px,2.6vh,32px) auto 0;justify-content:center;font:500 clamp(14px,1.22vw,19px)/1.45 "Noto Serif SC","STZhongsong",serif}
+.title-choices{position:relative;display:flex;align-items:center;gap:18px;width:max-content;max-width:100%;margin:clamp(12px,2.6vh,32px) auto 0;justify-content:center;font:500 clamp(14px,1.22vw,19px)/1.45 "Noto Serif SC","STZhongsong",serif}
 .title-choices a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:12px;letter-spacing:.14em;white-space:nowrap;padding:0 22px;transition:transform .24s ease,color .24s}
 .title-choices a[hidden]{display:none}
-.title-choices #shelfAction{padding:0 40px;min-width:176px;color:#ffe8bd;background:linear-gradient(90deg,transparent,#20170ba3 17%,#302013b8 50%,#20170ba3 83%,transparent)}
+.title-choices #shelfAction{flex-direction:column;gap:1px;padding:5px 40px;min-width:176px;color:#ffe8bd;background:linear-gradient(90deg,transparent,#20170ba3 17%,#302013b8 50%,#20170ba3 83%,transparent)}
 .title-choices #shelfAction::before,.title-choices #shelfAction::after{content:"";position:absolute;left:0;right:0;height:1px;top:0;background:linear-gradient(to right,transparent,#efce8d88 21%,#f8e2b8,#efce8d88 79%,transparent)}
 .title-choices #shelfAction::after{top:auto;bottom:0}
-#shelfAction span:last-child{font:19px/1 Georgia;letter-spacing:normal;transition:transform .25s}
-#shelfAction:hover span:last-child,#shelfAction:focus-visible span:last-child{transform:translateX(5px)}
-.title-choices #browseBook{opacity:.94;font-size:.87em;padding:0 10px}
+#shelfAction .action-line{display:inline-flex;align-items:center;gap:12px}
+#lastPlace{font:500 clamp(11px,.86vw,14px)/1.45 "Noto Serif SC","Songti SC",serif;letter-spacing:.065em;color:#f5e5c8;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #0d0a06}
+#lastPlace[hidden]{display:none}
+#shelfAction .action-line span:last-child{font:19px/1 Georgia;letter-spacing:normal;transition:transform .25s}
+#shelfAction:hover .action-line span:last-child,#shelfAction:focus-visible .action-line span:last-child{transform:translateX(5px)}
+.title-choices #browseBook{position:absolute;left:calc(100% + clamp(2px,1vw,14px));opacity:.94;font-size:.87em;padding:0 10px}
 .title-choices a:hover,.title-choices a:focus-visible{color:white;transform:translateY(-2px)}
 body .study-base .hint-pill{padding:0;font:inherit;min-height:44px;letter-spacing:.06em;white-space:nowrap}
 .study-base .file-pull{color:#f8e6c7;margin-right:auto;letter-spacing:.11em}
@@ -72,12 +75,13 @@ body.is-unbinding .book-slot.is-active-book{opacity:0;transition:none}
 [data-scene=locker][data-light=off] .stadium-light{opacity:.45;animation:stadium-glint 7s ease-in-out alternate infinite}
 @keyframes stadium-glint{from{opacity:.16}to{opacity:.5}}
 @media(max-width:960px){.study-nav .place-time{display:none}.study-title h1{font-size:min(8.1vh,8.4vw,64px)}.study-title{top:24.5%}.study-title p{font-size:clamp(12px,1.85vw,16px)}}
-@media(max-aspect-ratio:6/5){.study-title{top:25.7%}.study-nav .series-brand small{display:none}.study-title h1{font-size:min(7.3vh,10.8vw,65px)}.study-base{bottom:max(12px,env(safe-area-inset-bottom))}.study-base,.study-nav{font-size:11px}.study-title p{font-size:clamp(12px,3.45vw,16px);letter-spacing:.07em}.title-choices{margin-top:1.9vh;gap:6px}.study-title .volume-name{font-size:10px}.title-choices #shelfAction{min-width:143px;padding:0 26px}.cinema-vignette{background:radial-gradient(ellipse 84% 33% at 50% 26%,#05081270,transparent),linear-gradient(#08090cc7,transparent 40%,transparent 63%,#090808bd 100%)}}
+@media(max-aspect-ratio:6/5){.study-title{top:25.7%}.study-nav .series-brand small{display:none}.study-title h1{font-size:min(7.3vh,10.8vw,65px)}.study-base{bottom:max(12px,env(safe-area-inset-bottom))}.study-base,.study-nav{font-size:11px}.study-title p{font-size:clamp(12px,3.45vw,16px);letter-spacing:.07em}.title-choices{margin-top:1.9vh;gap:6px}.study-title .volume-name{font-size:10px}.title-choices #shelfAction{min-width:143px;padding:5px 24px}.cinema-vignette{background:radial-gradient(ellipse 84% 33% at 50% 26%,#05081270,transparent),linear-gradient(#08090cc7,transparent 40%,transparent 63%,#090808bd 100%)}}
 @media(max-aspect-ratio:1/2){.study-title{top:28.6%}}
 @media(min-aspect-ratio:19/10){.study-title{top:23.5%}.study-title h1{font-size:7.7vh}.study-title p{font-size:min(2.7vh,16px)}.title-choices{margin-top:1.25vh}}
 @media(max-width:560px){.study-nav{height:44px}.study-base{flex-direction:column;gap:0}.study-base .file-pull{margin-right:0}.study-base button{min-height:41px}.study-title .volume-name{gap:8px}.study-title{width:98vw}.study-title p{max-width:96%}.study-title h1{letter-spacing:.16em;padding-left:.16em}.study-title .title-choices{font-size:14px}.study-nav .nudge-sound{top:80%}}
 @media(max-height:630px){.study-title{top:24%}.study-title h1{font-size:min(7.2vh,8.5vw);margin-top:5px}.study-title p{margin-top:4px;font-size:12px}.title-choices{margin-top:8px}.study-base{flex-direction:row;gap:3px;bottom:2px;font-size:10px}.study-base button{letter-spacing:0}.study-base .file-pull{letter-spacing:0}.study-nav .place-time,.study-nav .series-brand small{display:none}.study-title .volume-name{font-size:9px}}
 @media(max-height:480px){.study-title{top:22%;max-width:60vw}.study-title h1{margin:0;font-size:clamp(20px,7vh,34px)}.study-title p{font-size:11px;line-height:1.4}.study-title .volume-name{display:none}.study-nav{top:6px;height:36px}.title-choices{margin-top:7px;font-size:13px}.title-choices a{min-height:34px}.study-nav,.study-base{font-size:10px}.study-base{min-height:32px;bottom:0}.study-base button,.study-base .hint-pill{min-height:32px}.study-base .toy-clue{display:none}.study-base .file-pull{font-size:10px}.study-nav .series-brand{font-size:12px}.study-nav .flight-link{font-size:0;gap:0}.study-nav .utilities{gap:1px}}
+@media(max-height:480px){.title-choices #shelfAction{padding:3px 22px}#lastPlace{font-size:10px;line-height:1.2}}
 @media(max-height:370px){.study-title p{display:none}.study-title .title-choices{margin-top:4px}.study-title{max-width:64vw}.study-base .file-pull span{display:none}}
 @media(prefers-reduced-motion:reduce){.room-weather i,.study-nav .nudge-sound,.study-title *,.study-nav,.study-base,.study-title,body .stage-world{animation:none!important;transition:none!important}}
 

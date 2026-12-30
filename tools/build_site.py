@@ -4309,6 +4309,8 @@ html[data-font="editorial"] .article-body blockquote {
 /* Resume Toast */
 .resume-toast {
   position: fixed;
+  width: max-content;
+  max-width: calc(100vw - 24px);
   left: 50%;
   bottom: 72px;
   z-index: 205;
@@ -4333,6 +4335,8 @@ html[data-font="editorial"] .article-body blockquote {
   transform: translate(-50%, 0);
 }
 .resume-toast-btn {
+  flex: none;
+  white-space: nowrap;
   background: transparent;
   border: 1px solid currentColor;
   color: inherit;
@@ -6822,7 +6826,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       }
       if (last && /^ep\d{2}\.html$/.test(last.epUrl) && heroCta) {
         var shortNum = (last.epKey || "").toUpperCase().replace("EP", "第 ") + (journey.activeBook === "b2" ? " 章" : " 集");
-        var pctBadge = last.pct && last.pct > 5 && last.pct < 95 ? " · 读至 " + last.pct + "%" : "";
+        var pctBadge = last.pct >= 1 && last.pct <= 92 ? " · 读至 " + last.pct + "%" : "";
         heroCta.href = last.epUrl + "?resume=1";
         heroCta.textContent = "继续阅读：" + shortNum + pctBadge + " →";
         if (heroHint) heroHint.textContent = "上次读到：" + (last.epLabel || shortNum);
@@ -6836,20 +6840,41 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       var dwellTimer = null;
       var savePosTimer = null;
 
+      // A shared link can scroll by itself while a lab or an evidence page
+      // expands. Treat that first jump as a lookup, not new reading progress.
+      var protectLink = !!location.hash;
+      var restoredY = null;
+      var interacted = false;
+      function takeControl() {
+        protectLink = false;
+        restoredY = null;
+        interacted = true;
+      }
+      ["wheel", "pointerdown", "touchstart", "keydown"].forEach(function (type) {
+        window.addEventListener(type, takeControl, {passive:true, once:true});
+      });
+
       function saveScrollPos() {
-        if (journey.looking()) return;
+        savePosTimer = null;
+        if (journey.looking() || protectLink || restoredY !== null && Math.abs(scrollY-restoredY)<2) return;
         var doc = document.documentElement;
         var scrollTop = doc.scrollTop || document.body.scrollTop;
         var maxScroll = doc.scrollHeight - doc.clientHeight;
         if (maxScroll <= 120) return;
         var pct = Math.min(100, Math.max(0, Math.round((scrollTop / maxScroll) * 100)));
+        var place = journey.place();
         var payload = {
           epKey: currentEp,
           epUrl: epUrl,
           epLabel: epLabel,
           pct: pct,
           scrollTop: Math.round(scrollTop),
-          anchor: window.ReaderAnchor.here(),
+          anchor: place.anchor,
+          block: place.block,
+          tab: place.tab,
+          width: place.width,
+          height: place.height,
+          range: place.range,
           updatedAt: Date.now()
         };
         try {
@@ -6858,43 +6883,59 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         } catch (e) {}
       }
 
-      // Restore exact scroll position when returning to an in-progress episode
-      if (!window.location.hash && !journey.pending()) {
+      // Run after the document listeners that populate figures, lab slides
+      // and currency spans, before allowing a native transition to fade in.
+      function returnToPlace() {
+        if (location.hash || journey.pending() || journey.looking() || interacted) return;
+        var saved;
         try {
-          var savedRaw = localStorage.getItem("mag-pos-" + currentEp);
-          var savedPos = savedRaw ? JSON.parse(savedRaw) : null;
-          if (savedPos && savedPos.pct >= 6 && savedPos.pct <= 92 && savedPos.scrollTop > 220) {
-            setTimeout(function () {
-              if (journey.looking()) return;
-              if (!savedPos.anchor || !window.ReaderAnchor.jump(savedPos.anchor, "", "")) {
-                window.scrollTo({ top: savedPos.scrollTop, behavior: "instant" });
-              }
-              var toast = document.getElementById("resumeToast");
-              var msg = document.getElementById("resumeToastMsg");
-              var topBtn = document.getElementById("resumeToastTop");
-              if (toast && msg) {
-                msg.textContent = "已回到上次阅读位置（" + savedPos.pct + "%）";
-                toast.classList.add("show");
-                if (topBtn) {
-                  topBtn.onclick = function () {
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                    toast.classList.remove("show");
-                  };
-                }
-                setTimeout(function () { toast.classList.remove("show"); }, 4200);
-              }
-            }, 120);
-          }
-        } catch (e) {}
+          saved = JSON.parse(localStorage.getItem("mag-pos-" + currentEp)) || loadLastRead();
+        } catch (e) { return; }
+        if (!saved || saved.epKey !== currentEp || !Number.isFinite(saved.pct) || saved.pct < 1 || saved.pct > 92) return;
+        function restore() {
+          journey.restore(saved);
+          restoredY = scrollY;
+        }
+        restore();
+        var height = document.documentElement.scrollHeight;
+        // A late font may change the line breaks. Never pull a reader back
+        // once they have started navigating, selecting or scrolling.
+        if (document.fonts) document.fonts.ready.then(function () {
+          if (!interacted && !journey.looking() && !location.hash && height !== document.documentElement.scrollHeight) restore();
+        });
+        var toast = document.getElementById("resumeToast");
+        var msg = document.getElementById("resumeToastMsg");
+        var topBtn = document.getElementById("resumeToastTop");
+        if (!toast || !msg) return;
+        msg.textContent = "上次读到 " + Math.round(saved.pct) + "%";
+        toast.classList.add("show");
+        if (topBtn) topBtn.onclick = function () {
+          window.scrollTo({ top:0, behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+          toast.classList.remove("show");
+        };
+        setTimeout(function () { toast.classList.remove("show"); }, 4200);
       }
+      if (document.readyState === "complete") returnToPlace();
+      else window.addEventListener("DOMContentLoaded", returnToPlace, {once:true});
 
-      window.addEventListener("reader-keep-place", saveScrollPos);
+      window.addEventListener("reader-keep-place", function () {
+        clearTimeout(savePosTimer);
+        takeControl();
+        saveScrollPos();
+      });
       window.addEventListener("pagehide", function () {
-        if (savePosTimer) { clearTimeout(savePosTimer); saveScrollPos(); }
+        clearTimeout(dwellTimer);
+        dwellTimer = null;
+        if (savePosTimer !== null) { clearTimeout(savePosTimer); saveScrollPos(); }
       });
       window.addEventListener("scroll", function () {
         clearTimeout(savePosTimer);
-        if (journey.looking()) { clearTimeout(dwellTimer); dwellTimer = null; return; }
+        savePosTimer = null;
+        if (journey.looking() || protectLink || restoredY !== null && Math.abs(scrollY-restoredY)<2) {
+          clearTimeout(dwellTimer);
+          dwellTimer = null;
+          return;
+        }
         savePosTimer = setTimeout(saveScrollPos, 320);
 
         if (autoMarked || isRead(currentEp)) return;

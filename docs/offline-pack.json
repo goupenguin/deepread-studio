@@ -1,6 +1,6 @@
 {
- "version": "ff2425e14085ebde",
- "bytes": 23689967,
+ "version": "57513eee477eb4b0",
+ "bytes": 23697723,
  "files": [
   [
    "archive-art.js",
@@ -529,8 +529,8 @@
   ],
   [
    "index.html",
-   99369,
-   "632bd41c343dc09d47ce9b515653dba67ad95ea2794af0a0541f75266cbee6ed"
+   100304,
+   "4f6becc317faeb9da28511c55953378252620a883a1da4c86b67771258ce0096"
   ],
   [
    "lab-scenes.css",
@@ -669,8 +669,8 @@
   ],
   [
    "mizuhara/sandboxes.js",
-   78993,
-   "813ed4c835bb44a55886d2ad0a6cbcf22615242c73b0bb098e806f02be99a67c"
+   80555,
+   "a0f987fb3e64b7db8a920dc8859f01350c0e63dbf08509a779fdbf0b17daf221"
   ],
   [
    "mizuhara/search_index.json",
@@ -684,8 +684,8 @@
   ],
   [
    "mizuhara/style.css",
-   123736,
-   "7f8b39cf0da54df4ee8e4a1dec25559d7b157026009ef9bcf74e3ef34bfc702c"
+   123828,
+   "486b00008b0e17cb6465d4949d1559d9e714a333629eec0ac560f02202054a4f"
   ],
   [
    "offline.html",
@@ -699,13 +699,13 @@
   ],
   [
    "passage.css",
-   2077,
-   "88636b72fefb24618b1886b987c572b413618846d2ce9ba9d12d52de3e138fa9"
+   2154,
+   "5cd56bef1d5a29ce14a3ad66ff10e73084a6ee967221b7118eef61feae5bcb33"
   ],
   [
    "passage.js",
-   4540,
-   "3cb96f3be7967bf87b02d35d4bb849ae5c68b5ee8e0751d2f784d0e3d850568c"
+   5580,
+   "2398e641d85392edad95a9ef914f2c8c35f033e6acccd28756150ef079708d71"
   ],
   [
    "rain-glass.js",
@@ -729,8 +729,8 @@
   ],
   [
    "reader-journey.js",
-   5280,
-   "4e2f46b784a8d8320150614f878fc83520016bcbe22b5e58564c8d09950900cb"
+   7124,
+   "f03b0d96ca6a4f580e7d4971d0ab11833ed493b8ca692ab943703969a97eff9d"
   ],
   [
    "reader-pockets.css",
@@ -749,8 +749,8 @@
   ],
   [
    "sandboxes.js",
-   183272,
-   "9826644a9c5f6c81442aeb19c5302e3407fd860df3e827d7a5f9a363cf8b71f4"
+   184834,
+   "5b2e1a2da7c54139ac16f4288d0c07e08f40eca1f96369f1497673f7034a8903"
   ],
   [
    "search_index.json",
@@ -804,8 +804,8 @@
   ],
   [
    "study-title.css",
-   17562,
-   "bb58aa350a8a9e23fd2e6345f0d3bbe38d57c10d181e29916da8f10e15fb62e9"
+   18114,
+   "b00e71a79619bd7d32d7d5eb2bd853d5ffd1c66596b8ceaff74495d950da47c3"
   ],
   [
    "study-whisper.js",
@@ -814,8 +814,8 @@
   ],
   [
    "style.css",
-   112364,
-   "a2faf8ed4013d828f4bd62acc44c67dd596604772c2bef858e6705b05408995c"
+   112456,
+   "920c744eff45a996b1c8509a9b6d7d2c642b7da2ec852ca43cb0f6ab2a2ce237"
   ]
  ]
 }

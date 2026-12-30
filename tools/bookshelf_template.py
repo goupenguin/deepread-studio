@@ -1296,7 +1296,7 @@ def render_sanctuary_bookshelf_html(
     <p id="capMeta">七家公司借给一个人的 106.8 亿日元</p>
   </div>
   <div class="title-choices">
-    <a id="shelfAction" href="bookshelf.html" rel="noopener noreferrer"><span id="openLabel">翻开阅读</span><span aria-hidden="true">→</span></a>
+    <a id="shelfAction" href="bookshelf.html" rel="noopener noreferrer"><span class="action-line"><span id="openLabel">翻开阅读</span><span aria-hidden="true">→</span></span><small id="lastPlace" hidden></small></a>
     <a id="browseBook" href="bookshelf.html" hidden>目录</a>
   </div>
 </header>
@@ -1663,10 +1663,11 @@ def render_sanctuary_bookshelf_html(
     theater.classList.remove("is-active");
     body.classList.remove("is-unbinding");
     statusLine.hidden=true;
+    openLabel.textContent=browse.hidden?"翻开阅读":"继续阅读";
     scheduleEffects();
     scheduleStorm();
   }}
-  function launchBookOpen(href, meta) {{
+  function launchBookOpen(href, meta, continuing=false) {{
     if (isOpening) return;
     isOpening=true;
     stopStorm();
@@ -1676,8 +1677,11 @@ def render_sanctuary_bookshelf_html(
     window.StudyPassage?.remember(href);
     try {{localStorage.setItem("dr-study-scene",scene);}} catch (_) {{}}
     audio?.play("page");
-    if (prefersReduced || !theater.animate) {{
+    if (continuing || prefersReduced || !theater.animate) {{
+      // The last page is already bookmarked. Carry the room directly into
+      // the passage instead of replaying the cover and the title leaf.
       location.assign(href);
+      openTimers.push(setTimeout(()=>{{openLabel.textContent=continuing?"正在续读…":"正在翻开…";}},800));
       openTimers.push(setTimeout(resetOpening,9000));
       return;
     }}
@@ -1826,7 +1830,7 @@ def render_sanctuary_bookshelf_html(
         return;
       }}
       if (meta.live && meta.href) {{
-        launchBookOpen(action.getAttribute("href"), meta);
+        launchBookOpen(action.getAttribute("href"), meta, !browse.hidden);
       }} else {{
         audio?.play("seal");
         slot.classList.remove("is-recoil");
@@ -1845,6 +1849,7 @@ def render_sanctuary_bookshelf_html(
   let picked = (SCENE_INFO[body.dataset.scene] || SCENE_INFO.tokyo).idx;
   const browse=document.getElementById("browseBook");
   const openLabel=document.getElementById("openLabel");
+  const lastPlace=document.getElementById("lastPlace");
   function chooseBook(index) {{
     const changed=index!==picked;
     picked=(index+bookSlots.length)%bookSlots.length;
@@ -1869,22 +1874,29 @@ def render_sanctuary_bookshelf_html(
     if (meta.live) {{
       try {{
         const r=JSON.parse(localStorage.getItem((picked?"b2-":"")+"mag-last-read-v2"));
-        if (/^ep[0-9]{{2}}$/.test(r?.epKey) && +r.epKey.slice(2)>0 &&
-            +r.epKey.slice(2)<=(picked?8:24) && r.pct>=1 && r.pct<93) saved=r;
+        if (typeof r?.epKey==="string" && /^ep[0-9]{{2}}$/.test(r.epKey) && +r.epKey.slice(2)>0 &&
+            +r.epKey.slice(2)<=(picked?8:24) && Number.isFinite(r.pct) && r.pct>=1 && r.pct<=92) saved=r;
       }} catch (_) {{}}
     }}
     openLabel.textContent=saved?"继续阅读":meta.live?"翻开阅读":"关注新书";
     action.href=saved?(picked?"mizuhara/":"")+saved.epKey+".html":meta.live?meta.href:X_URL;
     action.target=meta.live?"_self":"_blank";
-    action.setAttribute("aria-label",saved?"继续阅读第 "+Number(saved.epKey.slice(2))+" 章，已读 "+Math.round(saved.pct)+"%":openLabel.textContent);
+    const place=saved?"第 "+Number(saved.epKey.slice(2))+(picked?" 章":" 集"):"";
+    const percent=saved?Math.round(saved.pct)+"%":"";
+    lastPlace.hidden=!saved;
+    lastPlace.textContent=saved?place+"　·　"+percent:"";
+    action.setAttribute("aria-label",saved?"继续阅读"+place+"，已读 "+percent:openLabel.textContent);
     browse.hidden=!saved;
     if (saved) browse.href=meta.href;
   }}
   chooseBook(picked);
+  window.addEventListener("storage",event=>{{
+    if (!isOpening && (!event.key || event.key===(picked?"b2-":"")+"mag-last-read-v2")) chooseBook(picked);
+  }});
   for (const link of [action,browse]) link.addEventListener("click",event=>{{
     if (!BOOKS_META[picked].live || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button) return;
     event.preventDefault();
-    launchBookOpen(link.getAttribute("href"),BOOKS_META[picked]);
+    launchBookOpen(link.getAttribute("href"),BOOKS_META[picked],link===action && !browse.hidden);
   }});
   let dragStart;
   const shelf = document.querySelector(".books-stage");

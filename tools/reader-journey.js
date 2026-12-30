@@ -15,10 +15,51 @@
         Date.now() - record.time < 120000) pending = record;
   } catch (_) {}
   let origin = null, restoring = Boolean(pending), bar, serial = 0;
-  const here = () => ({
-    page, y:window.scrollY, width:innerWidth, height:document.documentElement.scrollHeight, anchor:A.here(),
-    tab:activeTab()
-  });
+  // A long diagram or lab can occupy the whole viewport without a line
+  // of searchable prose. Keep the position within that object on reflow.
+  function place() {
+    const {scrollHeight:height, clientHeight} = document.documentElement;
+    const point = {y:scrollY, width:innerWidth, height, range:height-clientHeight, anchor:A.here(), tab:activeTab()};
+    const body = document.getElementById("articleBody");
+    if (!point.anchor && body) {
+      const line = clientHeight * .28;
+      for (const [index, node] of Array.from(body.children).entries()) {
+        const box = node.getBoundingClientRect();
+        if (box.top > line) break;
+        if (box.bottom <= line || !box.height) continue;
+        point.block = {index, id:node.id, tag:node.tagName, fraction:(line-box.top)/box.height};
+        break;
+      }
+    }
+    return point;
+  }
+  function restore(point) {
+    chooseTab(point.tab);
+    const root = document.documentElement;
+    const y = point.y ?? point.scrollTop;
+    const match = point.anchor && A.jump(point.anchor, "", "");
+    const same = point.width === innerWidth && point.height === root.scrollHeight;
+    if (match && !(same && Math.abs(scrollY-y)<96)) return;
+    let target = y;
+    if (!same) {
+      const block = point.block;
+      const body = document.getElementById("articleBody");
+      const node = block && body && (block.id ? document.getElementById(block.id) : body.children[block.index]);
+      const range = root.scrollHeight - root.clientHeight;
+      if (node && node.parentElement === body && node.tagName === block.tag && node.offsetHeight &&
+          Number.isFinite(block.fraction) && block.fraction>=0 && block.fraction<=1) {
+        const box = node.getBoundingClientRect();
+        target = scrollY + box.top + block.fraction * box.height - .28 * root.clientHeight;
+      } else if (point.range > 0 && Number.isFinite(y)) {
+        target = y / point.range * range;
+      } else if (Number.isFinite(point.pct) && (!Number.isFinite(y) || Math.abs(y-range*point.pct/100) > range*.01)) {
+        // Older bookmarks stored a rounded percentage but no scroll range.
+        target = range * point.pct/100;
+      }
+    }
+    if (Number.isFinite(target)) window.scrollTo({top:target,behavior:"instant"});
+  }
+  const here = () => ({page,...place()});
   function activeTab() {
     const box = [...document.querySelectorAll("figure.exhibit")].find(el => {
       const r = el.getBoundingClientRect();
@@ -64,12 +105,7 @@
   function jump(r) {
     const hash = r.to.includes("#") ? "#" + r.to.split("#")[1] : "";
     if (r.back) {
-      chooseTab(r.back.tab);
-      const matched = r.back.anchor && A.jump(r.back.anchor, "", "");
-      if (!matched || (r.back.width === innerWidth && r.back.height === document.documentElement.scrollHeight &&
-          Math.abs(window.scrollY - r.back.y) < 96)) {
-        window.scrollTo({top:r.back.y || 0, behavior:"instant"});
-      }
+      restore(r.back);
       return true;
     }
     chooseTab(r.tab);
@@ -126,6 +162,6 @@
       if (e.persisted && restoring) restoring = false;
     });
   }
-  window.DeepReadJourney = Object.freeze({open, init, activeTab, activeBook,
+  window.DeepReadJourney = Object.freeze({open, init, activeTab, activeBook, place, restore,
     looking:() => Boolean(origin || restoring), pending:() => Boolean(pending)});
 })();

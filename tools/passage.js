@@ -37,6 +37,25 @@
       }
     }
   } catch (_) {}
+  // The browser may start a cross-document fade before the new chapter's
+  // deferred scripts have filled in the diagrams. Keep the old snapshot
+  // opaque only for a pending resume. A slow script cannot trap the reader.
+  let mounted = doc.readyState==="complete";
+  document.addEventListener("DOMContentLoaded",()=>{mounted=true;},{once:true});
+  function holdResume() {
+    if (mounted || here.hash || !document.body?.dataset.epUrl) return;
+    const ep = here.pathname.match(/\/(ep\d\d)\.html$/)?.[1];
+    if (!ep) return;
+    const prefix = here.pathname.includes("/mizuhara/") ? "b2-" : "";
+    try {
+      const saved = JSON.parse(localStorage.getItem(prefix+"mag-pos-"+ep) || localStorage.getItem(prefix+"mag-last-read-v2"));
+      if (saved?.epKey!==ep || !(saved.pct>=1 && saved.pct<=92)) return;
+    } catch (_) {return;}
+    doc.dataset.resuming="";
+    const release=()=>{delete doc.dataset.resuming;};
+    window.addEventListener("DOMContentLoaded",release,{once:true});
+    setTimeout(release,1400);
+  }
   function observeTransition(event) {
     const fx=event.viewTransition;
     if (!fx) return;
@@ -51,6 +70,7 @@
   addEventListener("pagereveal",e=>{
     const fx=observeTransition(e);
     if (!fx) return;
+    holdResume();
     const from=window.navigation?.activation?.from?.url;
     if (from) setArrival(new URL(from).pathname);
     // Let the native view transition handle the incoming frame only once.

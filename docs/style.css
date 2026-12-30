@@ -2676,6 +2676,8 @@ html[data-font="editorial"] .article-body blockquote {
 /* Resume Toast */
 .resume-toast {
   position: fixed;
+  width: max-content;
+  max-width: calc(100vw - 24px);
   left: 50%;
   bottom: 72px;
   z-index: 205;
@@ -2700,6 +2702,8 @@ html[data-font="editorial"] .article-body blockquote {
   transform: translate(-50%, 0);
 }
 .resume-toast-btn {
+  flex: none;
+  white-space: nowrap;
   background: transparent;
   border: 1px solid currentColor;
   color: inherit;
