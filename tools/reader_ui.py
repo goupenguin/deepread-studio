@@ -2,6 +2,7 @@
 
 def reader_nav(up=""):
     return f"""<nav class="reader-pockets" aria-label="随书工具">
+          <button type="button" data-atlas aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M5 9 13 5M5 11l8 4"/><circle cx="4" cy="10" r="2.5"/><circle cx="15" cy="4" r="2.5"/><circle cx="15" cy="16" r="2.5"/></svg>{"资金流向" if up else "人物关系"}</button>
           <a href="{up}offline.html" class="flight-link"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 21 2 15 21 10 14 3 9ZM10 14 21 2M10 14 8 20 12 17"/></svg>离线阅读</a>
         </nav>"""
 

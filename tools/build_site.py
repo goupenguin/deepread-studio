@@ -928,6 +928,7 @@ def _render_shell(
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="brain-labs.css">
+  <link rel="stylesheet" href="reader-pockets.css">
   <script>
     (function() {{
       try {{
@@ -1180,6 +1181,7 @@ def _render_shell(
   <script src="reader-share.js" defer></script>
   <script src="reader-anchor.js" defer></script>
   <script src="reader-journey.js" defer></script>
+  <script src="reader-atlas.js" defer></script>
   <script src="sandboxes.js" defer></script>
   <script src="brain-labs.js" defer></script>
 </body>
@@ -1612,6 +1614,7 @@ def render_episode_page(
               </button>
               <span class="action-tip">划选任意句子可摘录或生成藏书票金句卡 · 点虚线人名可看档案</span>
             </div>
+            {reader_nav()}
           </header>
 
           <div class="article-body" id="articleBody">

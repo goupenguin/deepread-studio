@@ -807,6 +807,7 @@ def render_shell_head(page_title: str, page_desc: str, canonical_path: str, page
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./brain-labs.css">
+  <link rel="stylesheet" href="../reader-pockets.css">
   <script>
     (function () {{
       try {{
@@ -1259,6 +1260,7 @@ def build_book2_public(docs_dir: Path) -> None:
                 <span class="read-chip-icon">○</span> <span class="read-chip-text">标记已读</span>
               </button>
             </div>
+            {reader_nav("../")}
           </div>
 
           <div class="article-body" id="articleBody">
@@ -1304,6 +1306,7 @@ def build_book2_public(docs_dir: Path) -> None:
   <script src="../reader-share.js"></script>
   <script src="../reader-anchor.js"></script>
   <script src="../reader-journey.js"></script>
+  <script src="../reader-atlas.js"></script>
   <script src="./sandboxes.js"></script>
   <script src="./brain-labs.js"></script>
 </body>
@@ -1396,6 +1399,7 @@ def build_book2_public(docs_dir: Path) -> None:
   <script src="../reader-share.js"></script>
   <script src="../reader-anchor.js"></script>
   <script src="../reader-journey.js"></script>
+  <script src="../reader-atlas.js"></script>
   <script src="./sandboxes.js"></script>
 </body>
 </html>
