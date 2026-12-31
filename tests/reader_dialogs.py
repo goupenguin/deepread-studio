@@ -70,12 +70,20 @@ def run(browser, url):
             page.wait_for_function("() => Math.abs(searchModal.clientHeight - visualViewport.height) < 2")
             visible_panel(page, ".search-dialog", "#searchClose")
             assert page.locator("#searchResults").evaluate("el => el.clientHeight >= 60")
+            assert page.locator(".search-badge").evaluate_all("""badges => badges.every(el => {
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                return range.getClientRects().length === 1;
+            })"""), (width, height)
+        page.keyboard.press("ArrowDown")
+        expect(page.locator(".search-item.active")).to_have_attribute("data-sidx", "1")
         page.keyboard.press("Shift+Tab")
         expect(page.locator(".search-item").last).to_be_focused()
+        expect(page.locator(".search-item.active")).to_be_focused()
         page.keyboard.press("Tab")
         expect(field).to_be_focused()
         page.keyboard.press("ArrowDown")
-        expect(page.locator(".search-item.active")).to_have_attribute("data-sidx", "1")
+        expect(page.locator(".search-item.active")).to_have_attribute("data-sidx", "0")
         page.set_viewport_size(dict(width=1280, height=800))
         page.keyboard.press("Escape")
         expect(search).to_be_focused()

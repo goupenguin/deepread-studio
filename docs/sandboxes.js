@@ -1837,11 +1837,15 @@
           "</a>";
       });
       resultsEl.innerHTML = html;
-      resultsEl.querySelectorAll(".search-item").forEach(function (a) {
+      resultsEl.querySelectorAll(".search-item").forEach(function (a, idx) {
+        a.addEventListener("focus", function () {
+          activeIdx = idx;
+          syncActive();
+        });
         a.addEventListener("click", function (e) {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           e.preventDefault();
-          visitHit(list[Number(a.dataset.sidx)], terms);
+          visitHit(list[idx], terms);
         });
       });
     }
@@ -1882,21 +1886,21 @@
       } else if (e.key === "ArrowDown" && lastHits.length) {
         e.preventDefault();
         activeIdx = (activeIdx + 1) % lastHits.length;
-        syncActive();
+        syncActive(true);
       } else if (e.key === "ArrowUp" && lastHits.length) {
         e.preventDefault();
         activeIdx = (activeIdx - 1 + lastHits.length) % lastHits.length;
-        syncActive();
+        syncActive(true);
       } else if (e.key === "Enter" && lastHits[activeIdx]) {
         e.preventDefault();
         visitHit(lastHits[activeIdx], input.value.trim().split(/\s+/).filter(Boolean));
       }
     });
 
-    function syncActive() {
+    function syncActive(reveal) {
       resultsEl.querySelectorAll(".search-item").forEach(function (el, idx) {
         el.classList.toggle("active", idx === activeIdx);
-        if (idx === activeIdx) el.scrollIntoView({ block: "nearest" });
+        if (reveal && idx === activeIdx) el.scrollIntoView({ block: "nearest" });
       });
     }
   }

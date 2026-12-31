@@ -1586,12 +1586,14 @@ a:hover { text-decoration: underline; }
 
 .search-item-top {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
   margin-bottom: 3px;
 }
 
 .search-badge {
+  flex: none;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
