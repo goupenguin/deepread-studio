@@ -1,6 +1,6 @@
 {
- "version": "a88f4c80f94f6c2c",
- "bytes": 23742700,
+ "version": "4aeff2b7d6d2a5ce",
+ "bytes": 23840560,
  "files": [
   [
    "archive-art.js",
@@ -364,18 +364,18 @@
   ],
   [
    "desk-chips.js",
-   6353,
-   "acad625506481c5a07e17a65af88b67c2969a88400d9ed8ff321e0fb2b9210b6"
+   25225,
+   "8adc7dba22beb1c8cc7b5cd5d5486e6a2d19db29d47188cb947539d37e56b73a"
   ],
   [
    "desk-dice.js",
-   17254,
-   "f1a79b36f6c71d55baa526526172fa98eca063fd649636c5bdf01c52933d8c9e"
+   37556,
+   "7cf1089cc801e95a3788ffe3cb14c06962000491faad991ce75b81eae3c195e5"
   ],
   [
    "desk-locker.js",
-   42099,
-   "990619bf9de2153da5b7676dcd1af29f795cc83c5e8e0387e3bc6bd69cc42c70"
+   88010,
+   "35e614cae80dfc0a9a9a4d41971eafae6020a5fcd629c88b03d70d8fbadec1f0"
   ],
   [
    "desk-play.css",
@@ -389,8 +389,8 @@
   ],
   [
    "desk-whisky.js",
-   9324,
-   "910f7fe623426d65929e08f9852e6e613e6a0ba53e245844c10e27956801af69"
+   22099,
+   "d7f83a16b3b159ac509661bf5e39a8e245256baa6885938000dc8118e55470e7"
   ],
   [
    "ep01.html",

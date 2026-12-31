@@ -8,7 +8,7 @@
   button.type = "button";
   button.id = "hsDice";
   button.setAttribute("aria-label", "掷两颗骰子");
-  button.style.cssText = "position:absolute;z-index:20;background:transparent;border:0;padding:0;cursor:pointer;touch-action:manipulation;overflow:visible";
+  button.style.cssText = "position:absolute;z-index:20;background:transparent;border:0;padding:0;cursor:grab;touch-action:none;overflow:visible";
   const layer = document.createElement("canvas");
   layer.width = 480;
   layer.height = 480;
@@ -53,28 +53,58 @@
     bgMayfairWarm:[242,216,178],   bgMayfairDim:[172,178,166],
     bgManhattanWarm:[242,202,154], bgManhattanDim:[166,178,186]
   };
-  let photo, points, tint, patch, start, rolling = false;
-  let values, flights, raf;
+  const LOCK_OWNER = "dice";
+  let photo, points, tint, patch, start, rolling = false, rollMode = "preset";
+  let backingScale = 3;
+  let values, flights, bodies, raf = 0, lastFrame = 0;
+  let drag = null, suppressClickUntil = 0;
   let poses = [4,5].map((value,i) => ({value, x:0, y:0, angle:i ? -.44 : -.5}));
-  const diceKey="dr-dice-v1";
-  let contacted=false;
+  const diceKey = "dr-dice-v1";
+  let contacted = false;
+
   try {
-    const saved=JSON.parse(localStorage.getItem(diceKey));
-    if (Array.isArray(saved) && saved.length===2 && saved.every(p=>
-        Number.isInteger(p?.value) && p.value>=1 && p.value<=6 &&
-        Number.isFinite(p.x) && Math.abs(p.x)<=12 && Number.isFinite(p.y) && Math.abs(p.y)<=8 &&
-        Number.isFinite(p.angle) && Math.abs(p.angle)<=1)) {
-      poses=saved;
-      values=poses.map(p=>p.value);
-      flights=poses.map(p=>({from:p,to:p,arcs:[{time:0,end:1,speed:0}],delay:0,end:1,spin:0,flip:0}));
-      button.setAttribute("aria-label","再掷两颗骰子，正面点数为"+values.join(" 和 "));
+    const saved = JSON.parse(localStorage.getItem(diceKey));
+    if (Array.isArray(saved) && saved.length === 2 && saved.every(p =>
+        Number.isInteger(p?.value) && p.value >= 1 && p.value <= 6 &&
+        Number.isFinite(p.x) && Math.abs(p.x) <= 24 && Number.isFinite(p.y) && Math.abs(p.y) <= 18 &&
+        Number.isFinite(p.angle) && Math.abs(p.angle) <= 1.2)) {
+      poses = saved;
+      values = poses.map(p => p.value);
+      flights = poses.map(p => ({from:p,to:p,arcs:[{time:0,end:1,speed:0}],delay:0,end:1,spin:0,flip:0}));
+      button.setAttribute("aria-label", "再掷两颗骰子，正面点数为" + values.join(" 和 "));
     }
   } catch (_) {}
+
+  function hasOtherLock() {
+    const lk = room._deskPropLock;
+    return !!(lk && lk.owner !== LOCK_OWNER);
+  }
+  function acquireLock(pointerId) {
+    room._deskPropLock = { owner: LOCK_OWNER, pointerId };
+  }
+  function releaseLock(pointerId) {
+    if (room._deskPropLock?.owner === LOCK_OWNER &&
+        (pointerId == null || room._deskPropLock.pointerId === pointerId)) {
+      room._deskPropLock = null;
+    }
+  }
+  function roomBlocked() {
+    return document.hidden ||
+      document.body.dataset.scene === "locker" ||
+      document.body.classList.contains("is-unbinding") ||
+      !!document.querySelector("dialog[open]");
+  }
+
   function align() {
     photo = room.querySelector(".scene-bg.is-shown");
-    tint = ivory[photo?.id];
-    button.hidden = !tint || !photo.naturalWidth;
-    if (button.hidden) { finish(); return; }
+    const isLocker = document.body.dataset.scene === "locker";
+    tint = isLocker ? null : ivory[photo?.id];
+    button.hidden = !tint || !photo?.naturalWidth;
+    if (button.hidden) {
+      cancelDrag();
+      finish();
+      return;
+    }
     const kind = photo.id.startsWith("bgTokyo") ? "tokyo" :
       photo.id.startsWith("bgManhattan") ? "manhattan" :
       photo.id.startsWith("bgMayfair") ? "mayfair" : "ginza";
@@ -93,6 +123,17 @@
     layer.style.height = "auto";
     layer.style.filter = "blur(min(.32px,.023vw))";
     gleam.style.width = layer.style.width;
+
+    // Scale backing canvas cleanly for 4K / high-DPI displays without blurring.
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    const layerCss = layer.getBoundingClientRect().width || (button.clientWidth * 160 / 13.44 / 7.15) || 160;
+    const superSample = dpr > 1.25 ? 1.25 : 1;
+    backingScale = Math.min(6, Math.max(3, Math.ceil((layerCss * dpr * superSample) / 160)));
+    const targetDim = 160 * backingScale;
+    if (layer.width !== targetDim) {
+      layer.width = layer.height = targetDim;
+    }
+
     function syncHalos() {
       if (!points) return;
       points.forEach(([px, py], idx) => {
@@ -104,11 +145,15 @@
     }
     button._syncHalos = syncHalos;
     syncHalos();
+
     // Sample neighbouring wood. Feather each edge without covering the chips.
+    const patchScale = Math.min(4, Math.max(2, Math.ceil(backingScale * .75)));
     patch = document.createElement("canvas");
-    patch.width = patch.height = 320;
+    patch.width = patch.height = 160 * patchScale;
     const p = patch.getContext("2d");
-    p.setTransform(2,0,0,2,160,160);
+    p.imageSmoothingEnabled = true;
+    p.imageSmoothingQuality = "high";
+    p.setTransform(patchScale, 0, 0, patchScale, patch.width / 2, patch.height / 2);
     for (const [a,b] of points) {
       p.save();
       p.translate(a,b);
@@ -142,10 +187,14 @@
       p.fillStyle = reflection;
       p.fillRect(-54,0,108,28);
     }
-    if (values) paint(rolling ? performance.now()-start : Infinity);
+    if (rolling && rollMode === "physics" && bodies) paintPair(bodiesToPair(bodies));
+    else if (drag?.moved && bodies) paintPair(bodiesToPair(bodies));
+    else if (values) paint(rolling ? performance.now()-start : Infinity);
   }
   new MutationObserver(align).observe(room,{subtree:true,attributes:true,attributeFilter:["class","data-plate"]});
+  new MutationObserver(align).observe(document.body,{attributes:true,attributeFilter:["data-scene","data-light"]});
   room.addEventListener("load", e => { if (e.target.matches(".scene-bg.is-shown")) align(); }, true);
+  window.addEventListener("resize", () => { if (!button.hidden && !rolling && !drag) align(); }, { passive: true });
 
   // Front, top, right and their opposites. Rotate the same solid throughout the throw.
   const turns = [null,[0,0],[-1,0],[0,-1],[0,1],[1,0],[0,2]];
@@ -161,7 +210,71 @@
     const basis = axes.map(rotate);
     return basis;
   }
-  // Ray march only a small tile around each die. Reuse the two buffers across frames.
+
+  // Incremental 3D Rodrigues rotation + Gram-Schmidt orthonormalization for real-time physics tumbling.
+  function rotVec(v, ux, uy, uz, ang) {
+    const co = Math.cos(ang), si = Math.sin(ang);
+    const dot = ux*v[0] + uy*v[1] + uz*v[2];
+    const cx = uy*v[2] - uz*v[1];
+    const cy = uz*v[0] - ux*v[2];
+    const cz = ux*v[1] - uy*v[0];
+    return [
+      v[0]*co + cx*si + ux*dot*(1-co),
+      v[1]*co + cy*si + uy*dot*(1-co),
+      v[2]*co + cz*si + uz*dot*(1-co)
+    ];
+  }
+  function orthonormalize(basis) {
+    const [a, b] = basis;
+    const la = Math.hypot(a[0], a[1], a[2]) || 1;
+    const na = [a[0]/la, a[1]/la, a[2]/la];
+    const dab = b[0]*na[0] + b[1]*na[1] + b[2]*na[2];
+    const tb = [b[0]-dab*na[0], b[1]-dab*na[1], b[2]-dab*na[2]];
+    const lb = Math.hypot(tb[0], tb[1], tb[2]) || 1;
+    const nb = [tb[0]/lb, tb[1]/lb, tb[2]/lb];
+    const nc = [
+      na[1]*nb[2] - na[2]*nb[1],
+      na[2]*nb[0] - na[0]*nb[2],
+      na[0]*nb[1] - na[1]*nb[0]
+    ];
+    return [na, nb, nc];
+  }
+  function stepBasis(basis, wx, wy, wz, dt) {
+    const mag = Math.hypot(wx, wy, wz);
+    if (mag < 1e-5) return basis;
+    const ang = mag * dt;
+    const ux = wx / mag, uy = wy / mag, uz = wz / mag;
+    return orthonormalize(basis.map(v => rotVec(v, ux, uy, uz, ang)));
+  }
+  function blendBasis(cur, target, alpha) {
+    const mixed = cur.map((v, j) => [
+      v[0] + (target[j][0] - v[0]) * alpha,
+      v[1] + (target[j][1] - v[1]) * alpha,
+      v[2] + (target[j][2] - v[2]) * alpha
+    ]);
+    return orthonormalize(mixed);
+  }
+  function frontFaceOf(basis) {
+    // Compare each local axis against camera-front (+Z) to read the settled front pip face.
+    let bestIdx = 2, bestAbs = -1;
+    for (let i = 0; i < 3; i++) {
+      const av = Math.abs(basis[i][2]);
+      if (av > bestAbs) { bestAbs = av; bestIdx = i; }
+    }
+    const pos = basis[bestIdx][2] >= 0;
+    const value = bestIdx === 0 ? (pos ? 3 : 4) : bestIdx === 1 ? (pos ? 5 : 2) : (pos ? 1 : 6);
+    const v = basis[bestIdx];
+    const sign = pos ? 1 : -1;
+    const rawYaw = Math.atan2(v[0] * sign, v[2] * sign);
+    const angle = Math.max(-.68, Math.min(-.26, rawYaw < -.1 ? rawYaw : -.48 + (rawYaw - .2) * .25));
+    return { value, angle };
+  }
+  function poseToBasis(p) {
+    const [pitch, yaw] = turns[p.value];
+    return orientation(pitch * Math.PI / 2, yaw * Math.PI / 2, p.angle);
+  }
+
+  // Ray march only a small tile around each die. Reuse the buffers across frames.
   function tile(size) {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = size;
@@ -169,7 +282,17 @@
     return {canvas,ctx,size,pixels:ctx.createImageData(size,size)};
   }
   const fine = tile(132), fast = tile(44), medium = tile(66);
+  let fineHi = null, mediumHi = null;
   let movingTile;
+  function pickTiles() {
+    const constrained = navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4;
+    const dpr = window.devicePixelRatio || 1;
+    const hi = dpr > 1.25 && !constrained && button.clientWidth >= 80;
+    const rest = hi ? (fineHi ||= tile(176)) : fine;
+    const move = constrained || button.clientWidth < 80 ? fast : (hi ? (mediumHi ||= tile(84)) : medium);
+    return { rest, move };
+  }
+
   const square = x => x*x;
   const outside = x => x-Math.max(-7.5,Math.min(7.5,x));
   // Distance to the nearest recessed pip on this face.
@@ -243,6 +366,8 @@
   const gravity = .00165;
   const random = (lo,hi) => lo+(hi-lo)*Math.random();
   const clamp = t => Math.max(0,Math.min(1,t));
+  const clampRange = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
   function plan(from,i,kind,lead) {
     const m = motions[kind], side = i ? 1 : -1;
     const delay = kind === "stagger" && i !== lead ? random(225,295) : random(0,24);
@@ -285,19 +410,46 @@
       lift:height+(extent(1)-14.5)*Math.cos(.34),height};
   }
 
-  function paint(elapsed) {
-    if (button.hidden) return;
-    c.setTransform(3,0,0,3,240,240);
+  function bodiesToPair(list) {
+    return list.map((b, i) => {
+      const extent = j => 7 + b.basis.reduce((r, v) => r + 7.5 * Math.abs(v[j]), 0);
+      return {
+        basis: b.basis.map(v => [v[0], v[1], v[2]]),
+        x: points[i][0] + b.x,
+        y: points[i][1] + b.y,
+        width: extent(0),
+        lift: b.h + Math.max(0, extent(1) - 14.5) * Math.cos(.34),
+        height: b.h
+      };
+    });
+  }
+
+  function paintPair(pair, useFine) {
+    if (button.hidden || !points || !patch) return;
+    const half = layer.width / 2;
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = "high";
+    c.setTransform(backingScale, 0, 0, backingScale, half, half);
     c.clearRect(-80,-80,160,160);
     c.drawImage(patch,-80,-80,160,160);
-    const pair = flights.map((f,i) => sample(f,elapsed,i));
     const [left,right] = pair;
-    const gap = Math.max(0,left.width+right.width+1-(right.x-left.x))/2;
-    left.x -= gap;
-    right.x += gap;
+    const dx = right.x - left.x, dy = right.y - left.y;
+    const dist = Math.hypot(dx, dy);
+    const minGap = left.width + right.width + 1;
+    if (dist < minGap && dist > 1e-4) {
+      const push = (minGap - dist) / 2;
+      const nx = dx / dist, ny = dy / dist;
+      left.x -= nx * push; left.y -= ny * push;
+      right.x += nx * push; right.y += ny * push;
+    } else if (dist <= 1e-4) {
+      left.x -= minGap / 2;
+      right.x += minGap / 2;
+    }
+    const dim = document.body.dataset.light === "off";
+    const lampOffset = dim ? 1.5 : 3;
     for (const {x,y,height,lift} of pair) {
       c.save();
-      c.translate(x+3+lift*.16,y+14);
+      c.translate(x + lampOffset + lift * (dim ? .09 : .16), y + 14);
       c.scale(23+height*.19,6+height*.13);
       const shadow = c.createRadialGradient(0,0,0,0,0,1);
       shadow.addColorStop(0,"rgba(8,3,1,"+(.94/(1+height*.11))+")");
@@ -318,8 +470,11 @@
         c.restore();
       }
     }
-    const buffer = rolling ? movingTile : fine;
-    for (const {basis,x,y,lift} of pair) {
+    const { rest } = pickTiles();
+    const buffer = (!useFine && (rolling || drag?.moved)) ? (movingTile || medium) : rest;
+    // Draw back-to-front by Y during 3D physics flight; preserve [0,1] order at rest.
+    const order = (!useFine && rollMode === "physics" && pair[0].y > pair[1].y) ? [pair[1], pair[0]] : pair;
+    for (const {basis,x,y,lift} of order) {
       c.save();
       c.translate(x,y-lift);
       die(basis,buffer);
@@ -327,55 +482,418 @@
     }
   }
 
-  function impact(speed,i) {
+  function paint(elapsed) {
+    if (button.hidden || !flights) return;
+    const pair = flights.map((f,i) => sample(f,elapsed,i));
+    paintPair(pair, !rolling);
+  }
+
+  function impact(speed,i,rateOverride) {
     if (!contacted) {
       contacted=true;
       document.dispatchEvent(new CustomEvent("study-contact",{detail:"dice"}));
     }
     const gain = Math.min(1,.2+speed*2.4);
     document.dispatchEvent(new CustomEvent("desk-sound",{detail:{
-      type:"dice",gain,pan:i ? .65 : .46,rate:random(.9,1.12)
+      type:"dice",gain,pan:i ? .65 : .46,rate:rateOverride || random(.9,1.12)
     }}));
   }
+
+  function commitPoses(nextPoses, silent) {
+    poses = nextPoses.map(p => ({
+      value: p.value,
+      x: clampRange(p.x, -22, 22),
+      y: clampRange(p.y, -16, 16),
+      angle: clampRange(p.angle, -1.1, 1.1)
+    }));
+    values = poses.map(p => p.value);
+    flights = poses.map(p => ({from:p,to:p,arcs:[{time:0,end:1,speed:0}],delay:0,end:1,spin:0,flip:0}));
+    try { localStorage.setItem(diceKey, JSON.stringify(poses)); } catch (_) {}
+    button._syncHalos?.();
+    if (!silent) paint(Infinity);
+    button.setAttribute("aria-label", "再掷两颗骰子，正面点数为" + values.join(" 和 "));
+  }
+
+  function cancelDrag() {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    releaseLock(d.id);
+    button.style.cursor = "grab";
+    if (button.hasPointerCapture?.(d.id)) {
+      try { button.releasePointerCapture(d.id); } catch (_) {}
+    }
+    if (d.moved) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      bodies = null;
+      button.classList.remove("is-rolling");
+      if (values) paint(Infinity);
+      else if (c) {
+        c.setTransform(1,0,0,1,0,0);
+        c.clearRect(0,0,layer.width,layer.height);
+      }
+    }
+  }
+
   function finish() {
     if (!rolling) return;
     cancelAnimationFrame(raf);
+    raf = 0;
     rolling = false;
     button.classList.remove("is-rolling");
-    poses = flights.map(f => f.to);
-    try {localStorage.setItem(diceKey,JSON.stringify(poses));} catch (_) {}
-    button._syncHalos?.();
-    paint(Infinity);
-    button.setAttribute("aria-label","再掷两颗骰子，正面点数为"+values.join(" 和 "));
+    if (rollMode === "physics" && bodies) {
+      const landed = bodies.map(b => {
+        const face = b.targetFace || frontFaceOf(b.basis);
+        return { value: face.value, x: b.x, y: b.y, angle: face.angle };
+      });
+      bodies = null;
+      commitPoses(landed, button.hidden);
+      return;
+    }
+    bodies = null;
+    commitPoses(flights.map(f => f.to), button.hidden);
   }
+
   function frame(now) {
     if (!rolling) return;
-    if (document.hidden || reduced.matches) return finish();
-    const elapsed = now-start;
-    flights.forEach((f,i) => {
-      while (f.hit < f.arcs.length && elapsed >= f.arcs[f.hit].end) {
-        const a = f.arcs[f.hit++];
-        if (elapsed-a.end < 100) impact(a.speed,i);
+    if (document.hidden || reduced.matches || button.hidden) return finish();
+    if (rollMode === "preset") {
+      const elapsed = now-start;
+      flights.forEach((f,i) => {
+        while (f.hit < f.arcs.length && elapsed >= f.arcs[f.hit].end) {
+          const a = f.arcs[f.hit++];
+          if (elapsed-a.end < 100) impact(a.speed,i);
+        }
+      });
+      if (flights.every(f => elapsed >= f.end)) return finish();
+      paint(elapsed);
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+
+    // Real-time dt-integrated 3D physics toss driven by gesture direction & velocity.
+    let dt = Math.min(.05, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+    const elapsedSec = (now - start) / 1000;
+    const G = 1650; // logical units / s^2 (matches gravity .00165 / ms^2)
+    while (dt > 0) {
+      const d = Math.min(.005, dt);
+      for (let i = 0; i < 2; i++) {
+        const b = bodies[i];
+        if (elapsedSec < b.delay) continue;
+        if (!b.settling) {
+          b.vz -= G * d;
+          b.h += b.vz * d;
+          b.x += b.vx * d;
+          b.y += b.vy * d;
+          b.basis = stepBasis(b.basis, b.wx, b.wy, b.wz, d);
+
+          // Desk bounce with velocity-dependent restitution and tangential spin coupling.
+          if (b.h <= 0) {
+            b.h = 0;
+            const impactSpd = -b.vz / 1000; // convert back to units/ms scale for sound
+            if (impactSpd > .034) {
+              b.vz = -b.vz * b.restitution;
+              b.vx *= .78;
+              b.vy *= .78;
+              b.wx = b.wx * .72 - b.vy * .055;
+              b.wy = b.wy * .76 + (b.vx * .02 - b.vy * .015);
+              b.wz = b.wz * .72 + b.vx * .055;
+              b.bounces++;
+              if (now - b.lastHit > 55) {
+                b.lastHit = now;
+                impact(Math.min(.33, impactSpd * .86), i);
+              }
+            } else {
+              b.vz = 0;
+              b.settling = true;
+              b.settleT = 0;
+              b.targetFace = frontFaceOf(b.basis);
+              const [tp, ty] = turns[b.targetFace.value];
+              b.targetBasis = orientation(tp * Math.PI / 2, ty * Math.PI / 2, b.targetFace.angle);
+              if (b.bounces === 0 && now - b.lastHit > 55) {
+                b.lastHit = now;
+                impact(.09, i);
+              }
+            }
+          }
+        } else {
+          // Table roll-out friction & smooth alignment onto the flat landed face.
+          b.settleT += d;
+          const spd = Math.hypot(b.vx, b.vy);
+          if (spd > 1e-3) {
+            const nextSpd = Math.max(0, spd - (140 + spd * 5.2) * d);
+            const r = nextSpd / spd;
+            b.vx *= r; b.vy *= r;
+          } else {
+            b.vx = b.vy = 0;
+          }
+          b.x += b.vx * d;
+          b.y += b.vy * d;
+          // Gently keep settled rest within reachable persistence bounds.
+          if (Math.abs(b.x) > 20) b.x += (Math.sign(b.x) * 20 - b.x) * Math.min(1, d * 5.5);
+          if (Math.abs(b.y) > 14) b.y += (Math.sign(b.y) * 14 - b.y) * Math.min(1, d * 5.5);
+          b.basis = blendBasis(b.basis, b.targetBasis, Math.min(1, d * 14));
+        }
+
+        // Soft invisible pocket containment inside the 160x160 canvas (avoiding chip stack & edges).
+        const gx = points[i][0] + b.x, gy = points[i][1] + b.y;
+        const minX = -46, maxX = 48, minY = -36, maxY = 32;
+        if (gx < minX) { b.x = minX - points[i][0]; if (b.vx < 0) b.vx *= -.45; }
+        else if (gx > maxX) { b.x = maxX - points[i][0]; if (b.vx > 0) b.vx *= -.45; }
+        if (gy < minY) { b.y = minY - points[i][1]; if (b.vy < 0) b.vy *= -.45; }
+        else if (gy > maxY) { b.y = maxY - points[i][1]; if (b.vy > 0) b.vy *= -.45; }
       }
-    });
-    if (flights.every(f => elapsed >= f.end)) return finish();
-    paint(elapsed);
+
+      // Die-to-die elastic collision in 3D space.
+      const b0 = bodies[0], b1 = bodies[1];
+      const dx = (points[1][0] + b1.x) - (points[0][0] + b0.x);
+      const dy = (points[1][1] + b1.y) - (points[0][1] + b0.y);
+      const dz = b1.h - b0.h;
+      const dist = Math.hypot(dx, dy, dz);
+      const minD = 30;
+      if (dist < minD && dist > 1e-4) {
+        const nx = dx / dist, ny = dy / dist, nz = dz / dist;
+        const overlap = (minD - dist) * .52;
+        b0.x -= nx * overlap; b0.y -= ny * overlap; b0.h = Math.max(0, b0.h - nz * overlap);
+        b1.x += nx * overlap; b1.y += ny * overlap; b1.h = Math.max(0, b1.h + nz * overlap);
+        const rvx = b1.vx - b0.vx, rvy = b1.vy - b0.vy, rvz = b1.vz - b0.vz;
+        const vn = rvx * nx + rvy * ny + rvz * nz;
+        if (vn < 0) {
+          const imp = -.82 * vn;
+          b0.vx -= imp * nx; b0.vy -= imp * ny; b0.vz -= imp * nz * .5;
+          b1.vx += imp * nx; b1.vy += imp * ny; b1.vz += imp * nz * .5;
+          b0.wy += imp * .03; b1.wy -= imp * .03;
+          if (-vn > 32 && now - Math.max(b0.lastHit, b1.lastHit) > 95) {
+            b0.lastHit = b1.lastHit = now;
+            impact(clampRange(-vn / 750, .06, .26), 1, random(1.02, 1.12));
+          }
+        }
+      }
+      dt -= d;
+    }
+
+    const done = elapsedSec > 2.4 || bodies.every(b =>
+      b.settling && b.settleT >= .24 && Math.hypot(b.vx, b.vy) < 4
+    );
+    if (done) return finish();
+    paintPair(bodiesToPair(bodies), false);
     raf = requestAnimationFrame(frame);
   }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) finish(); });
-  window.addEventListener("pagehide",finish);
-  reduced.addEventListener("change", () => { if (reduced.matches) finish(); });
+
+  function launchPhysicsThrow(vxUnits, vyUnits) {
+    const speed = Math.hypot(vxUnits, vyUnits);
+    const dirX = speed > 1 ? vxUnits / speed : (Math.random() < .5 ? -1 : 1);
+    const dirY = speed > 1 ? vyUnits / speed : -.35;
+    const clampedSpd = clampRange(speed, 40, 1400);
+    const power = Math.pow(clamp((clampedSpd - 50) / 1180), .85); // 0 = gentle flick, 1 = hard toss
+    const { move } = pickTiles();
+    movingTile = move;
+    rollMode = "physics";
+    button.dataset.motion = power > .62 ? "bounce" : power > .28 ? "stagger" : "roll";
+    contacted = false;
+    rolling = true;
+    button.classList.add("is-rolling");
+    button.setAttribute("aria-label", "正在掷两颗骰子");
+
+    const curBodies = bodies || poses.map(p => ({ x: p.x, y: p.y, h: 0, basis: poseToBasis(p) }));
+    bodies = curBodies.map((src, i) => {
+      const side = i ? 1 : -1;
+      const spread = side * (.12 + .16 * Math.random());
+      const cs = Math.cos(spread), sn = Math.sin(spread);
+      const rdx = dirX * cs - dirY * sn;
+      const rdy = dirX * sn + dirY * cs;
+      const vScale = (.75 + .30 * Math.random()) * (28 + power * 155);
+      const vx = rdx * vScale;
+      const vy = rdy * vScale;
+      const launchH = 4.5 + power * 36 + Math.random() * (2 + power * 4);
+      const vz = Math.sqrt(2 * 1650 * launchH) * (.94 + .12 * Math.random());
+      const spinMag = 5.5 + power * 19;
+      // Tumble axis perpendicular to throw direction plus natural Y-spin.
+      const wx = -rdy * spinMag + random(-3, 3);
+      const wz = rdx * spinMag + random(-3, 3);
+      const wy = side * (3 + power * 9) + random(-2, 2);
+      return {
+        x: src.x, y: src.y, h: Math.max(0, src.h || 0),
+        vx, vy, vz, wx, wy, wz,
+        basis: src.basis || poseToBasis(poses[i]),
+        restitution: .36 + power * .15,
+        delay: i === 1 ? random(.015, .055) : 0,
+        bounces: 0,
+        lastHit: -Infinity,
+        settling: false,
+        settleT: 0,
+        targetFace: null,
+        targetBasis: null
+      };
+    });
+
+    start = lastFrame = performance.now();
+    paintPair(bodiesToPair(bodies), false);
+    raf = requestAnimationFrame(frame);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { cancelDrag(); finish(); }
+  });
+  window.addEventListener("pagehide", () => { cancelDrag(); finish(); });
+  window.addEventListener("blur", () => { cancelDrag(); finish(); });
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) { cancelDrag(); finish(); }
+  });
+
+  button.addEventListener("keydown", () => { suppressClickUntil = 0; });
+  button.addEventListener("click", event => {
+    if (event.isTrusted && performance.now() < suppressClickUntil) {
+      suppressClickUntil = 0;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+
+  button.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    if (rolling || button.hidden || roomBlocked() || reduced.matches || hasOtherLock()) return;
+    event.stopPropagation();
+    const layerRect = layer.getBoundingClientRect();
+    const pxPerUnit = Math.max(.4, (layerRect.width || 160) / 160);
+    acquireLock(event.pointerId);
+    try { button.setPointerCapture(event.pointerId); } catch (_) {}
+    drag = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      lastT: performance.now(),
+      pxPerUnit,
+      samples: [{ x: event.clientX, y: event.clientY, t: performance.now() }],
+      moved: false,
+      lastShakeSound: -Infinity
+    };
+  });
+
+  button.addEventListener("pointermove", event => {
+    if (!drag || drag.id !== event.pointerId || !event.isPrimary) return;
+    if (roomBlocked() || reduced.matches || button.hidden) {
+      cancelDrag();
+      return;
+    }
+    const now = performance.now();
+    const totalDx = event.clientX - drag.startX;
+    const totalDy = event.clientY - drag.startY;
+    if (!drag.moved) {
+      if (Math.hypot(totalDx, totalDy) < 5) return;
+      drag.moved = true;
+      button.style.cursor = "grabbing";
+      button.classList.add("is-rolling");
+      const { move } = pickTiles();
+      movingTile = move;
+      bodies = poses.map(p => ({ x: p.x, y: p.y, h: 0, basis: poseToBasis(p) }));
+      document.dispatchEvent(new CustomEvent("study-toy-discovery", { detail: { toy: "dice" } }));
+    }
+    drag.samples.push({ x: event.clientX, y: event.clientY, t: now });
+    while (drag.samples.length > 2 && now - drag.samples[0].t > 90) drag.samples.shift();
+
+    const dxU = (event.clientX - drag.lastX) / drag.pxPerUnit;
+    const dyU = (event.clientY - drag.lastY) / drag.pxPerUnit;
+    const dt = clampRange((now - drag.lastT) / 1000, .004, .06);
+    drag.lastX = event.clientX;
+    drag.lastY = event.clientY;
+    drag.lastT = now;
+
+    // Cradle & tilt the two dice responsively under the user's hand before release.
+    const pullU = Math.hypot(totalDx, totalDy) / drag.pxPerUnit;
+    const liftTarget = clampRange(3.5 + pullU * .22, 3.5, 13);
+    const shiftX = clampRange((totalDx / drag.pxPerUnit) * .28, -14, 14);
+    const shiftY = clampRange((totalDy / drag.pxPerUnit) * .28, -11, 11);
+    bodies.forEach((b, i) => {
+      const side = i ? 1 : -1;
+      b.x = poses[i].x + shiftX + side * Math.min(3, pullU * .04);
+      b.y = poses[i].y + shiftY;
+      b.h += (liftTarget - b.h) * .45;
+      b.basis = stepBasis(b.basis, -dyU * .08, (dxU - dyU) * .04 * side, dxU * .08, 1);
+    });
+    const instSpd = Math.hypot(dxU, dyU) / dt;
+    if (instSpd > 210 && now - drag.lastShakeSound > 240) {
+      drag.lastShakeSound = now;
+      impact(.07, 1, random(1.02, 1.12));
+    }
+    if (!raf) {
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (drag?.moved && bodies) paintPair(bodiesToPair(bodies), false);
+      });
+    }
+  });
+
+  function onPointerEnd(event) {
+    if (!drag || drag.id !== event.pointerId) return;
+    const d = drag;
+    drag = null;
+    releaseLock(d.id);
+    button.style.cursor = "grab";
+    if (button.hasPointerCapture?.(d.id)) {
+      try { button.releasePointerCapture(d.id); } catch (_) {}
+    }
+    const canceled = event.type !== "pointerup";
+    if (!d.moved) return;
+    event.stopPropagation();
+    suppressClickUntil = performance.now() + 450;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    if (canceled || roomBlocked() || reduced.matches || button.hidden) {
+      bodies = null;
+      button.classList.remove("is-rolling");
+      if (values && !button.hidden) paint(Infinity);
+      else if (c) { c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,layer.width,layer.height); }
+      return;
+    }
+    const now = performance.now();
+    const prevS = d.samples[d.samples.length - 1];
+    if (event.clientX !== prevS.x || event.clientY !== prevS.y) {
+      d.samples.push({ x: event.clientX, y: event.clientY, t: now });
+      while (d.samples.length > 2 && now - d.samples[0].t > 90) d.samples.shift();
+    }
+    const first = d.samples[0];
+    const lastS = d.samples[d.samples.length - 1];
+    const span = Math.max(.016, (lastS.t - first.t) / 1000);
+    let vx = ((lastS.x - first.x) / d.pxPerUnit) / span;
+    let vy = ((lastS.y - first.y) / d.pxPerUnit) / span;
+    const stale = (now - lastS.t) / 1000;
+    if (stale > .05) {
+      const decay = Math.exp(-(stale - .05) * 14);
+      vx *= decay;
+      vy *= decay;
+    }
+    // If user pulled back and paused before releasing, gently drop-roll along the drag direction.
+    if (Math.hypot(vx, vy) < 22) {
+      const tx = (event.clientX - d.startX) / d.pxPerUnit;
+      const ty = (event.clientY - d.startY) / d.pxPerUnit;
+      const tLen = Math.hypot(tx, ty) || 1;
+      vx = (tx / tLen) * 42;
+      vy = (ty / tLen) * 42;
+    }
+    launchPhysicsThrow(vx, vy);
+  }
+  button.addEventListener("pointerup", onPointerEnd);
+  button.addEventListener("pointercancel", onPointerEnd);
+  button.addEventListener("lostpointercapture", onPointerEnd);
+
   button.addEventListener("click", event => {
     event.stopPropagation();
-    if (rolling || button.hidden || document.hidden) return;
+    if (rolling || button.hidden || roomBlocked() || hasOtherLock()) return;
     const choices = Object.keys(motions).filter(k => k !== button.dataset.motion);
     const kind = button.dataset.motion = choices[Math.floor(Math.random()*choices.length)];
     const lead = Math.floor(Math.random()*2);
     values = [1,2].map(() => 1+Math.floor(Math.random()*6));
     flights = poses.map((p,i) => plan(p,i,kind,lead));
-    const constrained = navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4;
-    movingTile = constrained || button.clientWidth<80 ? fast : medium;
-    contacted=false;
+    const { move } = pickTiles();
+    movingTile = move;
+    rollMode = "preset";
+    bodies = null;
+    contacted = false;
     rolling = true;
     button.classList.add("is-rolling");
     button.setAttribute("aria-label","正在掷两颗骰子");
