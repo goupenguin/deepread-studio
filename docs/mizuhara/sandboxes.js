@@ -1517,17 +1517,25 @@
     var activeIdx = 0;
     var lastHits = [];
 
-    function highlight(text, terms) {
-      var safe = escHtml(text);
-      terms.forEach(function (t) {
-        if (!t) return;
-        var pat = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        safe = safe.replace(new RegExp("(" + pat + ")", "gi"), "<mark>$1</mark>");
-      });
-      return safe;
+    // Match the original text once. Never search inside markup or HTML entities.
+    function highlighter(terms) {
+      if (!terms.length) return escHtml;
+      var pattern = new RegExp(terms.slice().sort(function (a, b) {
+        return b.length - a.length;
+      }).map(function (term) {
+        return term.replace(/[.*+?^$()|[\]{}\\]/g, "\\$&");
+      }).join("|"), "gi");
+      return function (text) {
+        var html = "", start = 0;
+        for (var match of text.matchAll(pattern)) {
+          html += escHtml(text.slice(start, match.index)) + "<mark>" + escHtml(match[0]) + "</mark>";
+          start = match.index + match[0].length;
+        }
+        return html + escHtml(text.slice(start));
+      };
     }
 
-    function makeSnippet(text, terms) {
+    function makeSnippet(text, terms, highlight) {
       if (!text) return "";
       var low = text.toLowerCase();
       var pos = -1;
@@ -1537,61 +1545,101 @@
       }
       var start = pos > 40 ? pos - 38 : 0;
       var slice = text.slice(start, start + 150);
-      return (start > 0 ? "…" : "") + highlight(slice, terms) + (start + 150 < text.length ? "…" : "");
+      return (start > 0 ? "…" : "") + highlight(slice) + (start + 150 < text.length ? "…" : "");
     }
 
-    function ensureIndex(cb) {
-      if (indexCache) return cb(indexCache);
-      meta.textContent = "正在加载全站索引...";
-      fetch("./search_index.json")
-        .then(function (res) {
+    var loading = null;
+    var querySeq = 0;
+    meta.setAttribute("role", "status");
+    function ensureIndex() {
+      if (!loading) {
+        loading = fetch("./search_index.json").then(function (res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
           return res.json();
-        })
-        .then(function (data) {
-          indexCache = data && Array.isArray(data.entries) ? data.entries : [];
-          cb(indexCache);
-        })
-        .catch(function () {
-          meta.textContent = "本地直接双击文件可能限制索引加载，请在站点地址或本地 HTTP 服务中打开以使用全文搜索。";
+        }).then(function (data) {
+          if (!Array.isArray(data?.entries) || !data.entries.every(function (entry) {
+            return entry && ["title", "heading", "text", "url"].every(function (key) {
+              return typeof entry[key] === "string";
+            });
+          })) throw new Error("invalid index");
+          indexCache = data.entries;
+        }).finally(function () {
+          loading = null;
         });
+      }
+      return loading;
     }
 
-    function runQuery() {
-      var q = (input.value || "").trim();
-      ensureIndex(function (entries) {
-        if (!q) {
-          lastHits = entries.slice(0, 8);
-          meta.textContent = "已索引 " + entries.length + " 个小节 · 试试搜索“5848”“0373”“Jay Min”“195,113”“鲍耶”";
-          renderHits(lastHits, []);
+    function showIndexError(error) {
+      if (location.protocol === "file:") {
+        meta.textContent = "直接打开本地文件时无法读取索引，请从书房网址打开本书。";
+      } else if (navigator.onLine === false) {
+        meta.textContent = "当前离线，未能读取本书索引。请联网后重试。";
+      } else if (/^HTTP \d+$/.test(error.message)) {
+        meta.textContent = "暂时无法加载本书索引（" + error.message + "），请稍后重试。";
+      } else if (error instanceof TypeError) {
+        meta.textContent = "未能连接到书房，请检查网络后重试。";
+      } else {
+        meta.textContent = "本书索引无法读取，请重新加载。";
+      }
+      var retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "sb-btn";
+      retry.textContent = "重新加载";
+      retry.addEventListener("click", function () {
+        input.focus();
+        runQuery();
+      });
+      resultsEl.replaceChildren(retry);
+    }
+
+    async function runQuery() {
+      var seq = ++querySeq;
+      var q = input.value.trim();
+      if (!indexCache) {
+        lastHits = [];
+        resultsEl.replaceChildren();
+        meta.textContent = "正在加载本书索引…";
+        try {
+          await ensureIndex();
+        } catch (error) {
+          if (seq === querySeq) showIndexError(error);
           return;
         }
-        var terms = q.split(/\s+/).filter(Boolean);
-        var scored = [];
-        entries.forEach(function (item) {
-          var hayTitle = (item.title + " " + item.heading + " " + item.badge).toLowerCase();
-          var hayText = (item.text || "").toLowerCase();
-          var score = 0;
-          var matchedAll = true;
-          for (var i = 0; i < terms.length; i++) {
-            var t = terms[i].toLowerCase();
-            var inTitle = hayTitle.indexOf(t) !== -1;
-            var inText = hayText.indexOf(t) !== -1;
-            if (!inTitle && !inText) {
-              matchedAll = false;
-              break;
-            }
-            if (inTitle) score += 8;
-            if (inText) score += 3;
+        if (seq !== querySeq) return;
+      }
+      var entries = indexCache;
+      if (!q) {
+        lastHits = entries.slice(0, 8);
+        meta.textContent = "已索引 " + entries.length + " 个小节 · 试试搜索“5848”“0373”“Jay Min”“195,113”“鲍耶”";
+        renderHits(lastHits, []);
+        return;
+      }
+      var terms = Array.from(new Set(q.split(/\s+/)));
+      var scored = [];
+      entries.forEach(function (item) {
+        var hayTitle = (item.title + " " + item.heading + " " + (item.badge || "")).toLowerCase();
+        var hayText = (item.text || "").toLowerCase();
+        var score = 0;
+        var matchedAll = true;
+        for (var i = 0; i < terms.length; i++) {
+          var t = terms[i].toLowerCase();
+          var inTitle = hayTitle.indexOf(t) !== -1;
+          var inText = hayText.indexOf(t) !== -1;
+          if (!inTitle && !inText) {
+            matchedAll = false;
+            break;
           }
-          if (matchedAll && score > 0) scored.push({ item: item, score: score });
-        });
-        scored.sort(function (a, b) { return b.score - a.score; });
-        lastHits = scored.slice(0, 24).map(function (x) { return x.item; });
-        activeIdx = 0;
-        meta.textContent = "找到 " + scored.length + " 处相关匹配" + (scored.length > 24 ? "（展示前 24 条）" : "");
-        renderHits(lastHits, terms);
+          if (inTitle) score += 8;
+          if (inText) score += 3;
+        }
+        if (matchedAll && score > 0) scored.push({ item: item, score: score });
       });
+      scored.sort(function (a, b) { return b.score - a.score; });
+      lastHits = scored.slice(0, 24).map(function (x) { return x.item; });
+      activeIdx = 0;
+      meta.textContent = "找到 " + scored.length + " 处相关匹配" + (scored.length > 24 ? "（展示前 24 条）" : "");
+      renderHits(lastHits, terms);
     }
 
     function visitHit(item, terms) {
@@ -1605,20 +1653,22 @@
 
     function renderHits(list, terms) {
       activeIdx = 0;
+      resultsEl.scrollTop = 0;
       if (!list.length) {
         resultsEl.innerHTML = '<div style="padding:28px;text-align:center;color:var(--muted);font-size:14px;">没有找到匹配内容，换个关键词试试。</div>';
         return;
       }
+      var highlight = highlighter(terms);
       var html = "";
       list.forEach(function (it, idx) {
         html +=
           '<a class="search-item' + (idx === activeIdx ? " active" : "") + '" href="' + escHtml(it.url) + '" data-sidx="' + idx + '">' +
           '  <div class="search-item-top">' +
           '    <span class="search-badge">' + escHtml(it.badge) + "</span>" +
-          '    <span class="search-item-title">' + highlight(it.title, terms) + "</span>" +
+          '    <span class="search-item-title">' + highlight(it.title) + "</span>" +
           "  </div>" +
-          '  <div class="search-item-sub">' + escHtml(it.volume) + " · " + highlight(it.heading, terms) + "</div>" +
-          '  <div class="search-item-snip">' + makeSnippet(it.text, terms) + "</div>" +
+          '  <div class="search-item-sub">' + escHtml(it.volume) + " · " + highlight(it.heading) + "</div>" +
+          '  <div class="search-item-snip">' + makeSnippet(it.text, terms, highlight) + "</div>" +
           "</a>";
       });
       resultsEl.innerHTML = html;
@@ -1634,11 +1684,13 @@
     function openModal() {
       modal.classList.add("open");
       modal.setAttribute("aria-hidden", "false");
-      setTimeout(function () { input.focus(); input.select(); }, 20);
+      input.focus({preventScroll: true});
+      input.select();
       runQuery();
     }
 
     function closeModal() {
+      ++querySeq;
       modal.classList.remove("open");
       modal.setAttribute("aria-hidden", "true");
     }
@@ -1658,9 +1710,12 @@
         if (modal.classList.contains("open")) closeModal(); else openModal();
         return;
       }
-      if (!modal.classList.contains("open")) return;
+      if (!modal.classList.contains("open") || e.isComposing || e.keyCode === 229) return;
       if (e.key === "Escape") {
+        e.preventDefault(); // A search field's native Escape would clear the query after closing.
         closeModal();
+      } else if (e.target !== input) {
+        return; // Tabbed links, the close button and retry use their native Enter action.
       } else if (e.key === "ArrowDown" && lastHits.length) {
         e.preventDefault();
         activeIdx = (activeIdx + 1) % lastHits.length;
