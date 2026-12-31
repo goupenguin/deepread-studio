@@ -1,6 +1,11 @@
 {
+<<<<<<< HEAD
  "version": "e737dfebe075b9e5",
  "bytes": 28123156,
+=======
+ "version": "adc8eca40bb921e2",
+ "bytes": 23732347,
+>>>>>>> f4ad074 ([draft] clean orphaned offline book caches)
  "files": [
   [
    "archive-art.js",
@@ -814,8 +819,8 @@
   ],
   [
    "reader-journey.js",
-   7544,
-   "520d43832780c7a25d09f07d66edb2aa9039262f5bd8dd012f44bacb85062d4c"
+   8563,
+   "9ca6707f845313201d11d5a348a9213c485e4c2d5429abc74b89892d324b55a7"
   ],
   [
    "reader-pockets.css",

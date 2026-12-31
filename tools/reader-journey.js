@@ -81,8 +81,26 @@
     if (bar) bar.remove();
     bar = null;
   }
+  // Keep the return button on reload or history traversal. Save only the
+  // original page and geometry in this entry, never quotes or search terms.
+  function returnPoint(point) {
+    if (!point || typeof point.page !== "string" || !allowed.test(point.page) || !Number.isFinite(point.y)) return null;
+    const {page, y, width, height, range, tab, block} = point;
+    return {page, y, width, height, range, tab,
+      ...(block ? {block:{index:block.index, id:block.id, tag:block.tag, fraction:block.fraction}} : {})};
+  }
+  function setOrigin(next) {
+    origin = next;
+    try {
+      if (!next && !history.state?.deepReadReturn) return;
+      const state = {...history.state};
+      if (next) state.deepReadReturn = returnPoint(next);
+      else delete state.deepReadReturn;
+      history.replaceState(state, "");
+    } catch (_) {}
+  }
   function remember() {
-    origin = null;
+    setOrigin(null);
     closeBar();
     window.dispatchEvent(new Event("reader-keep-place"));
   }
@@ -133,7 +151,7 @@
     const id = ++serial;
     closeBar();
     restoring = true;
-    origin = r.back ? null : r.origin;
+    setOrigin(r.back ? null : r.origin);
     const apply = () => {
       if (serial !== id) return;
       const found = jump(r);
@@ -166,6 +184,13 @@
     function start() {
       if (prepared) readLookup();
       if (pending) position(pending);
+      else {
+        const saved = returnPoint(history.state?.deepReadReturn);
+        if (saved) {
+          origin = saved;
+          showReturn(true);
+        }
+      }
     }
     if (document.prerendering) document.addEventListener("prerenderingchange",start,{once:true});
     else start();

@@ -156,6 +156,40 @@ def lookup_arrival(browser, sub):
     ctx.close()
 
 
+def lookup_reload(browser, sub):
+    """Reloading an unconfirmed lookup must not move the saved bookmark."""
+    ctx = browser.new_context()
+    ctx.route("**/*", serve)
+    page = visit(ctx, 390, 844)
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    prefix = "b2-" if sub else ""
+    try:
+        page.goto(BASE+sub+"ep01.html")
+        go_to(page, 32)
+        page.wait_for_function("k=>JSON.parse(localStorage.getItem(k))?.pct>=30", arg=prefix+"mag-last-read-v2")
+        start = page.evaluate("scrollY")
+        original = last(page, prefix)
+        page.evaluate("DeepReadJourney.open('ep02.html','private-test-phrase')")
+        page.wait_for_url("**/ep02.html")
+        page.wait_for_selector(".reader-return")
+        assert "private-test-phrase" not in page.evaluate("JSON.stringify(history.state)+location.href")
+        assert not page.evaluate("history.state.deepReadReturn.anchor")
+        page.reload()
+        page.wait_for_selector(".reader-return")
+        page.keyboard.press("PageDown")
+        go_to(page, 75)
+        page.wait_for_timeout(1150)
+        assert last(page, prefix) == original
+        page.locator(".reader-return button").first.click()
+        page.wait_for_url("**/ep01.html")
+        page.wait_for_function("scrollY>100 && !DeepReadJourney.looking()")
+        assert abs(page.evaluate("scrollY")-start)<95 and not errors, errors
+        print("PASS", browser.browser_type.name, sub or "volume 1", "reload during lookup", flush=True)
+    finally:
+        ctx.close()
+
+
 def slow_chapter(browser):
     """Reader setup cannot block a normal page turn or trap the user on failure."""
     ctx = browser.new_context()
@@ -224,6 +258,7 @@ if __name__=="__main__":
                 resume(browser,*sample)
             for sub in ("","mizuhara/"):
                 lookup_arrival(browser,sub)
+                lookup_reload(browser,sub)
             if engine.name=="chromium":
                 slow_chapter(browser)
             other_tabs_and_links(browser)

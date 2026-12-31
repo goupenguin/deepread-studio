@@ -49,11 +49,14 @@ def run(ctx, base, sub, width):
     assert before[1],before
     page.evaluate("document.querySelector('[data-open-bookmarks]').click()")
     page.locator(".bm-jump").click()
+    page.wait_for_url("**/ep01.html*")
     page.wait_for_selector(HIT)
     assert "ep01.html" in page.url and "private" not in page.url
     page.wait_for_timeout(400)
     assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).epKey",prefix+"mag-last-read-v2")=="ep03"
     page.locator(BACK).click()
+    # The departing page also has a visible highlight until navigation commits.
+    page.wait_for_url("**/ep03.html*")
     page.wait_for_selector(HIT)
     assert "ep03.html" in page.url
     page.wait_for_timeout(350)

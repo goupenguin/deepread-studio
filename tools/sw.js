@@ -24,6 +24,16 @@ async function clean(keep) {
     if (key.startsWith(prefix + "v-") && key !== keep) await caches.delete(key);
   }
 }
+async function sweep() {
+  if (busy) return;
+  for (const key of await caches.keys()) {
+    if (!key.startsWith(prefix + "v-")) continue;
+    if (busy) return;
+    const s = await state();
+    if (busy) return;
+    if (key !== s?.cache) await caches.delete(key);
+  }
+}
 async function digest(response, path) {
   let data = await response.arrayBuffer();
   if (/\.(html|js|css|json|webmanifest|svg)$/.test(path)) {
@@ -119,12 +129,16 @@ async function summary(verify = false) {
   return {saved:valid, version:s.version, bytes:s.bytes, prefer:s.prefer, busy};
 }
 async function command(op, send) {
-  if (op === "status") return summary(true);
+  if (op === "status") {
+    await sweep().catch(() => {});
+    return summary(true);
+  }
   if (busy) throw Error("busy");
   busy = true;
   try {
     const old = await state();
     if (op === "download") {
+      await clean(old?.cache || null);
       const pack = await inventory();
       const cache = prefix + "v-" + pack.version + "-" + Date.now();
       try {
@@ -151,7 +165,7 @@ async function command(op, send) {
   return summary();
 }
 self.addEventListener("install", e => e.waitUntil(self.skipWaiting()));
-self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+self.addEventListener("activate", e => e.waitUntil(sweep().catch(() => {}).then(() => self.clients.claim())));
 self.addEventListener("message", e => {
   if (!e.source?.url.startsWith(base) || !e.ports[0]) return;
   const send = msg => e.ports[0].postMessage(msg);
