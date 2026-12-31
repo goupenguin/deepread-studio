@@ -1493,6 +1493,38 @@
 
     // Add quick-clip & card buttons to every blockquote in article
     var articleBody = document.getElementById("articleBody");
+    // Living Woven Crimson Silk Bookmark Ribbon (Desktop >= 1120px only!)
+    var ribbon = document.getElementById("silkRibbon");
+    if (articleBody && ribbon) {
+      var updateRibbonLen = function () {
+        if (window.innerWidth < 1120) return;
+        var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var pct = Math.max(0, Math.min(1, (window.scrollY || 0) / docH));
+        ribbon.style.height = Math.round(68 + pct * 124) + "px";
+      };
+      updateRibbonLen();
+      window.addEventListener("scroll", updateRibbonLen, { passive: true });
+      window.addEventListener("resize", updateRibbonLen);
+      ribbon.addEventListener("click", function () {
+        ribbon.classList.add("is-pulled");
+        setTimeout(function () { ribbon.classList.remove("is-pulled"); }, 320);
+
+        // Take the prose crossing the reading line, skipping controls and hidden panels.
+        var line = window.innerHeight * 0.28;
+        var best, distance = Infinity;
+        articleBody.querySelectorAll(":scope > p").forEach(function (paragraph) {
+          var box = paragraph.getBoundingClientRect();
+          if (!box.height || !paragraph.textContent.trim()) return;
+          var gap = Math.max(box.top - line, line - box.bottom, 0);
+          if (gap < distance) { best = paragraph; distance = gap; }
+        });
+        if (!best) return openNoteModal("", null, ribbon);
+        var range = document.createRange();
+        range.selectNodeContents(best);
+        openNoteModal(best.innerText.trim(), window.ReaderAnchor.capture(range), ribbon);
+      });
+    }
+
     if (articleBody) {
       articleBody.querySelectorAll("blockquote").forEach(function (bq) {
         var txt = (bq.textContent || "").trim();
@@ -3793,41 +3825,6 @@
         readingSound?.scene();
       });
     });
-
-    // Living Woven Crimson Silk Bookmark Ribbon (Desktop >= 1120px only!)
-    var ribbon = document.getElementById("silkRibbon");
-    if (ribbon) {
-      var updateRibbonLen = function () {
-        if (window.innerWidth < 1120) return;
-        var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        var pct = Math.max(0, Math.min(1, (window.scrollY || 0) / docH));
-        ribbon.style.height = Math.round(68 + pct * 124) + "px";
-      };
-      updateRibbonLen();
-      window.addEventListener("scroll", updateRibbonLen, { passive: true });
-      ribbon.addEventListener("click", function () {
-        ribbon.classList.add("is-pulled");
-        setTimeout(function () { ribbon.classList.remove("is-pulled"); }, 320);
-        // Find the paragraph closest to top third of viewport and open bookmark modal cleanly!
-        var paras = document.querySelectorAll("#articleBody p");
-        var bestText = "";
-        var targetY = window.innerHeight * 0.28;
-        var bestDist = 1e9;
-        for (var i = 0; i < paras.length; i++) {
-          var t = (paras[i].textContent || "").trim();
-          if (t.length < 18) continue;
-          var r = paras[i].getBoundingClientRect();
-          var dist = Math.abs(r.top - targetY);
-          if (dist < bestDist) { bestDist = dist; bestText = t; }
-        }
-        var quickBtn = document.querySelector("[data-quick-note]");
-        if (bestText && document.getElementById("noteQuotePreview")) {
-          var np = document.getElementById("noteQuotePreview");
-          np.textContent = "“" + bestText.slice(0, 140) + (bestText.length > 140 ? "…" : "") + "”";
-        }
-        if (quickBtn) quickBtn.click();
-      });
-    }
 
   }
 

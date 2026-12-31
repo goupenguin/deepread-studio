@@ -797,16 +797,16 @@
   }
 
   /* =========================================================
-   * PUBLIC API 1: capture()
+   * PUBLIC API 1: capture(range?) defaults to the reader's selection.
    * ========================================================= */
-  function capture() {
+  function capture(range) {
     var body = getBody();
-    if (!body || typeof window.getSelection !== "function") return null;
-
-    var sel = window.getSelection();
-    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
-
-    var range = sel.getRangeAt(0);
+    if (!body) return null;
+    if (!range) {
+      var sel = window.getSelection && window.getSelection();
+      if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
+      range = sel.getRangeAt(0);
+    }
     if (!range || range.collapsed) return null;
     if (!body.contains(range.startContainer) && !body.contains(range.endContainer)) {
       return null;

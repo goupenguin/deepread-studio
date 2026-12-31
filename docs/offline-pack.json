@@ -1,6 +1,6 @@
 {
- "version": "1ef42e3da5244c22",
- "bytes": 23742548,
+ "version": "ea6991015ebfcf36",
+ "bytes": 23742376,
  "files": [
   [
    "archive-art.js",
@@ -669,8 +669,8 @@
   ],
   [
    "mizuhara/sandboxes.js",
-   85156,
-   "e4431df4a86d9deceda5737c0b17a862afce6bef430d5d8d9097db45b2190179"
+   85048,
+   "3b3dd4efdece3be0d2d30308db8d4bcd9d6b5e8c1b3221711510719cf4e791d1"
   ],
   [
    "mizuhara/search_index.json",
@@ -714,8 +714,8 @@
   ],
   [
    "reader-anchor.js",
-   46805,
-   "c3a5c269e2e811d08c82e9ff6ed700dfedca5d3ac98c8b4ce22e6d0589ac781b"
+   46849,
+   "18be75247820a06e338927cbd22670a682745dfce74d1152b1260ed21c002c98"
   ],
   [
    "reader-atlas.js",
@@ -749,8 +749,8 @@
   ],
   [
    "sandboxes.js",
-   189435,
-   "4024d523c4d75c54475a00094beac93be2b30930ac44b922b4ea76aaf5a01090"
+   189327,
+   "799b1b676004f9a823d0619c4b14259a6f5cc45878e3d40cbf901bc17aebcd63"
   ],
   [
    "search_index.json",

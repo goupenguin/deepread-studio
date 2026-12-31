@@ -21,6 +21,36 @@ def visible_panel(page, selector, control):
     }"""), (control, button.bounding_box())
 
 
+def ribbon_note(page):
+    page.set_viewport_size(dict(width=1366, height=800))
+    paragraph = page.locator("#articleBody > p").filter(has_text="总价值刚好").first
+    paragraph.evaluate("""el => {
+        const box = el.getBoundingClientRect();
+        scrollBy({top: box.top + box.height / 2 - innerHeight * 0.28, behavior: "instant"});
+    }""")
+    text = paragraph.inner_text().strip()
+    assert "亿日元" in text
+    ribbon = page.locator("#silkRibbon")
+    ribbon.click()
+    assert page.locator("#noteQuoteInput").input_value() == text
+    expect(page.locator("#noteCommentInput")).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(ribbon).to_be_focused()
+    ribbon.click()
+    page.locator("#noteSave").click()
+    expect(page.locator(".bm-quote").first).to_contain_text(text)
+    assert page.evaluate("JSON.parse(localStorage.getItem('mag-bookmarks-v1'))[0].anchor.k") == "sel"
+    page.set_viewport_size(dict(width=390, height=844))
+    expect(ribbon).to_be_hidden()
+    page.evaluate("""() => {
+        document.querySelector('[data-set-currency="USD"]').click();
+        scrollTo({top: 0, behavior: "instant"});
+    }""")
+    page.locator(".bm-jump").first.click()
+    expect(paragraph.locator("mark[data-reader-anchor-hl]").first).to_be_in_viewport()
+    print("Ribbon captured the visible paragraph and found it after a currency and width change")
+
+
 def run(browser, url):
     ctx = fixture(browser.new_context(service_workers="block"))
     errors = []
@@ -74,6 +104,9 @@ def run(browser, url):
         page.locator("#noteCommentInput").fill("个人批注")
         page.locator("#noteSave").click()
         expect(page.locator(".bm-card").first).to_contain_text("个人批注")
+        if page.locator("#silkRibbon").count():
+            page.keyboard.press("Escape")
+            ribbon_note(page)
         assert not errors, errors
         print(url.split("/deepread-studio/")[1], "five viewport sizes, Tab, Escape, note save/cancel OK")
     finally:
