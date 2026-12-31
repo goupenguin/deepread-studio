@@ -3131,9 +3131,23 @@ a:hover { text-decoration: underline; }
 }
 .modal-backdrop.open { display: flex; }
 
+#searchModal, #noteModal {
+  bottom: auto;
+  height: 100vh;
+  height: 100dvh;
+  padding: clamp(8px, 6vh, 54px) 16px clamp(8px, 3vh, 24px);
+  padding-top: max(env(safe-area-inset-top), clamp(8px, 6dvh, 54px));
+  padding-bottom: max(env(safe-area-inset-bottom), clamp(8px, 3dvh, 24px));
+  padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .search-dialog, .note-dialog {
   width: 100%;
+  min-width: 0;
   max-width: 680px;
+  max-height: 100%;
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: 16px;
@@ -3141,6 +3155,15 @@ a:hover { text-decoration: underline; }
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.search-dialog > :not(.search-results), .note-dialog > :not(.note-body) {
+  flex: none;
+}
+.search-results, .note-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .search-head, .note-head {
@@ -3156,10 +3179,11 @@ a:hover { text-decoration: underline; }
 
 .search-head input {
   flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
   color: var(--ink);
-  font-size: 15.5px;
+  font-size: 16px;
   outline: none;
   font-family: var(--font-sans);
 }
@@ -3186,7 +3210,7 @@ a:hover { text-decoration: underline; }
 
 .search-results {
   max-height: min(56vh, 440px);
-  overflow-y: auto;
+  overflow-wrap: anywhere;
   padding: 8px;
 }
 
@@ -3224,7 +3248,7 @@ a:hover { text-decoration: underline; }
 .search-item-title { font-weight: 700; font-size: 14px; }
 .search-item-sub { font-size: 12px; color: var(--muted); }
 .search-item-snip { font-size: 13px; color: var(--ink-soft); line-height: 1.55; margin-top: 4px; }
-.search-item-snip mark, .search-item-title mark {
+.search-item mark {
   background: rgba(245, 158, 11, 0.30);
   color: var(--ink);
   padding: 0 2px;
@@ -3233,6 +3257,8 @@ a:hover { text-decoration: underline; }
 
 .search-foot {
   display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
   justify-content: space-between;
   padding: 9px 16px;
   font-size: 11.5px;
@@ -3363,6 +3389,7 @@ a:hover { text-decoration: underline; }
 .note-label { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
 .note-body textarea {
   width: 100%;
+  flex: none;
   border-radius: 9px;
   border: 1px solid var(--border-strong);
   background: var(--surface-alt);
@@ -3375,11 +3402,28 @@ a:hover { text-decoration: underline; }
 }
 .note-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 16px;
   border-top: 1px solid var(--border);
   background: var(--surface-alt);
+}
+
+@media (max-width: 680px), (pointer: coarse) {
+  .note-body textarea { font-size: 16px; }
+}
+#searchModal.compact, #noteModal.compact {
+  padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom));
+}
+.compact :is(.search-head, .note-head, .search-foot, .note-foot, .search-meta, .note-body) {
+  padding: 6px 12px;
+}
+.compact .modal-close { min-height: 32px; }
+
+/* When a keyboard leaves very little space, let the entire panel scroll too. */
+.compact :is(.search-dialog, .note-dialog) {
+  min-height: 200px;
 }
 
 /* Interactive Sandbox Cards */
@@ -6982,6 +7026,57 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     syncUI();
   }
 
+  // The keyboard can move and shrink the visual viewport without changing 100vh.
+  function readerDialog(modal, label) {
+    var viewport = window.visualViewport;
+    var opener;
+    modal.setAttribute("aria-label", label);
+    function fit() {
+      var height = viewport ? viewport.height : window.innerHeight;
+      modal.classList.toggle("compact", height < 480);
+      if (viewport) {
+        modal.style.top = viewport.offsetTop + "px";
+        modal.style.height = height + "px";
+      }
+    }
+    function resize() {
+      fit();
+      var field = document.activeElement;
+      if (modal.contains(field)) field.scrollIntoView({block: "nearest", behavior: "instant"});
+    }
+    modal.addEventListener("keydown", function (e) {
+      if (e.key !== "Tab" || e.ctrlKey || e.metaKey || e.altKey) return;
+      var items = Array.from(modal.querySelectorAll("input, textarea, button, a[href]"))
+        .filter(function (el) { return !el.disabled && el.tabIndex >= 0 && el.getClientRects().length; });
+      if (!items.length) return;
+      e.preventDefault();
+      var i = items.indexOf(document.activeElement);
+      items[(i + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus();
+    });
+    return {
+      open: function (field, trigger) {
+        opener = trigger || document.activeElement;
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+        modal.scrollTop = 0;
+        fit();
+        (viewport || window).addEventListener("resize", resize);
+        if (viewport) viewport.addEventListener("scroll", fit);
+        field.focus({preventScroll: true});
+        field.scrollIntoView({block: "nearest", behavior: "instant"});
+      },
+      close: function () {
+        if (!modal.classList.contains("open")) return;
+        (viewport || window).removeEventListener("resize", resize);
+        if (viewport) viewport.removeEventListener("scroll", fit);
+        modal.classList.remove("open");
+        if (opener && opener.isConnected) opener.focus({preventScroll: true});
+        opener = null;
+        modal.setAttribute("aria-hidden", "true");
+      }
+    };
+  }
+
   /* =========================================================
    * PERSONAL BOOKMARKS & QUOTE CLIPPER (localStorage + MD Export)
    * ========================================================= */
@@ -6996,6 +7091,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
 
     var selPop = document.getElementById("selectionPop");
     var noteModal = document.getElementById("noteModal");
+    var noteDialog = noteModal && readerDialog(noteModal, "保存摘录与笔记");
     var noteQuoteIn = document.getElementById("noteQuoteInput");
     var noteCommentIn = document.getElementById("noteCommentInput");
     var noteClose = document.getElementById("noteClose");
@@ -7125,23 +7221,17 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       }
     }
 
-    function openNoteModal(quoteText, anchor) {
+    function openNoteModal(quoteText, anchor, trigger) {
       noteAnchor = anchor || null;
       noteTab = window.DeepReadJourney.activeTab();
       if (!noteModal) return;
       noteQuoteIn.value = quoteText || "";
       noteCommentIn.value = "";
-      noteModal.classList.add("open");
-      noteModal.setAttribute("aria-hidden", "false");
-      setTimeout(function () {
-        if (quoteText) noteCommentIn.focus(); else noteQuoteIn.focus();
-      }, 30);
+      noteDialog.open(quoteText ? noteCommentIn : noteQuoteIn, trigger);
     }
 
     function closeNoteModal() {
-      if (!noteModal) return;
-      noteModal.classList.remove("open");
-      noteModal.setAttribute("aria-hidden", "true");
+      if (noteDialog) noteDialog.close();
     }
 
     document.querySelectorAll("[data-open-bookmarks]").forEach(function (btn) {
@@ -7152,7 +7242,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
 
     document.querySelectorAll("[data-quick-note]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        openNoteModal("");
+        openNoteModal("", null, btn);
       });
     });
 
@@ -7490,7 +7580,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
         btn.className = "bq-clip-btn";
         btn.textContent = "＋ 摘录金句";
         btn.addEventListener("click", function () {
-          openNoteModal(txt);
+          openNoteModal(txt, null, btn);
         });
         bq.appendChild(btn);
 
@@ -7611,7 +7701,7 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     }
 
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !e.isComposing && e.keyCode !== 229) {
         closeDrawer();
         closeNoteModal();
         closeQuoteCard();
@@ -7632,6 +7722,8 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     var closeBtn = document.getElementById("searchClose");
     if (!modal || !input) return;
 
+    var dialog = readerDialog(modal, "全文搜索");
+    input.setAttribute("aria-label", "搜索本书");
     var indexCache = null;
     var activeIdx = 0;
     var lastHits = [];
@@ -7800,18 +7892,15 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
       });
     }
 
-    function openModal() {
-      modal.classList.add("open");
-      modal.setAttribute("aria-hidden", "false");
-      input.focus({preventScroll: true});
+    function openModal(event) {
+      dialog.open(input, event && event.currentTarget);
       input.select();
       runQuery();
     }
 
     function closeModal() {
       ++querySeq;
-      modal.classList.remove("open");
-      modal.setAttribute("aria-hidden", "true");
+      dialog.close();
     }
 
     document.querySelectorAll("[data-open-search]").forEach(function (btn) {
@@ -7826,7 +7915,8 @@ SANDBOXES_JS = r"""/* Editorial Reading Platform Runtime: Search, Progress, Book
     document.addEventListener("keydown", function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        if (modal.classList.contains("open")) closeModal(); else openModal();
+        if (modal.classList.contains("open")) closeModal();
+        else if (!document.querySelector('dialog[open], [aria-modal="true"][aria-hidden="false"]')) openModal();
         return;
       }
       if (!modal.classList.contains("open") || e.isComposing || e.keyCode === 229) return;

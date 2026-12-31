@@ -863,6 +863,57 @@
     syncUI();
   }
 
+  // The keyboard can move and shrink the visual viewport without changing 100vh.
+  function readerDialog(modal, label) {
+    var viewport = window.visualViewport;
+    var opener;
+    modal.setAttribute("aria-label", label);
+    function fit() {
+      var height = viewport ? viewport.height : window.innerHeight;
+      modal.classList.toggle("compact", height < 480);
+      if (viewport) {
+        modal.style.top = viewport.offsetTop + "px";
+        modal.style.height = height + "px";
+      }
+    }
+    function resize() {
+      fit();
+      var field = document.activeElement;
+      if (modal.contains(field)) field.scrollIntoView({block: "nearest", behavior: "instant"});
+    }
+    modal.addEventListener("keydown", function (e) {
+      if (e.key !== "Tab" || e.ctrlKey || e.metaKey || e.altKey) return;
+      var items = Array.from(modal.querySelectorAll("input, textarea, button, a[href]"))
+        .filter(function (el) { return !el.disabled && el.tabIndex >= 0 && el.getClientRects().length; });
+      if (!items.length) return;
+      e.preventDefault();
+      var i = items.indexOf(document.activeElement);
+      items[(i + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus();
+    });
+    return {
+      open: function (field, trigger) {
+        opener = trigger || document.activeElement;
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+        modal.scrollTop = 0;
+        fit();
+        (viewport || window).addEventListener("resize", resize);
+        if (viewport) viewport.addEventListener("scroll", fit);
+        field.focus({preventScroll: true});
+        field.scrollIntoView({block: "nearest", behavior: "instant"});
+      },
+      close: function () {
+        if (!modal.classList.contains("open")) return;
+        (viewport || window).removeEventListener("resize", resize);
+        if (viewport) viewport.removeEventListener("scroll", fit);
+        modal.classList.remove("open");
+        if (opener && opener.isConnected) opener.focus({preventScroll: true});
+        opener = null;
+        modal.setAttribute("aria-hidden", "true");
+      }
+    };
+  }
+
   /* =========================================================
    * PERSONAL BOOKMARKS & QUOTE CLIPPER (localStorage + MD Export)
    * ========================================================= */
@@ -877,6 +928,7 @@
 
     var selPop = document.getElementById("selectionPop");
     var noteModal = document.getElementById("noteModal");
+    var noteDialog = noteModal && readerDialog(noteModal, "保存摘录与笔记");
     var noteQuoteIn = document.getElementById("noteQuoteInput");
     var noteCommentIn = document.getElementById("noteCommentInput");
     var noteClose = document.getElementById("noteClose");
@@ -1006,23 +1058,17 @@
       }
     }
 
-    function openNoteModal(quoteText, anchor) {
+    function openNoteModal(quoteText, anchor, trigger) {
       noteAnchor = anchor || null;
       noteTab = window.DeepReadJourney.activeTab();
       if (!noteModal) return;
       noteQuoteIn.value = quoteText || "";
       noteCommentIn.value = "";
-      noteModal.classList.add("open");
-      noteModal.setAttribute("aria-hidden", "false");
-      setTimeout(function () {
-        if (quoteText) noteCommentIn.focus(); else noteQuoteIn.focus();
-      }, 30);
+      noteDialog.open(quoteText ? noteCommentIn : noteQuoteIn, trigger);
     }
 
     function closeNoteModal() {
-      if (!noteModal) return;
-      noteModal.classList.remove("open");
-      noteModal.setAttribute("aria-hidden", "true");
+      if (noteDialog) noteDialog.close();
     }
 
     document.querySelectorAll("[data-open-bookmarks]").forEach(function (btn) {
@@ -1033,7 +1079,7 @@
 
     document.querySelectorAll("[data-quick-note]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        openNoteModal("");
+        openNoteModal("", null, btn);
       });
     });
 
@@ -1371,7 +1417,7 @@
         btn.className = "bq-clip-btn";
         btn.textContent = "＋ 摘录金句";
         btn.addEventListener("click", function () {
-          openNoteModal(txt);
+          openNoteModal(txt, null, btn);
         });
         bq.appendChild(btn);
 
@@ -1492,7 +1538,7 @@
     }
 
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !e.isComposing && e.keyCode !== 229) {
         closeDrawer();
         closeNoteModal();
         closeQuoteCard();
@@ -1513,6 +1559,8 @@
     var closeBtn = document.getElementById("searchClose");
     if (!modal || !input) return;
 
+    var dialog = readerDialog(modal, "全文搜索");
+    input.setAttribute("aria-label", "搜索本书");
     var indexCache = null;
     var activeIdx = 0;
     var lastHits = [];
@@ -1681,18 +1729,15 @@
       });
     }
 
-    function openModal() {
-      modal.classList.add("open");
-      modal.setAttribute("aria-hidden", "false");
-      input.focus({preventScroll: true});
+    function openModal(event) {
+      dialog.open(input, event && event.currentTarget);
       input.select();
       runQuery();
     }
 
     function closeModal() {
       ++querySeq;
-      modal.classList.remove("open");
-      modal.setAttribute("aria-hidden", "true");
+      dialog.close();
     }
 
     document.querySelectorAll("[data-open-search]").forEach(function (btn) {
@@ -1707,7 +1752,8 @@
     document.addEventListener("keydown", function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        if (modal.classList.contains("open")) closeModal(); else openModal();
+        if (modal.classList.contains("open")) closeModal();
+        else if (!document.querySelector('dialog[open], [aria-modal="true"][aria-hidden="false"]')) openModal();
         return;
       }
       if (!modal.classList.contains("open") || e.isComposing || e.keyCode === 229) return;

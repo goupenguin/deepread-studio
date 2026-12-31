@@ -1487,9 +1487,23 @@ a:hover { text-decoration: underline; }
 }
 .modal-backdrop.open { display: flex; }
 
+#searchModal, #noteModal {
+  bottom: auto;
+  height: 100vh;
+  height: 100dvh;
+  padding: clamp(8px, 6vh, 54px) 16px clamp(8px, 3vh, 24px);
+  padding-top: max(env(safe-area-inset-top), clamp(8px, 6dvh, 54px));
+  padding-bottom: max(env(safe-area-inset-bottom), clamp(8px, 3dvh, 24px));
+  padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .search-dialog, .note-dialog {
   width: 100%;
+  min-width: 0;
   max-width: 680px;
+  max-height: 100%;
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: 16px;
@@ -1497,6 +1511,15 @@ a:hover { text-decoration: underline; }
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.search-dialog > :not(.search-results), .note-dialog > :not(.note-body) {
+  flex: none;
+}
+.search-results, .note-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .search-head, .note-head {
@@ -1512,10 +1535,11 @@ a:hover { text-decoration: underline; }
 
 .search-head input {
   flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
   color: var(--ink);
-  font-size: 15.5px;
+  font-size: 16px;
   outline: none;
   font-family: var(--font-sans);
 }
@@ -1542,7 +1566,7 @@ a:hover { text-decoration: underline; }
 
 .search-results {
   max-height: min(56vh, 440px);
-  overflow-y: auto;
+  overflow-wrap: anywhere;
   padding: 8px;
 }
 
@@ -1580,7 +1604,7 @@ a:hover { text-decoration: underline; }
 .search-item-title { font-weight: 700; font-size: 14px; }
 .search-item-sub { font-size: 12px; color: var(--muted); }
 .search-item-snip { font-size: 13px; color: var(--ink-soft); line-height: 1.55; margin-top: 4px; }
-.search-item-snip mark, .search-item-title mark {
+.search-item mark {
   background: rgba(245, 158, 11, 0.30);
   color: var(--ink);
   padding: 0 2px;
@@ -1589,6 +1613,8 @@ a:hover { text-decoration: underline; }
 
 .search-foot {
   display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
   justify-content: space-between;
   padding: 9px 16px;
   font-size: 11.5px;
@@ -1719,6 +1745,7 @@ a:hover { text-decoration: underline; }
 .note-label { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
 .note-body textarea {
   width: 100%;
+  flex: none;
   border-radius: 9px;
   border: 1px solid var(--border-strong);
   background: var(--surface-alt);
@@ -1731,11 +1758,28 @@ a:hover { text-decoration: underline; }
 }
 .note-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 16px;
   border-top: 1px solid var(--border);
   background: var(--surface-alt);
+}
+
+@media (max-width: 680px), (pointer: coarse) {
+  .note-body textarea { font-size: 16px; }
+}
+#searchModal.compact, #noteModal.compact {
+  padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom));
+}
+.compact :is(.search-head, .note-head, .search-foot, .note-foot, .search-meta, .note-body) {
+  padding: 6px 12px;
+}
+.compact .modal-close { min-height: 32px; }
+
+/* When a keyboard leaves very little space, let the entire panel scroll too. */
+.compact :is(.search-dialog, .note-dialog) {
+  min-height: 200px;
 }
 
 /* Interactive Sandbox Cards */
