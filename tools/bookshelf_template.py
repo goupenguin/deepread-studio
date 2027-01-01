@@ -1297,6 +1297,7 @@ def render_sanctuary_bookshelf_html(
     <p id="capMeta">七家公司借给一个人的 106.8 亿日元</p>
   </div>
   <div class="title-choices">
+    <button type="button" id="inspectCover" aria-haspopup="dialog" aria-label="检视封面书签"><svg width="15" height="20" viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 2h12v18l-6-4-6 4Z"/><path d="m9 5 2 3-2 3-2-3Z"/></svg><span>封面书签</span></button>
     <a id="shelfAction" href="bookshelf.html" rel="noopener noreferrer"><span class="action-line"><span id="openLabel">翻开阅读</span><span aria-hidden="true">→</span></span><small id="lastPlace" hidden></small></a>
     <a id="browseBook" href="bookshelf.html" hidden>目录</a>
   </div>
@@ -1462,6 +1463,7 @@ def render_sanctuary_bookshelf_html(
     if (scene !== "tokyo") rain?.configure(null);
     if (scene !== "manhattan" && scene !== "mayfair") atmo?.configure(null);
     if (activeImage === plate && activePath === path) {{
+      if (body.hasAttribute("data-gallery")) return;
       if (scene === "tokyo") rain?.configure(plate, portrait);
       else if (scene === "manhattan" || scene === "mayfair") atmo?.configure(scene, portrait);
       return;
@@ -1502,6 +1504,7 @@ def render_sanctuary_bookshelf_html(
       body.classList.add("is-developed");
       if (firstFrame) warmLater();
       window.dispatchEvent(new Event("study-room-ready"));
+      if (body.hasAttribute("data-gallery")) return;
       if (scene === "tokyo") rain?.configure(photo, portrait);
       else if (scene === "manhattan" || scene === "mayfair") atmo?.configure(scene, portrait);
     }}
@@ -1887,6 +1890,9 @@ def render_sanctuary_bookshelf_html(
     const changed=index!==picked;
     picked=(index+bookSlots.length)%bookSlots.length;
     const meta=BOOKS_META[picked],info=SCENE_INFO[meta.scene];
+    const plateButton=document.getElementById("inspectCover");
+    plateButton.hidden=!meta.live;
+    plateButton.dataset.volume=String(picked+1);
     bookSlots.forEach((book,i)=>{{
       book.classList.toggle("is-picked",i===picked && picked>0);
       book.classList.toggle("is-active-book",i===picked);
@@ -1989,7 +1995,7 @@ def render_sanctuary_bookshelf_html(
     audio?.stopThunder();
   }}
   function stormAllowed() {{
-    return body.dataset.scene === "tokyo" && !document.hidden &&
+    return body.dataset.scene === "tokyo" && !document.hidden && !body.hasAttribute("data-gallery") &&
       !reduceMotion.matches && !navigator.connection?.saveData;
   }}
   function scheduleStorm() {{
@@ -2019,13 +2025,24 @@ def render_sanctuary_bookshelf_html(
   function scheduleEffects() {{
     if (effectFrame) cancelAnimationFrame(effectFrame);
     effectFrame = 0;
-    if (document.hidden || isOpening || body.hasAttribute("data-light-render") || isMobileView() || prefersReduced || navigator.connection?.saveData) {{
+    if (document.hidden || isOpening || body.hasAttribute("data-gallery") || body.hasAttribute("data-light-render") || isMobileView() || prefersReduced || navigator.connection?.saveData) {{
       dCtx?.clearRect(80,320,400,340);
       return;
     }}
     effectFrame = requestAnimationFrame(tick);
   }}
   document.addEventListener("visibilitychange", scheduleEffects);
+  // Don't keep a whole second room rendering under an opaque inspection or a side room.
+  document.addEventListener("study-gallery", event => {{
+    body.toggleAttribute("data-gallery", Boolean(event.detail));
+    if (event.detail) {{
+      rain?.configure(null);
+      atmo?.configure(null);
+    }} else hydrateActiveRoom();
+    previousTick=0;
+    scheduleEffects();
+    scheduleStorm();
+  }});
   window.addEventListener("resize", scheduleEffects, {{passive:true}});
   navigator.connection?.addEventListener?.("change", scheduleEffects);
   reduceMotion.addEventListener?.("change", function () {{
@@ -2119,6 +2136,7 @@ def render_sanctuary_bookshelf_html(
 <script src="desk-locker.js"></script>
 <script src="study-whisper.js"></script>
 <script src="study-actions.js"></script>
+<script src="bookplate.js" defer></script>
 <script src="evidence-share.js" defer></script>
 </body>
 </html>

@@ -44,6 +44,12 @@ body .stage-world{filter:none;transition:opacity .34s ease;will-change:auto}
 #shelfAction .action-line span:last-child{font:19px/1 Georgia;letter-spacing:normal;transition:transform .25s}
 #shelfAction:hover .action-line span:last-child,#shelfAction:focus-visible .action-line span:last-child{transform:translateX(5px)}
 .title-choices #browseBook{position:absolute;left:calc(100% + clamp(2px,1vw,14px));opacity:.94;font-size:.87em;padding:0 10px}
+.title-choices #inspectCover{position:absolute;right:calc(100% + clamp(2px,1vw,14px));display:flex;align-items:center;justify-content:center;gap:7px;color:#f3dfbf;background:none;border:0;font:inherit;font-size:.84em;letter-spacing:.09em;white-space:nowrap;cursor:pointer;padding:0 6px;min-height:44px;min-width:42px;text-shadow:0 1px 4px #000;pointer-events:auto;touch-action:manipulation}
+.title-choices #inspectCover[hidden]{display:none}
+.title-choices #inspectCover:hover{color:#fff8e8;text-shadow:0 0 10px #e9bd7a}
+@media(max-width:420px){.title-choices #inspectCover{font-size:12px;gap:4px;padding:0 3px}}
+@media(max-width:349px),(max-height:370px){#inspectCover span{display:none}}
+body[data-gallery] :is(.stage-world,.room-weather,.footlight-beam,.study-toast){animation-play-state:paused!important}
 .title-choices a:hover,.title-choices a:focus-visible{color:white;transform:translateY(-2px)}
 body .study-base .hint-pill{padding:0;font:inherit;min-height:44px;letter-spacing:.06em;white-space:nowrap}
 .study-base .file-pull{color:#f8e6c7;margin-right:auto;letter-spacing:.11em}

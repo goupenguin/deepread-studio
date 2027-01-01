@@ -786,11 +786,15 @@
       // and currency spans, before allowing a native transition to fade in.
       function returnToPlace() {
         if (location.hash || journey.pending() || journey.looking() || interacted) return;
-        var saved;
+        var saved, pin;
         try {
-          saved = JSON.parse(localStorage.getItem("b2-mag-pos-" + currentEp)) || loadLastRead();
+          if (new URLSearchParams(location.search).get("bookmark") === "1") {
+            pin = JSON.parse(localStorage.getItem("dr-cover-pin-" + journey.activeBook));
+          }
+          saved = pin?.epKey === currentEp ? pin : JSON.parse(localStorage.getItem("b2-mag-pos-" + currentEp)) || loadLastRead();
         } catch (e) { return; }
-        if (!saved || saved.epKey !== currentEp || !Number.isFinite(saved.pct) || saved.pct < 1 || saved.pct > 92) return;
+        if (!saved || saved.epKey !== currentEp || !Number.isFinite(saved.pct) ||
+            saved.pct < 0 || saved.pct > 100 || saved !== pin && (saved.pct < 1 || saved.pct > 92)) return;
         function restore() {
           journey.restore(saved);
           restoredY = scrollY;
@@ -806,7 +810,7 @@
         var msg = document.getElementById("resumeToastMsg");
         var topBtn = document.getElementById("resumeToastTop");
         if (!toast || !msg) return;
-        msg.textContent = "上次读到 " + Math.round(saved.pct) + "%";
+        msg.textContent = (saved === pin ? "回到封面书签处 · " : "上次读到 ") + Math.round(saved.pct) + "%";
         toast.classList.add("show");
         if (topBtn) topBtn.onclick = function () {
           window.scrollTo({ top:0, behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
@@ -934,6 +938,35 @@
     var noteClose = document.getElementById("noteClose");
     var noteCancel = document.getElementById("noteCancel");
     var noteSave = document.getElementById("noteSave");
+
+    // Reading pages only load the inspection renderer when the bookplate is requested.
+    var actions = drawer?.querySelector(".drawer-actions");
+    if (actions) {
+      var inspect = document.createElement("button");
+      inspect.type = "button";
+      inspect.className = "sb-btn";
+      inspect.id = "inspectCover";
+      inspect.setAttribute("aria-haspopup", "dialog");
+      inspect.textContent = "封面书签";
+      var volume = window.DeepReadJourney.activeBook === "b2" ? 2 : 1;
+      actions.prepend(inspect);
+      inspect.addEventListener("click", function () {
+        if (window.Bookplate) return window.Bookplate.open(volume, inspect);
+        inspect.disabled = true;
+        var script = document.createElement("script");
+        script.src = (volume === 2 ? "../" : "./") + "bookplate.js";
+        script.onload = function () {
+          inspect.disabled = false;
+          if (drawer.classList.contains("open")) window.Bookplate.open(volume, inspect);
+        };
+        script.onerror = function () {
+          inspect.disabled = false;
+          inspect.textContent = "重试打开书签";
+          script.remove();
+        };
+        document.head.append(script);
+      });
+    }
 
     var share = window.DeepReadShare;
     var pendingQuote = "";

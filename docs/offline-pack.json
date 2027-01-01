@@ -1,11 +1,16 @@
 {
- "version": "4aeff2b7d6d2a5ce",
- "bytes": 23840560,
+ "version": "46c24f5251e9bfad",
+ "bytes": 26431770,
  "files": [
   [
    "archive-art.js",
    188107,
    "7617e6e124f4f8c6aadaf10f38ad15a7825561587f75db9812d1e1f784acda67"
+  ],
+  [
+   "assets/book_cover_abyss.png",
+   2330586,
+   "39052d5c7135f51228e0e205f3a4de58956d1712ab0a73b3368e95665afee3fd"
   ],
   [
    "assets/book_cover_homeplate.png",
@@ -173,6 +178,11 @@
    "055984d7d9f09bb57e5f607b803c3a2b430a66ba949350cd8da0b00fdf39538b"
   ],
   [
+   "assets/study/abyss.depth.webp",
+   140226,
+   "83a047e4cfdce1246cccc7f73254e555d6bfa039d095e853e1966344312b8941"
+  ],
+  [
    "assets/study/bg_ginza_dim.jpg",
    156185,
    "27d316137799c73e729ca8e5c1b0dc762c419e00f0d16671ce3164751e9aac49"
@@ -298,6 +308,11 @@
    "1613498ba2d8a78beb8e5b83c1c25cdcab1352249d58897198b2d62a13630b8d"
   ],
   [
+   "assets/study/homeplate.depth.webp",
+   86332,
+   "ed2781db953a9e77a595b7b509996b7ef6ade259ce4968f4d50937c3e31fb1ac"
+  ],
+  [
    "assets/study/locker_ball.png",
    9685,
    "5b1a396137690f837e47bc74b7b4f681b1d1439667e8ceb3c838db61a074ae73"
@@ -331,6 +346,16 @@
    "assets/vol4_cover_neon_phone.jpg",
    654704,
    "ac475ab0f832a9d7daa94df21d4d1bce683ef4e08d983e2be551b8075d2ed651"
+  ],
+  [
+   "bookplate.css",
+   8431,
+   "fd853516aacdfe0d979c2f9143dec336858c946862564b8aa0c022236df3ab44"
+  ],
+  [
+   "bookplate.js",
+   20656,
+   "c48674a90558eac8eecd10c168e3ac54037e06982a9431fe11e2fdf8229447b4"
   ],
   [
    "bookshelf.html",
@@ -529,8 +554,8 @@
   ],
   [
    "index.html",
-   102111,
-   "39a86528845ad1620164666dfa58accab0a85cffeeb36c1e495d459c08c8c9cb"
+   103197,
+   "80b5744cb74d7082942c3d9f715fe1b0d9923d678c300ce63c4c490dae5c6419"
   ],
   [
    "lab-scenes.css",
@@ -669,8 +694,8 @@
   ],
   [
    "mizuhara/sandboxes.js",
-   85171,
-   "f7cfec682af4e5b26d78421d8c2cb6ce34a88a7d11770f336e6b02f7b43ddc68"
+   86713,
+   "0b8eb126229a6dee6e96d7d8369e8e0eb354cf767098226723504506eaf9d755"
   ],
   [
    "mizuhara/search_index.json",
@@ -749,8 +774,8 @@
   ],
   [
    "sandboxes.js",
-   189450,
-   "216ef1a39d0c705031adfb37fb9ef0b218a245498e11dd4eea7c5471eab68699"
+   190992,
+   "be8a01a9338cceaff420959d75e16a8ec875b6aaf4e18cc4ea0bd7f2cd482cd3"
   ],
   [
    "search_index.json",
@@ -804,8 +829,8 @@
   ],
   [
    "study-title.css",
-   19383,
-   "9734c90cd3240a809e82fa3bc95fc5de015be58b2bda70e2bb62d729d14c462a"
+   20192,
+   "bb1e16f7a14838abd3810c9291463ff76c22d0ccb69e66fe41746a814c0ef947"
   ],
   [
    "study-whisper.js",

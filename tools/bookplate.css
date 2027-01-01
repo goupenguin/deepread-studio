@@ -1,0 +1,112 @@
+﻿/* A floating, two-sided print on a dark museum table. Scope every rule to the viewer. */
+html:has(#bookplate[open]) { overflow:hidden; }
+#bookplate {
+  --foil:#f5d398; --leather:#291716; --back-hi:#692a22; --glow:120 66 26;
+  --space:clamp(8px,2.5vmin,40px);
+  position:fixed;inset:0;box-sizing:border-box;padding:0;margin:0;border:0;
+  height:100%;height:100dvh;width:100%;max-width:none;max-height:none;
+  overflow:hidden;overscroll-behavior:none;isolation:isolate;
+  background:radial-gradient(ellipse at 48% 44%,rgb(var(--glow)/.36),transparent 58%),#07080b;
+  color:#f3eadb;font:14px/1.5 "Noto Serif SC","Songti SC","STZhongsong",serif;
+  -webkit-tap-highlight-color:transparent;
+}
+#bookplate[data-edition=homeplate] {--back-hi:#1c4167;--leather:#081a2e;--foil:#f1ddb0;--glow:31 75 111}
+#bookplate[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#bookplate::backdrop {background:#07080b}
+#bookplate * {box-sizing:border-box}
+#bookplate [hidden] {display:none!important}
+#bookplate :is(button,a) {display:inline-flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;
+  border:1px solid transparent;border-radius:0;background:transparent;color:#e5dbc9;
+  font:inherit;white-space:nowrap;text-decoration:none;letter-spacing:.09em;touch-action:manipulation;
+  padding:0 clamp(9px,1.3vw,22px);transition:background .18s,color .18s,border-color .18s}
+#bookplate :is(button,a):hover,#bookplate button[aria-pressed=true] {color:#fff7e1;background:#fff1cc0e}
+#bookplate :focus-visible {outline:1.5px solid var(--foil);outline-offset:2px}
+#bookplate button:disabled {opacity:.32;pointer-events:none}
+#bookplate .bp-mast {display:flex;position:relative;align-items:center;justify-content:space-between;
+  padding:max(8px,env(safe-area-inset-top)) max(14px,3vw,env(safe-area-inset-right)) 2px max(14px,3vw,env(safe-area-inset-left));
+  font:clamp(10px,1.4vmin,18px)/1.5 Georgia,serif;color:var(--foil);letter-spacing:.22em}
+#bookplate .bp-name {position:absolute;left:50%;transform:translateX(-50%);letter-spacing:.17em;white-space:nowrap;
+  font:500 clamp(13px,1.8vmin,23px)/1.4 "Noto Serif SC","Songti SC",serif}
+#bookplate .bp-close {font:300 30px/1 Georgia,serif;border:1px solid #e9cda740;border-radius:50%;width:44px;padding:0}
+#bookplate .bp-field {min-height:0;position:relative;display:grid;place-items:center;overflow:hidden;user-select:none;
+  -webkit-user-select:none;isolation:isolate;container-type:size;touch-action:none}
+#bookplate .bp-size {
+  position:relative;width:min(84vw,59vh);width:min(86cqw,74cqh);aspect-ratio:4/5;
+  perspective:140vh;perspective:148cqh;transform-style:preserve-3d;
+}
+#bookplate .bp-size::before {content:"";position:absolute;bottom:-4%;left:2%;right:2%;height:5%;
+  background:radial-gradient(ellipse,#000d,transparent 67%);transform:translateZ(-12px);pointer-events:none}
+#bookplate .bp-lift,#bookplate .bp-slab {position:absolute;inset:0;transform-style:preserve-3d}
+#bookplate .bp-slab {cursor:grab;touch-action:none;will-change:transform;
+  transform:rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg)) rotateY(var(--bp-turn));transition:--bp-turn 560ms cubic-bezier(.22,.72,.18,1)}
+@property --bp-turn {syntax:"<angle>";inherits:false;initial-value:0deg}
+#bookplate .bp-slab {--bp-turn:0deg}
+#bookplate .bp-slab:active {cursor:grabbing}
+#bookplate.bp-reverse .bp-slab {--bp-turn:180deg}
+#bookplate .bp-front,#bookplate .bp-back {
+  position:absolute;inset:0;backface-visibility:hidden;border-radius:3.8%/3.04%;overflow:hidden;pointer-events:none;
+  box-shadow:0 20px 54px #0009,0 3px 4px -1px #311e0c,0 0 0 1px #1f160d,0 0 1px 2px #edcc8d61;
+  background:linear-gradient(128deg,#493318,#e6c88e 9%,#ffefc0 17%,#866033 26%,#e2c18e 37%,#402917 58%,#ecc584 80%,#684121 94%,#fdda9c);
+}
+#bookplate .bp-front {transform:translateZ(1.25px)}
+#bookplate .bp-slab::before,#bookplate .bp-slab::after {
+  content:"";position:absolute;top:3%;bottom:3%;width:2.6px;left:0;transform:translateX(-50%) rotateY(90deg);
+  background:linear-gradient(90deg,#716144,#fade9b,#ffeeca,#aa8354);pointer-events:none
+}
+#bookplate .bp-slab::after {left:100%}
+#bookplate .bp-ink {position:absolute;inset:.6% .75%;border-radius:3.15%/2.52%;overflow:hidden;
+  background:#0b0a09;box-shadow:0 0 0 1px #47301c;isolation:isolate}
+#bookplate .bp-ink img,#bookplate .bp-ink canvas {display:block;position:absolute;inset:0;width:100%;height:100%;
+  max-height:none;max-width:none;object-fit:fill;border-radius:0;pointer-events:none;user-select:none}
+#bookplate .bp-ink canvas {visibility:hidden}
+#bookplate:not(.bp-original,.bp-zoomed) .bp-ink.bp-ready canvas {visibility:visible}
+#bookplate:not(.bp-original,.bp-zoomed) .bp-ink:not(.bp-ready)::after {
+  content:"";position:absolute;inset:0;opacity:var(--shine-k,0);mix-blend-mode:screen;
+  background:radial-gradient(ellipse at var(--shine-x) var(--shine-y),#fee6b92f,transparent 47%),
+    linear-gradient(125deg,transparent 34%,#5cb8ef26,#efa7a728,#e8d39629,transparent 56%) var(--shine-x) var(--shine-y)/240% 160%;
+}
+#bookplate .bp-back {transform:rotateY(180deg) translateZ(1.25px);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;color:var(--foil);text-align:center;container-type:inline-size;
+  border:2px solid #bba071;background:
+    repeating-linear-gradient(112deg,#fff2 0px,transparent .45px,transparent 3px),
+    radial-gradient(ellipse at center,var(--back-hi),var(--leather) 77%);text-shadow:0 1px 2px #0009}
+#bookplate .bp-back::before,#bookplate .bp-back::after {content:"";position:absolute;inset:3%;border:1px solid #ebc882aa;border-radius:5%/4%}
+#bookplate .bp-back::after {inset:4.15%;border-color:#ebc88261}
+#bookplate .bp-sign {font-size:4.3cqw;letter-spacing:.46em;padding-left:.46em}
+#bookplate .bp-serial,#bookplate .bp-city {font:2.6cqw Georgia,serif;letter-spacing:.22em;margin-top:3cqw}
+#bookplate .bp-center {position:relative;margin:6cqw 0;width:51%;aspect-ratio:1;display:grid;place-items:center}
+#bookplate .bp-center span {font:19cqw/.98 Georgia,serif;letter-spacing:.035em}
+#bookplate .bp-seal {position:absolute;inset:0;width:100%;height:100%;opacity:.85}
+#bookplate .bp-back strong {font-size:8cqw;font-weight:600;letter-spacing:.17em;padding-left:.17em}
+#bookplate .bp-place {font-size:4.3cqw;letter-spacing:.04em;margin:2cqw 0 3cqw}
+#bookplate .bp-controls {text-align:center;padding:2px 8px max(14px,env(safe-area-inset-bottom))}
+#bookplate .bp-tip {font:clamp(11px,1.45vmin,16px)/1.4 "PingFang SC","Microsoft YaHei",sans-serif;color:#cfc4b2;letter-spacing:.12em;margin-bottom:9px}
+#bookplate .bp-tools {display:flex;align-items:center;justify-content:center;gap:3px;font-size:clamp(13px,1.7vmin,19px)}
+#bookplate .bp-go,#bookplate .bp-pin {border-color:#cfa56269;border-radius:3px;color:var(--foil)}
+#bookplate .bp-go::after {content:"→";margin-left:7px}
+#bookplate.bp-zoomed .bp-ink {border-radius:0}
+#bookplate.bp-zoomed .bp-front {border-radius:0}
+#bookplate.bp-zoomed .bp-size {perspective:none}
+@media (max-width:600px) {
+  #bookplate .bp-mast {padding-top:max(10px,env(safe-area-inset-top))}
+  #bookplate .bp-mast>span:first-child {font-size:0}
+  #bookplate .bp-name {position:static;transform:none;margin-right:auto;font-size:14px}
+  #bookplate .bp-tools {font-size:13px;max-width:430px;margin:auto;flex-wrap:wrap}
+  #bookplate .bp-tools :is(a,button) {letter-spacing:0;padding:0 8px}
+  #bookplate .bp-size {width:min(91cqw,73cqh)}
+  #bookplate .bp-controls {padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  #bookplate .bp-tip {margin-bottom:12px;font-size:12px;letter-spacing:.04em}
+}
+@media (max-height:540px) and (orientation:landscape) {
+  #bookplate[open] {grid-template-rows:1fr;grid-template-columns:1fr clamp(158px,31vw,280px)}
+  #bookplate .bp-field {grid-row:1;grid-column:1}
+  #bookplate .bp-size {width:min(78cqw,72cqh)}
+  #bookplate .bp-mast {position:absolute;top:4px;right:4px;padding:0;z-index:2}
+  #bookplate .bp-mast span {display:none}
+  #bookplate .bp-controls {display:flex;flex-direction:column;justify-content:center;gap:5px;padding:34px 15px 12px 0}
+  #bookplate .bp-tools {flex-direction:column;gap:0;margin:0}
+  #bookplate .bp-tools :is(a,button) {width:100%;min-height:clamp(30px,11dvh,42px)}
+  #bookplate .bp-tip {letter-spacing:0;font-size:11px}
+}
+@media (max-height:319px) {#bookplate .bp-tip {display:none}}
+@media (prefers-reduced-motion:reduce) {#bookplate * {transition:none!important;animation:none!important}}
