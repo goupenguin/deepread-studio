@@ -1,6 +1,6 @@
 {
- "version": "1e147bc1676e4c54",
- "bytes": 26559620,
+ "version": "e2376d61288f059e",
+ "bytes": 28114729,
  "files": [
   [
    "archive-art.js",
@@ -318,6 +318,16 @@
    "5b1a396137690f837e47bc74b7b4f681b1d1439667e8ceb3c838db61a074ae73"
   ],
   [
+   "assets/study/nassau.webp",
+   421028,
+   "5e7815382fd1dcdbc0a85bfc2df114102d822abc76d5295be0a43e745a7e40c1"
+  ],
+  [
+   "assets/study/nassau_tall.webp",
+   428746,
+   "99c1c9552309fb876e267f2bc4d870b415c1f5dd59f02807e4d406d18cb97334"
+  ],
+  [
    "assets/study/study-foley.mp3",
    203630,
    "c87913dd5675c7d09579719df52243841cf6d7bfb65f28f132e35a1789486ee7"
@@ -564,8 +574,8 @@
   ],
   [
    "index.html",
-   103940,
-   "d0bed2f689839dbd3d9c0a4cbdde884c26993b0740ec43a78882ae90d9982e8b"
+   104590,
+   "cd6123d206c20b31f152d001e87590c8f077747e8a5b3ed39f87844cc7a13470"
   ],
   [
    "lab-scenes.css",
@@ -714,13 +724,48 @@
   ],
   [
    "mizuhara/study-sound.js",
-   17909,
-   "ef8c5e67e45772b5c8ed61964f576754fc543a5251985031cc9ef20af30641f5"
+   17977,
+   "906836633373597e43668d2204467c96cbe908f2cb131d07206a1bc0d282dcca"
   ],
   [
    "mizuhara/style.css",
    125362,
    "ae3680886e793fc825ac01862c66e05b99cdaf54582ca42686fe3602fe419367"
+  ],
+  [
+   "nassau-3d.js",
+   10704,
+   "c540ffde9174590e98e80d2164e31d93ff9be6714193fef527a2fddbb1206aed"
+  ],
+  [
+   "nassau-flaps.js",
+   93170,
+   "29e1e8ee6b726bf00fbe6edc8252723c1647e47f493b9a85a4dfa6aed401bb4a"
+  ],
+  [
+   "nassau-objects.js",
+   13498,
+   "4b2ea8f2ea6e9815e629571ec62e024732fe6b6f4cd3bae222f7d7c172c36919"
+  ],
+  [
+   "nassau-physics.js",
+   4958,
+   "9ec6cca218f29787e461dc3439a6e66d81fb0ef18233fcd7ebcec809507fa928"
+  ],
+  [
+   "nassau-room.js",
+   11239,
+   "4a705766dce17dc525437f3da2943f85bdfaf42d8c78848203e563b34defbd5e"
+  ],
+  [
+   "nassau.css",
+   7245,
+   "991a3e2a065d9366ac3e5b02b9d9d41c6e0b33f00f0fc44a2af20ae6b5166313"
+  ],
+  [
+   "nassau.js",
+   5542,
+   "e29f8758b10368e8d24a70eaeffe7c6e0c187f2490e8804bea68753299ad2236"
   ],
   [
    "offline.html",
@@ -829,13 +874,13 @@
   ],
   [
    "study-detail.js",
-   4368,
-   "12b979b51473637141126d34c854e6fc8d515fca9e3ce0c114337c9301d4db81"
+   5335,
+   "10e416971bcd33ba05661d6850b0cf6cb3d291f0da6542d03801f0b9375f0acf"
   ],
   [
    "study-sound.js",
-   17906,
-   "38d2521b0a61884a87d2dbe3f884fa0f20951445e08d8759ab9d274ec7f470fb"
+   17974,
+   "c4a8b8fb2f68235066beba6ee9434312da7443c3fe09484058351aec7a2ee486"
   ],
   [
    "study-title.css",
@@ -851,6 +896,11 @@
    "style.css",
    113990,
    "efa0b71c073e6eba7f0ee514461f7fcf0d29fc763d26e5283c7aaa570bffcd40"
+  ],
+  [
+   "three-study.js",
+   557226,
+   "b78200c0fa010dc009d06625f7253ae2d963ee0d149acbc0d346f0fa1b0da12e"
   ]
  ]
 }

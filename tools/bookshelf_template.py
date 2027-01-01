@@ -94,6 +94,7 @@ def render_sanctuary_bookshelf_html(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>{title_esc}</title>
+<link rel="icon" href="shelf-icon.svg" type="image/svg+xml">
 <meta name="description" content="《天价赌局》系列私人书房：第一册《百亿深渊》与第二册《本垒失守》全本免费在线精读，含成瘾神经科学大脑解剖交互课件与公开司法档案。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{title_esc}">
@@ -1176,6 +1177,7 @@ def render_sanctuary_bookshelf_html(
 <link rel="stylesheet" href="desk-play.css?v=tx3e">
 <link rel="stylesheet" href="desk-keepsakes.css">
 <link rel="stylesheet" href="study-title.css">
+<link rel="stylesheet" href="nassau.css">
 <link rel="stylesheet" href="passage.css">
 <script src="passage.js" defer blocking="render"></script>
 <link rel="stylesheet" href="evidence-share.css">
@@ -1286,6 +1288,7 @@ def render_sanctuary_bookshelf_html(
   <a class="series-brand" href="{x_url_esc}" target="_blank" rel="noopener noreferrer" aria-label="天价赌局 · {author_esc} {handle_esc}">天价赌局<small>PRIVATE ARCHIVE</small></a>
   <div class="utilities">
     <span class="place-time" id="jstClock"></span>
+    <a id="enterNassau" href="?room=sbf" aria-haspopup="dialog" aria-label="进入拿骚书房，SBF 第七版"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16.6 7.4-2.8 6.4-6.4 2.8 2.8-6.4Z"/></svg>拿骚<small>SBF</small></a>
     <a class="flight-link" href="offline.html" aria-label="离线阅读"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>离线阅读</a>
     <button class="sound-switch" id="audioToggle" title="开启或静音书房环境声和桌面音效" aria-label="书房声音" type="button">{ICO_MUTE}</button>
     <button class="nudge-sound" id="listenCue" hidden type="button">听听桌边的声音</button>
@@ -2051,9 +2054,13 @@ def render_sanctuary_bookshelf_html(
   }}
   new MutationObserver(scheduleEffects).observe(body,{{attributes:true,attributeFilter:["data-light"]}});
   document.addEventListener("visibilitychange", scheduleEffects);
+  document.addEventListener("nassau-thunder", () => {{
+    if (body.dataset.excursion==="nassau" && !document.hidden && !reduceMotion.matches) audio?.thunder();
+  }});
   // Don't keep a whole second room rendering under an opaque inspection or a side room.
   document.addEventListener("study-gallery", event => {{
     body.toggleAttribute("data-gallery", Boolean(event.detail));
+    audio?.scene();
     if (event.detail) {{
       rain?.configure(null);
       atmo?.configure(null);
@@ -2152,6 +2159,7 @@ def render_sanctuary_bookshelf_html(
 <script src="study-whisper.js"></script>
 <script src="study-actions.js"></script>
 <script src="bookplate.js" defer></script>
+<script src="nassau.js" defer></script>
 <script src="evidence-share.js" defer></script>
 </body>
 </html>

@@ -10,6 +10,7 @@ SCRIPTS = """reader-diary.js reader-atlas.js reader-pockets.css reader-anchor.js
 desk-whisky.js study-detail.js study-detail-worker.js desk-dice.js archive-art.js desk-play.js desk-play.css
 daio.css daio.js study-title.css study-actions.js passage.css passage.js
 desk-locker.js desk-keepsakes.js desk-keepsakes.css study-whisper.js bookplate.js bookplate.css brain-labs.js brain-labs.css
+nassau.js nassau.css nassau-room.js nassau-objects.js nassau-physics.js nassau-3d.js nassau-flaps.js three-study.js
 lab-scenes.js lab-scenes.css evidence-share.js evidence-share.css evidence-qr.json""".split()
 EXTRAS = ("offline.html", "offline.js", "shelf.webmanifest", "shelf-icon.svg", "shelf-192.png", "shelf-512.png")
 BOOK_FILES = ("style.css", "sandboxes.js", "search_index.json")
@@ -20,6 +21,7 @@ def validate_library(paths: set[str]) -> None:
                 "assets/brain/brain_atlas_nature.webp", "assets/brain/brain_atlas_dti.webp",
                 "assets/book_cover_abyss.png", "assets/book_cover_homeplate.png", "assets/study/book01_tokeru_real.png",
                 "assets/study/abyss.depth.webp", "assets/study/homeplate.depth.webp",
+                "assets/study/nassau.webp", "assets/study/nassau_tall.webp",
                 "assets/study/study-foley.mp3", "assets/study/study-room.mp3"}
     required.update(f"mizuhara/{f}" for f in BOOK_FILES)
     for sub, count in (("", 24), ("mizuhara/", 8)):
@@ -49,6 +51,7 @@ def pack_books(root: Path, *, full_edition: bool = True) -> None:
         "assets/daio/*.png", "assets/ep[0-9]*_card*_2x.png", "assets/vol[1-4]_cover_*.jpg",
         "assets/brain/brain_atlas_*.webp", "assets/book_cover_abyss.png", "assets/book_cover_homeplate.png",
         "assets/study/abyss.depth.webp", "assets/study/homeplate.depth.webp",
+        "assets/study/nassau.webp", "assets/study/nassau_tall.webp",
         "assets/study/book01_tokeru_real.png", "assets/study/book01_tokeru_real.webp",
         "assets/study/book02_homeplate_real.webp", "assets/study/book0[34]_teaser_real.webp",
         "assets/study/bg_*.jpg", "assets/study/bg_*_tall.webp", "assets/study/locker_ball.png",

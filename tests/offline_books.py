@@ -195,6 +195,19 @@ def check(p, folder, browser="chromium"):
                 assert page.locator(".flight-link").count()
                 page.wait_for_load_state("load")
                 page.wait_for_timeout(350)
+                if path=="":
+                    page.click("#enterNassau")
+                    page.wait_for_selector("#nassau[data-ready]")
+                    page.wait_for_function("naPhoto.complete && naPhoto.naturalWidth>0")
+                    page.click("#naFlaps")
+                    page.wait_for_function("naFlaps.dataset.version==='1'")
+                    page.click("#naBack")
+                    page.wait_for_selector("#nassau",state="detached")
+                    page.click("#inspectCover")
+                    page.wait_for_function("document.querySelector('.bp-ink img')?.naturalWidth===1200")
+                    page.click(".bp-close")
+                    page.wait_for_selector("#bookplate",state="detached")
+                    print(browser, "cold offline Nassau, split flaps and original cover verified")
                 assert page.evaluate("""async () => {
                     const images = [...document.images].filter(i => i.src && !i.src.startsWith("data:"));
                     images.forEach(i => i.loading="eager");

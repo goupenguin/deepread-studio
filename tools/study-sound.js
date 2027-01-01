@@ -122,6 +122,7 @@
     const active=()=>enabled&&!document.hidden&&!document.prerendering;
     const current=()=>{
       if(reader) return document.documentElement.dataset.ambient;
+      if(document.body.dataset.excursion==="nassau") return "rain";
       const sc=document.body.dataset.scene;
       return sc==="tokyo"?"rain":sc==="manhattan"?"snow":sc==="mayfair"?"club":"warm";
     };
