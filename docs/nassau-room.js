@@ -60,9 +60,10 @@ function displayLayer(el) {
 
 function monitors(left,right) {
   const screens=[left,right].map(displayLayer);
+  const radarStep=navigator.deviceMemory<=4||navigator.connection?.saveData?1/30:1/60;
   let mode=0,lastMinute="",lastRadar=0;
   function render(time,force=false) {
-    if(!force && (mode===0||mode===2&&time-lastRadar<1/30))return;
+    if(!force && (mode===0||mode===2&&time-lastRadar<radarStep))return;
     const local=mode===1 ? Math.floor(Date.now()/60000) : 0;
     if(!force && mode===1&&local===lastMinute)return;
     lastMinute=local;lastRadar=time;
