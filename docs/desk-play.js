@@ -514,10 +514,52 @@
     const grid2 = buildCardGrid3D(STACK_DX, 0.0, uLift, project,cols,rows);
     const grid1 = buildCardGrid3D(0, 2.5, uLift, project,cols,rows);
 
+    // Keep the physical contact layer under the GPU cards. The WebGL surface
+    // owns the paper and depth, while this backing canvas supplies the soft
+    // desk contact, lifted hollow and the small lamp bounce that sells weight.
+    let gpuBounceWarm, gpuBounceDim, gpuBounceWarmReady = false, gpuBounceDimReady = false;
+    function paintGpuShadows() {
+      const fl0 = project(-186, 0, -4), fr0 = project(188, 0, -4);
+      const fr1 = project(188, 0, 424), fl1 = project(-186, 0, 424);
+      lensCtx.save();
+      const bounce = isLightOff ? (gpuBounceDim ||= lensCtx.createRadialGradient(W * 0.46, H * 0.62, 18, W * 0.48, H * 0.62, 340)) : (gpuBounceWarm ||= lensCtx.createRadialGradient(W * 0.46, H * 0.62, 18, W * 0.48, H * 0.62, 340));
+      if (isLightOff ? !gpuBounceDimReady : !gpuBounceWarmReady) {
+        bounce.addColorStop(0, isLightOff ? "rgba(136, 184, 240, 0.10)" : "rgba(255, 206, 132, 0.13)");
+        bounce.addColorStop(0.65, "rgba(0, 0, 0, 0.18)");
+        bounce.addColorStop(1, "rgba(0, 0, 0, 0)");
+        if (isLightOff) gpuBounceDimReady = true; else gpuBounceWarmReady = true;
+      }
+      lensCtx.fillStyle = bounce;
+      lensCtx.fillRect(60, 140, W - 120, H - 150);
+      lensCtx.fillStyle = "rgba(3, 2, 1, " + (0.30 + 0.12 * uLift).toFixed(2) + ")";
+      lensCtx.beginPath();
+      lensCtx.moveTo(fl0.sx - 8, fl0.sy + 9 + uLift * 14);
+      lensCtx.lineTo(fr0.sx + 10, fr0.sy + 9 + uLift * 10);
+      lensCtx.lineTo(fr1.sx + 6, fr1.sy + 5);
+      lensCtx.lineTo(fl1.sx - 6, fl1.sy + 5);
+      lensCtx.closePath();
+      lensCtx.fill();
+      if (uLift > 0.02) {
+        const cavGrad = lensCtx.createLinearGradient(0, grid1[0][0].sy, 0, fl0.sy + 12);
+        cavGrad.addColorStop(0, "rgba(2, 2, 2, " + Math.min(0.48, 0.14 + uLift * 0.34).toFixed(2) + ")");
+        cavGrad.addColorStop(1, "rgba(2, 2, 2, 0.04)");
+        lensCtx.fillStyle = cavGrad;
+        lensCtx.beginPath();
+        lensCtx.moveTo(grid1[0][0].sx + 8, grid1[0][0].sy + 6);
+        for (let ci = 1; ci <= cols; ci++) lensCtx.lineTo(grid2[ci][0].sx - 4, grid2[ci][0].sy + 6);
+        lensCtx.lineTo(fr0.sx - 6, fr0.sy + 4);
+        lensCtx.lineTo(fl0.sx + 6, fl0.sy + 4);
+        lensCtx.closePath();
+        lensCtx.fill();
+      }
+      lensCtx.restore();
+    }
+
     // The WebGL surface includes its own paper edge and depth. Return before
     // drawing the software edge so transparent pixels never reveal a doubled
     // outline underneath the GPU layer.
     if(mesh){
+      paintGpuShadows();
       mesh.paint(round,activeDeck.backCanvas,[grid1,grid2],uLift,isLightOff);
       return;
     }
@@ -722,7 +764,7 @@
     const hint = dk.prog <= 0.008 ? "按住近侧牌角往上掀，松手就停"
       : dk.prog < 0.29 ? "再掀一点，看看左边那张"
       : dk.prog < 0.44 ? "左边的角标露出来了"
-      : dk.prog < 0.64 ? dk.firstPeekHint(first)
+      : dk.prog < 0.56 ? dk.firstPeekHint(first)
       : marks + "　·　再往上掀就摊开";
     if (status.textContent !== hint) status.textContent = hint;
   }

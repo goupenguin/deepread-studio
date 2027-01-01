@@ -32,6 +32,27 @@ body:not([data-scene="locker"]) #ksUmpireCounter {
   outline-offset: 4px;
   border-radius: 10px;
 }
+.ks-prop::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 50%;
+  bottom: 108%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 12px/1.5 system-ui, sans-serif;
+  letter-spacing: .03em;
+  color: #e8d1a8;
+  background: rgba(18, 14, 10, .90);
+  border: 1px solid rgba(212, 170, 106, .28);
+  border-radius: 14px;
+  padding: 4px 10px;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 2px 8px #000;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.ks-prop:hover::after,
+.ks-prop:focus-visible::after { opacity: 1; transform: translate(-50%, -2px); }
 .ks-prop[aria-expanded="true"] {
   opacity: 0;
   pointer-events: none;

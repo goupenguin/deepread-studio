@@ -8,7 +8,7 @@
 .desk-toy canvas {width:100%;height:100%;display:block;pointer-events:none}
 #deskWheel {
   left:12.6%;top:84.4%;width:9.2%;aspect-ratio:2.42;touch-action:none;cursor:grab;
-  filter:drop-shadow(-1px 3px 2px #0e0604a6) drop-shadow(-4px 6px 6px #190b0466);
+  filter:drop-shadow(2px 4px 2px #0e0604a6) drop-shadow(5px 8px 6px #190b0466);
 }
 body[data-scene="ginza"] #deskWheel,
 body[data-scene="mayfair"] #deskWheel {left:9.4%;top:81.8%;width:8.3%}
@@ -59,7 +59,7 @@ body[data-scene="manhattan"] #deskWheel {left:12.2%;top:86.0%;width:8.9%}
 #deskCards .pack {
   border-radius:5%;background:#856743;
   box-shadow:1px 0 #aa875f,3px 0 #543522,5px 0 #afa080,7px 0 #66523b,9px 0 #41301e,
-    12px 1px 6px 2px #130b07aa,17px 4px 18px 6px #0c060497;
+    12px 2px 6px 2px #130b07aa,17px 6px 18px 6px #0c060497;
 }
 #deskCards .pack canvas {border-radius:5%}
 #deskCards .leaf {
@@ -258,11 +258,12 @@ body:has(#squeezeTable[open]) .study-whisper-float {
 @media(min-height:1600px){#squeezeTable{width:min(96vw,1180px);--cw:min(39vw,33vh,440px)}}
 #squeezeTable .enlarged p {margin:10px 0 4px;font-size:15px;color:#f5dfb8;text-shadow:0 2px 10px #000}
 @media(max-height:480px){
-  #squeezeTable {--cw:min(28vw,38vh);padding:4px;margin-bottom:4px}
+  #squeezeTable {--cw:min(25vw,33vh);padding:2px 4px;margin-bottom:2px}
   #squeezeTable .squeeze-wrap {width:min(76vw,360px);margin-bottom:-6px}
-  #squeezeTable .pair {padding:4px 0 6px}
+  #squeezeTable .pair {gap:clamp(10px,2.4vw,18px);padding:2px 0 4px}
   #squeezeTable .verdict-box {padding:2px 10px}
-  #squeezeTable nav {margin-top:6px}
+  #squeezeTable output {min-height:18px}
+  #squeezeTable nav {margin-top:4px}
   #squeezeTable .plates {max-height:48dvh}
   #squeezeTable .enlarged canvas {width:42vh}
 }

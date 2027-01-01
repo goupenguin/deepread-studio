@@ -311,6 +311,7 @@
       btn.type = "button";
       btn.id = id;
       btn.className = "ks-prop";
+      btn.dataset.label = id === "ksPocketWatch" ? "黄铜机械怀表" : "棒球裁判计数器";
       btn.setAttribute("aria-label", label);
       btn.setAttribute("aria-haspopup", "dialog");
       btn.setAttribute("aria-expanded", "false");
