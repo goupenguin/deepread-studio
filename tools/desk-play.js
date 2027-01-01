@@ -44,9 +44,9 @@
   stock.fillStyle=stock.createPattern(tile.canvas,"repeat");
   stock.fillRect(0,0,600,840);
 
-  function print(parent) {
-    const c = canvas(600, 840, parent);
-    c.scale(2, 2);
+  function print(parent,scale=2) {
+    const c = canvas(300*scale, 420*scale, parent);
+    c.scale(scale,scale);
     c.textAlign = "center";
     c.textBaseline = "middle";
     return c;
@@ -146,12 +146,12 @@
   topCard.drawImage(underside.canvas, 0, 0);
 
   const suits = ["东京夜色", "贵宾牌桌", "造纸家业", "铁窗岁月"];
-  function illustration(id) {
+  function illustration(id,scale=2) {
     const suit = id % 4, rank = Math.floor(id / 4);
     const mark = "♠♥♣♦"[suit], value = "A23456789TJQK"[rank].replace("T", "10");
     const inkCol = suit % 2 ? "#8b242a" : "#16242e";
 
-    const face = print();
+    const face = print(null,scale);
     face.beginPath();
     face.roundRect(0, 0, 300, 420, 16);
     face.clip();
@@ -231,24 +231,24 @@
     ctx.restore();
   }
 
-  function buildCardGrid3D(ox, hOffset, uLift, project) {
+  function buildCardGrid3D(ox, hOffset, uLift, project, cols, rows) {
     const totalW = 300 + STACK_DX;
     const xMid = totalW * 0.5;
     const liftCurve = uLift > 0 ? Math.pow(uLift, 0.82) : 0;
     const L = 180 + 112 * liftCurve;
     const alphaBase = liftCurve * 1.56; // Responsive elastic bend so first tug immediately opens a peek slit
-    const dv = 420 / ROWS;
-    const grid = Array.from({ length: COLS + 1 }, () => new Array(ROWS + 1));
+    const dv = 420 / rows;
+    const grid = Array.from({ length: cols + 1 }, () => new Array(rows + 1));
 
-    for (let ci = 0; ci <= COLS; ci++) {
-      const u = (ci / COLS) * 300;
+    for (let ci = 0; ci <= cols; ci++) {
+      const u = (ci / cols) * 300;
       const worldX = ox + u - xMid;
       const xNorm = (ox + u) / totalW;
       // Thumb lifts near-left noticeably higher first while fingers anchor the right/far side on the felt
       const skew = 1.20 - 0.36 * xNorm;
 
       let y = 0, z = 420;
-      for (let ri = ROWS; ri >= 0; ri--) {
+      for (let ri = rows; ri >= 0; ri--) {
         const v = ri * dv;
         let alpha = 0;
         if (v < L && uLift > 0.0005) {
@@ -315,6 +315,21 @@
   const squeezeWrap = find("#squeezeWrap");
   const lensCanvas = find("#squeezeLens");
   const lensCtx = lensCanvas.getContext("2d");
+  // Compile only when someone actually lifts a pair of cards.
+  let mesh;
+  function initMesh() {
+    mesh=null;
+    if(navigator.connection?.saveData||navigator.deviceMemory<=2)return;
+    try {
+      mesh=window.StudySqueeze?.create(lensCanvas,()=>{
+        mesh=null;
+        if(table.open&&!activeDeck.showing)renderMacroSqueeze();
+      }) || null;
+    } catch (_) { /* Keep the original 2D paper on this device. */ }
+  }
+  window.addEventListener("resize",()=>{
+    if(table.open && !activeDeck.showing)renderMacroSqueeze();
+  },{passive:true});
   const folioHeading = find("#folioHeading");
   const pair = find(".pair");
   const verdictBox = find("#verdictBox");
@@ -449,6 +464,7 @@
   function renderMacroSqueeze() {
     const round = activeDeck.round;
     if (!lensCtx || !round.length) return;
+    if(mesh===undefined)initMesh();
     const W = 960, H = 700;
     lensCtx.setTransform(1, 0, 0, 1, 0, 0);
     lensCtx.clearRect(0, 0, W, H);
@@ -469,7 +485,8 @@
     const tgtX = camX;
     const tgtY = 64 * uLift;
     const tgtZ = 184 - 66 * uLift;
-    const focal = 626 + 40 * uLift;
+    // Leave a paper-width margin even at the widest point of the bend.
+    const focal = 617 - 11 * uLift;
 
     let fx = tgtX - camX, fy = tgtY - camY, fz = tgtZ - camZ;
     const fLen = Math.hypot(fx, fy, fz);
@@ -487,14 +504,23 @@
       const xc = dx * rx + dy * ry + dz * rz;
       const yc = dx * ux + dy * uy + dz * uz;
       return {
-        sx: W * 0.5 + (xc / zc) * focal,
-        sy: H * 0.55 - (yc / zc) * focal,
+        sx: W * (0.5 - .030*uLift) + (xc / zc) * focal,
+        sy: H * (0.56 + .105*uLift) - (yc / zc) * focal,
         depth: zc
       };
     }
 
-    const grid2 = buildCardGrid3D(STACK_DX, 0.0, uLift, project);
-    const grid1 = buildCardGrid3D(0, 2.5, uLift, project);
+    const cols=mesh?.cols||COLS, rows=mesh?.rows||ROWS;
+    const grid2 = buildCardGrid3D(STACK_DX, 0.0, uLift, project,cols,rows);
+    const grid1 = buildCardGrid3D(0, 2.5, uLift, project,cols,rows);
+
+    // The WebGL surface includes its own paper edge and depth. Return before
+    // drawing the software edge so transparent pixels never reveal a doubled
+    // outline underneath the GPU layer.
+    if(mesh){
+      mesh.paint(round,activeDeck.backCanvas,[grid1,grid2],uLift,isLightOff);
+      return;
+    }
 
     // 1. Grounded Desk-Surface Contact Shadow + Subtle Ambient Lamp Bounce directly onto the room's desk!
     const fl0 = project(-186, 0, -4), fr0 = project(188, 0, -4);
@@ -528,7 +554,7 @@
       lensCtx.fillStyle = cavGrad;
       lensCtx.beginPath();
       lensCtx.moveTo(grid1[0][0].sx + 8, grid1[0][0].sy + 6);
-      for (let ci = 1; ci <= COLS; ci++) lensCtx.lineTo(grid2[ci][0].sx - 4, grid2[ci][0].sy + 6);
+      for (let ci = 1; ci <= cols; ci++) lensCtx.lineTo(grid2[ci][0].sx - 4, grid2[ci][0].sy + 6);
       lensCtx.lineTo(fr0.sx - 6, fr0.sy + 4);
       lensCtx.lineTo(fl0.sx + 6, fl0.sy + 4);
       lensCtx.closePath();
@@ -536,7 +562,7 @@
       lensCtx.restore();
     }
 
-    // 2. Collect all 3D mesh quads across both cards and depth-sort back-to-front!
+    // Software fallback for both cards, sorted from back to front.
     const quads = [];
     const specs = [
       { grid: grid2, face: round[1].image, orderBias: 0 },
@@ -855,10 +881,13 @@
   }
 
   function enlarge(card) {
-    const cClone = document.createElement("canvas");
-    cClone.width = 600;
-    cClone.height = 840;
-    cClone.getContext("2d").drawImage(card.image, 0, 0);
+    // Redraw the original line art, type and borders at inspection resolution.
+    // Only the single enlarged card incurs the cost of the larger texture.
+    const width=Math.min(innerWidth*.82,innerHeight*.52,780);
+    const scale=Math.min(6,Math.max(3,Math.ceil(width*devicePixelRatio/300*1.25)));
+    const cClone = activeDeck.renderCard(card.id,scale).image;
+    cClone.setAttribute("role","img");
+    cClone.setAttribute("aria-label",card.name);
     zoom.replaceChildren(cClone);
     const title = document.createElement("p");
     title.textContent = card.name;
@@ -890,6 +919,7 @@
   function leave() {
     if (!zoom.hidden) {
       zoom.hidden = true;
+      zoom.replaceChildren();
       if (table.dataset.album) { folio.hidden = false; return; }
       resume();
       return;
@@ -901,6 +931,7 @@
     }
     stopPeek();
     table.close();
+    mesh?.park();
     if (activeDeck.triggerEl) activeDeck.triggerEl.setAttribute("aria-expanded", "false");
     sound({ type: "card", gain: 0.66, rate: 0.89 });
   }
@@ -947,7 +978,7 @@
   // Fixed mahogany bowl, moving single-zero rotor, and an independent ball.
   const wheel = toy("deskWheel", "轻拨轮盘");
   const out = canvas(840, 386);
-  const display = canvas(280, 129, wheel);
+  const display = canvas(560, 258, wheel);
   display.imageSmoothingQuality = "high";
   const rotor = canvas(800, 800);
   const tau = Math.PI * 2, step = tau / 37;
@@ -1051,7 +1082,7 @@
     disc(out, 15, "#bc9e7c", x, y - 6 - lift);
     disc(out, 12, "#f9edd1", x - 2, y - 9 - lift);
     disc(out, 5, "#fff", x - 5, y - 12 - lift);
-    display.clearRect(0, 0, 280, 129);
+    display.clearRect(0, 0, display.canvas.width, display.canvas.height);
     transfer(out, display);
   }
   draw();

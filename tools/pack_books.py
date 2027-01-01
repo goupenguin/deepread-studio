@@ -7,7 +7,7 @@ import shutil
 HERE = Path(__file__).parent
 # Only public reader files belong here. Notably not local memory, analytics or original books.
 SCRIPTS = """reader-diary.js reader-atlas.js reader-pockets.css reader-anchor.js reader-journey.js reading-clock.js study-sound.js rain-glass.js study-atmosphere.js desk-chips.js
-desk-whisky.js study-detail.js study-detail-worker.js desk-dice.js archive-art.js desk-play.js desk-play.css
+desk-whisky.js study-detail.js study-detail-worker.js desk-dice.js archive-art.js desk-squeeze.js desk-play.js desk-play.css
 daio.css daio.js study-title.css study-actions.js passage.css passage.js
 desk-locker.js desk-keepsakes.js desk-keepsakes.css study-whisper.js bookplate.js bookplate.css brain-labs.js brain-labs.css
 nassau.js nassau.css nassau-room.js nassau-objects.js nassau-physics.js nassau-3d.js nassau-flaps.js three-study.js

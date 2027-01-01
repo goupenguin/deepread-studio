@@ -1156,11 +1156,11 @@
   }
 
   const dossierCache = new Map();
-  function renderDossierCard(id) {
-    if (dossierCache.has(id)) return dossierCache.get(id);
+  function renderDossierCard(id,scale=2) {
+    if (scale===2 && dossierCache.has(id)) return dossierCache.get(id);
     const item = DOSSIER_CARDS[id % DOSSIER_CARDS.length];
-    const fc = makeCanvas(600, 840);
-    fc.scale(2, 2);
+    const fc = makeCanvas(300*scale,420*scale);
+    fc.scale(scale,scale);
     fc.beginPath();
     fc.roundRect(0, 0, 300, 420, 16);
     fc.clip();
@@ -1210,7 +1210,7 @@
       verdictNote: item.note,
       image: fc.canvas
     };
-    dossierCache.set(id, built);
+    if(scale===2)dossierCache.set(id, built);
     return built;
   }
 

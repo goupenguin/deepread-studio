@@ -156,15 +156,16 @@ body:has(#squeezeTable[open]) .study-whisper-float {
 
 /* Phase 1: Frameless Transparent 3D Cards Directly Over the Desk Surface */
 #squeezeTable .squeeze-wrap {
-  position:relative;margin:0 auto -12px;width:min(94vw,600px);
+  position:relative;margin:0 auto -12px;width:min(94vw,max(600px,55vh),1060px);
   background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;
   touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
 }
 #squeezeTable .squeeze-wrap:active {cursor:grabbing}
-#squeezeLens {
+#squeezeLens,#squeezeShadows {
   display:block;width:100%;height:auto;aspect-ratio:960/700;pointer-events:none;
   position:relative;
 }
+#squeezeShadows + #squeezeLens {position:absolute;inset:0}
 #squeezeTable .squeeze-wrap::before {
   content:"";position:absolute;inset:36% 0 -8%;pointer-events:none;
   background:radial-gradient(ellipse at center,#0302019c 0%,#03020157 45%,transparent 71%);
@@ -253,7 +254,8 @@ body:has(#squeezeTable[open]) .study-whisper-float {
 #squeezeTable h3 {grid-column:1/-1;text-align:left;font:500 15px "Noto Serif SC",Georgia,serif;color:#d7b47e;margin:12px 0 2px}
 #squeezeTable .plates canvas {display:block;width:100%;border-radius:5%}
 #squeezeTable .plates button:disabled {opacity:.32;cursor:default}
-#squeezeTable .enlarged canvas {width:min(82vw,52vh,400px);border-radius:5%;cursor:zoom-out;box-shadow:0 24px 56px rgba(0,0,0,.82)}
+#squeezeTable .enlarged canvas {width:min(82vw,52vh,780px);border-radius:5%;cursor:zoom-out;box-shadow:0 24px 56px rgba(0,0,0,.82)}
+@media(min-height:1600px){#squeezeTable{width:min(96vw,1180px);--cw:min(39vw,33vh,440px)}}
 #squeezeTable .enlarged p {margin:10px 0 4px;font-size:15px;color:#f5dfb8;text-shadow:0 2px 10px #000}
 @media(max-height:480px){
   #squeezeTable {--cw:min(28vw,38vh);padding:4px;margin-bottom:4px}
