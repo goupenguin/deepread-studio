@@ -26,3 +26,6 @@ Thumbs.db
 
 # Owner-only reading logs and local HTML reports
 /data/private-reading/
+
+# Local/private subproject with SQLite source material; keep outside this public repo
+/traders-chronicles/
