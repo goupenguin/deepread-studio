@@ -397,7 +397,7 @@ def render_sanctuary_bookshelf_html(
   body[data-scene="manhattan"] .hs-lamp {{ left: 5.5%; top: 23%; width: 19.5%; height: 54%; }}
   .hs-whisky {{ left: 68%; top: 61%; width: 10%; height: 24%; }}
   body[data-scene="tokyo"] .hs-whisky,
-  body[data-scene="manhattan"] .hs-whisky {{ left: 75.5%; top: 61%; width: 9%; height: 22%; }}
+  body[data-scene="manhattan"] .hs-whisky {{ left: 75.5%; top: 61%; width: 8%; height: 19%; }}
   /* The loose chip sits below and to the left of the stack. Keep both
      reachable without intercepting the glass or the adjacent dice. */
   .hs-chips {{ left:76.4%; top:79%; width:5.45%; height:10%; z-index:21; padding:0; }}
