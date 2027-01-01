@@ -1,6 +1,6 @@
 {
- "version": "46c24f5251e9bfad",
- "bytes": 26431770,
+ "version": "52a2bff02166e738",
+ "bytes": 26557294,
  "files": [
   [
    "archive-art.js",
@@ -398,6 +398,16 @@
    "7cf1089cc801e95a3788ffe3cb14c06962000491faad991ce75b81eae3c195e5"
   ],
   [
+   "desk-keepsakes.css",
+   9187,
+   "5403885e500f7a8208a8589b4c295fdf51d1a04c74c529cc7f4fb0cf0f5c22a9"
+  ],
+  [
+   "desk-keepsakes.js",
+   116095,
+   "2bd5b0e69f05dad328670ce52e9fbcba7dad2f66aede952f8e9ca9ec15552b45"
+  ],
+  [
    "desk-locker.js",
    88010,
    "35e614cae80dfc0a9a9a4d41971eafae6020a5fcd629c88b03d70d8fbadec1f0"
@@ -554,8 +564,8 @@
   ],
   [
    "index.html",
-   103197,
-   "80b5744cb74d7082942c3d9f715fe1b0d9923d678c300ce63c4c490dae5c6419"
+   103295,
+   "781f6414962dfb3f059f708b99f0929d25e095e3dca8309634d1e273070deef8"
   ],
   [
    "lab-scenes.css",
@@ -834,8 +844,8 @@
   ],
   [
    "study-whisper.js",
-   10925,
-   "64d82a5e867485465aa7b778deec4c0e44e9f79ce2d563502764e778ecf12e64"
+   11069,
+   "fc2c574aa9c9def53d9d6c3235f12fb37eddbaeb1994973de02e1ee4761bb1b1"
   ],
   [
    "style.css",

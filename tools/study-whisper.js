@@ -1,5 +1,5 @@
 /* Quiet-Luxury Diegetic Toy & Cross-Room Discovery Guide
- * - Subtle 5-dot brass constellation + atmospheric one-line whisper per room
+ * - Brass dots and a one-line clue for each room
  * - Idle micro-life nudges on untouched desk props (retires per prop once discovered)
  * - Whisper-faint champagne ember on unvisited books/rooms to invite multi-room exploration
  */
@@ -17,6 +17,7 @@
   const ROOM_TOYS = {
     tokyo: [
       { key: "cards",  sel: "#deskCards", clue: "桌沿露出了一角牌背" },
+      { key: "watch",  sel: "#ksPocketWatch", clue: "桌垫右下的怀表可以上弦" },
       { key: "wheel",  sel: "#deskWheel", clue: "左前轮盘可随手轻拨一局" },
       { key: "whisky", sel: "#hsWhisky",  clue: "水晶杯里的冰球可轻晃听声" },
       { key: "dice",   sel: "#hsDice",    clue: "筹码旁两颗骰子有四种落点" },
@@ -24,6 +25,7 @@
     ],
     locker: [
       { key: "lockerCards", sel: "#lockerCards",  clue: "桌沿还压着两张球星卡" },
+      { key: "umpire", sel: "#ksUmpireCounter", clue: "拨一拨裁判计数器的齿轮" },
       { key: "lockerCoin",  sel: "#lockerCoin",   clue: "灯下的铜币还有另一面" },
       { key: "phone",       sel: "#hsPhone",      clue: "那部手机刚刚亮了一下" },
       { key: "ball",        sel: "#hsBall",       clue: "旧皮手套里的棒球可抛可搓" },
@@ -157,7 +159,7 @@
     }
 
     return {
-      text: "这张桌子上的五件东西，你都碰过了",
+      text: "这张桌上的东西你都试过了",
       sel: "",
       nextToyKey: ""
     };

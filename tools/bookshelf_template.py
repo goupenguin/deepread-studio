@@ -1174,6 +1174,7 @@ def render_sanctuary_bookshelf_html(
 
 </style>
 <link rel="stylesheet" href="desk-play.css?v=tx3e">
+<link rel="stylesheet" href="desk-keepsakes.css">
 <link rel="stylesheet" href="study-title.css">
 <link rel="stylesheet" href="passage.css">
 <script src="passage.js" defer blocking="render"></script>
@@ -2134,6 +2135,7 @@ def render_sanctuary_bookshelf_html(
 <script src="archive-art.js"></script>
 <script src="desk-play.js"></script>
 <script src="desk-locker.js"></script>
+<script src="desk-keepsakes.js" defer></script>
 <script src="study-whisper.js"></script>
 <script src="study-actions.js"></script>
 <script src="bookplate.js" defer></script>
