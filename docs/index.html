@@ -1908,18 +1908,26 @@
 
   // ---------- DESKTOP-ONLY 2.5D PARALLAX ----------
   var targetPx = 0, targetPy = 0, curPx = 0, curPy = 0;
-  if (isFinePointer && !prefersReduced) {
+  if (isFinePointer) {
     window.addEventListener("mousemove", function (e) {
-      if (isMobileView()) return;
+      if (isMobileView() || prefersReduced || body.hasAttribute("data-gallery") || body.classList.contains("is-hand-view")) return;
       targetPx = (e.clientX / window.innerWidth) - 0.5;
       targetPy = (e.clientY / window.innerHeight) - 0.5;
+      if (!effectFrame) scheduleEffects();
     }, { passive: true });
   }
 
   var dustCanvas = document.getElementById("dustCanvas");
   var stormFlash = document.getElementById("stormFlash");
   var dCtx = dustCanvas ? dustCanvas.getContext("2d") : null;
-  dCtx?.translate(-80,-320);
+  const mote = document.createElement("canvas");
+  mote.width=mote.height=32;
+  const moteCtx=mote.getContext("2d");
+  const falloff=moteCtx.createRadialGradient(16,16,0,16,16,16);
+  falloff.addColorStop(0,"#ffdea0");
+  falloff.addColorStop(1,"#ffc87800");
+  moteCtx.fillStyle=falloff;
+  moteCtx.fillRect(0,0,32,32);
   var dustMotes = [];
   for (var k = 0; k < 18; k++) {
     dustMotes.push({
@@ -1974,8 +1982,18 @@
       dCtx?.clearRect(80,320,400,340);
       return;
     }
+    if (dCtx) {
+      const scale=Math.min(3,Math.max(1,dustCanvas.clientWidth*devicePixelRatio/400));
+      const width=Math.round(400*scale),height=Math.round(340*scale);
+      if (dustCanvas.width!==width || dustCanvas.height!==height) {
+        dustCanvas.width=width;dustCanvas.height=height;
+      }
+      dCtx.setTransform(width/400,0,0,height/340,-80*width/400,-320*height/340);
+    }
+    lastFrameMs=0;
     effectFrame = requestAnimationFrame(tick);
   }
+  new MutationObserver(scheduleEffects).observe(body,{attributes:true,attributeFilter:["data-light"]});
   document.addEventListener("visibilitychange", scheduleEffects);
   // Don't keep a whole second room rendering under an opaque inspection or a side room.
   document.addEventListener("study-gallery", event => {
@@ -2016,44 +2034,39 @@
         samples=slowTicks=0;
       }
     }
+    const dt=previousTick ? Math.min(50,Math.max(0,now-previousTick)) : 1000/60;
     previousTick=now;
-    effectFrame = requestAnimationFrame(tick);
-    if ((now - lastFrameMs) < 16 && Math.abs(targetPx-curPx)+Math.abs(targetPy-curPy)<.0003) return;
+    const moving=isFinePointer && Math.abs(targetPx-curPx)+Math.abs(targetPy-curPy)>.0002;
+    const lit=body.dataset.light==="on";
+    effectFrame = lit || moving ? requestAnimationFrame(tick) : 0;
 
-
-    // Smooth 2.5D desktop parallax (disabled on touch mobile!)
-    if (isFinePointer && !prefersReduced && stageWorld && !body.classList.contains("is-hand-view") &&
-        !stageWorld.classList.contains("is-returning") && Math.abs(targetPx-curPx)+Math.abs(targetPy-curPy)>.0002) {
-      curPx += (targetPx - curPx) * 0.05;
-      curPy += (targetPy - curPy) * 0.05;
+    // Keep the same settling time on 60, 90, 120 and 144 Hz displays.
+    if (moving && !body.classList.contains("is-hand-view") && !stageWorld.classList.contains("is-returning")) {
+      const ease=1-Math.exp(-dt/185);
+      curPx += (targetPx - curPx) * ease;
+      curPy += (targetPy - curPy) * ease;
       var tx = (-curPx * 13).toFixed(2);
       var ty = (-curPy * 7).toFixed(2);
       var zoom = "1.016";
       stageWorld.style.transform = "translate(calc(-50% + " + tx + "px), calc(-50% + " + ty + "px)) scale(" + zoom + ")";
     }
 
-    var sc = body.getAttribute("data-scene");
-    if (now - lastFrameMs < 40) return;
+    const flight=lastFrameMs?Math.min(1.5,(now-lastFrameMs)/40):dt/40;
     lastFrameMs = now;
-    if (body.dataset.light === "on" && !prefersReduced && dCtx) {
+    if (lit && dCtx) {
       dCtx.clearRect(80, 320, 400, 340);
-      var lt = body.getAttribute("data-light");
       for (var m = 0; m < dustMotes.length; m++) {
         var dm = dustMotes[m];
-        dm.x += dm.vx + Math.sin(now * 0.0006 + dm.phase) * 0.06;
-        dm.y += dm.vy;
+        dm.x += (dm.vx + Math.sin(now * 0.0006 + dm.phase) * 0.06)*flight;
+        dm.y += dm.vy*flight;
         if (dm.y < 340) dm.y = 650;
         if (dm.x < 90) dm.x = 460;
         if (dm.x > 470) dm.x = 100;
-        var g = dCtx.createRadialGradient(dm.x, dm.y, 0, dm.x, dm.y, dm.r * 2.4);
-        var mult = lt === "off" ? 1.25 : 0.9;
-        g.addColorStop(0, "rgba(255, 222, 160, " + (dm.a * mult).toFixed(3) + ")");
-        g.addColorStop(1, "rgba(255, 200, 120, 0)");
-        dCtx.fillStyle = g;
-        dCtx.beginPath();
-        dCtx.arc(dm.x, dm.y, dm.r * 2.4, 0, Math.PI * 2);
-        dCtx.fill();
+        const r=dm.r*2.4;
+        dCtx.globalAlpha=dm.a*.9;
+        dCtx.drawImage(mote,dm.x-r,dm.y-r,2*r,2*r);
       }
+      dCtx.globalAlpha=1;
     }
   }
   scheduleEffects();

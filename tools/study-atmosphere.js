@@ -116,7 +116,7 @@
     let simW = ROOM_WIDTH, simH = 455;
     let flakes = [], mists = [], drizzles = [];
     let raf = 0, last = 0, deadline = 0, interval = 1000 / 60, time = 0;
-    let snowSprite, mistSprite;
+    let snowSprite, mistSprite, slow = 0;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const connection = navigator.connection;
 
@@ -203,14 +203,15 @@
       }
 
       const vw = host.parentElement?.clientWidth || window.innerWidth;
-      const maxPixels = lite ? 480000 : 1800000;
-      const cw = Math.max(1, Math.round(Math.min(vw * Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2), Math.sqrt(maxPixels / aspect))));
+      const maxPixels = lite ? 480000 : 5100000;
+      const cw = Math.max(1, Math.round(Math.min(3840, vw * Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 3), Math.sqrt(maxPixels / aspect))));
       const ch = Math.max(1, Math.round(cw * aspect));
       if (canvas.width !== cw) canvas.width = cw;
       if (canvas.height !== ch) canvas.height = ch;
 
       clipPanes(ctx, spec);
-      interval = 1000 / (lite ? 30 : 60);
+      interval = lite ? 1000/30 : 0;
+      slow = 0;
       restart();
     }
 
@@ -279,7 +280,11 @@
     function frame(now) {
       raf = requestAnimationFrame(frame);
       if (now < deadline - 1) return;
-      const dt = Math.min(0.065, (last ? now - last : interval) * 0.001);
+      const dt = Math.min(0.065, (last ? now - last : interval || 1000/60) * 0.001);
+      if (!interval) {
+        slow = dt > .029 ? slow+1 : Math.max(0,slow-.25);
+        if (slow > 10) interval=1000/30;
+      }
       deadline = !last || now - deadline > interval ? now + interval : deadline + interval;
       last = now;
       if (mode === "manhattan") paintManhattan(dt);

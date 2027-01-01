@@ -64,13 +64,15 @@
     if (!photo || room.querySelector(".is-under") || document.hidden ||
         document.body.hasAttribute("data-light-render") || document.body.classList.contains("is-unbinding")) return;
     const w = photo.naturalWidth, h = photo.naturalHeight;
-    const target = room.clientWidth * devicePixelRatio;
+    // Size the output to the actual screen. A single RGBA frame stays within
+    // 32 MiB for a 4K display. Portrait plates keep their original proportions.
+    const target = Math.max(room.clientWidth,room.clientHeight*w/h) * devicePixelRatio;
     if (target <= w*1.08) {
       layer.remove();
       layer.width = 0;
       return;
     }
-    const ratio = Math.min(2, Math.sqrt(4300000/(w*h)), Math.ceil(target/w*4)/4);
+    const ratio = Math.min(3840/Math.max(w,h), Math.sqrt(3840*2160/(w*h)), target/w);
     if (layer.isConnected && layer.width===Math.round(w*ratio)) return;
     const key=stamp;
     timer = setTimeout(async () => {

@@ -1,6 +1,6 @@
 {
- "version": "52a2bff02166e738",
- "bytes": 26557294,
+ "version": "1e147bc1676e4c54",
+ "bytes": 26559620,
  "files": [
   [
    "archive-art.js",
@@ -564,8 +564,8 @@
   ],
   [
    "index.html",
-   103295,
-   "781f6414962dfb3f059f708b99f0929d25e095e3dca8309634d1e273070deef8"
+   103940,
+   "d0bed2f689839dbd3d9c0a4cbdde884c26993b0740ec43a78882ae90d9982e8b"
   ],
   [
    "lab-scenes.css",
@@ -699,8 +699,8 @@
   ],
   [
    "mizuhara/rain-glass.js",
-   29656,
-   "00e5cb700854d77625daeb715544311db357ab4169bdde864674dc123d9fd922"
+   30315,
+   "aecb360c4ae8f148ba214022cd0139657838c94f1f21d744de448b94c6234c20"
   ],
   [
    "mizuhara/sandboxes.js",
@@ -744,8 +744,8 @@
   ],
   [
    "rain-glass.js",
-   29656,
-   "00e5cb700854d77625daeb715544311db357ab4169bdde864674dc123d9fd922"
+   30315,
+   "aecb360c4ae8f148ba214022cd0139657838c94f1f21d744de448b94c6234c20"
   ],
   [
    "reader-anchor.js",
@@ -819,8 +819,8 @@
   ],
   [
    "study-atmosphere.js",
-   11660,
-   "e86502cebfa52905390f954be36a7664b721aa0d749c335786380a0b822c8597"
+   11828,
+   "a5dedfc27225a0fb126af533e60a392f18f3ec8e81cb2ecc9a98392e15ed9644"
   ],
   [
    "study-detail-worker.js",
@@ -829,8 +829,8 @@
   ],
   [
    "study-detail.js",
-   4173,
-   "aba0f9f2bba027da3d06af75ad6fcbc1faf57691a0715b0b959df50393b3a44a"
+   4368,
+   "12b979b51473637141126d34c854e6fc8d515fca9e3ce0c114337c9301d4db81"
   ],
   [
    "study-sound.js",

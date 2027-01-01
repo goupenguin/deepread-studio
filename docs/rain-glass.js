@@ -500,7 +500,7 @@
       request = 0;
       last = deadline = 0;
     }
-    function configure({tall, low, width, height, src}, image) {
+    function configure({tall, low, width, height, src, fastTouch}, image) {
       stop();
       const photo = tall ? glass.tall : glass.wide;
       const simHeight = Math.round(ROOM_WIDTH * photo.bottom / photo.width);
@@ -514,7 +514,9 @@
       if (canvas.width !== width) canvas.width = width;
       if (canvas.height !== height) canvas.height = height;
       renderer.configure(photo, sim, image, src);
-      interval = 1000 / (renderer.type === "canvas" ? 20 : reading ? 24 : lite ? 30 : 60);
+      // On a capable GPU draw on each actual refresh. Keep the physics at
+      // a fixed rate and use the fractional remainder for optical motion.
+      interval = renderer.type === "canvas" ? 50 : reading ? 1000/24 : lite ? 1000/(fastTouch ? 60 : 30) : 0;
       slow = 0;
       // Submit the first worker frame before reporting the surface ready.
       if (typeof document === "undefined") frame(performance.now());
@@ -524,20 +526,22 @@
     function frame(now) {
       request = requestAnimationFrame(frame);
       if (now < deadline - 1) return;
-      const elapsed = last ? now - last : interval;
-      if (last && elapsed > interval * 1.75) slow++;
+      const elapsed = last ? now - last : interval || 1000/60;
+      if (last && elapsed > (interval || 1000/60) * 1.75) slow++;
       else slow = Math.max(0, slow - .25);
       if (slow > 10 && interval < 49) {
-        interval = Math.min(50, interval * 1.5);
+        interval = Math.min(50, (interval || 1000/60) * 1.5);
         slow = 0;
       }
       // Keep scheduling error apart from elapsed physics time on 90/120 Hz screens.
       deadline = !last || now - deadline > interval ? now + interval : deadline + interval;
       last = now;
       sim.advance(elapsed * .001);
+      const ahead = interval ? 0 : sim.carry;
       let used = 0;
       if (!reading) for (const f of sim.far) {
-        points[used++] = f.x; points[used++] = f.y;
+        points[used++] = f.x + (f.tilt+sim.wind)*f.speed*ahead;
+        points[used++] = f.y + f.speed*ahead;
         points[used++] = .67; points[used++] = f.length;
         points[used++] = f.tilt + sim.wind; points[used++] = 0;
         points[used++] = f.alpha; points[used++] = 2;
@@ -551,7 +555,7 @@
         points[used++] = .46 * (1-age / t.life); points[used++] = 1;
       }
       for (const d of sim.drops) {
-        points[used++] = d.x; points[used++] = d.y;
+        points[used++] = d.x + d.vx*ahead; points[used++] = d.y + d.vy*ahead;
         points[used++] = d.rx; points[used++] = d.ry;
         points[used++] = d.vx / (18 + d.vy);
         points[used++] = d.phase;
@@ -685,11 +689,14 @@
         const vw = host.parentElement.clientWidth || window.innerWidth;
         const mobile = window.innerWidth <= 900 || matchMedia("(pointer: coarse)").matches;
         const low = !!(reading || mobile || fallback || (navigator.deviceMemory && navigator.deviceMemory <= 4));
-        const pixels = fallback ? 280000 : reading ? 520000 : low ? 630000 : 3200000;
+        // The lighter drop simulation still allows a denser surface on high-DPI
+        // touch devices if rendering is isolated from scrolling and input.
+        const fastTouch = !!(mobile && worker && !reading && !fallback && navigator.deviceMemory > 4);
+        const pixels = fallback ? 280000 : reading ? 520000 : fastTouch ? 1440000 : low ? 630000 : 5100000;
         const aspect = photo.bottom / photo.width;
-        const width = Math.max(1, Math.round(Math.min(vw * Math.min(window.devicePixelRatio || 1, low ? 1.65 : 2),
+        const width = Math.max(1, Math.round(Math.min(3840,vw * Math.min(window.devicePixelRatio || 1, low && !fastTouch ? 1.65 : 3),
           Math.sqrt(pixels / aspect))));
-        const config = {id:version, src:texture.src, tall, low, width, height:Math.max(1, Math.round(width*aspect))};
+        const config = {id:version, src:texture.src, tall, low, fastTouch, width, height:Math.max(1, Math.round(width*aspect))};
         clipPanes(canvas, photo);
         const flash = !reading && document.getElementById("stormFlash");
         if (flash) clipPanes(flash, photo);
