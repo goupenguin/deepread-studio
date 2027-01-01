@@ -10,22 +10,30 @@
     { id: "homeplate", title: "本垒失守", city: "LOS ANGELES", count: 8, unit: "章", prefix: "mizuhara/", contents: "mizuhara/index.html" }
   ];
 
-  // The title, statistics, imprint and paper edges are printed on the surface.
-  // Only the illustration has displacement. No tracking masks over the type.
+  // The cover image stays original. Illustration gets the depth tilt, while
+  // the title and small type bands stay on their printed plane so fine strokes
+  // never shear or turn into a doubled ghost during inspection.
   const vertex = `#version 300 es
   precision highp float;
   uniform sampler2D relief;
   uniform vec2 pose;
   out vec2 uv;
   out float z;
+  float printedBand(vec2 p, vec4 r) {
+    vec2 lo=smoothstep(r.xy,r.xy+vec2(.014),p);
+    vec2 hi=1.-smoothstep(r.zw-vec2(.014),r.zw,p);
+    return lo.x*lo.y*hi.x*hi.y;
+  }
   void main() {
     int id=gl_VertexID;
     uv=vec2(float(id%129)/128.,float(id/129)/160.);
     float rim=min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y));
     float fixedTop=smoothstep(.01,.08,uv.y-.046);
     float figure=1.-smoothstep(.60,.655,uv.y);
-    float typeMask=1.-smoothstep(.565,.615,uv.x)*(1.-smoothstep(.151,.20,uv.y));
-    float ink=smoothstep(.0,.055,rim)*fixedTop*figure*typeMask;
+    float locked=max(max(printedBand(uv,vec4(.03,.02,.36,.09)),printedBand(uv,vec4(.59,.02,.97,.19))),
+                     max(printedBand(uv,vec4(.18,.65,.84,.72)),max(printedBand(uv,vec4(.08,.71,.93,.87)),
+                     printedBand(uv,vec4(.08,.87,.93,.985)))));
+    float ink=smoothstep(.0,.055,rim)*fixedTop*figure*(1.-locked);
     // A filtered reference plane prevents thin objects tearing at depth discontinuities.
     z=textureLod(relief,uv,4.4).r;
     vec2 offset=(z-.40)*ink*pose*vec2(.018,.014);

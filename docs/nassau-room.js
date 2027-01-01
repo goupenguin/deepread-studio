@@ -141,6 +141,9 @@ function harbour(canvas,stage,view,motion) {
     frame=0;
     if(paused||document.hidden||motion.matches||navigator.connection?.saveData)return;
     frame=requestAnimationFrame(paint);
+    // Keep the radar responsive on capable displays even when the heavier
+    // harbour rain layer drops a weather frame after a slow sample.
+    if(!low&&view.mode()===2)view.render(now*.001);
     if((low||lag>12)&&last&&now-last<32)return;
     const dt=last?Math.min(.055,(now-last)*.001):1/60;
     if(lag<=12)lag=dt>.029?lag+1:Math.max(0,lag-.25);
