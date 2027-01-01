@@ -1,11 +1,6 @@
 {
-<<<<<<< HEAD
- "version": "e737dfebe075b9e5",
- "bytes": 28123156,
-=======
- "version": "adc8eca40bb921e2",
- "bytes": 23732347,
->>>>>>> f4ad074 ([draft] clean orphaned offline book caches)
+ "version": "426d7238010d6e05",
+ "bytes": 28127967,
  "files": [
   [
    "archive-art.js",
@@ -369,8 +364,8 @@
   ],
   [
    "bookplate.js",
-   20656,
-   "c48674a90558eac8eecd10c168e3ac54037e06982a9431fe11e2fdf8229447b4"
+   21088,
+   "f6323437ac0c8cbe5f2583630d868d7873dbd900266f2f16967ce73bf9501d11"
   ],
   [
    "bookshelf.html",
@@ -414,13 +409,13 @@
   ],
   [
    "desk-keepsakes.css",
-   9187,
-   "5403885e500f7a8208a8589b4c295fdf51d1a04c74c529cc7f4fb0cf0f5c22a9"
+   9777,
+   "fc1a2cb773e75060715f1f3b80ed4b389e092f056b867200ff8e36ac7ef2d81a"
   ],
   [
    "desk-keepsakes.js",
-   116095,
-   "2bd5b0e69f05dad328670ce52e9fbcba7dad2f66aede952f8e9ca9ec15552b45"
+   116194,
+   "4d4fde337c671a1151c191e56634abb8c917376cf0abe5f130b1a5cbceb5d4db"
   ],
   [
    "desk-locker.js",
@@ -429,13 +424,13 @@
   ],
   [
    "desk-play.css",
-   12964,
-   "7a214afd332d4abdfa04bf2e51e2560653c70cf1753cdecc6dd6e3b027a874e3"
+   13034,
+   "244c40badd2741a4accf177e270f6f33fc716e7c408a030fc5b026454c90e065"
   ],
   [
    "desk-play.js",
-   44385,
-   "a1600fa3970ec377ac33c54bdf05fa3d1a9049191e289a8340e99aa9c34a17de"
+   46685,
+   "9fdb3826719517c3aef4ab3436deda199353da9055e09126d5afa8e2b2525952"
   ],
   [
    "desk-squeeze.js",
@@ -585,7 +580,7 @@
   [
    "index.html",
    104630,
-   "8aff3639ec65d3211d0266ec544862a619d7d5a7befec1ccc81b6ce97b2fe37e"
+   "c34c1f3e4b304e61032631046ade48c4388c3eb2244052ba4dea60eebbf27728"
   ],
   [
    "lab-scenes.css",
@@ -764,13 +759,13 @@
   ],
   [
    "nassau-room.js",
-   11239,
-   "4a705766dce17dc525437f3da2943f85bdfaf42d8c78848203e563b34defbd5e"
+   11527,
+   "65e851b89f2975a13249e355a5e026e95f56178f7f2e2c9fa5768b3066c1416c"
   ],
   [
    "nassau.css",
-   7245,
-   "991a3e2a065d9366ac3e5b02b9d9d41c6e0b33f00f0fc44a2af20ae6b5166313"
+   7258,
+   "78c87decb5ab6606f479e1b968cae0451d7154ef93f179f3c9a8a3f8b10fe065"
   ],
   [
    "nassau.js",
